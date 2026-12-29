@@ -21,14 +21,6 @@ import (
 // Name is the subject's name.
 const Name = "openssl_settings"
 
-// ConfigVariable is the environment variable that names a configuration file, and
-// what its value is kept under when a program's settings are read.
-const ConfigVariable = "OPENSSL_CONF"
-
-// IncludeVariable is the one that says where the files are that a configuration includes by
-// a short name. It is in RunningConfig.NamedBy for a program that reads OpenSSL's usual file.
-const IncludeVariable = "OPENSSL_CONF_INCLUDE"
-
 // Subject holds nothing.
 type Subject struct{}
 
@@ -70,8 +62,8 @@ func (Subject) Stacks(report *machinereport.Report) []subject.StackPart {
 			file, how := fileWith(restriction.Setting, c.Path, c.IncludedSettings), howRead(c)+": "
 			if file != c.Path {
 				how = "included by `" + c.Path + "`, which `" + namedBy(c) + "` names: "
-				if c.NamedBy == IncludeVariable {
-					how = "included by `" + c.Path + "`, by way of `" + IncludeVariable + "`: "
+				if c.NamedBy == opensslrules.IncludeVariable {
+					how = "included by `" + c.Path + "`, by way of `" + opensslrules.IncludeVariable + "`: "
 				}
 			}
 			parts = append(parts, machinereport.PQPart{Protocol: machinereport.AnswerTLS, Name: "OpenSSL configuration", What: rowName(c), Path: file, Item: c.Container,
@@ -158,12 +150,14 @@ func (Subject) extraRows(report *machinereport.Report) []subject.ExtraRow {
 func rowName(c opensslreport.RunningConfig) string { return configOf(c.Programs, c.Container) }
 
 // namedBy is what told the programs to use the file.
-func namedBy(c opensslreport.RunningConfig) string { return cmp.Or(c.NamedBy, ConfigVariable) }
+func namedBy(c opensslreport.RunningConfig) string {
+	return cmp.Or(c.NamedBy, opensslrules.ConfigVariable)
+}
 
 // howRead starts the reason of a row.
 func howRead(c opensslreport.RunningConfig) string {
-	if c.NamedBy == IncludeVariable {
-		return "read with the files that `" + IncludeVariable + "` leads to"
+	if c.NamedBy == opensslrules.IncludeVariable {
+		return "read with the files that `" + opensslrules.IncludeVariable + "` leads to"
 	}
 	return "named by `" + namedBy(c) + "`"
 }

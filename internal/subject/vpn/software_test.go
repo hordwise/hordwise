@@ -68,10 +68,10 @@ func TestNetBirdSwitch(t *testing.T) {
 func TestPackageVersionOfGoProgram(t *testing.T) {
 	report := &machinereport.Report{Packages: []softwarereport.Package{{Name: "openssl", Version: "3.5"}},
 		GoPrograms: []goreport.Program{{Path: "/usr/bin/other"}, {Path: "/usr/bin/netbird", Package: &softwarereport.Package{Name: "netbird", Version: "0.85.2-1"}}}}
-	if version, found := PackageVersion(report, "netbird"); version != "0.85.2" || !found {
+	if version, found := report.PackageVersion("netbird"); version != "0.85.2" || !found {
 		t.Errorf("got %q, %v", version, found)
 	}
-	if _, found := PackageVersion(report, "tailscale"); found {
+	if _, found := report.PackageVersion("tailscale"); found {
 		t.Error("found a package that is not there")
 	}
 }

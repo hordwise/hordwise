@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/dernspur/dernspur/internal/data/gnutlsrules"
 	"github.com/dernspur/dernspur/internal/data/report/gnutlsreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
@@ -21,7 +22,6 @@ import (
 	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
 	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
 	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/gnutlssettings"
 )
 
 // Collector reads the files. It holds nothing.
@@ -49,10 +49,10 @@ func (Collector) Collect(report *machinereport.Report, root string, _ *subject.W
 // StartSettings asks for the variable, of programs that have GnuTLS loaded.
 func (Collector) StartSettings() []processreport.StartSetting {
 	return []processreport.StartSetting{
-		{Name: gnutlssettings.ConfigVariable, Variables: []string{gnutlssettings.ConfigVariable}, InContainers: true,
+		{Name: gnutlsrules.ConfigVariable, Variables: []string{gnutlsrules.ConfigVariable}, InContainers: true,
 			UsedBy: func(program processreport.Program) bool { return program.Uses("libgnutls") },
 			Value: func(start processreport.Start) string {
-				return start.FullName(start.Variables[gnutlssettings.ConfigVariable])
+				return start.FullName(start.Variables[gnutlsrules.ConfigVariable])
 			}},
 	}
 }
@@ -72,7 +72,7 @@ func (Collector) MarkStarted(report *machinereport.Report, started subject.Start
 	}
 	for _, library := range report.Libraries {
 		if library.Name == "GnuTLS" {
-			return []string{"`" + gnutlssettings.ConfigVariable + "`"}
+			return []string{"`" + gnutlsrules.ConfigVariable + "`"}
 		}
 	}
 	return nil
@@ -84,7 +84,7 @@ func (Collector) MarkStarted(report *machinereport.Report, started subject.Start
 func addNamed(report *machinereport.Report, container, root string, processes []processreport.Process) {
 	users := map[string][]string{}
 	for _, process := range processes {
-		if file := process.Settings[gnutlssettings.ConfigVariable]; file != "" && !slices.Contains(users[file], process.Called()) {
+		if file := process.Settings[gnutlsrules.ConfigVariable]; file != "" && !slices.Contains(users[file], process.Called()) {
 			users[file] = append(users[file], process.Called())
 		}
 	}

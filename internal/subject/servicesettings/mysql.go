@@ -40,6 +40,7 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/opensslrules"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/subject/cipherlists"
 	"github.com/dernspur/dernspur/internal/util/vercmp"
 )
@@ -127,7 +128,7 @@ func mysqlForced(s servicereport.Setting, all []servicereport.Setting, name stri
 }
 
 // mysqlOn says whether a switch is on. One with no value is.
-func mysqlOn(value string) bool { return value == "" || IsOn(value) }
+func mysqlOn(value string) bool { return value == "" || servicerules.IsOn(value) }
 
 // mysqlTLS13 says whether the versions leave TLS 1.3 on for what a switch is about.
 func mysqlTLS13(s servicereport.Setting, all []servicereport.Setting, name string) bool {

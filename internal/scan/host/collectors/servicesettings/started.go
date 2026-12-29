@@ -14,9 +14,9 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
 	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/servicesettings"
 )
 
 // StartSettings asks for the settings files and settings that services were given.
@@ -38,7 +38,7 @@ func (Collector) MarkStarted(report *machinereport.Report, started subject.Start
 	// left.
 	settings, _, overridden := namedSettings("/", named)
 	report.ServiceSettings = slices.DeleteFunc(report.ServiceSettings, func(usual servicereport.Setting) bool {
-		return overridden[usual.File] || slices.ContainsFunc(settings, func(s servicereport.Setting) bool { return servicesettings.Key(s) == servicesettings.Key(usual) })
+		return overridden[usual.File] || slices.ContainsFunc(settings, func(s servicereport.Setting) bool { return servicerules.Key(s) == servicerules.Key(usual) })
 	})
 	addSettings(report, settings)
 	for _, container := range started.Containers {
@@ -74,7 +74,7 @@ func namedSettings(root string, named serviceconf.Named) (found []servicereport.
 				// them apart.
 				setting.File = apart(found, setting)
 				same := slices.IndexFunc(found, func(have servicereport.Setting) bool {
-					return servicesettings.Key(have) == servicesettings.Key(setting)
+					return servicerules.Key(have) == servicerules.Key(setting)
 				})
 				if same < 0 {
 					found = append(found, setting)
@@ -189,7 +189,7 @@ func startedTraefiks(root string, named serviceconf.Named) (settings []servicere
 // the same files.
 func addSettings(report *machinereport.Report, settings []servicereport.Setting) {
 	for _, s := range settings {
-		if !slices.ContainsFunc(report.ServiceSettings, func(have servicereport.Setting) bool { return servicesettings.Key(have) == servicesettings.Key(s) }) {
+		if !slices.ContainsFunc(report.ServiceSettings, func(have servicereport.Setting) bool { return servicerules.Key(have) == servicerules.Key(s) }) {
 			report.ServiceSettings = append(report.ServiceSettings, s)
 		}
 	}

@@ -8,13 +8,13 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/dernspur/dernspur/internal/data/gnutlsrules"
 	"github.com/dernspur/dernspur/internal/data/report/gnutlsreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
 	"github.com/dernspur/dernspur/internal/scan/host/policyfiles"
 	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/gnutlssettings"
 )
 
 func write(t *testing.T, root, name, text string) {
@@ -78,7 +78,7 @@ func TestMarkStarted(t *testing.T) {
 	write(t, container, "/srv/x", "SYSTEM = NORMAL\n")
 	write(t, container, policyfiles.GnuTLSFile, "")
 	process := func(program, file string) processreport.Process {
-		return processreport.Process{Program: program, Settings: map[string]string{gnutlssettings.ConfigVariable: file}}
+		return processreport.Process{Program: program, Settings: map[string]string{gnutlsrules.ConfigVariable: file}}
 	}
 	report := &machinereport.Report{}
 	started := subject.StartedPrograms{

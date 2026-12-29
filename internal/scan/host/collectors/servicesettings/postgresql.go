@@ -10,9 +10,9 @@ import (
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/subject/servicesettings"
 	"github.com/dernspur/dernspur/internal/util/vercmp"
 )
 
@@ -36,7 +36,7 @@ func readPostgreSQL(root string, layout serviceconf.Layout) []servicereport.Sett
 		// What ALTER SYSTEM wrote, which overrides the file.
 		auto := data + "/postgresql.auto.conf"
 		values.add(layout.File(root, auto), nil)
-		if !servicesettings.IsOn(values["ssl"].Value) {
+		if !servicerules.IsOn(values["ssl"].Value) {
 			continue // no TLS, the default
 		}
 		version := postgresVersion(root, config.Main, data)

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dernspur/dernspur/internal/data/opensslrules"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
@@ -185,7 +186,7 @@ func TestRunningContainerOwnConfigs(t *testing.T) {
 	program := func(name, conf string, libraries ...string) processreport.Process {
 		p := processreport.Process{Program: "/usr/sbin/" + name, Files: libraries, Settings: map[string]string{}}
 		if conf != "" {
-			p.Settings[opensslsettings.ConfigVariable] = conf
+			p.Settings[opensslrules.ConfigVariable] = conf
 		}
 		return p
 	}

@@ -10,25 +10,20 @@ package servicesettings
 
 import (
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 )
-
-// VsftpdVersions are the settings that switch a version on or off, with the
-// version each is for.
-var VsftpdVersions = map[string]string{"ssl_sslv2": "SSLv2", "ssl_sslv3": "SSLv3", "ssl_tlsv1": "TLSv1",
-	"ssl_tlsv1_1": "TLSv1.1", "ssl_tlsv11": "TLSv1.1", "ssl_tlsv1_2": "TLSv1.2", "ssl_tlsv12": "TLSv1.2",
-	"ssl_tlsv1_3": "TLSv1.3", "ssl_tlsv13": "TLSv1.3"}
 
 var vsftpd = service{
 	names:   []string{servicereport.Vsftpd},
 	ciphers: listIn("ssl_ciphers"),
 	restriction: func(s servicereport.Setting, _ []servicereport.Setting) (why, fix string) {
-		if VsftpdVersions[s.Name] == "TLSv1.3" && !IsOn(s.Value) {
+		if servicerules.VsftpdVersions[s.Name] == "TLSv1.3" && !servicerules.IsOn(s.Value) {
 			return noTLS13, "set it to `YES`, or remove the line"
 		}
 		return "", ""
 	},
 	versions: func(s servicereport.Setting) []string {
-		if version, known := VsftpdVersions[s.Name]; known && IsOn(s.Value) {
+		if version, known := servicerules.VsftpdVersions[s.Name]; known && servicerules.IsOn(s.Value) {
 			return []string{version}
 		}
 		return nil

@@ -21,6 +21,7 @@ import (
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/certinfo"
+	"github.com/dernspur/dernspur/internal/data/opensshrules"
 	"github.com/dernspur/dernspur/internal/data/report/judgement"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
@@ -125,7 +126,7 @@ func acceptsPostQuantum(version string, windowsBuild bool, unreadable string, se
 	for _, name := range names {
 		s, set := settingNamed(settings, name)
 		switch {
-		case !set || ListAllows(s.Setting, sshkey.MLDSA44Ed25519, InDefaultKeys(sshkey.MLDSA44Ed25519, version)):
+		case !set || opensshrules.ListAllows(s.Setting, sshkey.MLDSA44Ed25519, opensshrules.InDefaultKeys(sshkey.MLDSA44Ed25519, version)):
 		case s.ForSome:
 			forSome = name
 		default:

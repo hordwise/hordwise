@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/dernspur/dernspur/internal/data/certinfo"
+	"github.com/dernspur/dernspur/internal/data/opensshrules"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
 	"github.com/dernspur/dernspur/internal/data/report/settingreport"
@@ -26,7 +27,6 @@ import (
 	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
 	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
-	"github.com/dernspur/dernspur/internal/subject/openssh"
 )
 
 // sshdPlace is where one OpenSSH server keeps its settings, and where its
@@ -324,7 +324,7 @@ func collectServers(report *machinereport.Report, root string, named []serviceco
 // a host key of this type. The setting is one of:
 //
 //   - none: sshd's default, which offers every key type but the old ones that
-//     it has dropped, or did not have yet (openssh.InDefaultKeys);
+//     it has dropped, or did not have yet (opensshrules.InDefaultKeys);
 //   - a plain list: the key is offered if one of its algorithms matches a
 //     name or wildcard in the list (or, when the key has a certificate, one of
 //     the certificate's);
@@ -344,7 +344,7 @@ func hostKeyOffered(keyType, setting, version string, hasCertificate bool) bool 
 			forms = append(forms, certificateForm(name))
 		}
 		for _, form := range forms {
-			if openssh.ListAllows(setting, form, openssh.InDefaultKeys(name, version)) {
+			if opensshrules.ListAllows(setting, form, opensshrules.InDefaultKeys(name, version)) {
 				return true
 			}
 		}

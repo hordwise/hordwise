@@ -86,7 +86,7 @@ func (Subject) AnswerEntries(report *machinereport.Report) {
 	if report.VPN == nil {
 		return
 	}
-	libreswan, _ := PackageVersion(report, LibreswanPackage)
+	libreswan, _ := report.PackageVersion(vpnreport.LibreswanPackage)
 	for i := range report.VPN.IPsec {
 		answerIPsec(report.Trust, &report.VPN.IPsec[i], report.FIPSMode.IsYes(), libreswan)
 	}

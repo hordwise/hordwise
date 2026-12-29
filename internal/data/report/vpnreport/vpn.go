@@ -95,3 +95,6 @@ const (
 	PartWireGuardKex          = "wireguard_key_establishment"
 	PartWireGuardKexPreshared = "wireguard_key_establishment_preshared"
 )
+
+// LibreswanPackage is the name of the package that Libreswan comes in.
+const LibreswanPackage = "libreswan"

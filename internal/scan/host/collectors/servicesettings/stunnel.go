@@ -12,9 +12,9 @@ import (
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/subject/servicesettings"
 )
 
 // stunnelKept says whether a line is one of the settings kept. Of "options"
@@ -121,7 +121,7 @@ func stunnelLocal(service, every *stunnelPart) bool {
 		client = every.values["client"]
 	}
 	side := "accept"
-	if servicesettings.IsOn(client) {
+	if servicerules.IsOn(client) {
 		side = "connect"
 	}
 	address := service.values[side]

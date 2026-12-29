@@ -12,7 +12,6 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/dotnetreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/dotnetprog"
 )
 
 // Collector finds the .NET Framework programs. It holds nothing.
@@ -42,7 +41,7 @@ func (Collector) Recognise(report *machinereport.Report, path, full string, foun
 	if below, why := program.StaysBelowTLS13(report.DotNet); below && !underSystemRoot(full) {
 		report.DotNetPrograms = append(report.DotNetPrograms, dotnetreport.Program{
 			Path: path, Target: program.Target, Config: program.Config, Why: why,
-			Primitives: []string{dotnetprog.PrimitiveBelowTLS13}})
+			Primitives: []string{dotnetreport.PrimitiveBelowTLS13}})
 	}
 	return true
 }

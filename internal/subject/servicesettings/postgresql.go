@@ -10,6 +10,7 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/opensslrules"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/util/vercmp"
 )
 
@@ -39,7 +40,7 @@ var postgreSQL = service{
 				return noMLKEM, "with OpenSSL 3.5 or later, " + set18 + only35
 			}
 		case "ssl_max_protocol_version":
-			if slices.Contains(belowTLS13, strings.ToLower(s.Value)) {
+			if slices.Contains(servicerules.BelowTLS13, strings.ToLower(s.Value)) {
 				return noTLS13, "set it to `TLSv1.3`, or remove the line"
 			}
 		}

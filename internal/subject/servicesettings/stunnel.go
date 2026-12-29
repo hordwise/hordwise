@@ -19,6 +19,7 @@ import (
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 )
 
 var stunnel = service{
@@ -52,11 +53,11 @@ func stunnelRestriction(s servicereport.Setting, _ []servicereport.Setting) (why
 		return why, fix
 	case "sslversion":
 		// One version alone, or "all".
-		if slices.Contains(belowTLS13, value) {
+		if slices.Contains(servicerules.BelowTLS13, value) {
 			return noTLS13, "set it to `all`, or remove the line"
 		}
 	case "sslversionmax":
-		if slices.Contains(belowTLS13, value) {
+		if slices.Contains(servicerules.BelowTLS13, value) {
 			return noTLS13, "set it to `all`, or remove the line"
 		}
 	case "options":
@@ -64,7 +65,7 @@ func stunnelRestriction(s servicereport.Setting, _ []servicereport.Setting) (why
 			return noTLS13, "remove the line"
 		}
 	case "config":
-		if version, is := strings.CutPrefix(value, "maxprotocol:"); is && slices.Contains(belowTLS13, version) {
+		if version, is := strings.CutPrefix(value, "maxprotocol:"); is && slices.Contains(servicerules.BelowTLS13, version) {
 			return noTLS13, "remove the line"
 		}
 	}

@@ -15,9 +15,9 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/opensslrules"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/subject/servicesettings"
 )
 
 const (
@@ -75,7 +75,7 @@ func postfixDefaults(root, version string) (curves, ffdhe string) {
 		ffdhe, _ = postfixText(root, library, postfixFFDHEText)
 		return curves, ffdhe
 	}
-	minor, _, known := servicesettings.PostfixVersion(version)
+	minor, _, known := servicerules.PostfixVersion(version)
 	if known && minor <= 10 {
 		curves = postfixOldCurves
 		if minor >= 8 {
@@ -191,12 +191,12 @@ func postfixInForce(command string, values effective, policies []postfixPolicy) 
 	// is set to "none" (tried with 3.8.5).
 	level := strings.ToLower(values[command+"_tls_security_level"].Value)
 	switch {
-	case command == "smtpd" && servicesettings.IsOn(values["smtpd_tls_wrappermode"].Value):
+	case command == "smtpd" && servicerules.IsOn(values["smtpd_tls_wrappermode"].Value):
 		level = "encrypt" // TLS from the start, whatever the level
 	case level != "":
-	case servicesettings.IsOn(values[command+"_enforce_tls"].Value):
+	case servicerules.IsOn(values[command+"_enforce_tls"].Value):
 		level = "encrypt"
-	case servicesettings.IsOn(values[command+"_use_tls"].Value):
+	case servicerules.IsOn(values[command+"_use_tls"].Value):
 		level = "may"
 	default:
 		level = "none"
@@ -222,7 +222,7 @@ func postfixInForce(command string, values effective, policies []postfixPolicy) 
 // postfixUses gives the ways in which a program uses TLS at one level.
 func postfixUses(command, level string, values effective) []postfixUse {
 	proof := command != "smtpd" && slices.Contains([]string{"dane-only", "fingerprint", "verify", "secure"}, level) ||
-		command == "smtpd" && (servicesettings.IsOn(values["smtpd_tls_ask_ccert"].Value) || level == "encrypt" && servicesettings.IsOn(values["smtpd_tls_req_ccert"].Value))
+		command == "smtpd" && (servicerules.IsOn(values["smtpd_tls_ask_ccert"].Value) || level == "encrypt" && servicerules.IsOn(values["smtpd_tls_req_ccert"].Value))
 	usual, mandatory := command+"_tls_protocols", command+"_tls_mandatory_protocols"
 	switch level {
 	case "none":
@@ -290,7 +290,7 @@ func postfixSettings(names []string, values effective, main, version, curves, ff
 	// The second list has no post-quantum groups of its own. It matters if the first is
 	// empty: only when both are does OpenSSL choose. And if the first has ML-KEM alone:
 	// whether anything classical is left then depends on it, and on the versions.
-	onlyMLKEM := set && servicesettings.PostfixOnlyMLKEM(list.Value, version)
+	onlyMLKEM := set && servicerules.PostfixOnlyMLKEM(list.Value, version)
 	if set && (list.Value == "" || onlyMLKEM) {
 		if second, set := values[servicereport.PostfixFFDHE]; set {
 			found = append(found, second)
@@ -328,13 +328,13 @@ func postfixCipherDefaults(root string) map[string]string {
 // Tried 2026-12-25 with 3.10.6, as the server and as the client.
 func postfixCiphers(command string, uses []postfixUse, values effective, main, version string, defaults map[string]string) []servicereport.Setting {
 	found := []servicereport.Setting{}
-	onlyMLKEM := servicesettings.PostfixOnlyMLKEM(values[servicereport.PostfixCurves].Value, version)
+	onlyMLKEM := servicerules.PostfixOnlyMLKEM(values[servicereport.PostfixCurves].Value, version)
 	for _, use := range uses {
 		protocols := use.protocols
 		if use.ownSuites {
 			continue
 		}
-		if s, set := values[protocols]; set && servicesettings.PostfixOnlyTLS13(s.Value) {
+		if s, set := values[protocols]; set && servicerules.PostfixOnlyTLS13(s.Value) {
 			continue // the lists are for older versions
 		}
 		form := strings.TrimSuffix(protocols, "protocols") // "smtpd_tls_", "smtpd_tls_mandatory_"
@@ -360,7 +360,7 @@ func postfixCiphers(command string, uses []postfixUse, values effective, main, v
 		case "high", "medium":
 			own = "tls_" + value + "_cipherlist"
 		case "", "low", "export": // the last two are "medium" by now, and were weaker before 3.8
-			if minor, _, known := servicesettings.PostfixVersion(version); value == "" || known && minor >= 8 {
+			if minor, _, known := servicerules.PostfixVersion(version); value == "" || known && minor >= 8 {
 				own = "tls_medium_cipherlist"
 			}
 		}

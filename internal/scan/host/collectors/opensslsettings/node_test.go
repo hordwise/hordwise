@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dernspur/dernspur/internal/data/opensslrules"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/subject"
@@ -38,7 +39,7 @@ func TestWhichPartNodeReads(t *testing.T) {
 			}
 		}
 		write("my.cnf", test.config)
-		process := processreport.Process{Program: "/node", Settings: map[string]string{opensslsettings.ConfigVariable: "/my.cnf"}}
+		process := processreport.Process{Program: "/node", Settings: map[string]string{opensslrules.ConfigVariable: "/my.cnf"}}
 		if test.program != "" {
 			write("node", test.program)
 		}
@@ -68,7 +69,7 @@ func TestNodeBesideAnother(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	settings := map[string]string{opensslsettings.ConfigVariable: "/my.cnf"}
+	settings := map[string]string{opensslrules.ConfigVariable: "/my.cnf"}
 	report := &machinereport.Report{}
 	addConfigs(report, subject.StartedContainer{Name: "Docker container web", Root: root}, []processreport.Process{{Program: "/node", Settings: settings}, {Program: "/tool", Settings: settings}})
 	parts, rows := opensslsettings.Subject{}.Stacks(report), opensslsettings.Subject{}.Rows(report, nil, nil).Extra

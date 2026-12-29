@@ -177,7 +177,7 @@ func TestWhoUsesWhichFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	process := func(program, path string) processreport.Process {
-		return processreport.Process{Program: "/bin/" + program, Settings: map[string]string{opensslsettings.ConfigVariable: path}}
+		return processreport.Process{Program: "/bin/" + program, Settings: map[string]string{opensslrules.ConfigVariable: path}}
 	}
 	report := &machinereport.Report{}
 	started := subject.StartedPrograms{Result: &processreport.Result{Processes: []processreport.Process{

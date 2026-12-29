@@ -29,15 +29,9 @@ const (
 	policyName = ".NET"
 )
 
-// Primitives for the policy.
-const (
-	// PrimitiveBelowTLS13 is a program that will not use TLS 1.3.
-	PrimitiveBelowTLS13 = "DotNet-program-below-TLS-1.3"
-)
-
 // AllPrimitives lists the primitives only this package gives, for the policy
 // coverage test.
-func AllPrimitives() []string { return []string{PrimitiveBelowTLS13} }
+func AllPrimitives() []string { return []string{dotnetreport.PrimitiveBelowTLS13} }
 
 // Finder is the .NET Framework programs as a finder. It holds nothing.
 type Finder struct{}

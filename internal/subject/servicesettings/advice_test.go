@@ -6,6 +6,7 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 )
 
 // No fix may tell someone to add an ML-KEM name without saying what it needs:
@@ -90,7 +91,7 @@ func TestWordsForTheCommandLine(t *testing.T) {
 	if why := parts[0].Why; !strings.HasPrefix(why, "`ssl_max_protocol_version TLSv1.2` switches") || strings.Contains(why, "ine 0") || strings.Contains(why, "remove the line") {
 		t.Errorf("got %s", why)
 	}
-	if where := Where(report.ServiceSettings[0]); where != "the command line" {
+	if where := servicerules.Where(report.ServiceSettings[0]); where != "the command line" {
 		t.Errorf("where: %s", where)
 	}
 }

@@ -23,8 +23,8 @@ import (
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/subject/servicesettings"
 )
 
 // haproxyServerAddress is where each line that names a server has its address, among
@@ -179,7 +179,7 @@ func haproxyOptions(values []string) [][2]string {
 	found := [][2]string{}
 	for i, word := range values {
 		switch {
-		case slices.Contains(servicesettings.HAProxyFlags, word), word == "force-tlsv13":
+		case slices.Contains(servicerules.HAProxyFlags, word), word == "force-tlsv13":
 			found = append(found, [2]string{word, ""})
 		case slices.Contains(haproxyWords, word) && i+1 < len(values):
 			found = append(found, [2]string{word, values[i+1]})

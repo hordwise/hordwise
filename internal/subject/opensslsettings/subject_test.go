@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dernspur/dernspur/internal/data/opensslrules"
 	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
@@ -35,7 +36,7 @@ func TestExtraRows(t *testing.T) {
 	}{
 		"not read":            {opensslreport.RunningConfig{}, true, start + ", and could not be read"},
 		"nothing in it":       {opensslreport.RunningConfig{Read: true}, false, start + ", and was not seen to affect post-quantum key establishment"},
-		"the usual file":      {opensslreport.RunningConfig{Read: true, NamedBy: IncludeVariable}, false, "read with the files that `OPENSSL_CONF_INCLUDE` leads to, and was not seen to affect post-quantum key establishment"},
+		"the usual file":      {opensslreport.RunningConfig{Read: true, NamedBy: opensslrules.IncludeVariable}, false, "read with the files that `OPENSSL_CONF_INCLUDE` leads to, and was not seen to affect post-quantum key establishment"},
 		"settings":            {opensslreport.RunningConfig{Read: true, Settings: []string{"a", "b"}}, false, start + ", and was not seen to affect post-quantum key establishment (a; b)"},
 		"without the policy":  {opensslreport.RunningConfig{Read: true}, true, start + ", and was not seen to affect post-quantum key establishment. It does not bring in the system's crypto policy"},
 		"with the policy":     {opensslreport.RunningConfig{Read: true, UsesCryptoPolicy: true}, true, start + ", and was not seen to affect post-quantum key establishment"},
@@ -63,7 +64,7 @@ func TestIncludedSettingIsPlaced(t *testing.T) {
 	report := &machinereport.Report{
 		OpenSSLConfigs: []opensslreport.Config{{Path: "/etc/ssl/openssl.cnf", DefaultSettings: bad, IncludedSettings: included}},
 		RunningOpenSSLConfigs: []opensslreport.RunningConfig{{Path: "/srv/run.cnf", Programs: []string{"app"}, Read: true, DefaultSettings: bad, IncludedSettings: included},
-			{Path: "/etc/ssl/openssl.cnf", Programs: []string{"web"}, Read: true, NamedBy: IncludeVariable, DefaultSettings: bad, IncludedSettings: included}},
+			{Path: "/etc/ssl/openssl.cnf", Programs: []string{"web"}, Read: true, NamedBy: opensslrules.IncludeVariable, DefaultSettings: bad, IncludedSettings: included}},
 	}
 	parts := Subject{}.Stacks(report)
 	if len(parts) != 3 {

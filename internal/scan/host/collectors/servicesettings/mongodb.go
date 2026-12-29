@@ -5,8 +5,8 @@ package servicesettings
 
 import (
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/subject/servicesettings"
 )
 
 // readMongoDB gives the TLS settings of each file that switches TLS on.
@@ -22,7 +22,7 @@ func readMongoDB(root string) []servicereport.Setting {
 		}
 		// It listens on this machine only, unless told otherwise.
 		all, addresses := config.Settings["net.bindipall"], config.Settings["net.bindip"]
-		local := !servicesettings.IsOn(all.Value) && localOnly(addresses.Value)
+		local := !servicerules.IsOn(all.Value) && localOnly(addresses.Value)
 		add := func(s serviceconf.MongoSetting, set bool) {
 			if set {
 				found = append(found, servicereport.Setting{Service: layout.Name, Programs: layout.Programs, File: config.Path, Line: s.Line,

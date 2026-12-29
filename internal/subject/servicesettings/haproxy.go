@@ -11,6 +11,7 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/opensslrules"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 )
 
 var haproxy = service{
@@ -52,9 +53,6 @@ func haproxyWord(name string) string {
 	return name
 }
 
-// HAProxyFlags are the words with no value that switch TLS 1.3 off.
-var HAProxyFlags = []string{"no-tlsv13", "force-sslv3", "force-tlsv10", "force-tlsv11", "force-tlsv12"}
-
 // haproxyBelowTLS13 are the versions before TLS 1.3 as HAProxy spells them.
 var haproxyBelowTLS13 = []string{"sslv3", "tlsv1.0", "tlsv1.1", "tlsv1.2"}
 
@@ -66,7 +64,7 @@ func haproxyRestriction(s servicereport.Setting, _ []servicereport.Setting) (why
 		if !opensslrules.AllowsMLKEM(s.Value) {
 			return noMLKEM, "remove it, or " + addMLKEM
 		}
-	case slices.Contains(HAProxyFlags, name),
+	case slices.Contains(servicerules.HAProxyFlags, name),
 		name == "ssl-max-ver" && slices.Contains(haproxyBelowTLS13, strings.ToLower(s.Value)):
 		return noTLS13, "remove it"
 	}

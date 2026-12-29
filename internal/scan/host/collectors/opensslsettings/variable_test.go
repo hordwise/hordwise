@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dernspur/dernspur/internal/data/opensslrules"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
@@ -133,7 +134,7 @@ func TestNamedFileOfRunningContainer(t *testing.T) {
 	report := &machinereport.Report{}
 	report.ContainerOpenSSLConfigs = append(report.ContainerOpenSSLConfigs,
 		opensslreport.ContainerConfig{Path: "/srv/other.cnf", Container: "web"}, opensslreport.ContainerConfig{Path: "/srv/other.cnf", Container: "db"})
-	addConfigs(report, subject.StartedContainer{Name: "web", Root: root}, []processreport.Process{{Settings: map[string]string{opensslsettings.ConfigVariable: "/srv/link.cnf"}}})
+	addConfigs(report, subject.StartedContainer{Name: "web", Root: root}, []processreport.Process{{Settings: map[string]string{opensslrules.ConfigVariable: "/srv/link.cnf"}}})
 	dropRepeated(report, subject.StartedContainer{Name: "web", Root: filepath.Clean(root)})
 	if got := found(report); len(got) != 1 || !strings.HasPrefix(got[0], "db ") {
 		t.Errorf("got %q", got)

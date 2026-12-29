@@ -8,6 +8,7 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 )
 
 // What Postfix's lists rule out, and the way to change them, depend on its version.
@@ -79,7 +80,7 @@ func TestPostfixProtocols(t *testing.T) {
 		{"TLSv1.3:TLSv1.2", true, []string{"TLSv1.3", "TLSv1.2"}},
 		{"tlsv1.3", true, []string{"tlsv1.3"}},
 	} {
-		if got := postfixLeavesTLS13(test.value); got != test.tls13 {
+		if got := servicerules.PostfixLeavesTLS13(test.value); got != test.tls13 {
 			t.Errorf("%q leaves TLS 1.3 on: %t, want %t", test.value, got, test.tls13)
 		}
 		if got := postfixNamed(test.value); !slices.Equal(got, test.named) {
@@ -101,7 +102,7 @@ func TestPostfixOnlyTLS13(t *testing.T) {
 		"": false, ">=TLSv1": false, ">=TLSv1.2": false, "TLSv1.3 TLSv1.2": false, "!TLSv1, !TLSv1.1, !TLSv1.2": false, // SSL 3.0 is left
 		">=TLSv1.3, !TLSv1.3": false, "<=TLSv1.3": false,
 	} {
-		if got := PostfixOnlyTLS13(value); got != want {
+		if got := servicerules.PostfixOnlyTLS13(value); got != want {
 			t.Errorf("%q: %v", value, got)
 		}
 	}
@@ -250,7 +251,7 @@ func TestMySQLForced(t *testing.T) {
 		for _, row := range (Subject{}).extraRows(report) {
 			if !strings.HasSuffix(row.Reason, "was not seen to affect post-quantum key establishment") {
 				for _, s := range report.ServiceSettings {
-					if Key(s) == row.Item {
+					if servicerules.Key(s) == row.Item {
 						got[s.Name] = row.Reason
 					}
 				}

@@ -12,6 +12,7 @@ import (
 	"slices"
 
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 )
 
 var openVPN = service{
@@ -24,7 +25,7 @@ var openVPN = service{
 		case "tls-groups":
 			return groupList(s.Value)
 		case "tls-version-max":
-			if slices.Contains(belowTLS13, "tlsv"+s.Value) || s.Value == "1.0" {
+			if slices.Contains(servicerules.BelowTLS13, "tlsv"+s.Value) || s.Value == "1.0" {
 				return noTLS13, "set it to `1.3`, or remove the line"
 			}
 		}

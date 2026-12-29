@@ -25,6 +25,7 @@ import (
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/containerpaths"
+	"github.com/dernspur/dernspur/internal/data/opensslrules"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
@@ -35,7 +36,6 @@ import (
 	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
 	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
 	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/opensslsettings"
 )
 
 const configName = "openssl.cnf"
@@ -320,7 +320,7 @@ func addOwnConfigs(report *machinereport.Report, container subject.StartedContai
 	relative := relativeReader{root: container.Root, known: map[string]bool{}}
 	for _, process := range container.Result.Processes {
 		used := processreport.Program{Files: process.Files}
-		if process.Settings[opensslsettings.ConfigVariable] != "" || process.Settings[nodeOption] != "" || !used.Uses("libssl") {
+		if process.Settings[opensslrules.ConfigVariable] != "" || process.Settings[nodeOption] != "" || !used.Uses("libssl") {
 			continue
 		}
 		for _, file := range process.Files {

@@ -20,10 +20,6 @@ import (
 // Name is the subject's name.
 const Name = "gnutls_settings"
 
-// ConfigVariable is the environment variable that names a settings file, and what its
-// value is kept under when a program's settings are read.
-const ConfigVariable = "GNUTLS_SYSTEM_PRIORITY_FILE"
-
 // partCipher names the verdicts on cipher suites in the report's verdicts.
 const partCipher = "gnutls_setting_cipher"
 
@@ -54,7 +50,7 @@ func (Subject) Stacks(report *machinereport.Report) []subject.StackPart {
 	for _, c := range report.RunningGnuTLSConfigs {
 		if why := leavesOut(c); why != "" {
 			parts = append(parts, machinereport.PQPart{Protocol: machinereport.AnswerTLS, Name: "GnuTLS settings", What: rowName(c), Path: c.Path, Item: c.Container,
-				PostQuantum: machinereport.ReadyNo, Why: "named by `" + ConfigVariable + "`: " + why})
+				PostQuantum: machinereport.ReadyNo, Why: "named by `" + gnutlsrules.ConfigVariable + "`: " + why})
 		}
 	}
 	return subject.OfKind(machinereport.KindSetting, subject.Settings(parts))
@@ -77,9 +73,9 @@ func (Subject) Rows(report *machinereport.Report, _ *judgement.Report, _ subject
 		if leavesOut(c) != "" {
 			continue
 		}
-		reason := "named by `" + ConfigVariable + "`: asks for ML-KEM"
+		reason := "named by `" + gnutlsrules.ConfigVariable + "`: asks for ML-KEM"
 		if !c.Read {
-			reason = "named by `" + ConfigVariable + "`, and could not be read"
+			reason = "named by `" + gnutlsrules.ConfigVariable + "`, and could not be read"
 		}
 		rows = append(rows, subject.ExtraRow{Name: rowName(c), Kind: machinereport.KindSetting, Reason: reason, Path: c.Path, Item: c.Container})
 	}

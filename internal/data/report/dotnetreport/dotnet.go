@@ -58,3 +58,6 @@ const (
 func ProgramItem(d Program) string {
 	return ".NET Framework program " + d.Path + " (" + d.Why + ")"
 }
+
+// PrimitiveBelowTLS13 is what the policy calls a program that will not use TLS 1.3.
+const PrimitiveBelowTLS13 = "DotNet-program-below-TLS-1.3"

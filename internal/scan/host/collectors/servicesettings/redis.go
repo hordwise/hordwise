@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/subject/servicesettings"
 )
 
 // redisSettings are the settings kept.
@@ -26,7 +26,7 @@ func readRedis(root string, layout serviceconf.Layout) []servicereport.Setting {
 		values.add(config, nil)
 		port := values["tls-port"].Value
 		listens := port != "" && port != "0"
-		sends := servicesettings.IsOn(values["tls-replication"].Value) || servicesettings.IsOn(values["tls-cluster"].Value)
+		sends := servicerules.IsOn(values["tls-replication"].Value) || servicerules.IsOn(values["tls-cluster"].Value)
 		if !listens && !sends {
 			continue
 		}

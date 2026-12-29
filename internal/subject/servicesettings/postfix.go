@@ -28,8 +28,8 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/opensslrules"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/subject/cipherlists"
-	"github.com/dernspur/dernspur/internal/util/vercmp"
 )
 
 var postfix = service{
@@ -51,19 +51,6 @@ func postfixVersionsSetting(name string) bool {
 	return strings.HasSuffix(name, "_protocols") || name == servicereport.PostfixPolicyProtocols
 }
 
-// PostfixVersion gives the minor and patch numbers of a 3.x version. A
-// snapshot has patch 0.
-func PostfixVersion(version string) (minor, patch int, known bool) {
-	numbers, ok := vercmp.Parse(version)
-	if !ok || len(numbers) < 2 || numbers[0] != 3 {
-		return 0, 0, false
-	}
-	if len(numbers) > 2 {
-		patch = numbers[2]
-	}
-	return numbers[1], patch, true
-}
-
 // emptyListsWork says whether setting both lists empty leaves the choice to
 // OpenSSL in this version.
 func emptyListsWork(minor, patch int) bool {
@@ -78,7 +65,7 @@ func postfixRestriction(s servicereport.Setting, all []servicereport.Setting) (w
 		return "", ""
 	}
 	if postfixVersionsSetting(s.Name) {
-		if postfixLeavesTLS13(s.Value) {
+		if servicerules.PostfixLeavesTLS13(s.Value) {
 			return "", ""
 		}
 		if s.Name == servicereport.PostfixPolicyProtocols {
@@ -86,7 +73,7 @@ func postfixRestriction(s servicereport.Setting, all []servicereport.Setting) (w
 		}
 		return noTLS13, "allow `TLSv1.3`, or remove the line"
 	}
-	minor, patch, known := PostfixVersion(s.Version)
+	minor, patch, known := servicerules.PostfixVersion(s.Version)
 	const setEmpty = "set `tls_eecdh_auto_curves` and `tls_ffdhe_auto_groups` to nothing"
 	const setList = "`tls_eecdh_auto_curves` to `X25519MLKEM768 X25519 prime256v1` (this needs OpenSSL 3.5 or later)"
 	const addToIt = "add `X25519MLKEM768` to it (this needs OpenSSL 3.5 or later)"
@@ -124,18 +111,11 @@ func postfixRestriction(s servicereport.Setting, all []servicereport.Setting) (w
 	return "", ""
 }
 
-// PostfixOnlyMLKEM says whether a value of the first list leaves ML-KEM alone in it, in a
-// version that can be given ML-KEM by name.
-func PostfixOnlyMLKEM(value, version string) bool {
-	minor, _, known := PostfixVersion(version)
-	return known && minor >= 10 && opensslrules.OnlyMLKEM(value)
-}
-
 // postfixRemark is the remark (see service) for a first list with ML-KEM alone. Which
 // settings one program of Postfix's has is not in the report, so all of them must agree
 // that nothing classical is left.
 func postfixRemark(s servicereport.Setting, all []servicereport.Setting) (text string, only bool) {
-	if s.Name != servicereport.PostfixCurves || !PostfixOnlyMLKEM(s.Value, s.Version) {
+	if s.Name != servicereport.PostfixCurves || !servicerules.PostfixOnlyMLKEM(s.Value, s.Version) {
 		return "", false
 	}
 	classical, older, lists, versions, suites := "", false, 0, 0, []string{}
@@ -158,7 +138,7 @@ func postfixRemark(s servicereport.Setting, all []servicereport.Setting) (text s
 			}
 		case postfixVersionsSetting(other.Name):
 			versions++
-			older = older || !PostfixOnlyTLS13(other.Value)
+			older = older || !servicerules.PostfixOnlyTLS13(other.Value)
 		}
 	}
 	// Every program that takes TLS 1.2 has its list of suites in the report.
@@ -191,72 +171,16 @@ func postfixFirstEmpty(all []servicereport.Setting) bool {
 	return !listed
 }
 
-// postfixWords splits a protocols setting into its words.
-func postfixWords(value string) []string {
-	return strings.FieldsFunc(value, func(r rune) bool { return r == ' ' || r == ':' || r == ',' })
-}
-
-// postfixNumbers are the versions' numbers, which can stand for their names
-// after ">=" and "<=".
-var postfixNumbers = map[string]string{"0300": "SSLv3", "0301": "TLSv1", "0302": "TLSv1.1",
-	"0303": "TLSv1.2", "0304": "TLSv1.3"}
-
-// postfixBound is the version that a word starting with ">=" or "<=" names.
-func postfixBound(version string) string {
-	if name, known := postfixNumbers[version]; known {
-		return name
-	}
-	return version
-}
-
 // postfixNamed lists the versions a protocols setting names as allowed:
 // "TLSv1.2" and ">=TLSv1.2" do, "!TLSv1" and "<=TLSv1.3" do not.
 func postfixNamed(value string) []string {
 	names := []string{}
-	for _, word := range postfixWords(value) {
+	for _, word := range servicerules.PostfixWords(value) {
 		if lowest, bound := strings.CutPrefix(word, ">="); bound {
-			names = append(names, postfixBound(lowest))
+			names = append(names, servicerules.PostfixBound(lowest))
 		} else if !strings.HasPrefix(word, "!") && !strings.HasPrefix(word, "<=") {
 			names = append(names, word)
 		}
 	}
 	return names
-}
-
-// postfixLeavesTLS13 says whether a protocols setting leaves TLS 1.3 on.
-func postfixLeavesTLS13(value string) bool { return postfixAllows(value, "tlsv1.3") }
-
-// PostfixOnlyTLS13 says whether it leaves nothing else on.
-func PostfixOnlyTLS13(value string) bool {
-	return postfixLeavesTLS13(value) && !slices.ContainsFunc(belowTLS13, func(older string) bool { return postfixAllows(value, older) })
-}
-
-// postfixAllows says whether a protocols setting leaves a version on (in small letters):
-// not excluded, not outside the bounds, and among the versions listed if it lists them.
-func postfixAllows(value, version string) bool {
-	order := append(slices.Clone(belowTLS13), "tlsv1.3")
-	place := slices.Index(order, version)
-	listed, includes := false, false
-	for _, word := range postfixWords(strings.ToLower(value)) {
-		highest, atMost := strings.CutPrefix(word, "<=")
-		lowest, atLeast := strings.CutPrefix(word, ">=")
-		switch {
-		case word == "!"+version:
-			return false
-		case atMost:
-			// Any other number is a version still to come.
-			if bound := slices.Index(order, strings.ToLower(postfixBound(highest))); bound >= 0 && place > bound {
-				return false
-			}
-		case atLeast:
-			if place < slices.Index(order, strings.ToLower(postfixBound(lowest))) {
-				return false
-			}
-		case strings.HasPrefix(word, "!"):
-		default:
-			listed = true
-			includes = includes || word == version
-		}
-	}
-	return !listed || includes
 }

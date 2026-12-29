@@ -40,10 +40,6 @@ func versionList(value string, versions func(string) []string) (why, fix string)
 	return noTLS13, "allow `TLSv1.3`, or remove the line"
 }
 
-// belowTLS13 are the names of the versions before TLS 1.3, for a setting that
-// gives the highest one allowed.
-var belowTLS13 = []string{"sslv3", "tlsv1", "tlsv1.1", "tlsv1.2"}
-
 // apacheAll is what Apache's "all" stands for.
 var apacheAll = []string{"TLSv1", "TLSv1.1", "TLSv1.2", "TLSv1.3"}
 
@@ -87,9 +83,4 @@ func versionsOn(value string, replaces bool) []string {
 		}
 	}
 	return on
-}
-
-// IsOn says whether a switch is on, in the words that most programs take.
-func IsOn(value string) bool {
-	return slices.Contains([]string{"on", "true", "yes", "1"}, strings.ToLower(value))
 }

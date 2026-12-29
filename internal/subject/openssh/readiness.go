@@ -3,11 +3,11 @@ package openssh
 // Judging a key exchange list, for the server, the client and both in containers.
 
 import (
-	"path"
 	"slices"
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/catalogue"
+	"github.com/dernspur/dernspur/internal/data/opensshrules"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/sshreport"
 	"github.com/dernspur/dernspur/internal/util/vercmp"
@@ -44,7 +44,7 @@ func kexAnswer(setting, version string) (answer, why string, restsOn []string) {
 			}
 		}
 		for _, kex := range catalogue.OpenSSHKeyEstablishmentMethods { // wildcards
-			if MatchesAny(names, kex.Name) && !slices.Contains(allowed, kex.Name) {
+			if opensshrules.MatchesAny(names, kex.Name) && !slices.Contains(allowed, kex.Name) {
 				allowed = append(allowed, kex.Name)
 			}
 		}
@@ -61,7 +61,7 @@ func kexAnswer(setting, version string) (answer, why string, restsOn []string) {
 	}
 	left := []string{}
 	for _, kex := range catalogue.OpenSSHKeyEstablishmentMethods {
-		if kex.In(version) && !(operator == "-" && MatchesAny(names, kex.Name)) {
+		if kex.In(version) && !(operator == "-" && opensshrules.MatchesAny(names, kex.Name)) {
 			left = append(left, kex.Name)
 		}
 	}
@@ -99,21 +99,4 @@ func windowsKexAnswer(setting, version string) (answer, why string, restsOn []st
 		return machinereport.ReadyNo, "Microsoft's OpenSSH has post-quantum key establishment only from 10.0", nil
 	}
 	return kexAnswer(setting, version)
-}
-
-// MatchesAny says whether a name matches any of the patterns (which may use
-// "*" and "?"). One that starts with "!" is an exception: a name that matches
-// it matches none of them.
-func MatchesAny(patterns []string, name string) bool {
-	matches := false
-	for _, pattern := range patterns {
-		pattern, except := strings.CutPrefix(strings.TrimSpace(pattern), "!")
-		if ok, _ := path.Match(pattern, name); ok {
-			if except {
-				return false
-			}
-			matches = true
-		}
-	}
-	return matches
 }

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/subject/servicesettings"
 )
 
@@ -15,7 +16,7 @@ func found(root string) []string {
 	report := &machinereport.Report{ServiceSettings: read(root)}
 	restricts := map[string]bool{}
 	for _, r := range servicesettings.Restrictions(report) {
-		restricts[servicesettings.Where(r.Setting)+r.Setting.Name+r.Setting.Value] = true
+		restricts[servicerules.Where(r.Setting)+r.Setting.Name+r.Setting.Value] = true
 	}
 	got := []string{}
 	for _, s := range report.ServiceSettings {
@@ -26,7 +27,7 @@ func found(root string) []string {
 		if s.LocalOnly {
 			line += " local"
 		}
-		if restricts[servicesettings.Where(s)+s.Name+s.Value] {
+		if restricts[servicerules.Where(s)+s.Name+s.Value] {
 			line += " restricts"
 		}
 		got = append(got, line)

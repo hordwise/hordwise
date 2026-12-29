@@ -7,7 +7,6 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/vpnreport"
-	"github.com/dernspur/dernspur/internal/subject/vpn"
 )
 
 // software is one VPN program: its name, the package it comes in, and
@@ -22,7 +21,7 @@ type software struct {
 // The programs whose presence also says who reads /etc/ipsec.conf, which
 // both Libreswan and strongSwan's older setup use.
 var (
-	libreswan = software{"Libreswan", vpn.LibreswanPackage,
+	libreswan = software{"Libreswan", vpnreport.LibreswanPackage,
 		[]string{"/usr/libexec/ipsec/pluto", "/usr/lib/ipsec/pluto", "/usr/local/libexec/ipsec/pluto"}}
 	strongSwan = software{"strongSwan", "strongswan",
 		[]string{"/usr/lib/ipsec/starter", "/usr/lib/ipsec/charon", "/usr/libexec/ipsec/starter",
@@ -56,7 +55,7 @@ func collectSoftware(report *machinereport.Report, root string) {
 	}
 	for _, s := range []software{libreswan, strongSwan, tailscale, netBird} {
 		program := s.program(root)
-		version, installed := vpn.PackageVersion(report, s.pkg)
+		version, installed := report.PackageVersion(s.pkg)
 		if program == "" && !installed {
 			continue
 		}

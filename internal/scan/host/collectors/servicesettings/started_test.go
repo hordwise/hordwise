@@ -12,6 +12,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
 	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/subject/servicesettings"
@@ -83,7 +84,7 @@ func startedReport(started subject.StartedPrograms) *machinereport.Report {
 func listed(report *machinereport.Report) []string {
 	got := []string{}
 	for _, s := range report.ServiceSettings {
-		got = append(got, s.Name+" "+s.Value+" "+servicesettings.Where(s))
+		got = append(got, s.Name+" "+s.Value+" "+servicerules.Where(s))
 	}
 	return got
 }
@@ -174,7 +175,7 @@ func TestTraefikConfigFile(t *testing.T) {
 			Processes: []processreport.Process{traefikRun(map[string]string{serviceconf.TraefikConfigOption: test.file, serviceconf.TraefikFolderOption: "/d"})}}}}})
 		got := []string{}
 		for _, s := range report.ServiceSettings {
-			where := servicesettings.Where(s)
+			where := servicerules.Where(s)
 			if s.LocalOnly {
 				where += " local"
 			}
@@ -450,7 +451,7 @@ func TestTraefikLooksForItsFile(t *testing.T) {
 			Processes: []processreport.Process{traefikRun(map[string]string{serviceconf.TraefikFolders: test.looks, serviceconf.TraefikFolderOption: "/d"})}}}}})
 		got := []string{}
 		for _, s := range report.ServiceSettings {
-			got = append(got, servicesettings.Where(s))
+			got = append(got, servicerules.Where(s))
 		}
 		if !slices.Equal(got, test.want) {
 			t.Errorf("%s: got %q, want %q", name, got, test.want)

@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/subject/servicesettings"
 )
 
 // proftpdSettings are the settings that are kept.
@@ -28,7 +28,7 @@ func readProFTPD(root string) []servicereport.Setting {
 				value := strings.Join(line.Values, " ")
 				switch {
 				case line.Word == "tlsengine":
-					on = on || servicesettings.IsOn(value)
+					on = on || servicerules.IsOn(value)
 				case slices.Contains(proftpdSettings, line.Word) && value != "":
 					settings = append(settings, servicereport.Setting{Service: layout.Name,
 						Programs: layout.Programs, File: file, Line: line.Number, Name: line.Word, Value: value})

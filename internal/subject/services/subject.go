@@ -24,6 +24,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
 	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
 	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/judge/tlsanswer"
 	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/subject/servicesettings"
@@ -308,7 +309,7 @@ func settingsOf(report *machinereport.Report, s servicereport.Service) ruling {
 			continue
 		}
 		if r.Counts() && r.Setting.Container == s.Container && slices.ContainsFunc(r.Setting.Programs, func(p string) bool { return slices.Contains(s.Programs, path.Base(p)) }) {
-			found.causes = append(found.causes, machinereport.Cause{Item: servicesettings.Key(r.Setting), Where: servicesettings.Where(r.Setting)})
+			found.causes = append(found.causes, machinereport.Cause{Item: servicerules.Key(r.Setting), Where: servicerules.Where(r.Setting)})
 			named = append(named, r.Setting)
 			fixes = append(fixes, r.Fix)
 			found.unsure = found.unsure || len(r.Setting.Ports) == 0

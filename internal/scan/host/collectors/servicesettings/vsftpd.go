@@ -1,15 +1,15 @@
 package servicesettings
 
 // vsftpd. Builds spell the version switches differently, and both spellings are read
-// (VsftpdVersions, in package subject/servicesettings).
+// (VsftpdVersions, in package data/servicerules).
 
 import (
 	"slices"
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/subject/servicesettings"
 )
 
 // readVsftpd gives the TLS settings of a vsftpd that has TLS on.
@@ -22,13 +22,13 @@ func readVsftpd(root string) []servicereport.Setting {
 	for _, config := range layout.Open(root) {
 		values := effective{}
 		values.add(config, nil)
-		if !servicesettings.IsOn(values["ssl_enable"].Value) {
+		if !servicerules.IsOn(values["ssl_enable"].Value) {
 			continue // no TLS, the default
 		}
 		local := vsftpdLocalOnly(values)
 		names := []string{}
 		for name := range values {
-			if _, version := servicesettings.VsftpdVersions[name]; version || name == "ssl_ciphers" || name == "ssl_ciphersuites" {
+			if _, version := servicerules.VsftpdVersions[name]; version || name == "ssl_ciphers" || name == "ssl_ciphersuites" {
 				names = append(names, name)
 			}
 		}
@@ -47,7 +47,7 @@ func readVsftpd(root string) []servicereport.Setting {
 func vsftpdLocalOnly(values effective) bool {
 	listens := false
 	for listen, address := range map[string]string{"listen": "listen_address", "listen_ipv6": "listen_address6"} {
-		if !servicesettings.IsOn(values[listen].Value) {
+		if !servicerules.IsOn(values[listen].Value) {
 			continue
 		}
 		listens = true

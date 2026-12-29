@@ -9,13 +9,13 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/dernspur/dernspur/internal/data/ikeproposal"
 	"github.com/dernspur/dernspur/internal/data/report/ikereport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/settingreport"
 	"github.com/dernspur/dernspur/internal/data/report/vpnreport"
 	"github.com/dernspur/dernspur/internal/scan/host/collectors/vpn/vpnconfig"
 	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/vpn/ikeproposal"
 )
 
 // Collector reads the VPN software and its settings. It holds nothing.

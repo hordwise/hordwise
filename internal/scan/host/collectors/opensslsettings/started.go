@@ -14,13 +14,13 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/dernspur/dernspur/internal/data/opensslrules"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
 	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/opensslsettings"
 )
 
 // nodeOption is Node.js's option for the same, which counts before the variable
@@ -40,9 +40,9 @@ const modulesVariable = "OPENSSL_MODULES"
 func (Collector) StartSettings() []processreport.StartSetting {
 	readsConfig := func(program processreport.Program) bool { return program.IsNode() || program.Uses("libcrypto") }
 	return []processreport.StartSetting{
-		{Name: opensslsettings.ConfigVariable, Variables: []string{opensslsettings.ConfigVariable}, InContainers: true, UsedBy: readsConfig,
+		{Name: opensslrules.ConfigVariable, Variables: []string{opensslrules.ConfigVariable}, InContainers: true, UsedBy: readsConfig,
 			Value: func(start processreport.Start) string {
-				return start.FullName(start.Variables[opensslsettings.ConfigVariable])
+				return start.FullName(start.Variables[opensslrules.ConfigVariable])
 			}},
 		{Name: nodeOption, Variables: []string{processreport.NodeOptionsVariable}, Arguments: true, InContainers: true,
 			UsedBy: processreport.Program.IsNode,
@@ -50,16 +50,16 @@ func (Collector) StartSettings() []processreport.StartSetting {
 				return start.FullName(nodeConfig(nodeOptions(start)))
 			}},
 		sharedSetting,
-		{Name: startFolder, Variables: []string{opensslsettings.ConfigVariable}, InContainers: true, UsedBy: readsConfig,
+		{Name: startFolder, Variables: []string{opensslrules.ConfigVariable}, InContainers: true, UsedBy: readsConfig,
 			Value: func(start processreport.Start) string {
-				if start.Variables[opensslsettings.ConfigVariable] == "" {
+				if start.Variables[opensslrules.ConfigVariable] == "" {
 					return ""
 				}
 				return start.Folder
 			}},
-		{Name: opensslsettings.IncludeVariable, Variables: []string{opensslsettings.IncludeVariable}, InContainers: true, UsedBy: readsConfig,
+		{Name: opensslrules.IncludeVariable, Variables: []string{opensslrules.IncludeVariable}, InContainers: true, UsedBy: readsConfig,
 			Value: func(start processreport.Start) string {
-				folder, set := start.Variables[opensslsettings.IncludeVariable]
+				folder, set := start.Variables[opensslrules.IncludeVariable]
 				if set && folder == "" {
 					return "/" // OpenSSL puts it and a "/" before each name
 				}
@@ -101,7 +101,7 @@ func (Collector) MarkStarted(report *machinereport.Report, started subject.Start
 	if len(report.OpenSSLConfigs) == 0 {
 		return nil
 	}
-	return []string{"`" + opensslsettings.ConfigVariable + "`"}
+	return []string{"`" + opensslrules.ConfigVariable + "`"}
 }
 
 // dropRepeated takes out what was found from the settings of a container that has now been
@@ -134,13 +134,13 @@ func addConfigs(report *machinereport.Report, in subject.StartedContainer, proce
 	nodes := nodeReader{root: root, known: map[string]string{}}
 	users := map[named][]string{}
 	for _, process := range processes {
-		file := named{name: process.Settings[opensslsettings.ConfigVariable]}
+		file := named{name: process.Settings[opensslrules.ConfigVariable]}
 		if option := process.Settings[nodeOption]; option != "" {
 			file = named{name: option, by: nodeOption}
 		}
 		file.includes = includesFrom(process)
 		if file.name == "" && container == "" { // a container's own file is for addOwnConfigs
-			file.name, file.by = usualFile(report, in, process), opensslsettings.IncludeVariable
+			file.name, file.by = usualFile(report, in, process), opensslrules.IncludeVariable
 			if !relative.in(file.name) {
 				continue
 			}
@@ -189,7 +189,7 @@ func addConfigs(report *machinereport.Report, in subject.StartedContainer, proce
 			}
 		}
 		// The machine's own entry for the usual file says it all if the variable led to nothing new.
-		if file.by == opensslsettings.IncludeVariable && slices.ContainsFunc(report.OpenSSLConfigs, func(c opensslreport.Config) bool {
+		if file.by == opensslrules.IncludeVariable && slices.ContainsFunc(report.OpenSSLConfigs, func(c opensslreport.Config) bool {
 			return filepath.ToSlash(c.Path) == name && slices.Equal(c.Settings, found.Settings) && slices.Equal(c.IncludedSettings, found.IncludedSettings)
 		}) {
 			continue
@@ -219,7 +219,7 @@ func addRunningConfig(report *machinereport.Report, found opensslreport.RunningC
 
 // includesFrom is what a program was started with that says where short names lead.
 func includesFrom(process processreport.Process) sysconfig.IncludesFrom {
-	from := sysconfig.IncludesFrom{Variable: process.Settings[opensslsettings.IncludeVariable]}
+	from := sysconfig.IncludesFrom{Variable: process.Settings[opensslrules.IncludeVariable]}
 	if from.Variable == "" {
 		from.Folder = process.Settings[startFolder]
 	}
@@ -229,7 +229,7 @@ func includesFrom(process processreport.Process) sysconfig.IncludesFrom {
 // usualFile gives OpenSSL's own configuration file for a program that has
 // OPENSSL_CONF_INCLUDE set, "" if it has not or the file is not known.
 func usualFile(report *machinereport.Report, machine subject.StartedContainer, process processreport.Process) string {
-	if process.Settings[opensslsettings.IncludeVariable] == "" || !(processreport.Program{Files: process.Files}).Uses("libssl") {
+	if process.Settings[opensslrules.IncludeVariable] == "" || !(processreport.Program{Files: process.Files}).Uses("libssl") {
 		return ""
 	}
 	for _, file := range process.Files {

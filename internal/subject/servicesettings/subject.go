@@ -19,6 +19,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/judgement"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/subject/layout"
 	"github.com/dernspur/dernspur/internal/util/wording"
@@ -55,7 +56,7 @@ func (Subject) Stacks(report *machinereport.Report) []subject.StackPart {
 		if !r.Counts() {
 			continue
 		}
-		parts = append(parts, machinereport.PQPart{Protocol: machinereport.AnswerTLS, What: rowName(r.Setting), Label: label(r.Setting), Path: r.Setting.File, Line: lineOf(r.Setting), Item: Key(r.Setting),
+		parts = append(parts, machinereport.PQPart{Protocol: machinereport.AnswerTLS, What: rowName(r.Setting), Label: label(r.Setting), Path: r.Setting.File, Line: servicerules.LineOf(r.Setting), Item: servicerules.Key(r.Setting),
 			PostQuantum: machinereport.ReadyNo, Why: settingText(r.Setting) + " " + r.Why + subject.ToFix(report.Trust, fixFor(r))})
 	}
 	return subject.OfKind(machinereport.KindSetting, subject.Settings(parts))
@@ -75,11 +76,11 @@ func (s Subject) Rows(report *machinereport.Report, v *judgement.Report, _ subje
 func (Subject) extraRows(report *machinereport.Report) []subject.ExtraRow {
 	ruledOut := map[string]Restriction{}
 	for _, r := range Restrictions(report) {
-		ruledOut[Key(r.Setting)] = r
+		ruledOut[servicerules.Key(r.Setting)] = r
 	}
 	rows, together := []subject.ExtraRow{}, byContainer(report)
 	for _, s := range report.ServiceSettings {
-		r, restricted := ruledOut[Key(s)]
+		r, restricted := ruledOut[servicerules.Key(s)]
 		remark, only := remarkOn(s, together[s.Container])
 		reason := settingText(s) + " was not seen to affect post-quantum key establishment"
 		switch {
@@ -92,7 +93,7 @@ func (Subject) extraRows(report *machinereport.Report) []subject.ExtraRow {
 		case remark != "":
 			reason = settingText(s) + " " + remark
 		}
-		rows = append(rows, subject.ExtraRow{Name: rowName(s), Kind: machinereport.KindSetting, Reason: reason, Path: s.File, Line: lineOf(s), Item: Key(s),
+		rows = append(rows, subject.ExtraRow{Name: rowName(s), Kind: machinereport.KindSetting, Reason: reason, Path: s.File, Line: servicerules.LineOf(s), Item: servicerules.Key(s),
 			Only: only && !restricted && s.Unused == ""})
 	}
 	return rows
@@ -115,16 +116,13 @@ func whyUnused(s servicereport.Setting) string {
 	return s.Unused
 }
 
-// Key tells one setting from another: its place in a file.
-func Key(s servicereport.Setting) string { return Where(s) + " " + s.Name }
-
 // rowName is how a setting is named in the software tables.
 func rowName(s servicereport.Setting) string {
 	service := strings.TrimSpace(s.Service + " " + s.Version)
 	if isBuiltIn(s) {
-		return service + " " + builtInGroups(s) + inContainer(s)
+		return service + " " + builtInGroups(s) + servicerules.InContainer(s)
 	}
-	return service + " setting `" + s.Name + "`" + inContainer(s)
+	return service + " setting `" + s.Name + "`" + servicerules.InContainer(s)
 }
 
 // label is rowName without the setting's name, which the reason beside it starts
@@ -133,7 +131,7 @@ func label(s servicereport.Setting) string {
 	if isBuiltIn(s) {
 		return "" // rowName does
 	}
-	return strings.TrimSpace(s.Service+" "+s.Version) + " setting" + inContainer(s)
+	return strings.TrimSpace(s.Service+" "+s.Version) + " setting" + servicerules.InContainer(s)
 }
 
 // builtInGroups names what is built in: "key exchange groups", or those for one use
@@ -178,7 +176,7 @@ const titleStart = "setting of "
 // findingTitle names a setting in the findings. It has the setting's name as
 // well as its place, as one line can hold several (HAProxy's bind).
 func findingTitle(s servicereport.Setting) string {
-	return titleStart + s.Service + " " + SettingName(s) + " at " + Where(s)
+	return titleStart + s.Service + " " + SettingName(s) + " at " + servicerules.Where(s)
 }
 
 // Shown says those findings are in the rows of the Settings table (policyReasons).
@@ -190,7 +188,7 @@ func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subje
 	alone := map[string]bool{} // the settings that switch TLS 1.3 off
 	for _, r := range Restrictions(report) {
 		if r.Why == noTLS13 {
-			alone[Key(r.Setting)] = true
+			alone[servicerules.Key(r.Setting)] = true
 		}
 	}
 	for _, s := range report.ServiceSettings {
@@ -202,7 +200,7 @@ func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subje
 		// for one version (vsftpd). One that gives the highest is reported
 		// by itself.
 		fallback := subject.MachineTLSFallback(report)
-		if alone[Key(s)] {
+		if alone[servicerules.Key(s)] {
 			fallback = subject.NotFallback
 		}
 		for _, version := range VersionsNamed(s) {
@@ -270,29 +268,6 @@ func shownValue(s servicereport.Setting) string {
 	return s.Value
 }
 
-// Where is the file, the line if the setting is in it, and the container if the
-// file is in one.
-func Where(s servicereport.Setting) string {
-	return machinereport.AtLine(s.File, lineOf(s)) + inContainer(s)
-}
-
-// lineOf is the line of the file that a setting is, 0 for a default and for one
-// from a command line.
-func lineOf(s servicereport.Setting) int {
-	if s.Default {
-		return 0
-	}
-	return s.Line
-}
-
-// inContainer is " in Docker container web" for a setting of a service there.
-func inContainer(s servicereport.Setting) string {
-	if s.Container == "" {
-		return ""
-	}
-	return " in " + s.Container
-}
-
 // partVersion names the verdicts on the versions in the report's verdicts.
 const partVersion = "service_setting_version"
 
@@ -304,7 +279,7 @@ func (Subject) policyReasons(report *machinereport.Report, v *judgement.Report) 
 		start := findingTitle(s) + ": "
 		for _, line := range v.NonCompliant.Lines() {
 			if finding, found := strings.CutPrefix(line, start); found {
-				key := subject.RowKey(rowName(s), s.File, Key(s))
+				key := subject.RowKey(rowName(s), s.File, servicerules.Key(s))
 				reasons[key] = strings.TrimSpace(reasons[key] + " " + notAccepted(finding))
 			}
 		}
@@ -362,12 +337,12 @@ func commonVersion(settings []servicereport.Setting) string {
 // settingFact puts one setting in words: its name, value and place. version
 // is the component's, so that only a different one is said here.
 func settingFact(s servicereport.Setting, version string) string {
-	text := s.Name + " " + shownValue(s) + " (" + Where(s)
+	text := s.Name + " " + shownValue(s) + " (" + servicerules.Where(s)
 	switch {
 	case isBuiltIn(s):
-		text = "built-in " + builtInGroups(s) + " " + s.Value + " (" + Where(s)
+		text = "built-in " + builtInGroups(s) + " " + s.Value + " (" + servicerules.Where(s)
 	case s.Default:
-		text = s.Name + " not set, so " + s.Value + " (" + Where(s)
+		text = s.Name + " not set, so " + s.Value + " (" + servicerules.Where(s)
 	}
 	if s.Version != "" && s.Version != version {
 		text += ", version " + s.Version

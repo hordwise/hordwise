@@ -16,12 +16,12 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/dernspur/dernspur/internal/data/opensshrules"
 	"github.com/dernspur/dernspur/internal/data/report/judgement"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
 	"github.com/dernspur/dernspur/internal/data/sshkey"
 	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/vercmp"
 )
 
 // The settings' names.
@@ -32,39 +32,6 @@ const (
 	hostbasedList = "HostbasedAcceptedAlgorithms" // there only if such logins are on
 	rsaSize       = "RequiredRSASize"
 )
-
-// ListAllows says whether a list of algorithms, as written in a setting, allows
-// one. inDefault says whether OpenSSH's own list has it, which counts if there
-// is no setting, or one that starts with "+", "^" or "-".
-func ListAllows(setting, name string, inDefault bool) bool {
-	if setting == "" {
-		return inDefault
-	}
-	switch names := strings.Split(strings.TrimLeft(setting, "+-^"), ","); setting[0] {
-	case '-':
-		return inDefault && !MatchesAny(names, name)
-	case '+', '^':
-		return inDefault || MatchesAny(names, name)
-	default:
-		return MatchesAny(names, name)
-	}
-}
-
-// InDefaultKeys says whether OpenSSH's default lists of host keys and login keys
-// have an algorithm: all of them but DSA from 7.0, RSA with SHA-1 from 8.8, and
-// the post-quantum one before 10.6. A version that is not known counts as an
-// old one for the first two.
-func InDefaultKeys(name, version string) bool {
-	switch name {
-	case "ssh-dss":
-		return !vercmp.AtLeast(version, 7, 0)
-	case "ssh-rsa":
-		return !vercmp.AtLeast(version, 8, 8)
-	case sshkey.MLDSA44Ed25519:
-		return !vercmp.Readable(version) || vercmp.AtLeast(version, 10, 6)
-	}
-	return true
-}
 
 // algorithmsOf lists the algorithms a kind of key can sign with, those of a
 // security key too, as a report does not tell them apart. It gives none for a
@@ -112,7 +79,7 @@ func leavesOut(settings []opensshreport.SignatureSetting, name, version, kind, c
 		return false
 	}
 	for _, algorithm := range algorithms {
-		if ListAllows(s.Setting, algorithm, InDefaultKeys(algorithm, version)) {
+		if opensshrules.ListAllows(s.Setting, algorithm, opensshrules.InDefaultKeys(algorithm, version)) {
 			return false
 		}
 	}

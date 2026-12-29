@@ -126,7 +126,7 @@ func TestRecognise(t *testing.T) {
 	s := &told{}
 	dotnetprog.Finder{}.Judge(report, s, s)
 	dotnetprog.Finder{}.AddToCBOM(report, s)
-	want := []string{dotnetreport.PartDotNetProgram + `|C:\app\old.exe|.NET ` + dotnetprog.PrimitiveBelowTLS13, dotnetreport.ProgramItem(report.DotNetPrograms[0]), `dotnet:C:\app\old.exe|old.exe|.NET Framework 4.5`}
+	want := []string{dotnetreport.PartDotNetProgram + `|C:\app\old.exe|.NET ` + dotnetreport.PrimitiveBelowTLS13, dotnetreport.ProgramItem(report.DotNetPrograms[0]), `dotnet:C:\app\old.exe|old.exe|.NET Framework 4.5`}
 	if !slices.Equal(s.lines, want) {
 		t.Errorf("got %q\nwant %q", s.lines, want)
 	}

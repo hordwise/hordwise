@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/containerpaths"
+	"github.com/dernspur/dernspur/internal/data/gnutlsrules"
 	"github.com/dernspur/dernspur/internal/data/report/gnutlsreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
@@ -19,7 +20,6 @@ import (
 	"github.com/dernspur/dernspur/internal/scan/host/policyfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
 	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/gnutlssettings"
 )
 
 // copiesInImages are the copies of GnuTLS that the disk search found in images and
@@ -108,7 +108,7 @@ func addRunning(report *machinereport.Report, container subject.StartedContainer
 	}
 	for _, process := range container.Result.Processes {
 		uses := processreport.Program{Files: process.Files}.Uses("libgnutls")
-		if uses && process.Settings[gnutlssettings.ConfigVariable] == "" && !slices.Contains(config.Programs, process.Called()) {
+		if uses && process.Settings[gnutlsrules.ConfigVariable] == "" && !slices.Contains(config.Programs, process.Called()) {
 			config.Programs = append(config.Programs, process.Called())
 		}
 	}

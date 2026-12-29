@@ -28,8 +28,8 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/dernspur/dernspur/internal/data/ikeproposal"
 	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
-	"github.com/dernspur/dernspur/internal/subject/vpn/ikeproposal"
 )
 
 // IKEConnection is one IPsec connection from strongSwan's or Libreswan's

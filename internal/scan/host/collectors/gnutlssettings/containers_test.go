@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/dernspur/dernspur/internal/data/gnutlsrules"
 	"github.com/dernspur/dernspur/internal/data/report/gnutlsreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
@@ -15,7 +16,6 @@ import (
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/policyfiles"
 	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/gnutlssettings"
 )
 
 const (
@@ -90,7 +90,7 @@ func TestRunningContainers(t *testing.T) {
 	root := t.TempDir()
 	write(t, root, config, asks)
 	program := func(name, own string, files ...string) processreport.Process {
-		return processreport.Process{Program: "/usr/bin/" + name, Files: files, Settings: map[string]string{gnutlssettings.ConfigVariable: own}}
+		return processreport.Process{Program: "/usr/bin/" + name, Files: files, Settings: map[string]string{gnutlsrules.ConfigVariable: own}}
 	}
 	for _, test := range []struct {
 		name     string

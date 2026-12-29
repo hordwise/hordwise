@@ -5,6 +5,8 @@ package servicesettings
 import (
 	"slices"
 	"strings"
+
+	"github.com/dernspur/dernspur/internal/data/servicerules"
 )
 
 // commandRestriction judges an OpenSSL command handed on by a directive: its
@@ -18,7 +20,7 @@ func commandRestriction(text string) (why, fix string) {
 	case "groups", "curves":
 		return groupList(value)
 	case "maxprotocol":
-		if slices.Contains(belowTLS13, strings.ToLower(value)) {
+		if slices.Contains(servicerules.BelowTLS13, strings.ToLower(value)) {
 			return noTLS13, "set it to `TLSv1.3`, or remove the line"
 		}
 	}
