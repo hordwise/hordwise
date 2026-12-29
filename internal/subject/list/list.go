@@ -73,8 +73,8 @@ var finders = []subject.Finder{
 }
 
 // hosts are the subjects of the machine's report, in the order they are judged
-// and their readiness parts listed. Their
-// collectors are listed in the same order (a test checks).
+// and their readiness parts listed. Their collectors are listed in the same order (a test
+// checks).
 var hosts = []subject.Host{
 	installed.Subject{},
 	signingkeys.Subject{},
