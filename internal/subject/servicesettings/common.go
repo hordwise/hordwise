@@ -1,0 +1,95 @@
+package servicesettings
+
+// What the rules of more than one program need.
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/dernspur/dernspur/internal/data/opensslrules"
+)
+
+// The words the answers share.
+const (
+	noMLKEM       = "allows no ML-KEM group"
+	onlyClassical = "has only classical groups"
+	noTLS13       = "switches TLS 1.3 off, which post-quantum key establishment needs"
+	// Naming a group the library does not know stops some servers from
+	// starting (nginx), so no fix says to add one without saying this.
+	needsNewSSL = "if its TLS library is OpenSSL 3.5 or later, as the server may not start with an older one"
+	addMLKEM    = "add `X25519MLKEM768` or `SecP256r1MLKEM768` to it. Only add one " + needsNewSSL
+	groupFix    = "remove the line, or " + addMLKEM
+)
+
+// groupList judges an OpenSSL list of key exchange groups. One with a
+// variable in it is not judged.
+func groupList(value string) (why, fix string) {
+	if strings.Contains(value, "$") || opensslrules.AllowsMLKEM(value) {
+		return "", ""
+	}
+	return noMLKEM, groupFix
+}
+
+// versionList judges a list of the versions switched on and off ("all
+// -TLSv1.3"). versions is how the program reads it: apacheVersions or
+// proftpdVersions.
+func versionList(value string, versions func(string) []string) (why, fix string) {
+	if strings.Contains(value, "$") || slices.Contains(versions(value), "TLSv1.3") {
+		return "", ""
+	}
+	return noTLS13, "allow `TLSv1.3`, or remove the line"
+}
+
+// belowTLS13 are the names of the versions before TLS 1.3, for a setting that
+// gives the highest one allowed.
+var belowTLS13 = []string{"sslv3", "tlsv1", "tlsv1.1", "tlsv1.2"}
+
+// apacheAll is what Apache's "all" stands for.
+var apacheAll = []string{"TLSv1", "TLSv1.1", "TLSv1.2", "TLSv1.3"}
+
+// apacheVersions gives the versions Apache's SSLProtocol leaves on: "+name"
+// adds one, "-name" takes one away, and a name alone replaces all that came
+// before it, so that "TLSv1.3 TLSv1.2" leaves TLS 1.2 only (Apache warns that
+// it "overrides already set parameter(s)"; ssl_engine_config.c of 2.4.62).
+func apacheVersions(value string) []string { return versionsOn(value, true) }
+
+// proftpdVersions is the same for ProFTPD's TLSProtocol, where a name alone
+// adds to the others (mod_tls.c of 1.3.8).
+func proftpdVersions(value string) []string { return versionsOn(value, false) }
+
+// versionsOn reads a list of versions for the two above. replaces says what
+// a name with no sign does.
+func versionsOn(value string, replaces bool) []string {
+	on := []string{}
+	for _, word := range strings.Fields(value) {
+		remove := strings.HasPrefix(word, "-")
+		if replaces && !remove && !strings.HasPrefix(word, "+") {
+			on = []string{}
+		}
+		word = strings.TrimLeft(word, "+-")
+		names := []string{word}
+		// ProFTPD's "SSLv23" means every version too.
+		if strings.EqualFold(word, "all") || strings.EqualFold(word, "sslv23") {
+			names = apacheAll
+		}
+		for _, name := range names {
+			i := slices.IndexFunc(on, func(v string) bool { return strings.EqualFold(v, name) })
+			switch {
+			case remove && i >= 0:
+				on = slices.Delete(on, i, i+1)
+			case !remove && i < 0:
+				// Spelt as Apache documents it, for the comparisons.
+				if k := slices.IndexFunc(apacheAll, func(v string) bool { return strings.EqualFold(v, name) }); k >= 0 {
+					name = apacheAll[k]
+				}
+				on = append(on, name)
+			}
+		}
+	}
+	return on
+}
+
+// IsOn says whether a switch is on, in the words that most programs take.
+func IsOn(value string) bool {
+	return slices.Contains([]string{"on", "true", "yes", "1"}, strings.ToLower(value))
+}

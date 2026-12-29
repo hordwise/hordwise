@@ -1,0 +1,49 @@
+/* The overview takes its type and colours from the page it is in (html.go).
+   It has no box of its own, so that its toolbar, which stays at the top of the window,
+   stays through the reports that follow it. */
+.overview { display: contents; }
+.overview { --text: #1b1f24; --muted: #57606a; --line: #e3e5e8; --head: #f3f4f6;
+            --no: #cf222e; --partly: #9a6700; --unknown: #57606a; --yes: #1a7f37; }
+@media screen and (prefers-color-scheme: dark) {
+  .overview { --text: #e6edf3; --muted: #8b949e; --line: #30363d; --head: #161b22;
+              --no: #f85149; --partly: #d29922; --unknown: #8b949e; --yes: #3fb950; }
+}
+.overview h2 { font-size: 1.15rem; margin: 1.8rem 0 0.5rem; padding: 0; border: 0; }
+.overview div.section-body { padding-left: 0; }
+/* The reports that follow are set well apart from the overview's last section. */
+.overview h2.reports { font-size: 1.5rem; margin: 3.5rem 0 0; padding-top: 1.2rem; border-top: 3px solid var(--line); }
+.overview .muted { color: var(--muted); }
+.overview .totals { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+.overview .total { border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; }
+.overview .total b { display: block; margin-bottom: 4px; }
+.overview .total span { margin-right: 12px; white-space: nowrap; }
+.overview .total span.unknown { font-weight: 400; }
+.overview .scroll { overflow-x: auto; }
+/* A row that a link leads to stops below the toolbar, which stays at the top, and is marked. */
+.overview tr[id] { scroll-margin-top: 9rem; }
+.overview tr:target { outline: 2px solid var(--muted); outline-offset: -2px; }
+/* A fixed layout, so that opening a list does not change the columns. The answer
+   columns (overview.html) are wide enough at this least width for "exchange",
+   "preferred" and "Certificate" in bold: a long name may be split, not a word. */
+.overview table { border-collapse: collapse; width: 100%; min-width: 1060px; table-layout: fixed; margin: 0; font-size: 0.9rem; }
+.overview td, .overview th { overflow-wrap: anywhere; }
+.overview .ref { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.overview table.inner { min-width: 0; margin-top: 6px; }
+.overview table.inner td { padding: 4px 8px; border-bottom: 1px solid var(--line); }
+.overview table.inner tr:last-child td { border-bottom: 0; }
+.overview table.inner td.ref { width: 4.5em; }
+.overview th, .overview td { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align: left; vertical-align: top; }
+/* A button in a cell may be wider than its column. */
+.overview td button.more { white-space: normal; text-align: left; }
+.overview th { background: var(--head); }
+.overview th button { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.overview th[aria-sort=ascending] button::after { content: " ▲"; }
+.overview th[aria-sort=descending] button::after { content: " ▼"; }
+.overview td ul { margin: 0; padding: 0; list-style: none; }
+.overview .answer { font-weight: 600; }
+.overview .no { color: var(--no); } .overview .partly { color: var(--partly); } .overview .unknown, .overview .none { color: var(--unknown); } .overview .yes { color: var(--yes); }
+.overview summary { cursor: pointer; }
+.overview .date { white-space: nowrap; }
+.overview td a { color: inherit; }
+/* Paper is narrower than most windows: the same small type as the other tables. */
+@media print { .overview table { font-size: 8.5pt; min-width: 0; } }

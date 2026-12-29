@@ -1,0 +1,29 @@
+# Private notes and instructions: they live in a separate private repository
+# whose git folder is .git-private (see the working rules)
+/notes/
+/CLAUDE.md
+/.git-private/
+/.claude/
+
+# Builds
+/dernspur
+/dernspur.exe
+*.exe
+*.test
+*.out
+
+# Scan results and reports: they describe real systems
+*.jsonl
+*.cbom.json
+# except the results file from each release, which the tests read; they
+# describe the test machines only (see internal/data/results/testdata/README.md)
+!internal/data/results/testdata/*.jsonl
+# and the scan of a throwaway server that the front page's sample comes from
+!cmd/dernspur/testdata/front-page-scan.jsonl
+# and the stored reports of made-up machines (fullreport_test.go)
+!cmd/dernspur/testdata/reports/*.cbom.json
+
+# Editor and operating system
+*.code-workspace
+/.vscode/
+.DS_Store

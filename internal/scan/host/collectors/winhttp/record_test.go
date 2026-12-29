@@ -1,0 +1,21 @@
+package winhttp
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+)
+
+// Each setting is recorded; only one without TLS 1.3 gets a note.
+// (Its readiness part is tested in subject/winhttp.)
+func TestRecordSettings(t *testing.T) {
+	report := &machinereport.Report{}
+	record(report, []Setting{{Programs: "64-bit", Protocols: 0x2800}, {Programs: "32-bit", Protocols: 0x0800}})
+	if len(report.WinHTTP) != 2 || !report.WinHTTP[0].AllowsTLS13 || report.WinHTTP[1].AllowsTLS13 {
+		t.Fatalf("settings: %+v", report.WinHTTP)
+	}
+	if len(report.Notes) != 1 || !strings.Contains(report.Notes[0], "32-bit") || !strings.Contains(report.Notes[0], "TLS 1.2") {
+		t.Errorf("notes: %q", report.Notes)
+	}
+}

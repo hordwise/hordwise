@@ -1,0 +1,107 @@
+package hostscan
+
+import (
+	"encoding/json"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/dernspur/dernspur/internal/data/report/certreport"
+	"github.com/dernspur/dernspur/internal/data/report/ikereport"
+	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/dernspur/dernspur/internal/data/report/settingreport"
+	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/dernspur/dernspur/internal/data/report/vpnreport"
+	"github.com/dernspur/dernspur/internal/data/results"
+	"github.com/dernspur/dernspur/internal/judge/readiness"
+	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/dernspur/dernspur/internal/util/emptylists"
+)
+
+// A record holds no post-quantum answers, and reading it back works out the
+// ones the scan gave.
+func TestSavedAnswersAreWorkedOutAgain(t *testing.T) {
+	report := &machinereport.Report{
+		FIPSMode:       scalar.No,
+		ReadinessFacts: &machinereport.ReadinessFacts{},
+		Packages:       []softwarereport.Package{{Name: "libreswan", Version: "5.4.1-1.el10"}},
+		Certificates:   []certreport.MachineCertificate{{Subject: "CN=a", SelfSigned: true}},
+		VPN: &vpnreport.Settings{
+			IPsec: []vpnreport.IPsecConnection{
+				{Software: "strongSwan", Name: "a", IKEVersion: "IKEv2", ESPProposals: []string{}, KeyEstablishment: []ikereport.AlgorithmReport{}, Proposals: "aes256gcm16-prfsha384-mlkem768!"},
+				{Software: "Libreswan", Name: "b", IKEVersion: "IKEv2", ESPProposals: []string{}, KeyEstablishment: []ikereport.AlgorithmReport{}, Proposals: "aes256-sha2;dh19+mlkem768"},
+			},
+			WireGuard: []vpnreport.WireGuardTunnel{{Name: "wg0", KeyEstablishment: []settingreport.Algorithm{}, Peers: 2, PeersWithPresharedKey: 1}, {Name: "wg1", KeyEstablishment: []settingreport.Algorithm{}}},
+		},
+	}
+	report.PQReadiness = readiness.Assess(list.All(), report)
+	for _, answer := range []string{report.Certificates[0].PostQuantum, report.VPN.IPsec[0].Why, report.VPN.IPsec[1].Why, report.VPN.WireGuard[0].Why} {
+		if answer == "" {
+			t.Fatal("the assessment left an answer empty")
+		}
+	}
+
+	record := results.NewMachineRecord(report, results.Origin{}, "")
+	data, err := json.Marshal(record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range []string{`"post_quantum"`, `"why"`, `"pq_readiness"`} {
+		if strings.Contains(string(data), field) {
+			t.Errorf("the record holds %s", field)
+		}
+	}
+	var read results.Record
+	if err := json.Unmarshal(data, &read); err != nil {
+		t.Fatal(err)
+	}
+	read.Machine.PQReadiness = readiness.Assess(list.All(), read.Machine)
+	emptylists.Fill(read.Machine) // as making the record filled the report's own
+	for _, pair := range [][2]any{
+		{read.Machine.Certificates[0].PostQuantum, report.Certificates[0].PostQuantum},
+		{read.Machine.Certificates[0].Why, report.Certificates[0].Why},
+		{read.Machine.VPN.IPsec, report.VPN.IPsec},
+		{read.Machine.VPN.WireGuard, report.VPN.WireGuard},
+		{read.Machine.PQReadiness.Parts, report.PQReadiness.Parts},
+	} {
+		got, _ := json.Marshal(pair[0])
+		want, _ := json.Marshal(pair[1])
+		if string(got) != string(want) {
+			t.Errorf("read back %s, the scan said %s", got, want)
+		}
+	}
+}
+
+// A field that looks like an answer must either be left out of records
+// (`json:"-"`), or be something only the scanned machine could say, and be
+// listed here as such.
+func TestNoNewAnswerFields(t *testing.T) {
+	// Those in records are facts: what the program's own files say.
+	allowed := map[string]bool{"dotnetreport.Program.Why": true}
+	seen := map[reflect.Type]bool{}
+	var walk func(reflect.Type)
+	walk = func(t_ reflect.Type) {
+		switch t_.Kind() {
+		case reflect.Pointer, reflect.Slice, reflect.Array, reflect.Map:
+			walk(t_.Elem())
+		case reflect.Struct:
+			if seen[t_] {
+				return
+			}
+			seen[t_] = true
+			for i := 0; i < t_.NumField(); i++ {
+				field := t_.Field(i)
+				name, _, _ := strings.Cut(field.Tag.Get("json"), ",")
+				if !field.IsExported() || name == "-" {
+					continue
+				}
+				if (name == "post_quantum" || name == "why") && !allowed[t_.String()+"."+field.Name] {
+					t.Errorf("%s.%s looks like an answer: records hold facts only", t_, field.Name)
+				}
+				walk(field.Type)
+			}
+		}
+	}
+	walk(reflect.TypeOf(results.Record{}))
+}

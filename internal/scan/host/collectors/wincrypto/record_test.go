@@ -1,0 +1,28 @@
+package wincrypto
+
+import (
+	"errors"
+	"testing"
+
+	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+)
+
+// What was read goes into the report, with what could not be read as
+// problems.
+func TestRecordFindings(t *testing.T) {
+	report := &machinereport.Report{}
+	record(report, []SystemFile{{Name: "bcrypt.dll", Path: `C:\Windows\System32\bcrypt.dll`, Version: "10.0.1", Role: "CNG"}},
+		[]string{"one file could not be read"},
+		[]Algorithm{{Name: "RSA", Kind: "signature"}, {Name: "ML-KEM", Kind: "key encapsulation"}},
+		errors.New("no access"))
+	w := report.WindowsCrypto
+	if w == nil || len(w.SystemFiles) != 1 || w.SystemFiles[0].Version != "10.0.1" || len(w.CNGAlgorithms) != 2 {
+		t.Fatalf("recorded: %+v", w)
+	}
+	if a := w.CNGAlgorithms[1]; a.Name != "ML-KEM" || a.Kind != "key encapsulation" {
+		t.Errorf("algorithm: %+v", a)
+	}
+	if len(report.Problems) != 2 || report.Problems[1] != "Dernspur could not list CNG's algorithms: no access" {
+		t.Errorf("problems: %q", report.Problems)
+	}
+}

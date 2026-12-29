@@ -1,0 +1,596 @@
+Share with care. This report describes weaknesses in the systems it covers, so think before sharing or
+saving.
+
+DERNSPUR MACHINE REPORT
+=======================
+Machine:        box.example
+System:
+Architecture:
+Addresses:      (none)
+Run as root:    unknown
+FIPS mode:      unknown
+Packages from:  (none)
+Scanned:        0001-01-01 00:00:00 UTC, took 0.0 seconds
+Policy:         Dernspur strict policy, version (date) (built-in)
+
+Key establishment:  PQ in some software (no TLS found, SSH partly ready, no VPN found)
+Authentication:     Classical
+PQ readiness:       Key establishment not ready
+
+SSH
+---
+  This section covers everything on this machine that makes or sets up SSH connections. That includes the
+  software, its settings and, if the system has one, the crypto policy that limits which algorithms the
+  software may use.
+
+  SOFTWARE
+    These tables show whether each item can use post-quantum key establishment, and whether it meets the
+    policy. Host keys, which prove the server's identity, are under SERVER SETTINGS.
+
+    Programs (2 of 5 ready)
+      NAME                 FOR  POST-QUANTUM  POLICY COMPLIANCE  IN USE BY
+      OpenSSH server 10.6  SSH  ready         compliant
+      OpenSSH client 10.0  SSH  ready         compliant
+      OpenSSH client       SSH  unknown       not assessed
+          Reason:             ssh's default key establishment methods apply, and its version is not
+                              known; 1 other setting applies only to some hosts
+          Path:               /opt/unknown/ssh_config
+      OpenSSH server       SSH  not ready     non-compliant
+          Reason:             `KexAlgorithms` lists no post-quantum key establishment (set in
+                              /etc/ssh/sshd_config)
+          Path:               /etc/ssh/sshd_config
+      OpenSSH client 10.6  SSH  not ready     non-compliant
+          Reason:             `KexAlgorithms` lists no post-quantum key establishment (set in
+                              /opt/ssh/ssh_config)
+          Path:               /opt/ssh/ssh_config
+
+  SERVER SETTINGS
+    This section shows how this machine's SSH server is set up: the algorithms it offers, and the host
+    keys that prove its identity.
+
+    /etc/ssh/sshd_config
+      Program:  /usr/sbin/sshd (version not known)
+      Starts:   automatically, either with the machine or when somebody connects
+
+      SETTING                      SET IN
+      KexAlgorithms                /etc/ssh/sshd_config
+          Value:  curve25519-sha256
+      HostKeyAlgorithms
+          Value:  not known, as Dernspur could not read /etc/ssh/keys.conf
+      PubkeyAcceptedAlgorithms     /etc/ssh/sshd_config
+          Value:  rsa-sha2-512
+      CASignatureAlgorithms        /etc/ssh/sshd_config
+          Value:  -*ed25519*
+      HostbasedAuthentication      /etc/ssh/sshd_config
+          Value:  yes
+      HostbasedAcceptedAlgorithms  /etc/ssh/sshd_config
+          Value:  ssh-ed25519
+      RequiredRSASize              /etc/ssh/sshd_config
+          Value:  2048
+      Ciphers                      /etc/ssh/sshd_config
+          Value:  aes128-cbc
+      MACs                         /etc/ssh/sshd_config
+          Value:  -hmac-sha1
+
+    Algorithms that these settings allow (/etc/ssh/sshd_config)
+      NAME               TYPE                        POLICY COMPLIANCE
+      curve25519-sha256  key establishment           non-compliant (X25519: quantum-vulnerable)
+      rsa-sha2-512       login key algorithm         non-compliant (RSA: quantum-vulnerable)
+      ssh-ed25519        host-based login algorithm  non-compliant (Ed25519: quantum-vulnerable)
+      aes128-cbc         cipher                      compliant (AES-128: a future quantum computer could
+                                                     weaken it; AES-256 is preferred; CBC: does not
+                                                     detect tampering by itself, so GCM or
+                                                     ChaCha20-Poly1305 is preferred)
+
+    Host keys (/etc/ssh/sshd_config)
+      Host keys prove to a client which server it has reached. RSA, ECDSA and Ed25519 keys are classical,
+      which means that a future quantum computer could forge them. A post-quantum type, such as OpenSSH's
+      `ssh-mldsa44-ed25519`, protects against this.
+      Some host keys may be missing from this report, as Dernspur could not read /etc/ssh/keys.conf.
+      FILE            POLICY COMPLIANCE  FINGERPRINT
+      /etc/ssh/rsa    non-compliant      SHA256:one
+          Key:                RSA 1024 bits
+          Policy compliance:  (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures, and being
+                              phased out; not offered, because it is shorter than `RequiredRSASize`
+                              allows)
+      /etc/ssh/ecdsa  non-compliant      SHA256:two
+          Key:                ECDSA P-256
+          Policy compliance:  (ECDSA, P-256: quantum-vulnerable; not offered, because `HostKeyAlgorithms`
+                              leaves it out)
+      /etc/ssh/lost
+          Key:                no public key beside it
+
+    Host certificates (HostCertificate) (/etc/ssh/sshd_config)
+      Host certificate /etc/ssh/lost-cert.pub: not found
+      /etc/ssh/ecdsa-cert.pub
+        Key:              ECDSA P-256 [non-compliant] (ECDSA, P-256: quantum-vulnerable)
+        Certificate ID:   web
+        Valid for names:  (none)
+        Valid:            2020-01-02 to 2021-01-02 (expired)
+        Signed by key:    Ed25519, SHA256:ca [non-compliant] (Ed25519: quantum-vulnerable, and only the
+                          CA can replace the key)
+
+    Trusted user certificate authorities (TrustedUserCAKeys) (/etc/ssh/sshd_config)
+      FOR                   KEY                    POLICY COMPLIANCE
+      /etc/ssh/lost-ca.pub  not found
+      (any user)            Ed25519, SHA256:users  non-compliant (Ed25519: quantum-vulnerable, and only
+                                                   the CA can replace the key)
+      Certificates signed by these keys are not accepted, because `CASignatureAlgorithms` leaves out
+      their kind: SHA256:users.
+
+    SSH keys that users can log in with (/etc/ssh/sshd_config)
+      This table counts the keys by kind. Dernspur found 4 keys for 2 users, in `.ssh/authorized_keys`.
+      Keys that the policy rejects for another reason are also listed by user. The key files of 1 user
+      could not be read. To read them, run Dernspur as root or administrator. More keys may come from the
+      command `/usr/bin/keys` (set by `AuthorizedKeysCommand`), which Dernspur does not run.
+      KIND           KEYS  USERS  POLICY COMPLIANCE
+      RSA 1024 bits  2     1      non-compliant (RSA: quantum-vulnerable; RSA-1024: RSA key too small;
+                                  not accepted, because it is shorter than `RequiredRSASize` allows)
+      Ed25519        1     1      non-compliant (Ed25519: quantum-vulnerable; not accepted, because
+                                  `PubkeyAcceptedAlgorithms` leaves it out)
+      Keys the policy rejects for another reason, by user:
+        USER  POOR KEYS          POLICY COMPLIANCE
+        ann   2 × RSA 1024 bits  non-compliant (quantum-vulnerable; RSA key too small)
+            Where:              /home/ann/.ssh/authorized_keys (line 1, 4)
+      Certificate authorities trusted for logging in (cert-authority lines):
+        USER  AUTHORITY KEY  WHERE                                    POLICY COMPLIANCE
+        bob   Ed25519        /home/bob/.ssh/authorized_keys (line 3)  non-compliant (quantum-vulnerable,
+                                                                      and only the CA can replace the
+                                                                      key; not accepted, because
+                                                                      `CASignatureAlgorithms` leaves it
+                                                                      out)
+
+    /usr/local/etc/ssh/sshd_config
+      Program:                      /usr/local/sbin/sshd (OpenSSH 10.6)
+      Starts:                       not by itself
+      Post-quantum authentication:  accepted (`ssh-mldsa44-ed25519`)
+
+      SETTING
+      KexAlgorithms
+          Value:   not set, which means that sshd uses its own default
+      HostKeyAlgorithms
+          Value:   not set, which means that sshd uses its own default
+      PubkeyAuthentication
+          Value: no (nobody can log in with a key)   Set in: /usr/local/etc/ssh/sshd_config
+      AuthenticationMethods
+          Value: password (nobody can log in with a key)   Set in: /usr/local/etc/ssh/sshd_config
+      PubkeyAcceptedAlgorithms
+          Value:   not set for every connection (a `Match` block sets it for some connections)
+      Ciphers
+          Value:   not set, which means that sshd uses its own default
+      MACs
+          Value:   not set, which means that sshd uses its own default
+
+    Authorized keys, not accepted (/usr/local/etc/ssh/sshd_config)
+      The server does not let anybody log in with a key, because of `PubkeyAuthentication` and
+      `AuthenticationMethods`. These keys would work again if that setting changed.
+      This table counts the keys by kind. Dernspur found 1 key for 1 user, in `.ssh/authorized_keys`.
+      KIND     KEYS  USERS  POLICY COMPLIANCE
+      Ed25519  1     1      non-compliant (Ed25519: quantum-vulnerable)
+
+  CLIENT SETTINGS
+    This section shows how this machine's SSH client is set up: the algorithms it offers when it connects
+    to a server.
+
+    /etc/ssh/ssh_config
+      Program:                      /usr/bin/ssh (OpenSSH 10.0)
+      Post-quantum authentication:  not supported, as it needs OpenSSH 10.6 or later
+
+      SETTING
+      KexAlgorithms
+          Value:   not set, which means that ssh uses its own default
+      HostKeyAlgorithms
+          Value:   +ssh-rsa (a `Host` or `Match` block sets it for some connections)
+          Set in:  /etc/ssh/ssh_config
+      CASignatureAlgorithms
+          Value: rsa-sha2-256   Set in: /etc/crypto-policies/back-ends/openssh.config
+      Ciphers
+          Value: aes256-ctr   Set in: /etc/ssh/ssh_config
+      MACs
+          Value: hmac-sha2-256   Set in: /etc/ssh/ssh_config
+
+    Algorithms that these settings allow (/etc/ssh/ssh_config)
+      NAME           TYPE                POLICY COMPLIANCE
+      ssh-rsa        host key algorithm  non-compliant (RSA: quantum-vulnerable; SHA-1: no longer safe
+                                         for signatures, and being phased out)
+      aes256-ctr     cipher              compliant
+      hmac-sha2-256  MAC                 compliant
+
+    Trusted host certificate authorities (@cert-authority) (/etc/ssh/ssh_config)
+      FOR                        KEY                    POLICY COMPLIANCE
+      *.example.com              Ed25519, SHA256:hosts  non-compliant (Ed25519: quantum-vulnerable, and
+                                                        only the CA can replace the key)
+      /etc/ssh/ssh_known_hosts2  damaged
+      Certificates signed by these keys are not accepted, because `CASignatureAlgorithms` leaves out
+      their kind: SHA256:hosts.
+
+    Only for some hosts (/etc/ssh/ssh_config)
+      FILE                 CONDITION   SETTING                 POST-QUANTUM
+      /etc/ssh/ssh_config  Host old    -mlkem*,sntrup*         no post-quantum key establishment
+      /etc/ssh/ssh_config  Host older  -mlkem768x25519-sha256  post-quantum key establishment offered
+      /etc/ssh/ssh_config  Host new    mlkem*                  post-quantum key establishment offered
+
+    /opt/ssh/ssh_config
+      Program:                      /opt/ssh/ssh (OpenSSH 10.6)
+      Post-quantum authentication:  left out by `PubkeyAcceptedAlgorithms`. To allow it, add
+                                    `ssh-mldsa44-ed25519`
+
+      SETTING                   VALUE                                               SET IN
+      KexAlgorithms             curve25519-sha256                                   /opt/ssh/ssh_config
+      PubkeyAcceptedAlgorithms  ssh-ed25519                                         /opt/ssh/ssh_config
+      Ciphers                   not set, which means that ssh uses its own default
+      MACs                      not set, which means that ssh uses its own default
+
+    Algorithms that these settings allow (/opt/ssh/ssh_config)
+      NAME               TYPE                 POLICY COMPLIANCE
+      curve25519-sha256  key establishment    non-compliant (X25519: quantum-vulnerable)
+      ssh-ed25519        login key algorithm  non-compliant (Ed25519: quantum-vulnerable)
+
+    /opt/unknown/ssh_config
+      Program:  /opt/unknown/ssh (version not known)
+
+      SETTING        VALUE                                               SET IN
+      KexAlgorithms  not set, which means that ssh uses its own default
+      Ciphers        not set, which means that ssh uses its own default
+      MACs           not set, which means that ssh uses its own default
+
+    Only for some hosts (/opt/unknown/ssh_config)
+      FILE                     CONDITION  SETTING             POST-QUANTUM
+      /opt/unknown/ssh_config  Host old   +curve25519-sha256  not known, as the version of ssh is not
+                                                              known
+
+PLATFORMS
+---------
+  This section covers the cryptography settings of the operating system, and of runtimes such as Java and
+  the .NET Framework. A runtime is software that other programs run on. Other software is listed in the
+  TLS, SSH and VPN sections.
+
+  JAVA
+    Java has its own TLS code and its own list of trusted root certificate authorities, which is why
+    Dernspur assesses each installation separately. A Java program uses the cryptography of the
+    installation it runs on.
+    None were found.
+
+OTHER NON-COMPLIANT FINDINGS
+----------------------------
+  This section lists the non-compliant items that are not shown in the sections above.
+  * /etc/ssh/sshd_config allows SSH server host-based login algorithm: ssh-ed25519 (Ed25519:
+    quantum-vulnerable)
+
+PROBLEMS
+--------
+  This section lists anything the scan could not do, which may leave the report incomplete.
+  None were found.
+
+=== VERDICTS ===
+{
+  "items": [
+    {
+      "part": "openssh_server",
+      "item": "/etc/ssh/sshd_config",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SSH-server-no-post-quantum"
+          ],
+          "text": "no post-quantum key establishment"
+        }
+      ]
+    },
+    {
+      "part": "openssh_server",
+      "item": "/usr/local/etc/ssh/sshd_config",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "sshd_key_establishment",
+      "item": "curve25519-sha256",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "X25519"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "ssh_signature_algorithm",
+      "item": "PubkeyAcceptedAlgorithms rsa-sha2-512",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "ssh_signature_algorithm",
+      "item": "HostbasedAcceptedAlgorithms ssh-ed25519",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "Ed25519"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "sshd_cipher",
+      "item": "aes128-cbc",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "AES-128"
+          ],
+          "text": "a future quantum computer could weaken it; AES-256 is preferred"
+        },
+        {
+          "primitives": [
+            "CBC"
+          ],
+          "text": "does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred"
+        }
+      ]
+    },
+    {
+      "part": "sshd_host_key",
+      "item": "/etc/ssh/rsa",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        },
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures, and being phased out"
+        }
+      ]
+    },
+    {
+      "part": "sshd_host_key",
+      "item": "/etc/ssh/ecdsa",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "ECDSA",
+            "P-256"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "ssh_host_certificate_key",
+      "item": "/etc/ssh/ecdsa-cert.pub",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "ECDSA",
+            "P-256"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "ssh_host_certificate_authority",
+      "item": "/etc/ssh/ecdsa-cert.pub",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "Ed25519"
+          ],
+          "text": "quantum-vulnerable, and only the CA can replace the key"
+        }
+      ]
+    },
+    {
+      "part": "ssh_user_ca",
+      "item": "/etc/ssh/ca.pub: Ed25519",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "Ed25519"
+          ],
+          "text": "quantum-vulnerable, and only the CA can replace the key"
+        }
+      ]
+    },
+    {
+      "part": "authorized_key_kind",
+      "item": "RSA 1024 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        },
+        {
+          "primitives": [
+            "RSA-1024"
+          ],
+          "text": "RSA key too small"
+        }
+      ]
+    },
+    {
+      "part": "authorized_key_kind",
+      "item": "Ed25519",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "Ed25519"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "weak_authorized_key",
+      "item": "RSA 1024 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        },
+        {
+          "primitives": [
+            "RSA-1024"
+          ],
+          "text": "RSA key too small"
+        }
+      ]
+    },
+    {
+      "part": "authorized_authority_key",
+      "item": "Ed25519",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "Ed25519"
+          ],
+          "text": "quantum-vulnerable, and only the CA can replace the key"
+        }
+      ]
+    },
+    {
+      "part": "openssh_client",
+      "item": "/etc/ssh/ssh_config",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "openssh_client",
+      "item": "/opt/ssh/ssh_config",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SSH-client-no-post-quantum"
+          ],
+          "text": "no post-quantum key establishment"
+        }
+      ]
+    },
+    {
+      "part": "ssh_signature_algorithm",
+      "item": "HostKeyAlgorithms ssh-rsa",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        },
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures, and being phased out"
+        }
+      ]
+    },
+    {
+      "part": "ssh_client_cipher",
+      "item": "aes256-ctr",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "ssh_client_mac",
+      "item": "hmac-sha2-256",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "ssh_client_key_establishment",
+      "item": "curve25519-sha256",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "X25519"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "ssh_signature_algorithm",
+      "item": "PubkeyAcceptedAlgorithms ssh-ed25519",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "Ed25519"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "ssh_host_ca",
+      "item": "/etc/ssh/ssh_known_hosts: Ed25519",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "Ed25519"
+          ],
+          "text": "quantum-vulnerable, and only the CA can replace the key"
+        }
+      ]
+    }
+  ],
+  "compliant": null,
+  "non_compliant": [
+    "SSH server host key /etc/ssh/rsa: RSA 1024 bits (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures, and being phased out)",
+    "SSH authorized keys of ann in /home/ann/.ssh/authorized_keys: key RSA 1024 bits (RSA: quantum-vulnerable; RSA-1024: RSA key too small)",
+    "/etc/ssh/ssh_config allows SSH client host key algorithm: ssh-rsa (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures, and being phased out)",
+    "OpenSSH server (/etc/ssh/sshd_config) (SSH-server-no-post-quantum: no post-quantum key establishment)",
+    "/etc/ssh/sshd_config allows SSH server key establishment: curve25519-sha256 (X25519: quantum-vulnerable)",
+    "/etc/ssh/sshd_config allows SSH server login key algorithm: rsa-sha2-512 (RSA: quantum-vulnerable)",
+    "/etc/ssh/sshd_config allows SSH server host-based login algorithm: ssh-ed25519 (Ed25519: quantum-vulnerable)",
+    "SSH server host key /etc/ssh/ecdsa: ECDSA P-256 (ECDSA, P-256: quantum-vulnerable)",
+    "SSH host certificate /etc/ssh/ecdsa-cert.pub key: ECDSA P-256 (ECDSA, P-256: quantum-vulnerable)",
+    "SSH host certificate /etc/ssh/ecdsa-cert.pub authority key: Ed25519 (Ed25519: quantum-vulnerable, and only the CA can replace the key)",
+    "SSH user certificate authority key in /etc/ssh/ca.pub: Ed25519 (Ed25519: quantum-vulnerable, and only the CA can replace the key)",
+    "SSH authorized keys of bob in /home/bob/.ssh/authorized_keys: certificate authority key Ed25519 (Ed25519: quantum-vulnerable, and only the CA can replace the key)",
+    "OpenSSH client 10.6 (/opt/ssh/ssh_config) (SSH-client-no-post-quantum: no post-quantum key establishment)",
+    "/opt/ssh/ssh_config allows SSH client key establishment: curve25519-sha256 (X25519: quantum-vulnerable)",
+    "/opt/ssh/ssh_config allows SSH client login key algorithm: ssh-ed25519 (Ed25519: quantum-vulnerable)",
+    "SSH host certificate authority key in /etc/ssh/ssh_known_hosts: Ed25519 (Ed25519: quantum-vulnerable, and only the CA can replace the key)"
+  ],
+  "not_covered": [],
+  "not_judged": [],
+  "notes": [
+    "quantum-vulnerable: a future quantum computer could break it. The post-quantum replacements are ML-KEM for key establishment, and ML-DSA or SLH-DSA for signatures and certificates."
+  ]
+}

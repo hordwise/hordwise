@@ -1,0 +1,213 @@
+Share with care. This report describes weaknesses in the systems it covers, so think before sharing or
+saving.
+
+DERNSPUR MACHINE REPORT
+=======================
+Machine:        box.example
+System:
+Architecture:
+Addresses:      (none)
+Run as root:    unknown
+FIPS mode:      unknown
+Packages from:  (none)
+Scanned:        0001-01-01 00:00:00 UTC, took 0.0 seconds
+Policy:         Dernspur standard policy, version (date) (built-in)
+
+Key establishment:  None found (no TLS, SSH or VPN software)
+Authentication:     Classical
+PQ readiness:       None found
+
+SSH
+---
+  This section covers everything on this machine that makes or sets up SSH connections. That includes the
+  software, its settings and, if the system has one, the crypto policy that limits which algorithms the
+  software may use.
+
+  SERVER SETTINGS
+    This section shows how this machine's SSH server is set up: the algorithms it offers, and the host
+    keys that prove its identity.
+
+    /etc/ssh/sshd_config
+      Program:                      /usr/sbin/sshd (OpenSSH 10.2)
+      Starts:                       automatically, either with the machine or when somebody connects
+      Post-quantum authentication:  not supported, as it needs OpenSSH 10.6 or later
+
+      SETTING
+      KexAlgorithms
+          Value:   not known, as Dernspur could not read /etc/ssh/sshd_config
+      HostKeyAlgorithms
+          Value: ssh-ed25519   Set in: /etc/ssh/sshd_config.d/1.conf
+      Ciphers
+          Value:   not set, which means that sshd uses its own default
+      MACs
+          Value:   not set, which means that sshd uses its own default
+
+    Algorithms that these settings allow
+      NAME         TYPE                POLICY COMPLIANCE
+      ssh-ed25519  host key algorithm  compliant (classical, but accepted by the policy because
+                                       post-quantum certificates and keys are not yet widely available)
+
+    Host keys
+      Some host keys may be missing from this report, as Dernspur could not read /etc/ssh/sshd_config.
+
+  CLIENT SETTINGS
+    This section shows how this machine's SSH client is set up: the algorithms it offers when it connects
+    to a server.
+
+    /etc/ssh/ssh_config
+      Program:                      /usr/bin/ssh (OpenSSH 10.2)
+      Post-quantum authentication:  not supported, as it needs OpenSSH 10.6 or later
+
+      SETTING        VALUE                                                      SET IN
+      KexAlgorithms  not known, as Dernspur could not read /etc/ssh/ssh_config
+      Ciphers        not set, which means that ssh uses its own default
+      MACs           not set, which means that ssh uses its own default
+
+PLATFORMS
+---------
+  This section covers the cryptography settings of the operating system, and of runtimes such as Java and
+  the .NET Framework. A runtime is software that other programs run on. Other software is listed in the
+  TLS, SSH and VPN sections.
+
+  JAVA
+    Java has its own TLS code and its own list of trusted root certificate authorities, which is why
+    Dernspur assesses each installation separately. A Java program uses the cryptography of the
+    installation it runs on.
+    None were found.
+
+PROBLEMS
+--------
+  This section lists anything the scan could not do, which may leave the report incomplete.
+  None were found.
+
+=== VERDICTS ===
+{
+  "items": [
+    {
+      "part": "sshd_host_key_algorithm",
+      "item": "ssh-ed25519",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "Ed25519"
+          ],
+          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+        }
+      ]
+    }
+  ],
+  "compliant": null,
+  "non_compliant": [],
+  "not_covered": [],
+  "not_judged": [],
+  "notes": null
+}
+
+=== CBOM ===
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:(different every time)",
+  "version": 1,
+  "metadata": {
+    "timestamp": "0001-01-01T00:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "dernspur",
+          "version": "dev",
+          "description": "scans a server, or reads what a client offers, and reports the cryptographic capabilities"
+        }
+      ]
+    },
+    "component": {
+      "type": "operating-system",
+      "bom-ref": "machine",
+      "name": "box.example",
+      "properties": [
+        {
+          "name": "dernspur:role",
+          "value": "machine"
+        },
+        {
+          "name": "dernspur:os",
+          "value": "linux"
+        },
+        {
+          "name": "dernspur:architecture",
+          "value": ""
+        },
+        {
+          "name": "dernspur:administrator",
+          "value": "unknown"
+        },
+        {
+          "name": "dernspur:fips-mode",
+          "value": "unknown"
+        },
+        {
+          "name": "dernspur:ssh-server-config",
+          "value": "/etc/ssh/sshd_config: not known, could not read /etc/ssh/sshd_config; OpenSSH 10.2; HostKeyAlgorithms ssh-ed25519 (set in /etc/ssh/sshd_config.d/1.conf)"
+        },
+        {
+          "name": "dernspur:ssh-client-config",
+          "value": "/etc/ssh/ssh_config: not known, could not read /etc/ssh/ssh_config; OpenSSH 10.2"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ssh-ed25519",
+      "name": "ssh-ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.112",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "EdDSA",
+          "ellipticCurve": "other/Ed25519",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:primitives",
+          "value": "Ed25519"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:sshd:/etc/ssh/sshd_config",
+      "name": "SSH server (/etc/ssh/sshd_config)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ssh",
+          "version": "2.0",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ssh-ed25519"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:source",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

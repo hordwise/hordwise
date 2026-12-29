@@ -1,0 +1,371 @@
+package ike
+
+// This file makes IKE a subject for clients (see subject.Client): an IKE
+// (IPsec VPN) client that connects in listening mode. Reading what the
+// client sends is done by package scan/protocols/ike.
+
+import (
+	"fmt"
+	"slices"
+
+	"github.com/dernspur/dernspur/internal/data/report/ikereport"
+	"github.com/dernspur/dernspur/internal/data/report/judgement"
+	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/dernspur/dernspur/internal/data/report/netreport"
+	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/subject/layout"
+)
+
+// ClientSubject is an IKE client as a subject. It holds nothing.
+type ClientSubject struct{}
+
+var (
+	_ subject.Client = ClientSubject{}
+	_ subject.Ranked = ClientSubject{}
+)
+
+func (ClientSubject) Name() string { return Name }
+
+func (ClientSubject) Present(report *netreport.Client) bool { return report.IKE != nil }
+
+// BestFirst is the order the findings are listed in.
+func (ClientSubject) BestFirst() []string { return ikereport.BestFirst() }
+
+// Judge classifies everything the client offered. An IKEv1 client is
+// classified as a whole, as IKEv1 servers are; its offers are only listed.
+func (ClientSubject) Judge(report *netreport.Client, c subject.Classifier, f subject.Findings) {
+	ike := report.IKE
+	order := orderOfClient(report.Trust, ike.Proposals)
+	classify := func(use, category, part, item string, a *ikereport.AlgorithmReport) {
+		verdict := classifyAlgorithm(c, order, use, a)
+		f.Judge(part, item, verdict)
+		f.Note(category, a.Name, verdict)
+	}
+
+	if ike.Version == "IKEv1" {
+		verdict := c.Classify(Name, "IKEv1", ikereport.IKEv1Primitives)
+		f.Judge(ikereport.PartIKEv1, ikereport.IKEv1Item, verdict)
+		f.Note("IKE version", "IKEv1 ("+ike.IKEv1Mode+")", verdict)
+	}
+
+	for i := range ike.Proposals {
+		proposal := &ike.Proposals[i]
+		for _, list := range []struct {
+			use        string
+			category   string
+			part       string
+			algorithms []ikereport.AlgorithmReport
+		}{
+			{cipherUse(c, proposal.Integrity), "Encryption", ikereport.PartProposalEncryption, proposal.Encryption},
+			{"", "PRF", ikereport.PartProposalPRF, proposal.PRF},
+			{"", "Integrity", ikereport.PartProposalIntegrity, proposal.Integrity},
+			{keyEstablishmentUse(requiresPostQuantum(report.Trust, proposal)), "Key establishment", ikereport.PartProposalKeyEstablishment, proposal.KeyEstablishment},
+		} {
+			for j := range list.algorithms {
+				a := &list.algorithms[j]
+				classify(list.use, list.category, list.part, ikereport.ProposalItem(proposal.Number, a.Name), a)
+			}
+		}
+		for j := range proposal.AdditionalKeyEstablishmentMethods {
+			round := &proposal.AdditionalKeyEstablishmentMethods[j]
+			for k := range round.Algorithms {
+				a := &round.Algorithms[k]
+				classify(subject.UseKeyEstablishment, "Additional key establishment", ikereport.PartProposalAdditionalKeyEstablishment, ikereport.ProposalItem(proposal.Number, a.Name), a)
+			}
+		}
+	}
+	if a := ike.KeyEstablishmentSent; a != nil {
+		classify(subject.UseKeyEstablishment, "Key establishment", ikereport.PartKeyEstablishmentSent, a.Name, a)
+	}
+	for i := range ike.SignatureHashes {
+		a := &ike.SignatureHashes[i]
+		classify(subject.UseEndEntity, "Signature hash", ikereport.PartSignatureHash, a.Name, a)
+	}
+}
+
+// requiresPostQuantum says whether a proposal cannot be used without
+// ML-KEM: every first exchange it offers is ML-KEM, or it has an additional
+// exchange that is not optional and can only be ML-KEM. One that is not
+// trusted counts as classical, as the server may choose it.
+func requiresPostQuantum(trust judgement.Trust, proposal *ikereport.ClientProposal) bool {
+	only := func(list []ikereport.AlgorithmReport) bool {
+		keys := count(trust, list)
+		return keys.Any() && !keys.Classical
+	}
+	return only(proposal.KeyEstablishment) ||
+		slices.ContainsFunc(proposal.AdditionalKeyEstablishmentMethods, func(round ikereport.AdditionalKeyEstablishment) bool {
+			return !round.Optional && only(round.Algorithms)
+		})
+}
+
+// offered counts every key exchange in a client's proposals, first or
+// additional.
+func offered(trust judgement.Trust, proposals []ikereport.ClientProposal) *subject.Tally {
+	lists := [][]ikereport.AlgorithmReport{}
+	for _, proposal := range proposals {
+		lists = append(lists, proposal.KeyEstablishment)
+		for _, round := range proposal.AdditionalKeyEstablishmentMethods {
+			lists = append(lists, round.Algorithms)
+		}
+	}
+	return count(trust, lists...)
+}
+
+// orderOfClient says whether a server that can do post-quantum key exchange is asked
+// for it first. The client's first proposal is the one it wants most (RFC 7296,
+// section 3.3). An additional exchange in it is asked for even if it is
+// optional.
+func orderOfClient(trust judgement.Trust, proposals []ikereport.ClientProposal) subject.Fallback {
+	if len(proposals) == 0 {
+		return subject.NotFallback
+	}
+	first := proposals[0]
+	for _, round := range first.AdditionalKeyEstablishmentMethods {
+		if count(trust, round.Algorithms).Any() {
+			return subject.IsFallback
+		}
+	}
+	return count(trust, first.KeyEstablishment).InOrder()
+}
+
+// Summary works out the summary lines for an IKE client. A client's
+// proposals say whether its additional (post-quantum) key exchange is
+// optional: "PQ only" is when every proposal requires one. What the client
+// authenticates with is not looked at.
+func (ClientSubject) Summary(report *netreport.Client) subject.Summary {
+	return report.Trust.Summarise(clientKeyEstablishmentLine(report.Trust, report.IKE), judgement.Line{State: judgement.ProofNotChecked})
+}
+
+// nothingRead says whether an IKEv2 client's proposals are not known: its
+// message was damaged, or was not IKE at all. The summary and the readiness
+// answer both ask here, so they cannot disagree.
+func nothingRead(ike *ikereport.ClientReport) bool {
+	return ike.Version == "" || len(ike.Proposals) == 0
+}
+
+// clientKeyEstablishmentLine words the first summary line.
+func clientKeyEstablishmentLine(trust judgement.Trust, ike *ikereport.ClientReport) judgement.Line {
+	if ike.Version == "IKEv1" {
+		return judgement.Line{State: judgement.NoPQ, Reason: "IKEv1 has no post-quantum key establishment"}
+	}
+	if nothingRead(ike) {
+		return judgement.Line{State: judgement.Unknown, Reason: "no proposals were read"}
+	}
+	keys := offered(trust, ike.Proposals)
+	if !keys.Any() {
+		return judgement.Line{State: judgement.NoPQ, Reason: keys.Without("no post-quantum key establishment offered")}
+	}
+	if !slices.ContainsFunc(ike.Proposals, func(p ikereport.ClientProposal) bool { return !requiresPostQuantum(trust, &p) }) {
+		return judgement.Line{State: judgement.PQOnly, Reason: keys.List() + " required"}
+	}
+	// Something can be agreed without it, even if every exchange in the lists
+	// is post-quantum (an additional one that is optional).
+	keys.AddOlder()
+	return subject.ClientKeyEstablishmentLine(keys, orderOfClient(trust, ike.Proposals))
+}
+
+// Readiness looks for ML-KEM in any of the client's proposals.
+func (ClientSubject) Readiness(report *netreport.Client) subject.Answer {
+	keys := offered(report.Trust, report.IKE.Proposals)
+	switch {
+	case keys.Any():
+		return subject.Answer{Answer: machinereport.ReadyYes, Why: "offers " + keys.Names[0]}
+	case report.IKE.Version == "IKEv1":
+		return subject.Answer{Answer: machinereport.ReadyNo, Why: "IKEv1, which has no post-quantum key establishment"}
+	case nothingRead(report.IKE):
+		return subject.Answer{Answer: machinereport.ReadyUnknown, Why: "its proposals could not be read"}
+	}
+	return subject.Answer{Answer: machinereport.ReadyNo, Why: keys.Without("offers no ML-KEM key establishment")}
+}
+
+// Draw writes every section of an IKE (VPN) client report, as close to an
+// IKE server report as a list of proposals allows.
+func (s ClientSubject) Draw(report *netreport.Client, v *judgement.Report, d subject.Drawing) {
+	ike := report.IKE
+	d.Gap()
+	rows := [][]string{{"IKE version:", d.NoneIfEmpty(ike.Version)}}
+	if ike.IKEv1Mode != "" {
+		rows = append(rows, []string{"IKEv1 exchange:", ike.IKEv1Mode + d.VerdictSuffix(v.Of(ikereport.PartIKEv1, ikereport.IKEv1Item))})
+	}
+	if ike.KeyEstablishmentSent != nil {
+		rows = append(rows, []string{"Key sent in advance:", fmt.Sprintf("%s, %d bytes", ike.KeyEstablishmentSent.Name, ike.KeyEstablishmentBytes)})
+	}
+	d.Table(0, rows)
+	d.Summary(s.Summary(report))
+	d.Findings(v, ike.Problems)
+
+	// IKEv2: one table per proposal, one row per algorithm. The rows are
+	// in the order of the server report's sections: the post-quantum
+	// (additional) key exchange first, then the key exchange, encryption,
+	// PRF and integrity.
+	if len(ike.Proposals) > 0 {
+		d.Section("PROPOSALS", "")
+		d.Note("These are in the client's order of preference.")
+	}
+	for _, proposal := range ike.Proposals {
+		d.Subheading(fmt.Sprintf("Proposal %d", proposal.Number))
+		rows = [][]string{}
+		for _, round := range proposal.AdditionalKeyEstablishmentMethods {
+			label := fmt.Sprintf("Additional key establishment %d", round.Round)
+			if round.Optional {
+				label = fmt.Sprintf("Additional key establishment %d (optional)", round.Round)
+			}
+			for _, a := range round.Algorithms {
+				rows = append(rows, []string{label, a.Name, d.VerdictCell(layout.WithoutOwnName(v.Of(ikereport.PartProposalAdditionalKeyEstablishment, ikereport.ProposalItem(proposal.Number, a.Name)), a.Primitives))})
+			}
+		}
+		for _, list := range []struct {
+			label      string
+			part       string
+			algorithms []ikereport.AlgorithmReport
+		}{
+			{"Key establishment", ikereport.PartProposalKeyEstablishment, proposal.KeyEstablishment},
+			{"Encryption", ikereport.PartProposalEncryption, proposal.Encryption},
+			{"Key derivation (PRF)", ikereport.PartProposalPRF, proposal.PRF},
+			{"Integrity (MAC)", ikereport.PartProposalIntegrity, proposal.Integrity},
+		} {
+			for _, a := range list.algorithms {
+				rows = append(rows, []string{list.label, a.Name, d.VerdictCell(layout.WithoutOwnName(v.Of(list.part, ikereport.ProposalItem(proposal.Number, a.Name)), a.Primitives))})
+			}
+		}
+		d.NamedTable(4, []string{"PART", "ALGORITHM", d.VerdictColumn()}, rows)
+	}
+
+	// IKEv1: one row per transform.
+	if len(ike.IKEv1Transforms) > 0 {
+		d.Section("IKEv1 TRANSFORMS", "")
+		d.Note("These are in the client's order of preference.")
+		if rows := ike.SplitTransforms(); rows != nil {
+			d.NamedTable(2, []string{"ENCRYPTION", "HASH", "AUTHENTICATION", "GROUP"}, rows)
+		} else {
+			for _, transform := range ike.IKEv1Transforms {
+				d.Line(2, transform)
+			}
+		}
+	}
+
+	if ike.Version == "IKEv2" {
+		d.Section("AUTHENTICATION", "")
+		d.Subheading("Signature hash algorithms")
+		d.NamedTable(4, layout.AlgorithmColumns(d), layout.IKEAlgorithmRows(d, ike.SignatureHashes, v, ikereport.PartSignatureHash))
+	}
+
+	// An IKEv1 client announces its features with vendor IDs, which come next.
+	if ike.Version != "IKEv1" || len(ike.Features) > 0 {
+		d.Section("FEATURES ANNOUNCED", "")
+		if len(ike.Features) == 0 {
+			d.Note("None were found.")
+		}
+		for _, feature := range ike.Features {
+			d.Bullet(feature)
+		}
+	}
+	drawVendorIDs(d, ike.VendorIDs)
+	d.Notes(ike.Notes, v)
+	d.Problems(ike.Problems)
+}
+
+// drawVendorIDs writes the table of vendor IDs, if the client sent any.
+func drawVendorIDs(d subject.Drawing, vendorIDs []string) {
+	if len(vendorIDs) == 0 {
+		return
+	}
+	d.Section("VENDOR IDS", "")
+	rows := [][]string{}
+	for _, entry := range vendorIDs {
+		name, id := ikereport.SplitVendorID(entry)
+		if name == "" {
+			name = "not known"
+		}
+		rows = append(rows, []string{name, id})
+	}
+	d.NamedTable(2, []string{"NAME", "VENDOR ID"}, rows)
+}
+
+// AddToCBOM adds a protocol component for the IKE version the client
+// offered. For IKEv2 it lists every algorithm from all the proposals, by
+// transform type, as for a server; for IKEv1 the component only carries
+// the offers, as text.
+func (ClientSubject) AddToCBOM(report *netreport.Client, b subject.CBOM) {
+	ike := report.IKE
+	if ike.Version == "" { // not an IKE message: there is no protocol to describe
+		b.DescribeClient("IKE (IPsec VPN) client, version not known", nil)
+		b.AddNotes(ike.Notes, ike.Problems)
+		return
+	}
+	b.DescribeClient("IKE (IPsec VPN) client, "+ike.Version, nil)
+
+	properties := []subject.Property{{Name: "dernspur:role", Value: "client"}}
+	for _, feature := range ike.Features {
+		properties = append(properties, subject.Property{Name: "dernspur:ike-feature", Value: feature})
+	}
+	for _, vendor := range ike.VendorIDs {
+		properties = append(properties, subject.Property{Name: "dernspur:vendor-id", Value: vendor})
+	}
+
+	if ike.Version == "IKEv1" {
+		for _, transform := range ike.IKEv1Transforms {
+			properties = append(properties, subject.Property{Name: "dernspur:ikev1-transform", Value: transform})
+		}
+		b.AddProtocol(subject.ProtocolComponent{
+			Ref:         "protocol:IKEv1",
+			Name:        "IKEv1 (offered by the client)",
+			Description: ike.IKEv1Mode,
+			Kind:        "ike",
+			Version:     "1",
+			Properties:  properties,
+		})
+		b.AddNotes(ike.Notes, ike.Problems)
+		return
+	}
+
+	// Gather the algorithms of every proposal, each only once, then
+	// describe them as for a server.
+	transforms := &subject.IKETransforms{}
+	for _, proposal := range ike.Proposals {
+		transforms.Encryption = onlyOnce(transforms.Encryption, proposal.Encryption)
+		transforms.PRF = onlyOnce(transforms.PRF, proposal.PRF)
+		transforms.Integrity = onlyOnce(transforms.Integrity, proposal.Integrity)
+		transforms.KeyEstablishment = onlyOnce(transforms.KeyEstablishment, proposal.KeyEstablishment)
+		for _, round := range proposal.AdditionalKeyEstablishmentMethods {
+			transforms.Additional = onlyOnce(transforms.Additional, round.Algorithms)
+		}
+	}
+	if ike.KeyEstablishmentSent != nil {
+		properties = append(properties, subject.Property{Name: "dernspur:key-establishment-sent", Value: ike.KeyEstablishmentSent.Name})
+	}
+	b.AddProtocol(subject.ProtocolComponent{
+		Ref:        "protocol:IKEv2",
+		Name:       "IKEv2 (offered by the client)",
+		Kind:       "ike",
+		Version:    "2",
+		Properties: properties,
+		IKEv2:      transforms,
+		Assets:     Assets("signature-hash", subject.Hash, ike.SignatureHashes),
+	})
+	b.AddNotes(ike.Notes, ike.Problems)
+}
+
+// onlyOnce adds to list each algorithm of items that is not in it yet (the
+// same name and number), so that algorithms offered in several proposals
+// are listed once.
+func onlyOnce(list []ikereport.AlgorithmReport, items []ikereport.AlgorithmReport) []ikereport.AlgorithmReport {
+	for _, item := range items {
+		found := false
+		for _, existing := range list {
+			found = found || (existing.Name == item.Name && existing.ID == item.ID)
+		}
+		if !found {
+			list = append(list, item)
+		}
+	}
+	return list
+}
+
+// Problems is what went wrong reading the client's offer.
+func (ClientSubject) Problems(report *netreport.Client) []string {
+	if report.IKE == nil {
+		return nil
+	}
+	return report.IKE.Problems
+}

@@ -1,0 +1,268 @@
+# Use the JSON reports in scripts
+
+The text report is for reading. To search, count or check results from a script,
+use JSON. This page gives ready-made commands for [jq](https://jqlang.org) and
+for PowerShell, which needs nothing extra on Windows.
+
+## Contents
+
+- [Quick start](#quick-start)
+- [Choose the JSON](#choose-the-json)
+- [What is not ready](#what-is-not-ready)
+- [What is in use on a machine](#what-is-in-use-on-a-machine)
+- [Across every service you scanned](#across-every-service-you-scanned)
+- [Limits](#limits)
+- [Next](#next)
+
+## Quick start
+
+List each service, machine and client with its post-quantum answer, using the
+newest result for each:
+
+```sh
+dernspur report results.jsonl --format json |
+  jq -r '.readiness_report | .services[], .machines[], .clients[]
+    | [.answer, .name] | @tsv'
+```
+
+```text
+no	192.0.2.10:8443 (intranet.example.com)
+yes	192.0.2.10:443 (www.example.com)
+```
+
+## Choose the JSON
+
+| You want | Get it with | What it is |
+| --- | --- | --- |
+| what is ready and what is not | `report results.jsonl --format json` | one document, newest results only |
+| everything about one service | `example.com 443 --format json` | one document |
+| everything about this machine | `host --format json` | one document |
+| everything about everything | `report results.jsonl --full --format json` | one document on each line, the overview first |
+| every scan you have made | the results file | one record on each line, facts only |
+
+You can also get a service's or machine's document later, without scanning again:
+add `--name NAME` to `report results.jsonl --format json`.
+
+Each document has what the scan saw in `service_report`, `client_report` or
+`machine_report`, and what Dernspur made of it in `judged`. See
+[the JSON report](REPORTS.md#the-json-report).
+
+In PowerShell, read a report into a variable first. The first line makes sure
+that names with accents arrive intact:
+
+```powershell
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$document = .\dernspur.exe report results.jsonl --format json | Out-String | ConvertFrom-Json
+$report = $document.readiness_report
+$all = @($report.services) + @($report.machines) + @($report.clients) + @($report.images)
+```
+
+Read the results file one line at a time:
+
+```powershell
+$records = Get-Content -Encoding UTF8 results.jsonl | ForEach-Object { ConvertFrom-Json $_ }
+```
+
+## What is not ready
+
+These use the report from `report results.jsonl --format json`. Save it once if
+you have several questions:
+
+```sh
+dernspur report results.jsonl --format json > ready.json
+```
+
+Its `readiness_report` holds four lists: `services`, `machines`, `clients` and
+`images` (container images). Each entry has a `name` and the
+answers below. A service or client also has a `protocol_name`, a machine an
+`operating_system`, and an image the `machine` it is on.
+
+| Field | Values |
+| --- | --- |
+| `summary.key_establishment.state` | for a service or client: `No PQ`, `Encryption optional`, `Classical preferred`, `PQ with fallback` or `PQ only`; for a machine or image: `No PQ`, `PQ in some software`, `PQ in all software` or `None found` (no such software); for any: `Unknown` |
+| `summary.authentication.state` | `PQ`, `PQ with fallback`, `PQ in some` (a machine), `Classical`, `Unknown`, `Not checked` or `None found`; empty if the protocol has neither certificate nor host key |
+| `summary.pq_readiness.state` | `Key establishment not ready`, `Authentication not ready`, `Ready` or `Unknown`; for a machine with no TLS, SSH or VPN software, `None found` |
+| `answer` | whether a post-quantum key establishment method can be used: `yes`, `partly`, `no`, `unknown` or `none`. `reasons` says why |
+
+A web server and the HTTP/3 service it advertised have an entry each. A
+container image has `summary.key_establishment` and `answer` only. A machine's
+`answers` has one entry for each topic: TLS, SSH, VPN and so on.
+
+**Everything that is not fully ready:**
+
+```sh
+jq -r '.readiness_report | .services[], .machines[], .clients[], .images[]
+  | select(.answer == "no" or .answer == "partly")
+  | [.answer, .name, .protocol_name // .operating_system // .machine] | @tsv' ready.json
+```
+
+```powershell
+$all | Where-Object { $_.answer -in 'no', 'partly' } | Format-Table answer, name, protocol_name
+```
+
+**The reasons, one on each line:**
+
+```sh
+jq -r '.readiness_report | .services[], .machines[], .clients[], .images[]
+  | select(.answer != "yes")
+  | .name as $name | .reasons[] | [$name, .] | @tsv' ready.json
+```
+
+```text
+192.0.2.10:8443 (intranet.example.com)	TLS 1.3, but no ML-KEM group accepted
+```
+
+```powershell
+$all | Where-Object { $_.answer -ne 'yes' } | ForEach-Object {
+  $name = $_.name
+  $_.reasons | ForEach-Object { "${name}: $_" }
+}
+```
+
+**Fail a job if any service is not ready.** `dernspur` exits with `0` when the
+scan ran, whatever it found, so test the answer yourself:
+
+```sh
+jq -e '[.readiness_report.services[] | select(.answer == "no")] | length == 0' ready.json
+```
+
+```powershell
+if (@($report.services | Where-Object { $_.answer -eq 'no' }).Count -gt 0) { exit 1 }
+```
+
+A service that could not be scanned is in `not_scanned`, not in `services`. Check
+that list too, so a service that is down does not pass.
+
+## What is in use on a machine
+
+A machine's document lists its TLS, SSH and other software under
+`judged.readiness.parts`. Each part says whether it can use post-quantum
+cryptography (`post_quantum`) and, where known, which `programs` use it and the
+`ports` they listen on. Its certificates are parts too, with an `answer_id` of
+`certificates`.
+
+| `use` | Meaning |
+| --- | --- |
+| `listening` | a program using it is waiting for connections |
+| `running` | a program using it is running |
+| `linked` | an installed program is built to use it, but none was seen running |
+| `not seen` | no user was found |
+| `set to start`, `switched off` | an SSH server that was not running, and whether it starts by itself |
+| missing | not known |
+
+**Software that is not ready and in use now:**
+
+```sh
+dernspur host --probe-services --format json > machine.json
+jq -r '.judged.readiness.parts[]
+  | select(.answer_id != "certificates" and .post_quantum == "no"
+      and (.use == "listening" or .use == "running"))
+  | [.what, (.programs | join(", ")), (.ports | join(", "))] | @tsv' machine.json
+```
+
+```text
+mariadbd and mysqld on port 3306	mariadbd, mysqld	3306
+nginx on port 8444	nginx	8444
+```
+
+```powershell
+$machine = .\dernspur.exe host --probe-services --format json | Out-String | ConvertFrom-Json
+$machine.judged.readiness.parts |
+  Where-Object { $_.answer_id -ne 'certificates' -and $_.post_quantum -eq 'no' -and
+    $_.use -in 'listening', 'running' } |
+  Format-Table what, programs, ports -Wrap
+```
+
+[`--probe-services`](HOST-SERVICES.md) connects to the services listening on the
+machine, which puts each one in the list; leave it out to make no connections.
+Run the scan with `sudo`, as root or as administrator to see more of what is in
+use.
+
+**The machine's certificates, soonest to expire first:**
+
+```sh
+jq -r '.machine_report.certificates[]
+  | [.not_after, .public_key.algorithm, .subject] | @tsv' machine.json | sort
+```
+
+```powershell
+$machine.machine_report.certificates | Sort-Object not_after |
+  Format-Table not_after, @{ Name = 'key'; Expression = { $_.public_key.algorithm } }, subject
+```
+
+## Across every service you scanned
+
+These read the results file itself. It keeps every scan, so a service you scanned
+twice appears twice.
+
+**Server certificates, soonest to expire first:**
+
+```sh
+jq -r 'select(.record == "service") | .service_report
+  | "\(.target.host):\(.target.port)" as $server
+  | .tls.certificates[0]? // empty
+  | [.not_after, $server, .public_key.algorithm, .subject] | @tsv' results.jsonl | sort
+```
+
+```text
+2027-01-29T08:36:58Z	192.0.2.10:8443	ECDSA	CN=intranet.example.com
+2027-03-20T08:36:58Z	192.0.2.10:443	RSA	CN=www.example.com
+```
+
+```powershell
+$records | Where-Object { $_.record -eq 'service' } | ForEach-Object {
+  $server = $_.service_report
+  $certificate = $server.tls.certificates | Select-Object -First 1
+  if ($certificate) {
+    [pscustomobject]@{
+      Expires = $certificate.not_after
+      Server  = "$($server.target.host):$($server.target.port)"
+      Key     = $certificate.public_key.algorithm
+      Subject = $certificate.subject
+    }
+  }
+} | Sort-Object Expires
+```
+
+**The TLS 1.3 key establishment groups each service accepts:**
+
+```sh
+jq -r 'select(.record == "service") | .service_report
+  | "\(.target.host):\(.target.port)" as $server
+  | .tls.key_establishment.tls13_groups[]? | [$server, .name] | @tsv' results.jsonl
+```
+
+```powershell
+$records | Where-Object { $_.record -eq 'service' } | ForEach-Object {
+  $server = $_.service_report
+  foreach ($group in $server.tls.key_establishment.tls13_groups) {
+    "$($server.target.host):$($server.target.port)  $($group.name)"
+  }
+}
+```
+
+**What your policy refuses on one service.** The results file holds no verdicts,
+so ask for the service's report:
+
+```sh
+dernspur report results.jsonl --name example.com:443 --format json |
+  jq -r '.judged.verdicts.tls.non_compliant[]'
+```
+
+## Limits
+
+| Limit | What to do |
+| --- | --- |
+| `reasons` and other sentences are written for people, and their wording changes | decide on `answer` and `post_quantum`, not on text |
+| the [published layout](SCHEMA.md) is still a draft | check `format`, and run your script again after you upgrade |
+| the results file's records hold no answers | use `dernspur report` for answers |
+| several targets in one run print one document on each line | jq reads them; in PowerShell, convert each line, as for the results file |
+
+These reports list your weak systems. Keep the files you save as safe as the
+results file.
+
+## Next
+
+- [Reports and results](REPORTS.md): every format, and what "ready" means.
+- [The results file and the JSON report](SCHEMA.md): each field, for programs
+  that store results.

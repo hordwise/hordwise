@@ -1,0 +1,203 @@
+# Builds and tests dernspur on GitHub.
+#
+# - Every push to main and every pull request: check the formatting, run
+#   "go vet" and the tests (on Linux and Windows, as parts of the program
+#   and of the tests differ between systems), run each fuzz test briefly,
+#   then build the program for each system and keep the builds as downloadable
+#   files on the run's page (only for pull requests and tags, and kept for 3
+#   days).
+# - On macOS too for pull requests and tags, once a week, and when started by
+#   hand (the run's page has a "Run workflow" button), but not for each push to
+#   main: GitHub often has no Mac free, and a job that gets none within 15
+#   minutes makes the whole run fail. In December 2026 that was every second one.
+# - Every tag that starts with "v" (for example v0.1.0): the same, and then
+#   a GitHub release is made with those builds and a list of their checksums,
+#   each with a signed record of where it was built (an "attestation").
+#
+# The program has no C code, so every build is made on one Linux machine with
+# CGO_ENABLED=0 (no C library needed: the result runs on any distribution).
+#
+# Each action is named by the full ID of a commit, not by a version tag: its
+# owner (or whoever breaks into their account) can move a tag to other code,
+# which the next build would then run. The comment after the ID says which
+# version it is. Dependabot (../dependabot.yml) offers newer ones.
+
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  schedule:
+    - cron: "23 4 * * 1" # Mondays, 04:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      # Let every system finish, to see whether a failure is on one or all.
+      fail-fast: false
+      matrix:
+        # GitHub's macos-latest is a Mac with Apple silicon (arm64). It is the
+        # only place where the tests run on that processor. A push to main goes
+        # without it (see the top of this file).
+        os: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/main' && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest", "macos-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The Go version is the one go.mod asks for.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # Formatting is the same everywhere, so it is checked once.
+      - name: Check formatting
+        if: runner.os == 'Linux'
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "These files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+      - run: go vet ./...
+      # One test (internal/util/connect) makes network namespaces as an
+      # ordinary user, which Ubuntu does not allow by default. It is allowed
+      # here, on a machine that is thrown away afterwards.
+      - name: Let the tests make namespaces
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      # The tests start local TLS and SSH servers; they need no network.
+      - run: go test ./...
+      # That test skips where it is not allowed, and "go test" does not say
+      # so: check here that it ran.
+      - name: Check the namespace test ran
+        if: runner.os == 'Linux'
+        run: |
+          go test -count=1 -v -run '^TestNamespace$' ./internal/util/connect |
+            tee namespace.log
+          grep -q -- '--- PASS: TestNamespace' namespace.log
+
+  # "go test" gives a fuzz test only its starting inputs. This runs each one
+  # on 500 inputs of its own making, about a minute in all: not to search
+  # (that takes hours), but so that a fuzz test that fails at once is seen.
+  # One did, unnoticed, after the code it fuzzes began to use a method its
+  # stand-in connection lacked.
+  fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Run each fuzz test briefly
+        run: |
+          # "go test -list" prints a package's fuzz tests, then "ok <package>".
+          go test -list '^Fuzz' ./... |
+            awk '/^Fuzz/ { names[n++] = $1 } /^ok/ { for (i = 0; i < n; i++) print $2, names[i]; n = 0 }' > fuzz-tests.txt
+          count=$(wc -l < fuzz-tests.txt)
+          echo "$count fuzz tests"
+          if [ "$count" -lt 1 ]; then
+            echo "No fuzz tests were found: the list could not be read."
+            exit 1
+          fi
+          failed=""
+          while read -r package name; do
+            if ! go test "$package" -run '^$' -fuzz "^${name}\$" -fuzztime 500x > fuzz-output.txt 2>&1; then
+              cat fuzz-output.txt
+              failed="$failed $package.$name"
+            fi
+          done < fuzz-tests.txt
+          if [ -n "$failed" ]; then
+            echo "These fuzz tests failed:$failed"
+            exit 1
+          fi
+
+  build:
+    needs: [test, fuzz]
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - {os: linux,   arch: amd64, file: dernspur-linux-amd64}
+          - {os: linux,   arch: arm64, file: dernspur-linux-arm64}
+          - {os: windows, arch: amd64, file: dernspur-windows-amd64.exe}
+          - {os: freebsd, arch: amd64, file: dernspur-freebsd-amd64}
+          - {os: darwin,  arch: arm64, file: dernspur-darwin-arm64}
+          - {os: darwin,  arch: amd64, file: dernspur-darwin-amd64}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Build
+        env:
+          CGO_ENABLED: "0"
+          GOOS: ${{ matrix.os }}
+          GOARCH: ${{ matrix.arch }}
+        run: |
+          # A tag such as v0.1.0 is stamped into the program ("dernspur -version");
+          # any other build says "dev" and the commit.
+          version=""
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then version="${GITHUB_REF_NAME}"; fi
+          go build -trimpath \
+            -ldflags "-X github.com/dernspur/dernspur/internal/util/version.Version=${version}" \
+            -o "${{ matrix.file }}" ./cmd/dernspur
+      # Keep the build only when someone will use it: a reviewer of a pull
+      # request, or the release job below. A plain push to main still builds
+      # (to show that it compiles) but saves nothing, so that the builds do
+      # not fill GitHub's free storage.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: ${{ matrix.file }}
+          path: ${{ matrix.file }}
+          retention-days: 3
+
+  release:
+    # Only for a tag such as v0.1.0.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # to create the release
+      id-token: write       # to prove which workflow is asking for a signature
+      attestations: write   # to store the attestations
+    steps:
+      # For the release notes file.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      # The licences of what the program is built from ask that their text
+      # goes with it: the program prints it ("dernspur licences"), and the
+      # release offers the same file.
+      - name: Licences
+        run: cp internal/licences/licences.txt dist/dernspur-licences.txt
+      - name: Checksums
+        run: cd dist && sha256sum dernspur-* > SHA256SUMS
+      # A signed record, kept by GitHub, that each of these files was built by
+      # this workflow from this commit. Someone who can only change a
+      # release's files cannot make one. Made before the release, so that
+      # there is never a release without them. docs/README.md says how to
+      # check a file.
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Passed as values, not written into the script: a tag's name can
+          # hold characters the shell would act on.
+          TAG: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        # The notes are written by hand in docs/releases/<tag>.md. If there is
+        # no such file for the tag, GitHub makes notes from the pull requests.
+        run: |
+          notes="docs/releases/${TAG}.md"
+          if [ -f "$notes" ]; then source=(--notes-file "$notes"); else source=(--generate-notes); fi
+          gh release create "$TAG" dist/* --repo "$REPOSITORY" --title "$TAG" "${source[@]}"

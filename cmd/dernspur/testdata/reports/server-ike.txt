@@ -1,0 +1,667 @@
+Share with care. This report describes weaknesses in the systems it covers, so think before sharing or
+saving.
+
+DERNSPUR SERVICE REPORT
+=======================
+Target:     host.example port 1 (IP address 192.0.2.1)
+Protocol:
+Detection:
+Scanned:    2026-01-02 03:04:05 UTC, took 0.0 seconds
+Policy:     Dernspur standard policy, version (date) (built-in)
+
+Key establishment:  PQ with fallback (ML-KEM-768; also accepts classical key establishment)
+Authentication:     Not checked
+PQ readiness:       Ready (authentication not checked)
+
+COMPLIANT FINDINGS
+------------------
+  This section lists everything that meets the policy. Where a reason is given, the policy accepts it but
+  would prefer something better.
+  * Post-quantum key establishment: ML-KEM-768
+  * PRF: HMAC-SHA-256
+  * Signature hash: SHA-256
+  * Key establishment: ECP-384 (NIST P-384)
+    - P-384: fallback for clients that do not support post-quantum
+
+NON-COMPLIANT FINDINGS
+----------------------
+  This section lists everything that the policy does not accept, with the reason. Each is a security risk
+  that should be assessed.
+  * IKE version: IKEv1
+    - IKEv1: deprecated by RFC 9395
+  * Key establishment: MODP-1024
+    - FFDH-1024: Diffie-Hellman group too small
+  * Encryption: 3DES
+    - 3DES: 64-bit block size; deprecated
+    - CBC: a weak MAC can be chosen with it
+  * Encryption: AES-CBC, 256-bit key
+    - CBC: a weak MAC can be chosen with it
+  * Integrity: HMAC-SHA-1
+    - HMAC-SHA-1: not known to be broken, but being phased out
+  * Signature hash: SHA-1
+    - SHA-1: no longer safe for signatures, and being phased out
+
+PROTOCOL VERSIONS
+-----------------
+  This section lists the versions of IKE that the scan looked for. Only IKEv2 supports post-quantum key
+  establishment.
+  IKEv2:  yes
+  IKEv1:  yes [non-compliant] (IKEv1: deprecated by RFC 9395)
+
+KEY ESTABLISHMENT
+-----------------
+  Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic
+  recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
+  later".
+  IKEv2 agrees its first keys in one exchange, and can then add a post-quantum one.
+  Clients can connect without ML-KEM.
+  ML-KEM is chosen if the client prefers it.
+  These are the settings for a client that the server does not know. It may use different ones for the
+  VPN's own users.
+  Additional key establishment (post-quantum)
+    NAME        POLICY COMPLIANCE
+    ML-KEM-768  compliant
+  First key establishment
+    NAME                  POLICY COMPLIANCE
+    ECP-384 (NIST P-384)  compliant (fallback for clients that do not support post-quantum)
+    MODP-1024             non-compliant (Diffie-Hellman group too small)
+
+ENCRYPTION
+----------
+  This section lists the ciphers that can encrypt the connection. Quantum computers are a much smaller
+  threat to them than to key establishment, but 256-bit keys are preferred.
+  NAME                  POLICY COMPLIANCE
+  AES-CBC, 256-bit key  non-compliant (CBC: a weak MAC can be chosen with it)
+  3DES                  non-compliant (3DES: 64-bit block size; deprecated; CBC: a weak MAC can be chosen
+                        with it)
+
+KEY DERIVATION (PRF)
+--------------------
+  A pseudorandom function (PRF) turns the secret that the two sides agreed into encryption keys.
+  NAME          POLICY COMPLIANCE
+  HMAC-SHA-256  compliant
+
+INTEGRITY (MAC)
+---------------
+  This section lists the algorithms that check each message for tampering. Some ciphers do this
+  themselves, and do not need one.
+  NAME        POLICY COMPLIANCE
+  HMAC-SHA-1  non-compliant (not known to be broken, but being phased out)
+
+AUTHENTICATION
+--------------
+  Authentication is how the two sides prove who they are.
+  Server asks for certificates:   yes
+  Certificate authorities named:  2
+  Signature hash algorithms
+    NAME     POLICY COMPLIANCE
+    SHA-256  compliant
+    SHA-1    non-compliant (no longer safe for signatures, and being phased out)
+
+SERVER'S CHOICE
+---------------
+  The server picked these when offered everything, so they are its own preference.
+  Encryption:         AES-CBC, 256-bit key
+  PRF:                HMAC-SHA-256
+  Integrity:          HMAC-SHA-1
+  Key establishment:  ECP-384
+
+FEATURES ANNOUNCED
+------------------
+  This section lists the optional IKE features announced in the exchange.
+  * MOBIKE
+
+NOTES
+-----
+  This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+  * A note.
+
+PROBLEMS
+--------
+  This section lists anything the scan could not do, which may leave the report incomplete.
+  * A problem.
+
+=== VERDICTS ===
+{
+  "Policy": {
+    "name": "Dernspur standard policy",
+    "version": "2026-12-29",
+    "description": "Is this as good as a well-run public system can be today? Key establishment must be post-quantum for every client that supports it. Classical key establishment for the others, TLS 1.2 as a fallback, and classical certificates, are accepted until everyone can replace them. Anything deprecated is non-compliant (RFC 8996 for TLS 1.0 and 1.1, RFC 8247 and RFC 9395 for IKE). Review it against your organisation's own standard.",
+    "source": "built-in",
+    "do_not_trust": []
+  },
+  "Subjects": {
+    "ike": {
+      "items": [
+        {
+          "part": "ikev1",
+          "item": "IKEv1",
+          "classification": "non-compliant",
+          "reasons": [
+            {
+              "primitives": [
+                "IKEv1"
+              ],
+              "text": "deprecated by RFC 9395"
+            }
+          ]
+        },
+        {
+          "part": "key_establishment",
+          "item": "ECP-384 (NIST P-384)",
+          "classification": "compliant-not-preferred",
+          "reasons": [
+            {
+              "primitives": [
+                "P-384"
+              ],
+              "text": "fallback for clients that do not support post-quantum"
+            }
+          ]
+        },
+        {
+          "part": "key_establishment",
+          "item": "MODP-1024",
+          "classification": "non-compliant",
+          "reasons": [
+            {
+              "primitives": [
+                "FFDH-1024"
+              ],
+              "text": "Diffie-Hellman group too small"
+            }
+          ]
+        },
+        {
+          "part": "post_quantum_key_establishment",
+          "item": "ML-KEM-768",
+          "classification": "compliant",
+          "reasons": null
+        },
+        {
+          "part": "encryption",
+          "item": "AES-CBC, 256-bit key",
+          "classification": "non-compliant",
+          "reasons": [
+            {
+              "primitives": [
+                "CBC"
+              ],
+              "text": "a weak MAC can be chosen with it"
+            }
+          ]
+        },
+        {
+          "part": "encryption",
+          "item": "3DES",
+          "classification": "non-compliant",
+          "reasons": [
+            {
+              "primitives": [
+                "3DES"
+              ],
+              "text": "64-bit block size; deprecated"
+            },
+            {
+              "primitives": [
+                "CBC"
+              ],
+              "text": "a weak MAC can be chosen with it"
+            }
+          ]
+        },
+        {
+          "part": "prf",
+          "item": "HMAC-SHA-256",
+          "classification": "compliant",
+          "reasons": null
+        },
+        {
+          "part": "integrity",
+          "item": "HMAC-SHA-1",
+          "classification": "non-compliant",
+          "reasons": [
+            {
+              "primitives": [
+                "HMAC-SHA-1"
+              ],
+              "text": "not known to be broken, but being phased out"
+            }
+          ]
+        },
+        {
+          "part": "signature_hash",
+          "item": "SHA-256",
+          "classification": "compliant",
+          "reasons": null
+        },
+        {
+          "part": "signature_hash",
+          "item": "SHA-1",
+          "classification": "non-compliant",
+          "reasons": [
+            {
+              "primitives": [
+                "SHA-1"
+              ],
+              "text": "no longer safe for signatures, and being phased out"
+            }
+          ]
+        }
+      ],
+      "compliant": [
+        "Post-quantum key establishment: ML-KEM-768 (compliant)",
+        "PRF: HMAC-SHA-256 (compliant)",
+        "Signature hash: SHA-256 (compliant)",
+        "Key establishment: ECP-384 (NIST P-384) (compliant-not-preferred; P-384: fallback for clients that do not support post-quantum)"
+      ],
+      "non_compliant": [
+        "IKE version: IKEv1 (IKEv1: deprecated by RFC 9395)",
+        "Key establishment: MODP-1024 (FFDH-1024: Diffie-Hellman group too small)",
+        "Encryption: 3DES (3DES: 64-bit block size; deprecated; CBC: a weak MAC can be chosen with it)",
+        "Encryption: AES-CBC, 256-bit key (CBC: a weak MAC can be chosen with it)",
+        "Integrity: HMAC-SHA-1 (HMAC-SHA-1: not known to be broken, but being phased out)",
+        "Signature hash: SHA-1 (SHA-1: no longer safe for signatures, and being phased out)"
+      ],
+      "not_covered": [],
+      "not_judged": [],
+      "notes": null
+    }
+  }
+}
+
+=== CBOM ===
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:(different every time)",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-02T03:04:05Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "dernspur",
+          "version": "dev",
+          "description": "scans a server, or reads what a client offers, and reports the cryptographic capabilities"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "target",
+      "name": "host.example:1",
+      "properties": [
+        {
+          "name": "dernspur:ip-address",
+          "value": "192.0.2.1"
+        },
+        {
+          "name": "dernspur:protocol-detection",
+          "value": ""
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "dernspur:note",
+        "value": "A note."
+      },
+      {
+        "name": "dernspur:problem",
+        "value": "A problem."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ike-encr:AES-CBC, 256-bit key",
+      "name": "AES-CBC, 256-bit key",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.1.42",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "256",
+          "mode": "cbc",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "classicalSecurityLevel": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:primitives",
+          "value": "AES-256, CBC"
+        },
+        {
+          "name": "dernspur:iana-id",
+          "value": "12"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ike-encr:3DES",
+      "name": "3DES",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.3.7",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "3DES",
+          "mode": "cbc",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "classicalSecurityLevel": 112
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:primitives",
+          "value": "3DES, CBC"
+        },
+        {
+          "name": "dernspur:iana-id",
+          "value": "3"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ike-prf:HMAC-SHA-256",
+      "name": "HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.2.9",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC",
+          "cryptoFunctions": [
+            "tag"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:primitives",
+          "value": "HMAC-SHA-256"
+        },
+        {
+          "name": "dernspur:iana-id",
+          "value": "5"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ike-integ:HMAC-SHA-1",
+      "name": "HMAC-SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.2.7",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC",
+          "cryptoFunctions": [
+            "tag"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:primitives",
+          "value": "HMAC-SHA-1"
+        },
+        {
+          "name": "dernspur:iana-id",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ike-ke:ECP-384 (NIST P-384)",
+      "name": "ECP-384 (NIST P-384)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "nist/P-384",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 192
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:primitives",
+          "value": "P-384"
+        },
+        {
+          "name": "dernspur:iana-id",
+          "value": "20"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ike-ke:MODP-1024",
+      "name": "MODP-1024",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "FFDH",
+          "parameterSetIdentifier": "1024",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 80
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:primitives",
+          "value": "FFDH-1024"
+        },
+        {
+          "name": "dernspur:iana-id",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ike-additional-ke:ML-KEM-768",
+      "name": "ML-KEM-768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.4.2",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM",
+          "parameterSetIdentifier": "768",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ],
+          "nistQuantumSecurityLevel": 3,
+          "classicalSecurityLevel": 192
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:primitives",
+          "value": "ML-KEM-768"
+        },
+        {
+          "name": "dernspur:iana-id",
+          "value": "36"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ike-signature-hash:SHA-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.2.1",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:primitives",
+          "value": "SHA-256"
+        },
+        {
+          "name": "dernspur:iana-id",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ike-signature-hash:SHA-1",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.14.3.2.26",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-1",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:primitives",
+          "value": "SHA-1"
+        },
+        {
+          "name": "dernspur:iana-id",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:IKEv2",
+      "name": "IKEv2",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ike",
+          "version": "2",
+          "ikev2TransformTypes": {
+            "encr": [
+              {
+                "name": "AES-CBC, 256-bit key",
+                "algorithm": "algorithm:ike-encr:AES-CBC, 256-bit key"
+              },
+              {
+                "name": "3DES",
+                "algorithm": "algorithm:ike-encr:3DES"
+              }
+            ],
+            "prf": [
+              {
+                "name": "HMAC-SHA-256",
+                "algorithm": "algorithm:ike-prf:HMAC-SHA-256"
+              }
+            ],
+            "integ": [
+              {
+                "name": "HMAC-SHA-1",
+                "algorithm": "algorithm:ike-integ:HMAC-SHA-1"
+              }
+            ],
+            "ke": [
+              {
+                "group": 20,
+                "algorithm": "algorithm:ike-ke:ECP-384 (NIST P-384)"
+              },
+              {
+                "group": 2,
+                "algorithm": "algorithm:ike-ke:MODP-1024"
+              },
+              {
+                "group": 36,
+                "algorithm": "algorithm:ike-additional-ke:ML-KEM-768"
+              }
+            ]
+          },
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ike-signature-hash:SHA-256"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ike-signature-hash:SHA-1"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:certificate-requested",
+          "value": "true"
+        },
+        {
+          "name": "dernspur:server-choice",
+          "value": "encryption AES-CBC, 256-bit key, PRF HMAC-SHA-256, key establishment ECP-384, integrity HMAC-SHA-1"
+        },
+        {
+          "name": "dernspur:post-quantum-required",
+          "value": "no"
+        },
+        {
+          "name": "dernspur:post-quantum-chosen-when-offered-first",
+          "value": "yes"
+        },
+        {
+          "name": "dernspur:ike-feature",
+          "value": "MOBIKE"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:IKEv1",
+      "name": "IKEv1",
+      "description": "detected",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ike",
+          "version": "1"
+        }
+      }
+    }
+  ]
+}

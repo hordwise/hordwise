@@ -1,0 +1,305 @@
+// Package goprog is the Go programs that the disk search finds, as a finder (see
+// subject.Finder): each is an item of the machine's inventory, with its readiness
+// part, verdicts, row of the TLS AND SSH SOFTWARE table and CBOM component (this
+// file).
+//
+// This package works only from the report, so a saved one is judged in the same way.
+// What a program's TLS does is worked out in abilities.go, and the older behaviours it
+// still allows in checks.go. Reading the programs, and how running ones were started,
+// is in scan/host/collectors/goprog.
+package goprog
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/dernspur/dernspur/internal/data/catalogue"
+	"github.com/dernspur/dernspur/internal/data/report/goreport"
+	"github.com/dernspur/dernspur/internal/data/report/judgement"
+	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/dernspur/dernspur/internal/data/report/settingreport"
+	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/util/wording"
+)
+
+// Name is the finder's name.
+const Name = "go_program"
+
+// How many Go programs the readiness line lists, and how their reasons start.
+const (
+	crowdLimit      = 3
+	crowdReasonText = "Go program "
+)
+
+// Finder is the Go programs as a finder. It holds nothing.
+type Finder struct{}
+
+var (
+	_ subject.Finder    = Finder{}
+	_ subject.Stacked   = Finder{}
+	_ subject.Tabled    = Finder{}
+	_ subject.Providing = Finder{}
+	_ subject.Crowded   = Finder{}
+)
+
+var _ subject.Referring = Finder{}
+
+// MachineRefs says a machine depends on these components (subject.Referring).
+func (Finder) MachineRefs() []subject.MachineRef {
+	return []subject.MachineRef{{Prefix: "go:"}}
+}
+
+func (Finder) Name() string { return Name }
+
+func (Finder) Present(report *machinereport.Report) bool { return len(report.GoPrograms) > 0 }
+
+// Judge classifies what each program's TLS offers by default, and each older
+// behaviour it still allows.
+func (Finder) Judge(report *machinereport.Report, c subject.Classifier, f subject.HostFindings) {
+	for i := range report.GoPrograms {
+		g := &report.GoPrograms[i]
+		where := goreport.ProgramItem(*g)
+		if len(g.Primitives) > 0 {
+			verdict := c.Classify(subject.ProtocolMachine, "Go", g.Primitives)
+			f.Judge(goreport.PartGoProgram, g.Path, verdict)
+			f.NoteItem(where, verdict)
+		}
+		for k := range g.Checks {
+			check := &g.Checks[k]
+			if check.Status != "allowed" {
+				continue
+			}
+			verdict := c.Classify(subject.ProtocolMachine, check.Name, check.Primitives)
+			f.Judge(goreport.PartGoCheck, settingreport.CheckItem(g.Path, check.Name), verdict)
+			f.NoteAbout(where, "allows "+check.Name+" ("+check.Setting+")", verdict)
+		}
+	}
+}
+
+// Stacks gives a part for each program that uses TLS: whether it offers
+// the post-quantum key exchange by default.
+func (Finder) Stacks(report *machinereport.Report) []subject.StackPart {
+	parts := []subject.StackPart{}
+	for _, g := range report.GoPrograms {
+		if !g.UsesTLS {
+			continue
+		}
+		part := subject.StackPart{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerTLS, Name: "Go program", Version: g.GoVersion, What: "Go program " + baseName(g.Path) + " (" + builtWith(g.GoVersion) + ")", Label: "Go program " + baseName(g.Path), Detail: builtWith(g.GoVersion), Path: g.Path, OtherNames: len(g.OtherPaths)}, File: g.Path}
+		advice := "" // what can be done about it, which comes last
+		// Settings in the environment of the running program replace its
+		// defaults, so the words say where the answer comes from.
+		runs := len(g.RunningGODEBUG) > 0
+		inFIPS, newerGo := fipsReason(&g, report.FIPSMode.IsYes())
+		switch {
+		case slices.Contains(g.Primitives, catalogue.GoMLKEM) && report.FIPSMode.IsYes() && slices.Contains(g.RunningFIPS, goreport.FIPSOff):
+			// All its copies are out of the machine's FIPS mode.
+			variable := "GOLANG_FIPS"
+			if g.Microsoft {
+				variable = "GOFIPS or GOLANG_FIPS"
+			}
+			part.Ready("offers X25519MLKEM768 when run (" + variable + " switches its FIPS mode off)")
+		case slices.Contains(g.Primitives, catalogue.GoMLKEM) && runs:
+			part.Ready("offers X25519MLKEM768 when run (GODEBUG " + strings.Join(g.RunningGODEBUG, " or ") + ")")
+		case slices.Contains(g.Primitives, catalogue.GoMLKEM):
+			part.Ready("offers X25519MLKEM768 by default")
+		case slices.Contains(g.Primitives, catalogue.GoKyberDraft):
+			part.NotReady("offers only the pre-standard Kyber draft")
+		case inFIPS != "":
+			part.NotReadyBySettings(inFIPS)
+			advice = newerGo
+		case cannotConnect(&g):
+			part.NotReadyBySettings("by default it can make no TLS connection: tlskex=pq allows only post-quantum key establishment, and ML-KEM is switched off")
+			advice = "add `tlsmlkem=1` to its GODEBUG"
+		case runs:
+			if _, bySettings := noPostQuantum(g.GoVersion); bySettings {
+				part.NotReadyBySettings("ML-KEM switched off when run (GODEBUG " + strings.Join(g.RunningGODEBUG, " or ") + ")")
+			} else {
+				part.NotReady("offers no post-quantum key establishment (GODEBUG " + strings.Join(g.RunningGODEBUG, " or ") + " when run)")
+			}
+		default:
+			if reason, bySettings := noPostQuantum(g.GoVersion); bySettings {
+				part.NotReadyBySettings(reason)
+			} else {
+				part.NotReady(reason)
+			}
+		}
+		if slices.Contains(g.Primitives, catalogue.GoMLKEM) && onlyPostQuantum(&g) != "" {
+			part.Why += ", and accepts nothing classical (" + onlyPostQuantum(&g) + ")"
+		}
+		part.Why += weakContainers(&g, report.FIPSMode.IsYes())
+		if g.RunningUnchecked != "" {
+			part.Why += " (GODEBUG of running copies not checked: " + uncheckedText(g.RunningUnchecked) + ")"
+		}
+		if advice != "" {
+			part.Why += wording.Advice + advice
+		}
+		parts = append(parts, part)
+	}
+	return subject.OfKind(machinereport.KindProgram, parts)
+}
+
+// Rows is what the Go programs add to the software tables.
+func (f Finder) Rows(report *machinereport.Report, v *judgement.Report, d subject.Drawing) subject.TableRows {
+	return subject.TableRows{
+		Compliance: f.compliance(report, v, d),
+		Findings:   f.findingsShown(report),
+	}
+}
+
+// compliance gives each program's COMPLIANCE cell: its verdict, and the older
+// behaviours it allows that the policy rejects.
+func (Finder) compliance(report *machinereport.Report, v *judgement.Report, d subject.Drawing) map[string]string {
+	cells := map[string]string{}
+	for _, g := range report.GoPrograms {
+		also := []string{}
+		for _, check := range g.Checks {
+			if check.Status == "allowed" && v.Of(goreport.PartGoCheck, settingreport.CheckItem(g.Path, check.Name)).Classification == nonCompliant {
+				also = append(also, check.Name)
+			}
+		}
+		cells[g.Path] = d.PolicyColumn(v.Of(goreport.PartGoProgram, g.Path), also)
+	}
+	return cells
+}
+
+// nonCompliant is the policy's classification of what it rejects.
+const nonCompliant = "non-compliant"
+
+// findingsShown are the programs that are rows of the table: those that use
+// TLS, and only where the report has readiness answers (a report saved
+// before they existed has none).
+func (Finder) findingsShown(report *machinereport.Report) []string {
+	items := []string{}
+	if report.PQReadiness == nil {
+		return items
+	}
+	for _, g := range report.GoPrograms {
+		if g.UsesTLS {
+			items = append(items, goreport.ProgramItem(g))
+		}
+	}
+	return items
+}
+
+// ref is the program's reference in the CBOM.
+func ref(g goreport.Program) string { return "go:" + g.Path + "@" + g.GoVersion }
+
+// AddToCBOM adds a component of type "application" for each program.
+func (Finder) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
+	for _, g := range report.GoPrograms {
+		properties := []subject.Property{
+			{Name: "dernspur:path", Value: g.Path},
+			{Name: "dernspur:go-version", Value: g.GoVersion},
+			{Name: "dernspur:uses-crypto-tls", Value: boolText(g.UsesTLS)},
+		}
+		for _, path := range g.OtherPaths {
+			properties = append(properties, subject.Property{Name: "dernspur:other-path", Value: path})
+		}
+		if g.MainModule != "" {
+			properties = append(properties, subject.Property{Name: "dernspur:main-module", Value: strings.TrimSpace(g.MainModule + " " + g.Version)})
+		}
+		if g.Package != nil {
+			properties = append(properties, subject.Property{Name: "dernspur:package", Value: g.Package.Name + " " + g.Package.Version})
+		}
+		if g.DefaultGODEBUG != "" {
+			properties = append(properties, subject.Property{Name: "dernspur:default-godebug", Value: g.DefaultGODEBUG})
+		}
+		if g.OpenSSL {
+			properties = append(properties, subject.Property{Name: "dernspur:uses-openssl", Value: boolText(true)})
+		}
+		if g.FIPSOnly {
+			properties = append(properties, subject.Property{Name: "dernspur:tls-fips-only", Value: boolText(true)})
+		}
+		if g.RequiresFIPS {
+			properties = append(properties, subject.Property{Name: "dernspur:requires-fips", Value: boolText(true)})
+		}
+		for _, effect := range g.RunningFIPS {
+			properties = append(properties, subject.Property{Name: "dernspur:running-golang-fips", Value: effect})
+		}
+		for _, setting := range g.RunningGODEBUG {
+			properties = append(properties, subject.Property{Name: "dernspur:running-godebug", Value: setting})
+		}
+		for _, one := range g.ContainerCopies {
+			properties = append(properties, subject.Property{Name: "dernspur:running-in", Value: one.Container})
+		}
+		if g.RunningUnchecked != "" {
+			properties = append(properties, subject.Property{Name: "dernspur:running-godebug-unchecked", Value: uncheckedText(g.RunningUnchecked)})
+		}
+		for _, module := range g.CryptoModules {
+			properties = append(properties, subject.Property{Name: "dernspur:crypto-module", Value: module})
+		}
+		for _, capability := range g.Capabilities {
+			properties = append(properties, subject.Property{Name: "dernspur:capability", Value: capability})
+		}
+		if len(g.Primitives) > 0 {
+			properties = append(properties, subject.Property{Name: "dernspur:primitives", Value: strings.Join(g.Primitives, ", ")})
+		}
+		for _, check := range g.Checks {
+			properties = append(properties, subject.Property{Name: "dernspur:check", Value: check.Name + ": " + check.Status + " (" + check.Setting + ")"})
+		}
+		purl := ""
+		if g.Package != nil {
+			purl = g.Package.PURL
+		}
+		b.AddApplication(subject.ApplicationComponent{
+			Ref: ref(g), Name: baseName(g.Path), Version: g.Version, PURL: purl, Properties: properties,
+		})
+	}
+}
+
+// boolText writes a bool as the CBOM always has ("true" or "false").
+func boolText(value bool) string {
+	if value {
+		return "true"
+	}
+	return "false"
+}
+
+// baseName gives the last part of a path, from Windows (C:\x\y.exe) or
+// anywhere else (/usr/bin/y): a results file made on one system may be
+// turned into a CBOM on another, so filepath.Base is not enough.
+func baseName(path string) string {
+	return path[strings.LastIndexAny(path, `/\`)+1:]
+}
+
+// Provides says which programs can negotiate the post-quantum TLS key
+// exchange.
+func (Finder) Provides(report *machinereport.Report, b subject.CBOM) {
+	for _, g := range report.GoPrograms {
+		if slices.Contains(g.Primitives, catalogue.GoMLKEM) {
+			b.ProvidesPostQuantumTLS(ref(g))
+		}
+	}
+}
+
+// Crowd says the machine's readiness line lists only the first three Go
+// programs: a developer's machine can have dozens.
+func (Finder) Crowd() (prefix string, limit int, plural string) {
+	return crowdReasonText, crowdLimit, "Go programs"
+}
+
+// builtWith says which Go built a program, without the brackets that Red Hat's
+// has in its version: "go1.26.3 (Red Hat 1.26.3-4.el10)".
+func builtWith(version string) string {
+	if start, _, found := strings.Cut(version, " (Red Hat "); found {
+		return "built with Red Hat's " + start
+	}
+	return "built with " + version
+}
+
+// noPostQuantum says why a program offers no post-quantum key exchange, and
+// whether that is how it was set up. Go has it on by default from 1.24, so
+// such a program was built with it switched off (GODEBUG tlsmlkem=0), which
+// the environment can switch back on. An older one has to be built again.
+// For a version that cannot be read, neither can be said.
+func noPostQuantum(goVersion string) (reason string, bySettings bool) {
+	minor, known := catalogue.GoVersion(goVersion)
+	if !known {
+		return "offers no post-quantum key establishment by default", false
+	}
+	// The version itself is not repeated: the part's name already gives it.
+	if catalogue.GoHasMLKEM(minor) {
+		return "built with ML-KEM switched off", true
+	}
+	return "built with a Go version that has no ML-KEM", false
+}

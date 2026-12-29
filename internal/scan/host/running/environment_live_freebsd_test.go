@@ -1,0 +1,11 @@
+//go:build freebsd
+
+package running
+
+// readProcessMode reads a process's MODE by this system's means, for
+// the test.
+func readProcessMode(pid int, program string) (string, bool) {
+	process := Process{Program: program}
+	describeFreeBSD(pid, &process, nil, testSettings)
+	return process.Settings["MODE"], process.EnvironmentUnread
+}

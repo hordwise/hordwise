@@ -1,0 +1,101 @@
+package scanner
+
+// This file handles HTTP/3. A web server tells browsers it also speaks
+// HTTP/3 (which runs over QUIC, on UDP) with an Alt-Svc header in its
+// answer, for example `Alt-Svc: h3=":443"; ma=86400`. The HTTPS request
+// made after a TLS scan (redirect.go) reads that header. A browser that
+// sees it may use QUIC from then on, and QUIC has its own TLS 1.3
+// handshake, which can offer different key exchanges from the TCP one.
+// So, unless Options.QUICCheck is QUICCheckOff, the advertised QUIC
+// service is scanned too and its report put inside this one
+// (Report.QUICScan), a service with summary lines of its own.
+//
+// The server advertises it itself, so there is no guessing and no wasted
+// wait on a UDP port that may be silent. An advert for the same server
+// (`h3=":443"`) is always followed. An advert that names another host
+// (`h3="other.example.com:443"`) points elsewhere, like a redirect, so the
+// rules for redirects apply: it is scanned only with --follow-redirects and
+// only within the scanned domain (see sameDomain).
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/dernspur/dernspur/internal/data/report/httpreport"
+	"github.com/dernspur/dernspur/internal/data/report/netreport"
+	"github.com/dernspur/dernspur/internal/util/hostname"
+)
+
+// The values of Options.QUICCheck.
+const (
+	// QUICCheckOn scans an advertised HTTP/3 service. It is the default
+	// (the empty string means the same).
+	QUICCheckOn = "on"
+	// QUICCheckOff never does.
+	QUICCheckOff = "off"
+)
+
+// checkHTTP3 scans the QUIC service the HTTPS server advertised, if it
+// did, and records what happened in report.HTTPS.HTTP3Note.
+func checkHTTP3(report *netreport.Service, options Options) {
+	if report.HTTPS == nil || report.HTTPS.HTTP3 == "" {
+		return
+	}
+	check := report.HTTPS
+	if options.QUICCheck == QUICCheckOff {
+		check.HTTP3Note = "not scanned: `--quic-check off` was given"
+		return
+	}
+
+	name := scannedName(options)
+	host, port, err := httpreport.HTTP3Target(check.HTTP3)
+	switch {
+	case err != nil:
+		check.HTTP3Note = "not scanned: " + err.Error()
+		return
+	case host == "":
+		// The same server: scan it under the name it was scanned with.
+		host = options.Host
+	case strings.EqualFold(host, name) || strings.EqualFold(host, options.Host):
+		host = options.Host
+	case !options.FollowRedirects:
+		check.HTTP3Note = fmt.Sprintf("not scanned: it is on another server. To scan it too, use `--follow-redirects`, or run `dernspur --protocol quic %s %s`", host, port)
+		return
+	case !sameDomain(name, host):
+		check.HTTP3Note = fmt.Sprintf("not scanned: it is outside the domain %s, and Dernspur only follows servers within the scanned domain. If you are allowed to scan it, run `dernspur --protocol quic %s %s`", domainOf(name), host, port)
+		return
+	}
+
+	next := http3Options(options, host, port)
+	if host == options.Host {
+		// The machine that sent the advert, if the name leads to several.
+		next.addresses = []string{report.Target.IPAddress}
+	}
+	scanned, scanErr := Scan(next)
+	if scanErr != nil {
+		check.HTTP3Note = fmt.Sprintf("not scanned: the scan failed: %v", scanErr)
+		return
+	}
+	scanned.ProtocolName = netreport.HTTP3Service
+	scanned.ProtocolDetection = "advertised by the HTTPS server on " + report.Target.Host + " port " + report.Target.Port.String() + " (Alt-Svc)"
+	check.HTTP3Note = "scanned: see the QUIC report below"
+	report.QUICScan = scanned
+}
+
+// http3Options is how to scan an advertised service: as the web server was
+// scanned, except where it is.
+func http3Options(options Options, host, port string) Options {
+	next := options
+	next.Protocol = ProtocolQUIC
+	next.advertisedQUIC = true
+	next.Port = port
+	if host != options.Host {
+		// An advert says where the same site can also be reached. A browser
+		// goes there but asks for the site it wanted, and the certificate must
+		// be for that (RFC 7838, section 2.1).
+		next.Host = host
+		next.addresses = nil // another name: look it up
+		next.ServerName = hostname.ToAskFor(scannedName(options))
+	}
+	return next
+}

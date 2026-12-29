@@ -1,0 +1,556 @@
+Share with care. This report describes weaknesses in the systems it covers, so think before sharing or
+saving.
+
+DERNSPUR CLIENT REPORT
+======================
+Client:         192.0.2.2
+Client's port:  1
+Listening on:
+Protocol:       (none)
+Detection:
+Connected:      2026-01-02 03:04:05 UTC
+Policy:         Dernspur standard policy, version (date) (built-in)
+
+Host name requested:    www.example
+Application protocols:  h2
+
+Key establishment:  PQ with fallback (X25519MLKEM768; also offers classical key establishment)
+Authentication:     PQ with fallback (accepts both post-quantum and classical certificates from a server)
+PQ readiness:       Ready
+
+COMPLIANT FINDINGS
+------------------
+  This section lists everything that meets the policy. Where a reason is given, the policy accepts it but
+  would prefer something better.
+  * Protocol version: TLS 1.3
+  * Cipher suite: TLS_AES_256_GCM_SHA384
+  * Key establishment group: X25519MLKEM768
+  * Signature scheme: mldsa65
+  * Key establishment group: x25519
+    - X25519: fallback for servers that do not support post-quantum
+  * Certificate signature scheme: rsa_pkcs1_sha256
+    - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely
+      available
+    - PKCS1-v1.5: older RSA signature padding, still widely used
+
+NON-COMPLIANT FINDINGS
+----------------------
+  This section lists everything that the policy does not accept, with the reason. Each is a security risk
+  that should be assessed.
+  * Protocol version: TLS 1.0
+    - deprecated by RFC 8996
+  * Signature scheme: rsa_pkcs1_sha1
+    - SHA-1: no longer safe for signatures, and being phased out
+
+PROTOCOL VERSIONS
+-----------------
+  This section lists the versions of TLS that the client offers. Only TLS 1.3 supports post-quantum key
+  establishment.
+  VERSION  POLICY COMPLIANCE
+  TLS 1.3  compliant
+  TLS 1.0  non-compliant (deprecated by RFC 8996)
+
+KEY ESTABLISHMENT
+-----------------
+  Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic
+  recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
+  later".
+  Groups
+  These are in the client's order of preference.
+    NAME            ID      TYPE  POLICY COMPLIANCE
+    X25519MLKEM768  0x11EC        compliant
+    x25519          0x001D        compliant (fallback for servers that do not support post-quantum)
+  Key shares sent
+  The client sent a public key in advance for each of these groups, as it expects the server to choose
+  one of them. The server can still ask for any other group that the client offers.
+    None were found.
+
+CIPHER SUITES
+-------------
+  A cipher suite is a set of algorithms that protects a connection. In TLS 1.2 and older, it also decides
+  how keys are established and which type of certificate key is used. In TLS 1.3, those are chosen
+  separately.
+  These are in the client's order of preference.
+  NAME                    ID      KEY ESTABLISHMENT  AUTHENTICATION  POLICY COMPLIANCE
+  TLS_AES_256_GCM_SHA384  0x1302                                     compliant
+
+SIGNATURE SCHEMES
+-----------------
+  Signature schemes are the algorithms that the client accepts as proof of a server's identity. They play
+  no part in encrypting the traffic: see KEY ESTABLISHMENT and CIPHER SUITES for that.
+  The client accepts both post-quantum and classical certificates.
+  These are in the client's order of preference.
+  For the server's signature on the connection
+    NAME            ID      POLICY COMPLIANCE
+    mldsa65         0x0905  compliant
+    rsa_pkcs1_sha1  0x0201  non-compliant (SHA-1: no longer safe for signatures, and being phased out)
+  For the signatures in certificates
+    NAME              ID      POLICY COMPLIANCE
+    rsa_pkcs1_sha256  0x0401  compliant (classical, but accepted by the policy because post-quantum
+                              certificates and keys are not yet widely available; PKCS1-v1.5: older RSA
+                              signature padding, still widely used)
+
+OTHER SIGNALS
+-------------
+  This section lists other things the client's first message shows about it.
+  * TLS_FALLBACK_SCSV
+
+EXTENSIONS SENT
+---------------
+  This section lists the TLS extensions in the client's first message, in the order sent.
+  server_name
+
+NOTES
+-----
+  This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+  * A note.
+
+PROBLEMS
+--------
+  This section lists anything the scan could not do, which may leave the report incomplete.
+  * A problem.
+
+=== VERDICTS ===
+{
+  "Policy": {
+    "name": "Dernspur standard policy",
+    "version": "2026-12-29",
+    "description": "Is this as good as a well-run public system can be today? Key establishment must be post-quantum for every client that supports it. Classical key establishment for the others, TLS 1.2 as a fallback, and classical certificates, are accepted until everyone can replace them. Anything deprecated is non-compliant (RFC 8996 for TLS 1.0 and 1.1, RFC 8247 and RFC 9395 for IKE). Review it against your organisation's own standard.",
+    "source": "built-in",
+    "do_not_trust": []
+  },
+  "Subjects": {
+    "tls": {
+      "items": [
+        {
+          "part": "protocol_version",
+          "item": "TLS 1.3",
+          "classification": "compliant",
+          "reasons": null
+        },
+        {
+          "part": "protocol_version",
+          "item": "TLS 1.0",
+          "classification": "non-compliant",
+          "reasons": [
+            {
+              "primitives": [],
+              "text": "deprecated by RFC 8996"
+            }
+          ]
+        },
+        {
+          "part": "cipher_suite",
+          "item": "TLS_AES_256_GCM_SHA384",
+          "classification": "compliant",
+          "reasons": null
+        },
+        {
+          "part": "group",
+          "item": "X25519MLKEM768",
+          "classification": "compliant",
+          "reasons": null
+        },
+        {
+          "part": "group",
+          "item": "x25519",
+          "classification": "compliant-not-preferred",
+          "reasons": [
+            {
+              "primitives": [
+                "X25519"
+              ],
+              "text": "fallback for servers that do not support post-quantum"
+            }
+          ]
+        },
+        {
+          "part": "signature_scheme",
+          "item": "mldsa65",
+          "classification": "compliant",
+          "reasons": null
+        },
+        {
+          "part": "signature_scheme",
+          "item": "rsa_pkcs1_sha1",
+          "classification": "non-compliant",
+          "reasons": [
+            {
+              "primitives": [
+                "SHA-1"
+              ],
+              "text": "no longer safe for signatures, and being phased out"
+            }
+          ]
+        },
+        {
+          "part": "certificate_signature_scheme",
+          "item": "rsa_pkcs1_sha256",
+          "classification": "compliant-not-preferred",
+          "reasons": [
+            {
+              "primitives": [
+                "RSA"
+              ],
+              "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+            },
+            {
+              "primitives": [
+                "PKCS1-v1.5"
+              ],
+              "text": "older RSA signature padding, still widely used"
+            }
+          ]
+        }
+      ],
+      "compliant": [
+        "Protocol version: TLS 1.3 (compliant)",
+        "Cipher suite: TLS_AES_256_GCM_SHA384 (compliant)",
+        "Key establishment group: X25519MLKEM768 (compliant)",
+        "Signature scheme: mldsa65 (compliant)",
+        "Key establishment group: x25519 (compliant-not-preferred; X25519: fallback for servers that do not support post-quantum)",
+        "Certificate signature scheme: rsa_pkcs1_sha256 (compliant-not-preferred; classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available; PKCS1-v1.5: older RSA signature padding, still widely used)"
+      ],
+      "non_compliant": [
+        "Protocol version: TLS 1.0 (deprecated by RFC 8996)",
+        "Signature scheme: rsa_pkcs1_sha1 (SHA-1: no longer safe for signatures, and being phased out)"
+      ],
+      "not_covered": [],
+      "not_judged": [],
+      "notes": null
+    }
+  }
+}
+
+=== CBOM ===
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:(different every time)",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-02T03:04:05Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "dernspur",
+          "version": "dev",
+          "description": "scans a server, or reads what a client offers, and reports the cryptographic capabilities"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "client",
+      "name": "client 192.0.2.2",
+      "description": "TLS client",
+      "properties": [
+        {
+          "name": "dernspur:role",
+          "value": "client"
+        },
+        {
+          "name": "dernspur:ip-address",
+          "value": "192.0.2.2"
+        },
+        {
+          "name": "dernspur:client-port",
+          "value": "1"
+        },
+        {
+          "name": "dernspur:listening-on",
+          "value": ""
+        },
+        {
+          "name": "dernspur:protocol-detection",
+          "value": ""
+        },
+        {
+          "name": "dernspur:server-name-requested",
+          "value": "www.example"
+        },
+        {
+          "name": "dernspur:alpn-protocol",
+          "value": "h2"
+        },
+        {
+          "name": "dernspur:extended-master-secret",
+          "value": "not offered"
+        },
+        {
+          "name": "dernspur:secure-renegotiation",
+          "value": "not offered"
+        },
+        {
+          "name": "dernspur:encrypt-then-mac",
+          "value": "not offered"
+        },
+        {
+          "name": "dernspur:session-tickets",
+          "value": "not offered"
+        },
+        {
+          "name": "dernspur:ocsp-stapling",
+          "value": "not offered"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "dernspur:note",
+        "value": "A note."
+      },
+      {
+        "name": "dernspur:problem",
+        "value": "A problem."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:X25519MLKEM768",
+      "name": "X25519MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "768",
+          "ellipticCurve": "other/Curve25519",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ],
+          "nistQuantumSecurityLevel": 3,
+          "classicalSecurityLevel": 192
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:primitives",
+          "value": "X25519, ML-KEM-768"
+        },
+        {
+          "name": "dernspur:iana-id",
+          "value": "0x11EC"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:x25519",
+      "name": "x25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.110",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "other/Curve25519",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:primitives",
+          "value": "X25519"
+        },
+        {
+          "name": "dernspur:iana-id",
+          "value": "0x001D"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:mldsa65",
+      "name": "mldsa65",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.3.18",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "65",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 3,
+          "classicalSecurityLevel": 192
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:primitives",
+          "value": "ML-DSA-65"
+        },
+        {
+          "name": "dernspur:iana-id",
+          "value": "0x0905"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:rsa_pkcs1_sha1",
+      "name": "rsa_pkcs1_sha1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.5",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "padding": "pkcs1v15",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:primitives",
+          "value": "RSA, PKCS1-v1.5, SHA-1"
+        },
+        {
+          "name": "dernspur:iana-id",
+          "value": "0x0201"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:rsa_pkcs1_sha256",
+      "name": "rsa_pkcs1_sha256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.11",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "padding": "pkcs1v15",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:primitives",
+          "value": "RSA, PKCS1-v1.5, SHA-256"
+        },
+        {
+          "name": "dernspur:iana-id",
+          "value": "0x0401"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:TLS 1.3",
+      "name": "TLS 1.3 (offered by the client)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:X25519MLKEM768"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:x25519"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:mldsa65"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:rsa_pkcs1_sha1"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:rsa_pkcs1_sha256"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:role",
+          "value": "client"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:tls-cipher:AES-256-GCM",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.1.46",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "classicalSecurityLevel": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:primitives",
+          "value": "AES-256, GCM"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:TLS 1.0",
+      "name": "TLS 1.0 (offered by the client)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.0",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_256_GCM_SHA384",
+              "identifiers": [
+                "0x13",
+                "0x02"
+              ],
+              "algorithms": [
+                "algorithm:tls-cipher:AES-256-GCM"
+              ]
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "dernspur:role",
+          "value": "client"
+        }
+      ]
+    }
+  ]
+}

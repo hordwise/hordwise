@@ -1,0 +1,144 @@
+{{define "overview"}}
+<div class="totals" id="overview">
+{{- range .Sections}}
+  <div class="total"><b>{{.Title}}: {{len .Items}}</b>
+    <div>Key establishment:{{range .KeyEstablishment}} <span class="{{.Class}}">{{.Count}} {{.Word}}</span>{{end}}</div>
+    {{- if .Overall}}
+    <div>PQ readiness:{{range .Overall}} <span class="{{.Class}}">{{.Count}} {{.Word}}</span>{{end}}</div>{{end}}
+    {{- if .NoSoftware}}
+    <div class="none">{{.NoSoftware}} with no {{if eq .Prefix "M"}}TLS, SSH or VPN{{else}}TLS or SSH{{end}} software found</div>{{end}}
+  </div>
+{{- end}}
+</div>
+
+<div class="toolbar">
+  <input id="search" type="search" placeholder="Search this report" aria-label="Search this report">
+  <select id="show" aria-label="Show">
+    <option value="">Show: everything</option>
+    <option value="attention">Show: needs attention</option>
+    <option value="ready">Show: ready</option>
+  </select>
+  <select id="key-establishment" aria-label="Key establishment">
+    <option value="">Key establishment: any</option>
+    {{- range .KeyEstablishment}}<option value="{{.}}">Key establishment: {{.}}</option>{{end}}
+  </select>
+  <select id="overall" aria-label="PQ readiness">
+    <option value="">PQ readiness: any</option>
+    {{- range .Overall}}<option value="{{.}}">PQ readiness: {{.}}</option>{{end}}
+  </select>
+  {{- if .Sites}}
+  <select id="site" aria-label="Site">
+    <option value="">All sites</option>
+    {{- range .Sites}}<option>{{.}}</option>{{end}}
+  </select>
+  {{- end}}
+  <label><input type="checkbox" id="showall"> Expand all sections{{if .Parts}} and lists{{end}}</label>
+  <span class="count"></span>
+</div>
+
+<nav class="contents">
+<p class="label"><strong>Contents</strong></p>
+<ul>
+{{- range .Sections}}
+<li><a href="#overview-{{.Prefix}}">{{.Title}} ({{len .Items}})</a></li>
+{{- end}}
+{{- if .Report.NotScanned}}
+<li><a href="#overview-N">Not scanned ({{len .Report.NotScanned}})</a></li>
+{{- end}}
+{{- if .Parts}}
+<li><a href="#reports">The reports ({{.ReportCount}})</a></li>
+{{- end}}
+</ul>
+</nav>
+{{range $n, $section := .Sections}}
+<details class="section" name="overview"{{if eq $n 0}} open{{end}}>
+<summary><h2>{{.Title}} ({{len .Items}})</h2></summary>
+<div class="section-body" id="overview-{{.Prefix}}">
+{{- if eq .Prefix "I"}}
+<p class="note">Each container image is judged only on the key establishment of its own software. Its authentication is not judged, so it has no PQ readiness answer.</p>
+{{- end}}
+{{- if .Items}}
+<p class="note">{{worstFirst .Title}}</p>
+<div class="scroll"><table>
+{{- /* The answers stand together, beside the reasons for them, in columns
+   wide enough for "establishment" and "Authentication" to stay whole. */}}
+{{- if .Certificates}}
+<colgroup><col style="width:4%"><col style="width:14%"><col style="width:4%"><col style="width:9%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:15%"><col style="width:9%"><col style="width:9%"></colgroup>
+{{- else}}
+<colgroup><col style="width:4%"><col style="width:26%"><col style="width:5%"><col style="width:12%"><col style="width:12%"><col style="width:32%"><col style="width:9%"></colgroup>
+{{- end}}
+<thead><tr>
+  <th><button type="button">Ref</button></th>
+  <th><button type="button">{{.NameHeading}}</button></th>
+  <th><button type="button">Site</button></th>
+  <th><button type="button">{{.ServiceHeading}}</button></th>
+  <th><button type="button">Key establishment</button></th>
+  {{- if .Certificates}}
+  <th><button type="button">Authentication</button></th>
+  <th><button type="button">PQ readiness</button></th>
+  {{- end}}
+  <th><button type="button">Why</button></th>
+  {{- if .Links}}
+  <th><button type="button">{{if eq .Title "Machines"}}Serves{{else}}Runs on{{end}}</button></th>
+  {{- end}}
+  <th><button type="button">Scanned</button></th>
+</tr></thead>
+<tbody>
+{{- $title := .Title}}
+{{- $prefix := .Prefix}}
+{{- range $i, $item := .Items}}
+{{- $ref := ref $prefix $i}}
+<tr{{if eq $prefix "M"}} id="row-{{$ref}}"{{end}} data-key-establishment="{{.KeyEstablishment}}" data-overall="{{.Overall}}" data-site="{{.Site}}">
+  <td class="ref">{{$ref}}</td>
+  <td>{{with part $.Parts $prefix $i}}<a href="#part-{{.}}">{{name (clientName $item)}}</a>{{else}}{{name (clientName .)}}{{end}}</td>
+  <td>{{.Site}}</td>
+  <td>{{if eq $prefix "I"}}{{with machine .}}<a href="#row-{{.}}">{{name $item.Machine}} ({{.}})</a>{{else}}{{name .Machine}}{{end}}{{else if eq $prefix "M"}}{{name .OperatingSystem}}{{else}}{{name .ProtocolName}}{{end}}</td>
+  <td class="answer {{mark .KeyEstablishment}}" data-sort="{{keyEstablishmentRank .KeyEstablishment}}">{{.KeyEstablishment}}</td>
+  {{- if $section.Certificates}}
+  <td{{with .Proof}} class="{{mark .}}"{{end}}>{{.Proof}}</td>
+  <td class="answer {{if .Overall}}{{overall .}}{{end}}" data-sort="{{overallRank .Overall}}">{{.Overall}}</td>
+  {{- end}}
+  <td>
+    {{- $tls := .AnswerFor "tls"}}{{$ssh := .AnswerFor "ssh"}}
+    {{- if $tls}}<div>TLS: <span class="{{class $tls}}">{{word $tls}}</span>, SSH: <span class="{{class $ssh}}">{{word $ssh}}</span>{{range own .}}, {{.Name}}: <span class="{{class .Answer}}">{{word .Answer}}</span>{{end}}</div>{{end}}
+    {{- if .TPM}}<div>{{.TPM}}</div>{{end}}
+    {{- if .CertificateLines}}<div>{{popup "Certificates and SSH keys found" .Name (lines $ref "c" .CertificateLines)}}</div>{{end}}
+    {{- /* A server's or client's one reason is said by its summary, in
+           fewer words than the machine's TLS and SSH line need: it takes the
+           place of the list, which is shown where it adds to it. */}}
+    {{- $summed := and .KeyEstablishmentReason (not $tls)}}
+    {{- if $summed}}<div>{{exact .KeyEstablishmentReason}}</div>{{end}}
+    {{- if and $summed (le (len .Reasons) 1)}}
+    {{- else if .Reasons}}<div>{{popup (reasonCount .Reasons) .Name (lines $ref "r" .Reasons)}}</div>{{end}}
+  </td>
+  {{- if $section.Links}}
+  <td>
+    {{- if eq $title "Machines"}}{{with serves $i}}{{popup (serviceCount .) $item.Name .}}{{end}}
+    {{- else if .RunsOn}}{{with machine .}}<a href="#row-{{.}}">{{name $item.RunsOn}} ({{.}})</a>{{else}}{{name .RunsOn}}{{end}}
+    {{- else if .NotLinked}}<span class="muted">not known: {{.NotLinked}}</span>{{end}}
+  </td>
+  {{- end}}
+  <td class="date">{{.Checked.Format "2006-01-02"}}</td>
+</tr>
+{{- end}}
+</tbody>
+</table></div>
+{{- else}}
+<p class="muted">{{.Empty}}</p>
+{{- end}}
+</div>
+</details>
+{{- end}}
+{{- if .Report.NotScanned}}
+<details class="section" name="overview">
+<summary><h2>Not scanned ({{len .Report.NotScanned}})</h2></summary>
+<div class="section-body" id="overview-N">
+<p class="note">This section lists the targets whose latest scan failed, so they have no answer.</p>
+<ul>{{range .Report.NotScanned}}<li>{{.}}</li>{{end}}</ul>
+</div>
+</details>
+{{- end}}
+{{- if .Parts}}
+<h2 class="reports" id="reports">The reports ({{.ReportCount}})</h2>
+{{- end}}
+{{end}}
