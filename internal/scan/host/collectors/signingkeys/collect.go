@@ -24,22 +24,22 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/scalar"
 	"github.com/dernspur/dernspur/internal/data/report/signingreport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/packages"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
 	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // Collector reads the signing keys. It holds nothing.
 type Collector struct{}
 
-var _ subject.Collecting = Collector{}
+var _ collecting.Collecting = Collector{}
 
 // Collect reads the package managers' signing keys, the kernel's and Secure
 // Boot's. It needs the package manager, which an earlier part of the scan
 // has put in the report. A key has expired if it had by the time the scan
 // started.
-func (Collector) Collect(report *machinereport.Report, root string, _ *subject.Workspace) {
+func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
 	now := report.ScanStarted
 	if root == "" {
 		root = "/"

@@ -7,7 +7,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/vpnreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 func TestNetBirdSetting(t *testing.T) {
@@ -40,12 +40,12 @@ func TestNetBirdSetting(t *testing.T) {
 		{"not running", nil, "", nil},
 	} {
 		report := &machinereport.Report{VPNSoftware: []vpnreport.Program{{Name: "Tailscale"}, {Name: "NetBird"}}}
-		missed := Collector{}.MarkStarted(report, subject.StartedPrograms{Result: &processreport.Result{Processes: test.processes}})
+		missed := Collector{}.MarkStarted(report, collecting.StartedPrograms{Result: &processreport.Result{Processes: test.processes}})
 		if got := report.VPNSoftware[1].MLKEMSetting; got != test.want || !slices.Equal(missed, test.missed) || report.VPNSoftware[0].MLKEMSetting != "" {
 			t.Errorf("%s: got %q, missed %q", test.name, got, missed)
 		}
 	}
-	if missed := (Collector{}).MarkStarted(&machinereport.Report{}, subject.StartedPrograms{Result: &processreport.Result{Processes: []processreport.Process{unread}}}); missed != nil {
+	if missed := (Collector{}).MarkStarted(&machinereport.Report{}, collecting.StartedPrograms{Result: &processreport.Result{Processes: []processreport.Process{unread}}}); missed != nil {
 		t.Errorf("no NetBird listed, and missed %q", missed)
 	}
 }

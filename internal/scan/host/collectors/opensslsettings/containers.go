@@ -30,12 +30,12 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
 	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
 	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 const configName = "openssl.cnf"
@@ -43,7 +43,7 @@ const configName = "openssl.cnf"
 // Collect reads the openssl.cnf of each image that has an OpenSSL, once the disk
 // search has found those. (The files that running programs name are read later, in
 // MarkStarted.)
-func (Collector) Collect(report *machinereport.Report, root string, _ *subject.Workspace) {
+func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
 	report.OpenSSLProviders, report.OpenSSLFIPSOnly = []opensslreport.AddedProvider{}, []opensslreport.FIPSOnly{}
 	readMachine(report, root)           // machine.go
 	collectImageProviders(report, root) // providers.go
@@ -310,7 +310,7 @@ func (r *imageReader) place(name string) {
 // unless it is an image's file, which is in the report by then. A program that was
 // started with OPENSSL_CONF, or Node.js's option, does not read it, nor does it
 // matter to one that has only OpenSSL's cryptography loaded and not its TLS.
-func addOwnConfigs(report *machinereport.Report, container subject.StartedContainer) {
+func addOwnConfigs(report *machinereport.Report, container collecting.StartedContainer) {
 	folders := map[string]string{} // by the library's path in the container
 	type named struct {
 		name     string // of the openssl.cnf
@@ -366,7 +366,7 @@ func addOwnConfigs(report *machinereport.Report, container subject.StartedContai
 }
 
 // addOwnConfig adds one file of those that addOwnConfigs found.
-func addOwnConfig(report *machinereport.Report, container subject.StartedContainer, view *containers.View, file fileSettings, programs []string) {
+func addOwnConfig(report *machinereport.Report, container collecting.StartedContainer, view *containers.View, file fileSettings, programs []string) {
 	inside, _ := view.Leads(file.path) // as whereIs has it
 	if slices.ContainsFunc(report.ContainerOpenSSLConfigs, func(c opensslreport.ContainerConfig) bool {
 		return c.Container == "" && container.Is(inside, c.Path)
@@ -386,7 +386,7 @@ func addOwnConfig(report *machinereport.Report, container subject.StartedContain
 
 // configFolder gives the folder that a container's libcrypto looks for openssl.cnf
 // in, "" if it is not known. The disk search has usually read the library already.
-func configFolder(report *machinereport.Report, container subject.StartedContainer, file string) string {
+func configFolder(report *machinereport.Report, container collecting.StartedContainer, file string) string {
 	for _, library := range containerOpenSSLs(report) {
 		if container.Is(file, library.Path) {
 			return library.ConfigFolder
@@ -397,4 +397,27 @@ func configFolder(report *machinereport.Report, container subject.StartedContain
 		return ""
 	}
 	return found.At(file).OpenSSLDir
+}
+
+// Paths are the files in images: the scan says which image each is in, and whether
+// a layer above hides it (collecting.Pathed).
+func (Collector) Paths(report *machinereport.Report) []string {
+	paths := []string{}
+	for _, c := range report.ContainerOpenSSLConfigs {
+		if c.Container == "" {
+			paths = append(paths, c.Path)
+		}
+	}
+	return paths
+}
+
+// UnusedIn gives the files that this image has, and does not read.
+func (Collector) UnusedIn(report *machinereport.Report, name string, layers []string) []string {
+	paths := []string{}
+	for _, c := range report.ContainerOpenSSLConfigs {
+		if slices.ContainsFunc(c.UnusedIn, func(image containerpaths.Image) bool { return image.Is(name, layers) }) {
+			paths = append(paths, c.Path)
+		}
+	}
+	return paths
 }

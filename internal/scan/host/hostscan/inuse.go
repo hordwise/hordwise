@@ -27,12 +27,11 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/report/javareport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/collectors/libraries"
 	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
 	"github.com/dernspur/dernspur/internal/scan/host/running"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // collectRunning reads the running programs. It returns nil if they could
@@ -79,24 +78,21 @@ func watchedFiles(report *machinereport.Report) []watchedFile {
 			files = append(files, watchedFile{path, folder})
 		}
 	}
-	for _, finder := range subjects.Finders {
-		reader := collectors.Asked(finder)
-		if files, ok := reader.(subject.Filed); ok {
+	for _, reader := range readers.Finders {
+		if files, ok := reader.Collector.(collecting.Filed); ok {
 			for _, path := range files.Files(report) {
 				add(path, false)
 			}
 		}
-		if folders, ok := reader.(subject.Folders); ok { // any file in one counts (a Java installation)
+		if folders, ok := reader.Collector.(collecting.Folders); ok { // any file in one counts (a Java installation)
 			for _, path := range folders.Folders(report) {
 				add(path, true)
 			}
 		}
 	}
-	for _, s := range subjects.Hosts { // the subjects' files that programs use (SChannel's DLL)
-		if stacked, ok := s.(subject.Stacked); ok {
-			for _, part := range stacked.Stacks(report) {
-				add(part.File, part.Folder)
-			}
+	for _, watched := range collecting.Offering[collecting.Watched](readers.Parts) { // SChannel's DLL
+		for _, path := range watched.WatchedFiles(report) {
+			add(path, false)
 		}
 	}
 	return files

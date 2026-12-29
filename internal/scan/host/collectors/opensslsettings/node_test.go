@@ -11,7 +11,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/opensslrules"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/subject/opensslsettings"
 )
 
@@ -51,7 +51,7 @@ func TestWhichPartNodeReads(t *testing.T) {
 			process.Settings[sharedOption] = sharedOption
 		}
 		report := &machinereport.Report{}
-		Collector{}.MarkStarted(report, subject.StartedPrograms{Containers: []subject.StartedContainer{
+		Collector{}.MarkStarted(report, collecting.StartedPrograms{Containers: []collecting.StartedContainer{
 			{Name: "Docker container web", Root: root, Result: processreport.Result{Processes: []processreport.Process{process}}}}})
 		if got := len(opensslsettings.Subject{}.Stacks(report)) == 1; got != test.restricts {
 			t.Errorf("%s: %+v", name, report.RunningOpenSSLConfigs)
@@ -71,7 +71,7 @@ func TestNodeBesideAnother(t *testing.T) {
 	}
 	settings := map[string]string{opensslrules.ConfigVariable: "/my.cnf"}
 	report := &machinereport.Report{}
-	addConfigs(report, subject.StartedContainer{Name: "Docker container web", Root: root}, []processreport.Process{{Program: "/node", Settings: settings}, {Program: "/tool", Settings: settings}})
+	addConfigs(report, collecting.StartedContainer{Name: "Docker container web", Root: root}, []processreport.Process{{Program: "/node", Settings: settings}, {Program: "/tool", Settings: settings}})
 	parts, rows := opensslsettings.Subject{}.Stacks(report), opensslsettings.Subject{}.Rows(report, nil, nil).Extra
 	if len(parts) != 1 || !strings.Contains(parts[0].What, "of tool in") || len(rows) != 1 || !strings.Contains(rows[0].Name, "of node in") ||
 		!strings.Contains(rows[0].Reason, "only the part that `nodejs_conf` names") {

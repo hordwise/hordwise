@@ -8,7 +8,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/vpnreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // NetBird's ML-KEM is off until it is switched on, by an environment variable of its
@@ -44,7 +44,7 @@ func onOrOff(value string) string {
 
 // MarkStarted notes what the running NetBird was given. If several were given different
 // values, none is taken.
-func (Collector) MarkStarted(report *machinereport.Report, started subject.StartedPrograms) []string {
+func (Collector) MarkStarted(report *machinereport.Report, started collecting.StartedPrograms) []string {
 	at := slices.IndexFunc(report.VPNSoftware, func(p vpnreport.Program) bool { return p.Name == netBird.name })
 	if at < 0 {
 		return nil

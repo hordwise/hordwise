@@ -14,8 +14,8 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
-	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/subject/opensslsettings"
 )
 
@@ -102,7 +102,7 @@ func TestImageConfigs(t *testing.T) {
 	if len(report.Problems) > 0 {
 		t.Errorf("problems: %q", report.Problems)
 	}
-	if paths := (opensslsettings.Subject{}).Paths(report); len(paths) != len(want)-2 { // not those mounted
+	if paths := (Collector{}).Paths(report); len(paths) != len(want)-2 { // not those mounted
 		t.Errorf("paths: %q", paths)
 	}
 	// Six of them rule ML-KEM out.
@@ -172,7 +172,7 @@ func TestProgramsOfAMountedFile(t *testing.T) {
 	is := func(program, path string) bool { // the openssl.cnf is not the image's
 		return containers.IsAt(program, path) && program == crypto
 	}
-	addOwnConfigs(report, subject.StartedContainer{Name: "web", Root: root, Is: is, Result: processreport.Result{Processes: []processreport.Process{process}}})
+	addOwnConfigs(report, collecting.StartedContainer{Name: "web", Root: root, Is: is, Result: processreport.Result{Processes: []processreport.Process{process}}})
 	if got := report.ContainerOpenSSLConfigs; len(got) != 2 || len(got[0].Programs) != 0 || !slices.Equal(got[1].Programs, []string{"nginx"}) {
 		t.Errorf("got %+v", got)
 	}
@@ -215,7 +215,7 @@ func TestRunningContainerOwnConfigs(t *testing.T) {
 		is := func(program, path string) bool {
 			return containers.IsAt(program, path) && (program == crypto || test.imageFile)
 		}
-		addOwnConfigs(report, subject.StartedContainer{Name: "web", Root: root, Is: is, Result: processreport.Result{Processes: test.processes}})
+		addOwnConfigs(report, collecting.StartedContainer{Name: "web", Root: root, Is: is, Result: processreport.Result{Processes: test.processes}})
 		report.ContainerOpenSSLConfigs = report.ContainerOpenSSLConfigs[before:]
 		got := found(report)
 		if !slices.Equal(got, test.want) {
@@ -225,7 +225,7 @@ func TestRunningContainerOwnConfigs(t *testing.T) {
 			if part := (opensslsettings.Subject{}).Stacks(report)[0]; part.What != "OpenSSL configuration of app, nginx in web" || part.Item != "web" {
 				t.Errorf("%s: %+v", test.name, part)
 			}
-			if len((opensslsettings.Subject{}).Paths(report)) != 0 {
+			if len((Collector{}).Paths(report)) != 0 {
 				t.Errorf("%s: a path in a running container is not one of this machine's", test.name)
 			}
 		}
@@ -236,7 +236,7 @@ func TestRunningContainerOwnConfigs(t *testing.T) {
 func TestConfigFolderFromFile(t *testing.T) {
 	root := t.TempDir()
 	files(t, root, map[string]string{"lib/libcrypto.so.3": "\x7fELF OpenSSL 3.5.9 9 Dec 2026\x00OPENSSLDIR: \"/opt/ssl\"\x00", "lib/libcrypto.so.1": "nothing"})
-	container := subject.StartedContainer{Root: root, Is: func(string, string) bool { return false }}
+	container := collecting.StartedContainer{Root: root, Is: func(string, string) bool { return false }}
 	for file, want := range map[string]string{"/lib/libcrypto.so.3": "/opt/ssl", "/lib/libcrypto.so.1": "", "/lib/missing.so": ""} {
 		if got := configFolder(&machinereport.Report{}, container, file); got != want {
 			t.Errorf("%s: %q, want %q", file, got, want)
@@ -258,7 +258,7 @@ func TestMountedConfigOfRunningContainer(t *testing.T) {
 	is := func(program, path string) bool {
 		return containers.IsAt(program, path) && program == "/lib/libcrypto.so.3"
 	}
-	addOwnConfigs(report, subject.StartedContainer{Name: "web", Root: root, Is: is, Result: processreport.Result{Processes: []processreport.Process{process}}})
+	addOwnConfigs(report, collecting.StartedContainer{Name: "web", Root: root, Is: is, Result: processreport.Result{Processes: []processreport.Process{process}}})
 	if got := report.ContainerOpenSSLConfigs; len(got) != 1 || !slices.Equal(got[0].Programs, []string{"nginx"}) {
 		t.Errorf("got %+v", got)
 	}
@@ -333,14 +333,14 @@ func TestUnusedInImages(t *testing.T) {
 			}
 			Collector{}.Collect(report, root, nil)
 			layers := map[string][]string{"base": {storage + "/base/diff"}, "child": {storage + "/base/diff", storage + "/child/diff"}}
-			if got := (opensslsettings.Subject{}).UnusedIn(report, "Podman image base:1", layers["base"]); len(got) > 0 {
+			if got := (Collector{}).UnusedIn(report, "Podman image base:1", layers["base"]); len(got) > 0 {
 				t.Errorf("%s: the first image reads its own file: %q", name, got)
 			}
 			want := []string{}
 			if test.want && !unknown {
 				want = append(want, storage+"/base/diff"+file)
 			}
-			if got := (opensslsettings.Subject{}).UnusedIn(report, "Podman image child:1", layers["child"]); !slices.Equal(got, want) {
+			if got := (Collector{}).UnusedIn(report, "Podman image child:1", layers["child"]); !slices.Equal(got, want) {
 				t.Errorf("%s, unknown %v: got %q, want %q", name, unknown, got, want)
 			}
 		}

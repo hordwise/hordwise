@@ -7,18 +7,18 @@ package dotnet
 import (
 	"github.com/dernspur/dernspur/internal/data/report/dotnetreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // Collector reads the .NET Framework's settings. It holds nothing.
 type Collector struct{}
 
-var _ subject.Collecting = Collector{}
+var _ collecting.Collecting = Collector{}
 
 // Collect reads the .NET Framework's settings. On other systems than
 // Windows there is nothing.
-func (Collector) Collect(report *machinereport.Report, root string, _ *subject.Workspace) {
+func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
 	is64 := report.Machine.Architecture != "386" || libfiles.Uses32BitView()
 	d := readSystem(is64)
 	if d == nil {

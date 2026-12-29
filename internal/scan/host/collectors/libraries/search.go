@@ -1,6 +1,6 @@
 package libraries
 
-// The libraries' part of the disk search (see subject.Searcher). The search
+// The libraries' part of the disk search (see collecting.Searcher). The search
 // walks the whole disk once and offers each file here, by name:
 //
 //   - library file names (libcrypto.so.*, libcrypto-3-x64.dll, ...): the
@@ -30,17 +30,17 @@ import (
 	"github.com/dernspur/dernspur/internal/data/containerpaths"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/collectors/goprog"
 	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/linking"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
 	"github.com/dernspur/dernspur/internal/scan/host/rootfinds"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // Search starts the libraries' part of a disk search, knowing the libraries
 // already found in the usual places.
-func (Collector) Search(report *machinereport.Report, root string, found subject.Found) subject.Search {
+func (Collector) Search(report *machinereport.Report, root string, found collecting.Found) collecting.Search {
 	if libfiles.Uses32BitView() {
 		report.Problems = append(report.Problems,
 			"Dernspur did not search System32, as this is the 32-bit Dernspur on 64-bit Windows, which shows it SysWOW64 instead. For a complete search, use the 64-bit dernspur.exe.")
@@ -62,7 +62,7 @@ func (Collector) Search(report *machinereport.Report, root string, found subject
 // from file to file. What it finds goes straight into the report.
 type search struct {
 	report *machinereport.Report
-	found  subject.Found
+	found  collecting.Found
 
 	// Real paths already reported, so nothing is listed twice.
 	seenLibraries   map[string]bool
@@ -73,7 +73,7 @@ type search struct {
 
 // ByName reads a library, an OpenSSL provider, or an OpenSSL built into
 // Node.js or Python's cryptography package.
-func (s *search) ByName(path, full string, entry fs.DirEntry) subject.Outcome {
+func (s *search) ByName(path, full string, entry fs.DirEntry) collecting.Outcome {
 	folder := filepath.Dir(path)
 	name := entry.Name()
 	switch {
@@ -88,7 +88,7 @@ func (s *search) ByName(path, full string, entry fs.DirEntry) subject.Outcome {
 	case mayEmbed(path):
 		return s.readEmbedded(path, full)
 	}
-	return subject.Continue
+	return collecting.Continue
 }
 
 // Inspect notes what a file needs, and looks for an SSH client or a TLS
@@ -150,29 +150,29 @@ func (s *search) readProviders(folder, full string) {
 }
 
 // readLibrary reads a file with a cryptography library's name.
-func (s *search) readLibrary(path, full string) subject.Outcome {
+func (s *search) readLibrary(path, full string) collecting.Outcome {
 	real := realPath(full)
 	if s.seenLibraries[real] {
-		return subject.Stop
+		return collecting.Stop
 	}
 	f, found, err := libfiles.Identify(real)
 	if err != nil {
 		s.couldNotRead(path, err)
-		return subject.Stop
+		return collecting.Stop
 	}
 	if found {
 		s.seenLibraries[real] = true
 		s.addLibrary(f)
 	}
-	return subject.Handled
+	return collecting.Handled
 }
 
 // readEmbedded reads an OpenSSL built into Node.js or Python's cryptography
 // package (libfiles/embedded.go).
-func (s *search) readEmbedded(path, full string) subject.Outcome {
+func (s *search) readEmbedded(path, full string) collecting.Outcome {
 	real := realPath(full)
 	if s.seenLibraries[real] {
-		return subject.Stop
+		return collecting.Stop
 	}
 	inside, _ := libfiles.MayEmbed(path)
 	if inside == softwarereport.InsideNode && !s.seenLibraries["node-list:"+real] {
@@ -182,28 +182,28 @@ func (s *search) readEmbedded(path, full string) subject.Outcome {
 	f, found, err := libfiles.IdentifyEmbedded(real, inside)
 	if err != nil {
 		s.couldNotRead(path, err)
-		return subject.Stop
+		return collecting.Stop
 	}
 	if found {
 		s.seenLibraries[real] = true
 		s.addLibrary(f)
 	}
-	return subject.Handled
+	return collecting.Handled
 }
 
 // readText reads the text file that a library is known by: Erlang's TLS or SSH
 // (libfiles/erlang.go), or an SSH library for Python and the like (sshlibraries.go).
-func (s *search) readText(path, full string, identify func(string) (libfiles.Found, bool, error)) subject.Outcome {
+func (s *search) readText(path, full string, identify func(string) (libfiles.Found, bool, error)) collecting.Outcome {
 	f, found, err := identify(full)
 	if err != nil {
 		s.couldNotRead(path, err)
-		return subject.Stop
+		return collecting.Stop
 	}
 	if found {
 		f.Path = path
 		s.addLibrary(f)
 	}
-	return subject.Handled
+	return collecting.Handled
 }
 
 // noteLinks records the libraries a program or library needs (package

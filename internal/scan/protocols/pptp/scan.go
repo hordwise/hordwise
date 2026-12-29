@@ -1,6 +1,4 @@
-// Package pptp is the PPTP VPN subject (see package subject): it checks for
-// a PPTP VPN server (TCP port 1723), and judges, draws and lists in the CBOM
-// what it found (subject.go).
+// Package pptp checks for a PPTP VPN server (TCP port 1723).
 //
 // PPTP (RFC 2637) is an old VPN protocol with no public-key cryptography at
 // all. Logins use MS-CHAPv2, whose security comes down to a single DES key
@@ -9,7 +7,7 @@
 // algorithms to probe. What matters is finding PPTP servers, so they can be
 // replaced.
 //
-// So this scanner only confirms a PPTP server is there, with one
+// This scanner therefore only confirms a PPTP server is there, with one
 // connection and no login:
 //
 //  1. Send a Start-Control-Connection-Request, the first message a PPTP

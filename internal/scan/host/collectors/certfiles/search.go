@@ -8,23 +8,23 @@ import (
 	"github.com/dernspur/dernspur/internal/data/containerpaths"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/scan/host/certificates"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/collectors/truststore"
 	"github.com/dernspur/dernspur/internal/scan/host/keyfiles"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // Search notes the files whose names suit the inventory, to be read once the
 // trust stores and the machine's certificates are known, or counts them as
 // left out by where they are.
-func (Collector) Search(_ *machinereport.Report, _ string, found subject.Found) subject.Search {
+func (Collector) Search(_ *machinereport.Report, _ string, found collecting.Found) collecting.Search {
 	return &search{found: found}
 }
 
 // search is the inventory's part of one disk search.
-type search struct{ found subject.Found }
+type search struct{ found collecting.Found }
 
 // ByName never picks a file out: the files noted are also read by others.
-func (*search) ByName(string, string, fs.DirEntry) subject.Outcome { return subject.Continue }
+func (*search) ByName(string, string, fs.DirEntry) collecting.Outcome { return collecting.Continue }
 
 // Inspect looks at a regular file whose name suits the inventory.
 func (s *search) Inspect(path, _ string, entry fs.DirEntry) {
@@ -41,7 +41,7 @@ func (s *search) Inspect(path, _ string, entry fs.DirEntry) {
 		reason = leftOutByFolder(path)
 	}
 	if reason != "" {
-		s.found.Note(leftOutTopic+subject.Topic(reason), path)
+		s.found.Note(leftOutTopic+collecting.Topic(reason), path)
 		return
 	}
 	s.found.Note(FileTopic, path)

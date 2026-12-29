@@ -15,11 +15,11 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
 	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // addFIPSOnly notes an OpenSSL whose configuration leaves it only its FIPS provider. The
@@ -55,7 +55,7 @@ func addFIPSOnly(report *machinereport.Report, library softwarereport.Library, i
 // providerFolder gives the folder that a running program's OpenSSL loads its providers from:
 // the one it was told, or the one that its libcrypto was built with. It is "" if neither is
 // known, as for a program with OpenSSL built in.
-func providerFolder(report *machinereport.Report, in subject.StartedContainer, process processreport.Process) string {
+func providerFolder(report *machinereport.Report, in collecting.StartedContainer, process processreport.Process) string {
 	if folder := process.Settings[modulesVariable]; folder != "" {
 		return folder
 	}
@@ -78,7 +78,7 @@ func providerFolder(report *machinereport.Report, in subject.StartedContainer, p
 
 // fipsProvider reads the FIPS provider of a running program. file is its name for the
 // program, with no folder if that is not known.
-func fipsProvider(in subject.StartedContainer, file string) *opensslreport.FIPSProvider {
+func fipsProvider(in collecting.StartedContainer, file string) *opensslreport.FIPSProvider {
 	provider := &opensslreport.FIPSProvider{}
 	if !filepath.IsAbs(file) && (in.Name == "" || !path.IsAbs(file)) {
 		return provider

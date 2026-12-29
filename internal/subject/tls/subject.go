@@ -104,11 +104,3 @@ func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 	b.AddTLS(report.TLS, subject.TLSMode{})
 	b.AddNotes(report.TLS.Notes, report.TLS.Problems)
 }
-
-// Incomplete is what the TLS scan could not cover.
-func (Subject) Incomplete(report *netreport.Service) []string {
-	if report.TLS == nil {
-		return nil
-	}
-	return report.TLS.Incomplete
-}

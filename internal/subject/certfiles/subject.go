@@ -21,8 +21,6 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/scalar"
 	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/subject/layout"
-	"github.com/dernspur/dernspur/internal/subject/machinecerts"
-	"github.com/dernspur/dernspur/internal/subject/truststore"
 )
 
 // Name is the subject's name.
@@ -34,7 +32,6 @@ type Subject struct{}
 
 var (
 	_ subject.Host    = Subject{}
-	_ subject.Needing = Subject{}
 	_ subject.Placed  = Subject{}
 	_ subject.Showing = Subject{}
 )
@@ -44,10 +41,6 @@ var (
 func (Subject) Place() subject.Place { return subject.PlaceAfterConfigs }
 
 func (Subject) Name() string { return Name }
-
-// Needs (subject.Needing): the certificates already listed as trusted roots
-// or as the machine's own are left out here.
-func (Subject) Needs() []string { return []string{truststore.Name, machinecerts.Name} }
 
 // Shown says which findings the section shows with their verdicts (see
 // subject.Showing).

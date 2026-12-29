@@ -23,21 +23,17 @@ const algorithmName = "PPTP"
 type Subject struct{}
 
 var (
-	_ subject.Server    = Subject{}
-	_ subject.Scannable = Subject{}
+	_ subject.Server      = Subject{}
+	_ subject.OwnProtocol = Subject{}
 )
 
 func (Subject) Name() string { return Name }
 
 func (Subject) Present(report *netreport.Service) bool { return report.PPTP != nil }
 
-// The protocol: how a PPTP server is found and scanned.
+// Its protocol, and the names that a policy can have rules for.
 
 func (Subject) Protocol() string         { return "pptp" }
-func (Subject) Service(string) string    { return "PPTP VPN" }
-func (Subject) UDPPorts() []string       { return nil }
-func (Subject) Ports() []string          { return []string{"1723"} }
-func (Subject) Greeting() string         { return "" }
 func (Subject) AlgorithmNames() []string { return []string{algorithmName} }
 
 // Judge classifies PPTP itself, the one thing to classify, if a server was
@@ -121,12 +117,4 @@ func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 		})
 	}
 	b.AddNotes(pptp.Notes, pptp.Problems)
-}
-
-// Incomplete is what the PPTP scan could not cover.
-func (Subject) Incomplete(report *netreport.Service) []string {
-	if report.PPTP == nil {
-		return nil
-	}
-	return report.PPTP.Incomplete
 }

@@ -1,9 +1,6 @@
 package subject
 
 import (
-	"slices"
-	"strings"
-
 	"github.com/dernspur/dernspur/internal/data/report/judgement"
 	"github.com/dernspur/dernspur/internal/data/report/netreport"
 )
@@ -43,57 +40,23 @@ func (set Set) Standalone(report *netreport.Service) []Server {
 	return found
 }
 
-// Scannable gives the network subject that scans the protocol with this
-// name (--protocol), or nil if there is none.
-func (set Set) Scannable(protocol string) Scannable {
-	for _, s := range set.Servers {
-		if scannable, ok := s.(Scannable); ok && scannable.Protocol() == protocol {
-			return scannable
+// OwnProtocol gives the network subject of the protocol with this name, or nil if there is
+// none.
+func (set Set) OwnProtocol(protocol string) OwnProtocol {
+	for _, own := range set.OwnProtocols() {
+		if own.Protocol() == protocol {
+			return own
 		}
 	}
 	return nil
 }
 
-// ScannableOnPort gives the network subject whose usual port is this, or
-// nil. A silent server on that port is taken to speak it.
-func (set Set) ScannableOnPort(port string) Scannable {
+// OwnProtocols are the subjects that are a protocol of their own.
+func (set Set) OwnProtocols() []OwnProtocol {
+	var found []OwnProtocol
 	for _, s := range set.Servers {
-		if scannable, ok := s.(Scannable); ok && slices.Contains(scannable.Ports(), port) {
-			return scannable
-		}
-	}
-	return nil
-}
-
-// ScannableOnUDPPort gives the network subject that runs over UDP on this
-// port, or nil.
-func (set Set) ScannableOnUDPPort(port string) Scannable {
-	for _, s := range set.Servers {
-		if scannable, ok := s.(Scannable); ok && slices.Contains(scannable.UDPPorts(), port) {
-			return scannable
-		}
-	}
-	return nil
-}
-
-// ScannableByGreeting gives the network subject whose server starts its
-// first message with this greeting, or nil. A server of that protocol
-// speaks first, so it is recognised without being asked anything.
-func (set Set) ScannableByGreeting(greeting string) Scannable {
-	for _, s := range set.Servers {
-		if scannable, ok := s.(Scannable); ok && scannable.Greeting() != "" && strings.HasPrefix(greeting, scannable.Greeting()) {
-			return scannable
-		}
-	}
-	return nil
-}
-
-// Scannables are all the protocols the subjects can scan.
-func (set Set) Scannables() []Scannable {
-	var found []Scannable
-	for _, s := range set.Servers {
-		if scannable, ok := s.(Scannable); ok {
-			found = append(found, scannable)
+		if own, ok := s.(OwnProtocol); ok {
+			found = append(found, own)
 		}
 	}
 	return found

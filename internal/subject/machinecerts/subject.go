@@ -20,7 +20,6 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/subject/layout"
-	"github.com/dernspur/dernspur/internal/subject/truststore"
 )
 
 // Name is the subject's name.
@@ -31,28 +30,12 @@ type Subject struct{}
 
 var (
 	_ subject.Host      = Subject{}
-	_ subject.Needing   = Subject{}
-	_ subject.Pathed    = Subject{}
 	_ subject.Showing   = Subject{}
 	_ subject.Answering = Subject{}
 )
 
 // Name is the subject's name.
 func (Subject) Name() string { return Name }
-
-// Needs (subject.Needing): a certificate's issuer is looked for among the
-// roots that the trust stores' subject read.
-func (Subject) Needs() []string { return []string{truststore.Name} }
-
-// Paths are the files and folders the findings are at (see
-// subject.Pathed).
-func (Subject) Paths(report *machinereport.Report) []string {
-	paths := []string{}
-	for _, c := range report.Certificates {
-		paths = append(paths, c.Store)
-	}
-	return paths
-}
 
 // Shown says which findings the section shows with their verdicts (see
 // subject.Showing).

@@ -13,18 +13,18 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/goreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/rootfinds"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // Collector finds the Go programs. It holds nothing.
 type Collector struct{}
 
 var (
-	_ subject.Recogniser = Collector{}
-	_ subject.Filed      = Collector{}
-	_ subject.Owned      = Collector{}
-	_ subject.Started    = Collector{}
+	_ collecting.Recogniser = Collector{}
+	_ collecting.Filed      = Collector{}
+	_ collecting.Owned      = Collector{}
+	_ collecting.Started    = Collector{}
 )
 
 // Wants says whether a file is worth checking for a Go program: on Windows
@@ -41,7 +41,7 @@ func (Collector) Wants(path string, entry fs.DirEntry) bool {
 // program that carries Go's list of root certificates is noted for the trust
 // stores (not one inside a container, whose roots are not the machine's). The
 // file is not taken: a Go program can have OpenSSL built in too.
-func (Collector) Recognise(report *machinereport.Report, path, full string, found subject.Found) bool {
+func (Collector) Recognise(report *machinereport.Report, path, full string, found collecting.Found) bool {
 	program, isGo := Read(full)
 	if !isGo {
 		return false
@@ -51,7 +51,7 @@ func (Collector) Recognise(report *machinereport.Report, path, full string, foun
 }
 
 // addProgram adds a Go program to the report under its path on the machine.
-func addProgram(report *machinereport.Report, program Program, path string, found subject.Found) {
+func addProgram(report *machinereport.Report, program Program, path string, found collecting.Found) {
 	program.Path = path
 	report.GoPrograms = append(report.GoPrograms, reportProgram(program))
 	if program.RootList && containerpaths.Top(path) == "" {

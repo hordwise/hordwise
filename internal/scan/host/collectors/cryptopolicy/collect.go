@@ -13,23 +13,25 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/settingreport"
 	"github.com/dernspur/dernspur/internal/data/report/sshreport"
 	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/policyfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // Collector reads the crypto policies. It holds nothing.
 type Collector struct{}
 
 var (
-	_ subject.Collecting = Collector{}
-	_ subject.Started    = Collector{}
+	_ collecting.Collecting = Collector{}
+	_ collecting.Started    = Collector{}
+	_ collecting.Pathed     = Collector{}
+	_ collecting.Unused     = Collector{}
 )
 
 // Collect reads the crypto policy and puts it in the report. A system
 // without crypto policies (Debian, for example) has none, and the report has
 // no such part.
-func (Collector) Collect(report *machinereport.Report, root string, _ *subject.Workspace) {
+func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
 	policy, err := policyfiles.Read(root)
 	if err != nil {
 		report.Problems = append(report.Problems, problem.CouldNot("read the crypto policy", err))

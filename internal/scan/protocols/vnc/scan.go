@@ -58,11 +58,24 @@ type Scanner struct {
 	ServerName string
 }
 
-// Scanning scans a VNC server for the subject (package subject/vnc), which judges
-// and draws what is found. It holds nothing.
+// Scanning is how a VNC server is found and scanned. It holds nothing.
 type Scanning struct{}
 
 var _ protocol.Scanning = Scanning{}
+
+// How a VNC server is found: by its greeting, or on its usual ports.
+
+func (Scanning) Protocol() string      { return netreport.ProtocolVNC }
+func (Scanning) Service(string) string { return "VNC remote desktop" }
+func (Scanning) UDPPorts() []string    { return nil }
+
+// Ports are the usual VNC ports (5900 plus the display number). Some VNC
+// servers (x11vnc) wait before greeting, in case the client is a web
+// browser, so a silent server on one of them is taken to be VNC.
+func (Scanning) Ports() []string {
+	return []string{"5900", "5901", "5902", "5903", "5904", "5905", "5906", "5907", "5908", "5909"}
+}
+func (Scanning) Greeting() string { return "RFB " }
 
 // Scan fills in the VNC part of the report, and the TLS part if there was a
 // handshake.

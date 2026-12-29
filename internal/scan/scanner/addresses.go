@@ -153,14 +153,14 @@ func scannedFirst(scanned string, addresses []string) []string {
 }
 
 // usesTCP says whether a protocol chosen by the user is certain to run over
-// TCP: TLS, and the protocols that are subjects but name no UDP port. The
+// TCP: TLS, and the protocols in scans that name no UDP port. The
 // carriers (QUIC, DTLS, OpenVPN) run over UDP, or can.
 func usesTCP(protocol string) bool {
 	if protocol == ProtocolTLS {
 		return true
 	}
-	scannable := subjects.Scannable(protocol)
-	return scannable != nil && len(scannable.UDPPorts()) == 0
+	scan := scans.Named(protocol)
+	return scan != nil && len(scan.UDPPorts()) == 0
 }
 
 // overUDP says whether the protocol settled on runs over UDP, or can.

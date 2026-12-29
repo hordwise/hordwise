@@ -16,18 +16,6 @@ import (
 	"github.com/dernspur/dernspur/internal/subject/layout"
 )
 
-// Paths are the files in images and in containers' own folders: the scan says which image
-// each is in, and whether a layer above hides it (subject.Pathed).
-func (Subject) Paths(report *machinereport.Report) []string {
-	paths := []string{}
-	for _, store := range report.ContainerTrustStores {
-		if store.Container == "" {
-			paths = append(paths, store.Path)
-		}
-	}
-	return paths
-}
-
 // containerStore is one list, and the images and containers with it.
 type containerStore struct {
 	names []string

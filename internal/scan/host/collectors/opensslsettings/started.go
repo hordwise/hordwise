@@ -18,9 +18,9 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // nodeOption is Node.js's option for the same, which counts before the variable
@@ -90,8 +90,8 @@ func nodeConfig(options []string) string {
 
 // MarkStarted reads each file the running programs' OPENSSL_CONF names, on this
 // machine and in its running containers.
-func (Collector) MarkStarted(report *machinereport.Report, started subject.StartedPrograms) []string {
-	machine := subject.StartedContainer{Root: "/", Is: func(file, library string) bool { return file == library }}
+func (Collector) MarkStarted(report *machinereport.Report, started collecting.StartedPrograms) []string {
+	machine := collecting.StartedContainer{Root: "/", Is: func(file, library string) bool { return file == library }}
 	addConfigs(report, machine, started.Processes())
 	for _, container := range started.Containers {
 		addConfigs(report, container, container.Result.Processes)
@@ -106,7 +106,7 @@ func (Collector) MarkStarted(report *machinereport.Report, started subject.Start
 
 // dropRepeated takes out what was found from the settings of a container that has now been
 // found from its running programs, which are then named with it.
-func dropRepeated(report *machinereport.Report, container subject.StartedContainer) {
+func dropRepeated(report *machinereport.Report, container collecting.StartedContainer) {
 	view := containers.Rooted(container.Root)
 	report.ContainerOpenSSLConfigs = slices.DeleteFunc(report.ContainerOpenSSLConfigs, func(c opensslreport.ContainerConfig) bool {
 		return c.Container == container.Name && len(c.Programs) == 0 && slices.ContainsFunc(report.RunningOpenSSLConfigs, func(r opensslreport.RunningConfig) bool {
@@ -121,7 +121,7 @@ func dropRepeated(report *machinereport.Report, container subject.StartedContain
 
 // addConfigs adds the files that these programs name to the report, each once.
 // in is the running container they are in, or the machine with no name.
-func addConfigs(report *machinereport.Report, in subject.StartedContainer, processes []processreport.Process) {
+func addConfigs(report *machinereport.Report, in collecting.StartedContainer, processes []processreport.Process) {
 	container, root := in.Name, in.Root
 	// by is "" for OPENSSL_CONF, and from is what readsFrom gives. modules is the folder that
 	// the programs' OpenSSL loads its providers from, "" if it is not known.
@@ -228,7 +228,7 @@ func includesFrom(process processreport.Process) sysconfig.IncludesFrom {
 
 // usualFile gives OpenSSL's own configuration file for a program that has
 // OPENSSL_CONF_INCLUDE set, "" if it has not or the file is not known.
-func usualFile(report *machinereport.Report, machine subject.StartedContainer, process processreport.Process) string {
+func usualFile(report *machinereport.Report, machine collecting.StartedContainer, process processreport.Process) string {
 	if process.Settings[opensslrules.IncludeVariable] == "" || !(processreport.Program{Files: process.Files}).Uses("libssl") {
 		return ""
 	}

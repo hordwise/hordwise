@@ -8,7 +8,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // TestMarkUse checks that each certificate's service is marked as
@@ -40,7 +40,7 @@ func TestMarkUse(t *testing.T) {
 			report := &machinereport.Report{Machine: machinereport.Machine{Administrator: scalar.ParseTri(test.administrator)}}
 			var kept *state
 			report.Certificates, kept = services("nginx", "slapd", "postgres")
-			work := subject.NewWorkspace()
+			work := collecting.NewWorkspace()
 			stateSlot.Keep(work, kept)
 			Collector{}.MarkUse(report, work, test.processes)
 			for i, want := range test.want {
@@ -74,7 +74,7 @@ func TestMarkUseOther(t *testing.T) {
 			"partly seen": {Hidden: 1},
 		}}
 	host := &processreport.Result{Processes: []processreport.Process{{Program: "/usr/sbin/sshd", Ports: []int{22, 3389}}}, KernelPorts: []int{443}}
-	work := subject.NewWorkspace()
+	work := collecting.NewWorkspace()
 	stateSlot.Keep(work, kept)
 	Collector{}.MarkUse(report, work, host)
 	for i, want := range []certreport.Service{
@@ -105,14 +105,14 @@ func TestMarkUseOther(t *testing.T) {
 		t.Errorf("with nothing to know it by: %q, want nothing", got)
 	}
 	// Nothing was collected: nothing to mark.
-	Collector{}.MarkUse(report, subject.NewWorkspace(), host)
+	Collector{}.MarkUse(report, collecting.NewWorkspace(), host)
 }
 
 // TestMarkUseOthersPort: a service with a program of its own is told by that
 // program. Another program on its port is not it.
 func TestMarkUseOthersPort(t *testing.T) {
 	report := &machinereport.Report{Machine: machinereport.Machine{Administrator: scalar.Yes}, Certificates: []certreport.MachineCertificate{{UsedBy: []certreport.Service{{Service: "nginx"}}}}}
-	work := subject.NewWorkspace()
+	work := collecting.NewWorkspace()
 	stateSlot.Keep(work, &state{signs: [][]serviceSigns{{{programs: []string{"nginx"}, port: 443}}}})
 	Collector{}.MarkUse(report, work, &processreport.Result{Processes: []processreport.Process{{Program: "/usr/sbin/httpd", Ports: []int{443}}}, KernelPorts: []int{443}})
 	if got := report.Certificates[0].UsedBy[0]; got.Use != machinereport.UseNotSeen || len(got.Ports) != 0 {

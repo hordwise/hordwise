@@ -13,7 +13,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // The settings about where short names start.
@@ -49,7 +49,7 @@ func TestRunningIncludes(t *testing.T) {
 		return processreport.Process{Program: "/bin/" + program, Settings: map[string]string{"OPENSSL_CONF": root + "/" + file, startFolder: folder, "OPENSSL_CONF_INCLUDE": include}}
 	}
 	report := &machinereport.Report{}
-	addConfigs(report, subject.StartedContainer{Root: "/"}, []processreport.Process{
+	addConfigs(report, collecting.StartedContainer{Root: "/"}, []processreport.Process{
 		started("a", "main.cnf", root+"/weak", ""), started("b", "main.cnf", root+"/weak", root+"/good"), started("c", "main.cnf", "/", root+"/weak"),
 		started("d", "full.cnf", root+"/weak", ""), started("e", "full.cnf", "/", root+"/good"), // it makes no difference to these
 		started("f", "main.cnf", root+"/none", ""),
@@ -79,7 +79,7 @@ func TestUsualFileIncludes(t *testing.T) {
 	without := processreport.Process{Program: "/bin/other", Files: process.Files}
 	elsewhere := processreport.Process{Program: "/bin/none", Files: process.Files, Settings: map[string]string{"OPENSSL_CONF_INCLUDE": root + "/none"}}
 	report := &machinereport.Report{OpenSSLConfigs: []opensslreport.Config{{Path: root + "/ssl/openssl.cnf"}}}
-	addConfigs(report, subject.StartedContainer{Root: "/"}, []processreport.Process{process, without, elsewhere})
+	addConfigs(report, collecting.StartedContainer{Root: "/"}, []processreport.Process{process, without, elsewhere})
 	if got := report.RunningOpenSSLConfigs; len(got) != 1 || !slices.Equal(got[0].Programs, []string{"web"}) || got[0].NamedBy != "OPENSSL_CONF_INCLUDE" ||
 		got[0].Path != root+"/ssl/openssl.cnf" || !slices.Equal(got[0].DefaultSettings, []string{"Groups = X25519"}) {
 		t.Errorf("the machine's: %+v", got)
@@ -88,7 +88,7 @@ func TestUsualFileIncludes(t *testing.T) {
 	inside := t.TempDir()
 	files(t, inside, map[string]string{"lib/libcrypto.so.3": "\x7fELF OpenSSL 3.5.9 9 Dec 2026\x00OPENSSLDIR: \"/ssl\"\x00", "weak/more.cnf": "Groups = X25519\n", "ssl/openssl.cnf": chain + ".include more.cnf\n"})
 	process.Files, process.Settings = []string{"/lib/libssl.so.3", "/lib/libcrypto.so.3"}, map[string]string{"OPENSSL_CONF_INCLUDE": "/weak"}
-	container := subject.StartedContainer{Name: "web", Root: inside, Is: func(string, string) bool { return false }, Result: processreport.Result{Processes: []processreport.Process{process}}}
+	container := collecting.StartedContainer{Name: "web", Root: inside, Is: func(string, string) bool { return false }, Result: processreport.Result{Processes: []processreport.Process{process}}}
 	report = &machinereport.Report{}
 	addConfigs(report, container, container.Result.Processes)
 	addOwnConfigs(report, container)

@@ -14,7 +14,7 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/report/netreport"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // elsewhere is a way to connect that sends every connection to one address,
@@ -62,7 +62,7 @@ func TestProbeServiceConnectsOnlyByItsWay(t *testing.T) {
 	}()
 
 	way := &elsewhere{to: inside.Listener.Addr().String()}
-	service := &subject.ProbeTarget{Via: way, ReportService: servicereport.Service{
+	service := &collecting.ProbeTarget{Via: way, ReportService: servicereport.Service{
 		Address: "127.0.0.1", Port: outside.Addr().(*net.TCPAddr).Port,
 		Transport: netreport.TransportTCP, Protocol: "tls", Container: "Podman container test",
 	}}

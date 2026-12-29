@@ -11,7 +11,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/javareport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/subject/java"
 )
 
@@ -92,7 +92,7 @@ func TestMarkStarted(t *testing.T) {
 	report := &machinereport.Report{Java: []javareport.Installation{{Path: native("/opt/jdk")}}, Running: &machinereport.RunningPrograms{}}
 	process := processreport.Process{Program: native("/opt/jdk/bin/java"), JavaName: "payroll", Ports: []int{8443},
 		Settings: map[string]string{javareport.NamedGroupsProperty: "x25519", securityFileProperty: "=relative"}}
-	started := subject.StartedPrograms{Result: &processreport.Result{Processes: []processreport.Process{process, process}}, Same: func(path string) string { return path }}
+	started := collecting.StartedPrograms{Result: &processreport.Result{Processes: []processreport.Process{process, process}}, Same: func(path string) string { return path }}
 	told := Installations{}.MarkStarted(report, started)
 	if runs := report.Java[0].Running; len(runs) != 1 || runs[0].Program != "payroll" || runs[0].NamedGroups != "x25519" || runs[0].SecurityFile != "relative" || !runs[0].SecurityReplaces {
 		t.Errorf("runs: %+v", runs)
@@ -103,7 +103,7 @@ func TestMarkStarted(t *testing.T) {
 	if len(told) != 1 {
 		t.Errorf("a machine with Java should be told what may be missed: %v", told)
 	}
-	if told := (Installations{}).MarkStarted(&machinereport.Report{}, subject.StartedPrograms{}); len(told) != 0 {
+	if told := (Installations{}).MarkStarted(&machinereport.Report{}, collecting.StartedPrograms{}); len(told) != 0 {
 		t.Errorf("no Java, and no list of programs: %v", told)
 	}
 }
@@ -148,7 +148,7 @@ func TestMarkStartedApart(t *testing.T) {
 		on("/opt/a", "", "", map[string]string{javareport.ClientProtocolsProperty: "TLSv1.2"}),
 		on("/opt/a", "", "", map[string]string{javareport.ServerProtocolsProperty: "TLSv1.3"}),
 	}
-	Installations{}.MarkStarted(report, subject.StartedPrograms{Result: &processreport.Result{Processes: processes}, Same: func(path string) string { return path }})
+	Installations{}.MarkStarted(report, collecting.StartedPrograms{Result: &processreport.Result{Processes: processes}, Same: func(path string) string { return path }})
 	programs := report.Running.JavaPrograms
 	if len(programs) != 4 || programs[0].Processes != 2 || !slices.Equal(programs[0].Ports, []int{7, 8, 9}) || programs[0].NameFrom != "jar" ||
 		programs[1].Path != "/b.jar" || programs[2].Installation != native("/opt/ab") || programs[3].Name != "bill" {

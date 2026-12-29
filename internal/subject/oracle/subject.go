@@ -23,24 +23,17 @@ const algorithmName = "Oracle Net without TLS"
 type Subject struct{}
 
 var (
-	_ subject.Server    = Subject{}
-	_ subject.Scannable = Subject{}
+	_ subject.Server      = Subject{}
+	_ subject.OwnProtocol = Subject{}
 )
 
 func (Subject) Name() string { return Name }
 
 func (Subject) Present(report *netreport.Service) bool { return report.Oracle != nil }
 
-// The protocol: how an Oracle Net listener is found and scanned.
-//
-// Oracle's TLS listener (TCPS) uses other ports, such as 2484; the TLS
-// scanner handles it.
+// Its protocol, and the names that a policy can have rules for.
 
 func (Subject) Protocol() string         { return "oracle" }
-func (Subject) Service(string) string    { return "Oracle Database (Oracle Net, no TLS)" }
-func (Subject) UDPPorts() []string       { return nil }
-func (Subject) Ports() []string          { return []string{"1521"} }
-func (Subject) Greeting() string         { return "" }
 func (Subject) AlgorithmNames() []string { return []string{algorithmName} }
 
 // Judge classifies the port's encryption, which is Native Network
@@ -128,12 +121,4 @@ func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 		})
 	}
 	b.AddNotes(oracle.Notes, oracle.Problems)
-}
-
-// Incomplete is what the Oracle Net scan could not cover.
-func (Subject) Incomplete(report *netreport.Service) []string {
-	if report.Oracle == nil {
-		return nil
-	}
-	return report.Oracle.Incomplete
 }

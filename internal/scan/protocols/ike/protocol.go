@@ -9,11 +9,24 @@ import (
 	"github.com/dernspur/dernspur/internal/scan/protocol"
 )
 
-// Scanning scans a server for the subject of the same name (package subject/ike), which
-// judges and draws what is found. It holds nothing.
+// Scanning is how a server is found and scanned. It holds nothing.
 type Scanning struct{}
 
 var _ protocol.Scanning = Scanning{}
+
+// How an IKE server is found. It runs over UDP, which cannot be told apart by connecting,
+// so a scan of port 500 or 4500 is taken to be IKE. Port 4500 is NAT traversal.
+
+func (Scanning) Protocol() string { return netreport.ProtocolIKE }
+func (Scanning) Service(port string) string {
+	if port == "4500" {
+		return "IKE / IPsec VPN with NAT traversal (UDP)"
+	}
+	return "IKE / IPsec VPN (UDP)"
+}
+func (Scanning) UDPPorts() []string { return []string{"500", "4500"} }
+func (Scanning) Ports() []string    { return nil }
+func (Scanning) Greeting() string   { return "" }
 
 // Scan fills in the report's IKE part.
 func (Scanning) Scan(report *netreport.Service, target protocol.Target) {

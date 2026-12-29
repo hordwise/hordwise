@@ -12,7 +12,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/trustreport"
 	"github.com/dernspur/dernspur/internal/scan/host/certread"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // The list of each image, and of the containers that have one of their own: added to in the
@@ -97,7 +97,7 @@ func TestRunningStores(t *testing.T) {
 		"read when stopped": {[]trustreport.InContainers{{Path: name, Container: "container web"}}, false, 1},
 	} {
 		report := &machinereport.Report{ScanStarted: time.Now(), ContainerTrustStores: c.known}
-		newContainerReader(report).running(subject.StartedContainer{Name: "container web", Root: root, Layer: "/var/lib/docker/overlay2/own/diff", Result: processreport.Result{},
+		newContainerReader(report).running(collecting.StartedContainer{Name: "container web", Root: root, Layer: "/var/lib/docker/overlay2/own/diff", Result: processreport.Result{},
 			Is: func(string, string) bool { return c.same }})
 		last := report.ContainerTrustStores[len(report.ContainerTrustStores)-1]
 		if len(report.ContainerTrustStores) != c.want || c.same == (len(last.Roots) == 1) {
@@ -114,7 +114,7 @@ func TestNoListInContainer(t *testing.T) {
 		t.Fatal(err)
 	}
 	report := &machinereport.Report{ScanStarted: time.Now()}
-	newContainerReader(report).running(subject.StartedContainer{Name: "container web", Root: root, Is: func(string, string) bool { return false }})
+	newContainerReader(report).running(collecting.StartedContainer{Name: "container web", Root: root, Is: func(string, string) bool { return false }})
 	if len(report.ContainerTrustStores) != 0 || len(report.Problems) != 1 || !strings.Contains(report.Problems[0], "container web") {
 		t.Errorf("%+v %q", report.ContainerTrustStores, report.Problems)
 	}
@@ -141,7 +141,7 @@ func TestCarriedLists(t *testing.T) {
 	}
 	// A container with a system's store beside them.
 	put(t, root, "/etc/ssl/cert.pem", asPEM("CERTIFICATE", newRoot(t, "System")))
-	newContainerReader(report).running(subject.StartedContainer{Name: "container web", Root: root, Layer: layer, Is: func(string, string) bool { return true }})
+	newContainerReader(report).running(collecting.StartedContainer{Name: "container web", Root: root, Layer: layer, Is: func(string, string) bool { return true }})
 	if len(report.ContainerTrustStores) != 3 || report.ContainerTrustStores[2].CarriedByProgram || len(report.ContainerRoots) != 4 {
 		t.Errorf("with the system's: %+v, %d roots", report.ContainerTrustStores, len(report.ContainerRoots))
 	}

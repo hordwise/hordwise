@@ -28,7 +28,7 @@ func TestReasonGiven(t *testing.T) {
 		if problems := strings.Join(report.PPTP.Problems, "\n"); report.PPTP.ServerDetected || !strings.Contains(problems, want) {
 			t.Errorf("%s: %q, want %q", name, problems, want)
 		}
-		if len((pptpsubject.Subject{}).Incomplete(report)) != 1 {
+		if len(report.Incomplete()) != 1 {
 			t.Errorf("%s: not said to be incomplete", name)
 		}
 		if got := (pptpsubject.Subject{}).Summary(report).KeyEstablishment.State; got != judgement.Unknown {
@@ -62,7 +62,7 @@ func TestReasonGiven(t *testing.T) {
 	if server.Timeouts[1] != time.Minute {
 		t.Errorf("timeout %v", server.Timeouts[1])
 	}
-	if (pptpsubject.Subject{}).Incomplete(&netreport.Service{}) != nil {
+	if (&netreport.Service{}).Incomplete() != nil {
 		t.Error("no PPTP report, but incomplete")
 	}
 }

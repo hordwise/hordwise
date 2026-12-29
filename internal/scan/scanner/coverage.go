@@ -22,10 +22,7 @@ func serverCoverage(report *netreport.Service, options Options) *coverage.Server
 		c.Options.QUICCheck = QUICCheckOn
 	}
 
-	// Each subject says what its part could not cover.
-	for _, s := range subjects.Servers {
-		c.Incomplete = coverage.Add(c.Incomplete, s.Incomplete(report)...)
-	}
+	c.Incomplete = coverage.Add(c.Incomplete, report.Incomplete()...)
 	c.Complete = len(c.Incomplete) == 0
 
 	// What this scan does not look at, by choice or by its nature.

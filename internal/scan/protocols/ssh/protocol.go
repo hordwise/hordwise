@@ -11,11 +11,19 @@ import (
 	"github.com/dernspur/dernspur/internal/scan/protocol"
 )
 
-// Scanning scans a server for the subject of the same name (package subject/ssh), which
-// judges and draws what is found. It holds nothing.
+// Scanning is how a server is found and scanned. It holds nothing.
 type Scanning struct{}
 
 var _ protocol.Scanning = Scanning{}
+
+// How an SSH server is found. It speaks first, with a banner that starts "SSH-", so no port
+// is guessed.
+
+func (Scanning) Protocol() string      { return netreport.ProtocolSSH }
+func (Scanning) Service(string) string { return "SSH" }
+func (Scanning) UDPPorts() []string    { return nil }
+func (Scanning) Ports() []string       { return nil }
+func (Scanning) Greeting() string      { return "SSH-" }
 
 // Scan fills in the report's SSH part.
 func (Scanning) Scan(report *netreport.Service, target protocol.Target) {

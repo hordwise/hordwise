@@ -164,8 +164,8 @@ var yieldingUses = []string{UseClassicalFallback, UseTLS12Fallback, UseWindowsDT
 // A protocol that is a subject (package subject) gives its own name.
 func policyProtocols(subjects subject.Set) []string {
 	names := []string{ProtocolTLS}
-	for _, scannable := range subjects.Scannables() {
-		names = append(names, scannable.Protocol())
+	for _, own := range subjects.OwnProtocols() {
+		names = append(names, own.Protocol())
 	}
 	return append(names, ProtocolMachine)
 }

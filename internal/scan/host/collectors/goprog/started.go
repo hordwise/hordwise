@@ -23,8 +23,8 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/goreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // godebugVariable is the environment variable, and what its value is kept
@@ -156,7 +156,7 @@ func (c *runningCopies) add(g *goreport.Program, process processreport.Process) 
 // setting counts too, as it behaves as the file says. It also notes on each
 // program why a copy's setting may have been missed, so it names nothing for the
 // scan's general note.
-func (Collector) MarkStarted(report *machinereport.Report, started subject.StartedPrograms) []string {
+func (Collector) MarkStarted(report *machinereport.Report, started collecting.StartedPrograms) []string {
 	byProgram := map[string][]processreport.Process{}
 	for _, process := range started.Processes() {
 		path := started.Same(process.Program)
@@ -207,7 +207,7 @@ func names(g *goreport.Program) []string { return append([]string{g.Path}, g.Oth
 
 // inContainers finds the copies of each program that run in containers. Several
 // containers made from one image share a file, each with settings of its own.
-func inContainers(programs []goreport.Program, containers []subject.StartedContainer) []runningCopies {
+func inContainers(programs []goreport.Program, containers []collecting.StartedContainer) []runningCopies {
 	copies := make([]runningCopies, len(programs))
 	for _, container := range containers {
 		for _, process := range container.Result.Processes {
@@ -251,7 +251,7 @@ func markUnmatched(programs []goreport.Program, copies []runningCopies, program 
 //
 // Without root another user's process cannot even be told apart, so every
 // program is noted then, not only those seen running.
-func unchecked(report *machinereport.Report, g *goreport.Program, started subject.StartedPrograms, copies runningCopies) string {
+func unchecked(report *machinereport.Report, g *goreport.Program, started collecting.StartedPrograms, copies runningCopies) string {
 	refused := func(name string) bool { return strings.EqualFold(name, filepath.Base(g.Path)) }
 	switch {
 	case started.System != "linux" && started.System != "windows" && started.System != "freebsd":
@@ -261,7 +261,7 @@ func unchecked(report *machinereport.Report, g *goreport.Program, started subjec
 	case !report.Machine.Administrator.IsYes():
 		return goreport.UncheckedRights
 	case copies.unmatched || containerpaths.Top(g.Path) != "" && (started.System != "linux" ||
-		slices.ContainsFunc(started.Containers, func(c subject.StartedContainer) bool { return c.Unread || c.Result.Hidden > 0 })):
+		slices.ContainsFunc(started.Containers, func(c collecting.StartedContainer) bool { return c.Unread || c.Result.Hidden > 0 })):
 		return goreport.UncheckedContainer
 	case copies.unread || started.Result.Hidden > 0 || slices.ContainsFunc(started.Result.Refused, refused):
 		return goreport.UncheckedUnread

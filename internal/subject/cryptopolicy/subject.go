@@ -13,10 +13,8 @@ package cryptopolicy
 
 import (
 	"path"
-	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/containerpaths"
 	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
 	"github.com/dernspur/dernspur/internal/data/report/judgement"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
@@ -36,7 +34,6 @@ var (
 	_ subject.Host      = Subject{}
 	_ subject.Described = Subject{}
 	_ subject.Showing   = Subject{}
-	_ subject.Unused    = Subject{}
 )
 
 func (Subject) Name() string { return Name }
@@ -45,30 +42,6 @@ func (Subject) Name() string { return Name }
 // subject.Showing).
 func (Subject) Shown() subject.Shown {
 	return subject.Shown{Starts: []string{"Crypto policy "}}
-}
-
-// Paths are the files in images and stopped containers: the scan says which image
-// each is in, and whether a layer above hides it (subject.Pathed).
-func (Subject) Paths(report *machinereport.Report) []string {
-	paths := []string{}
-	for _, p := range report.ContainerCryptoPolicies {
-		if p.Path != cryptopolicyreport.StateFile { // else a running container's own name for it
-			paths = append(append(paths, p.Path), p.OpenSSLConfigs...)
-		}
-	}
-	return paths
-}
-
-// UnusedIn gives the openssl.cnf files that bring a policy in and that this image has, but
-// does not read.
-func (Subject) UnusedIn(report *machinereport.Report, name string, layers []string) []string {
-	paths := []string{}
-	for _, p := range report.ContainerCryptoPolicies {
-		if slices.ContainsFunc(p.NotFollowedIn, func(image containerpaths.Image) bool { return image.Is(name, layers) }) {
-			paths = append(paths, p.OpenSSLConfigs...)
-		}
-	}
-	return paths
 }
 
 // ReadinessAnswer is empty: the policy gives no readiness part of its own.

@@ -1,65 +1,49 @@
-package subject_test
+package collecting
 
 import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
-// needyHost is a host subject with a name and needs, and nothing else.
-type needyHost struct {
-	subject.Host
-	name  string
-	needs []string
-}
+// needy is a collector that needs others, and does nothing else.
+type needy []string
 
-func (h needyHost) Name() string    { return h.name }
-func (h needyHost) Needs() []string { return h.needs }
-
-// needyFinder is a finder likewise.
-type needyFinder struct {
-	subject.Finder
-	needs []string
-}
-
-func (needyFinder) Name() string      { return "finder" }
-func (f needyFinder) Needs() []string { return f.needs }
+func (n needy) Needs() []string { return n }
 
 func TestCollectingOrder(t *testing.T) {
-	host := func(name string, needs ...string) subject.Host { return needyHost{name: name, needs: needs} }
+	part := func(name string, needs ...string) Reader { return Reader{name, needy(needs)} }
 	for _, test := range []struct {
 		name          string
 		finderNeeds   []string
-		hosts         []subject.Host
+		parts         []Reader
 		before, after string
 		fault         string // part of the one fault, or "" for none
 	}{
 		{name: "nobody needs anything: the list's order",
-			hosts: []subject.Host{host("a"), host("b"), host("c")}, after: "a b c"},
+			parts: []Reader{part("a"), part("b"), part("c")}, after: "a b c"},
 		{name: "what is needed comes first, the rest stay in order",
-			hosts: []subject.Host{host("a", "c"), host("b"), host("c", "d"), host("d")}, after: "d c a b"},
+			parts: []Reader{part("a", "c"), part("b"), part("c", "d"), part("d")}, after: "d c a b"},
 		{name: "a finder's need, with its own, comes before the search",
 			finderNeeds: []string{"c"},
-			hosts:       []subject.Host{host("a"), host("b"), host("c", "a")}, before: "a c", after: "b"},
+			parts:       []Reader{part("a"), part("b"), part("c", "a")}, before: "a c", after: "b"},
 		{name: "a name nobody has",
-			hosts: []subject.Host{host("a", "lost"), host("b")}, after: "a b", fault: "a needs lost"},
+			parts: []Reader{part("a", "lost"), part("b")}, after: "a b", fault: "a needs lost"},
 		{name: "a finder's need that nobody has",
 			finderNeeds: []string{"lost"},
-			hosts:       []subject.Host{host("a")}, after: "a", fault: "finder needs lost"},
+			parts:       []Reader{part("a")}, after: "a", fault: "finder needs lost"},
 		{name: "two that need each other are still both collected",
-			hosts: []subject.Host{host("a", "b"), host("b", "a")}, after: "b a", fault: "need each other: a, b, a"},
+			parts: []Reader{part("a", "b"), part("b", "a")}, after: "b a", fault: "need each other: a, b, a"},
 		{name: "one that needs itself",
-			hosts: []subject.Host{host("a", "a")}, after: "a", fault: "need each other: a, a"},
+			parts: []Reader{part("a", "a")}, after: "a", fault: "need each other: a, a"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			set := subject.Set{Finders: []subject.Finder{needyFinder{needs: test.finderNeeds}}, Hosts: test.hosts}
+			set := Set{Finders: []Reader{{"finder", needy(test.finderNeeds)}}, Parts: test.parts}
 			before, after, faults := set.CollectingOrder()
-			names := func(hosts []subject.Host) string {
+			names := func(readers []Reader) string {
 				found := []string{}
-				for _, h := range hosts {
-					found = append(found, h.Name())
+				for _, r := range readers {
+					found = append(found, r.Name)
 				}
 				return strings.Join(found, " ")
 			}
@@ -77,7 +61,7 @@ func TestCollectingOrder(t *testing.T) {
 }
 
 func TestWorkspace(t *testing.T) {
-	work := subject.NewWorkspace()
+	work := NewWorkspace()
 	work.Note("lists", "/b")
 	work.Note("lists", "/a")
 	if got := work.Notes("lists"); !slices.Equal(got, []string{"/b", "/a"}) {
@@ -88,7 +72,7 @@ func TestWorkspace(t *testing.T) {
 	}
 
 	// Two slots with one name but different types do not meet.
-	number, words := subject.NewSlot[int]("same"), subject.NewSlot[[]string]("same")
+	number, words := NewSlot[int]("same"), NewSlot[[]string]("same")
 	if _, kept := number.Kept(work); kept {
 		t.Error("something was kept before Keep")
 	}

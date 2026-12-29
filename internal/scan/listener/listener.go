@@ -48,7 +48,6 @@ import (
 	"github.com/dernspur/dernspur/internal/scan/protocols/tlsscan"
 	"github.com/dernspur/dernspur/internal/scan/protocols/vnc"
 	"github.com/dernspur/dernspur/internal/scan/scanner"
-	"github.com/dernspur/dernspur/internal/subject/list"
 	"github.com/dernspur/dernspur/internal/util/crash"
 )
 
@@ -57,10 +56,6 @@ const (
 	ProtocolAuto = scanner.ProtocolAuto
 	ProtocolTLS  = scanner.ProtocolTLS
 )
-
-// subjects are the checks there are, which say what of a client's offer could not be
-// read.
-var subjects = list.All()
 
 // streams are what reads clients over TCP, beside TLS, and datagrams what reads them over
 // UDP. (They are variables so that a test can add a made-up one.)
@@ -168,7 +163,7 @@ var detectionWait = 2 * time.Second
 // Options says how to handle clients.
 type Options struct {
 	// Protocol is "auto" (work it out from what the client sends first,
-	// or from the port), "tls", a client subject's name such as "ssh", or
+	// or from the port), "tls", the name of what reads the clients, such as "ssh", or
 	// a STARTTLS protocol such as
 	// "smtp" (see AllProtocols).
 	Protocol string
@@ -336,7 +331,7 @@ func handleClient(conn net.Conn, listeningOn string, listeningPort string, optio
 //     other port, it is taken to be an SSH client waiting for the server's
 //     banner (as PuTTY does).
 //
-// It returns the protocol (tls, a client subject's such as ssh, or a
+// It returns the protocol (tls, one of its own such as ssh, or a
 // STARTTLS protocol such as smtp)
 // and a sentence saying how it was decided.
 func detectProtocol(conn net.Conn, reader *bufio.Reader, chosen string, listeningPort string) (string, string, error) {
@@ -498,10 +493,7 @@ func ServeUDP(conn net.PacketConn, options Options, handle func(*netreport.Clien
 // clientCoverage says whether a client's offer was read in full: it was not
 // if anything went wrong while reading it.
 func clientCoverage(report *netreport.Client, timeout time.Duration) *coverage.Client {
-	problems := len(report.Problems)
-	for _, s := range subjects.Clients {
-		problems += len(s.Problems(report))
-	}
+	problems := len(report.AllProblems())
 	c := &coverage.Client{Complete: problems == 0, Incomplete: []string{},
 		Options: coverage.ClientOptions{TimeoutSeconds: timeout.Seconds()}}
 	if problems > 0 {

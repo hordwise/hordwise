@@ -11,10 +11,10 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/vpnreport"
 )
 
-// TestFindPathsAsksTheSubjects checks that the files of the subjects
-// (subject.Pathed) are among those looked up in the container folders, so
+// TestFindPathsAsksTheCollectors checks that the files of the collectors
+// (collecting.Pathed) are among those looked up in the container folders, so
 // that a setting inside a container is reported as the container's.
-func TestFindPathsAsksTheSubjects(t *testing.T) {
+func TestFindPathsAsksTheCollectors(t *testing.T) {
 	report := &machinereport.Report{
 		SSHServers:     []opensshreport.Server{{Path: "/etc/ssh/sshd_config"}},
 		SSHClients:     []opensshreport.Client{{Path: "/etc/ssh/ssh_config"}},

@@ -22,10 +22,10 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
 	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
 	"github.com/dernspur/dernspur/internal/data/report/vpnreport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/packages"
 	"github.com/dernspur/dernspur/internal/scan/host/running"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // TestIncompleteParts changes one thing at a time in a complete scan. Each
@@ -140,7 +140,7 @@ func TestDiskSearchNotes(t *testing.T) {
 	}
 	report := &machinereport.Report{}
 	missing := filepath.Join(folder, "missing")
-	collectDisk(report, subject.NewWorkspace(), "", []string{folder}, []string{here, missing}, true, false, noProgress{})
+	collectDisk(report, collecting.NewWorkspace(), "", []string{folder}, []string{here, missing}, true, false, noProgress{})
 	if len(report.Notes) != 1 || !strings.Contains(report.Notes[0], missing+", which does not exist") {
 		t.Errorf("notes: %q", report.Notes)
 	}
@@ -152,7 +152,7 @@ func TestDiskSearchNotes(t *testing.T) {
 	}
 	defer os.Chmod(here, 0o755)
 	report = &machinereport.Report{}
-	collectDisk(report, subject.NewWorkspace(), "", []string{folder}, nil, true, false, noProgress{})
+	collectDisk(report, collecting.NewWorkspace(), "", []string{folder}, nil, true, false, noProgress{})
 	if report.DiskSearch.FoldersNotRead != 1 || len(report.Problems) != 1 || report.Problems[0] != foldersNotRead(report) {
 		t.Errorf("%+v, problems %q", report.DiskSearch, report.Problems)
 	}
@@ -342,10 +342,10 @@ func TestOwnProgramIsLeftOut(t *testing.T) {
 		t.Skip(err)
 	}
 	seen := []string{}
-	before := subjects
-	defer func() { subjects = before }()
-	subjects = subject.Set{Finders: []subject.Finder{faultyFinder{seen: &seen}}}
-	d := newDiskVisitor(&machinereport.Report{}, subject.NewWorkspace(), "")
+	before := readers
+	defer func() { readers = before }()
+	readers = collecting.Set{Finders: []collecting.Reader{{Name: "faulty", Collector: faultyFinder{seen: &seen}}}}
+	d := newDiskVisitor(&machinereport.Report{}, collecting.NewWorkspace(), "")
 	entries, err := os.ReadDir(filepath.Dir(program))
 	if err != nil {
 		t.Fatal(err)

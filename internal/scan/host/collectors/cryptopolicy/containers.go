@@ -16,12 +16,12 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/policyfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
 	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
 	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 const (
@@ -34,7 +34,7 @@ func (Collector) StartSettings() []processreport.StartSetting { return nil }
 
 // MarkStarted reads the policies of the images that the disk search found
 // libraries in, and then those of the running containers.
-func (Collector) MarkStarted(report *machinereport.Report, started subject.StartedPrograms) []string {
+func (Collector) MarkStarted(report *machinereport.Report, started collecting.StartedPrograms) []string {
 	if started.System == "windows" {
 		return nil
 	}
@@ -149,7 +149,7 @@ func bringsIn(view *containers.View, file string) bool {
 
 // addRunning reads the policy of a running container as it is there, and adds it if
 // it is not an image's that is in the report already.
-func addRunning(report *machinereport.Report, container subject.StartedContainer) {
+func addRunning(report *machinereport.Report, container collecting.StartedContainer) {
 	view := containers.Rooted(container.Root)
 	libraries := loaded(container.Result.Processes, bringsIn(view, openSSLConfig))
 	if len(libraries) == 0 {
@@ -210,4 +210,28 @@ func asksForFIPS(view *containers.View) bool {
 		}
 	}
 	return false
+}
+
+// Paths are the files in images and stopped containers: the scan says which image
+// each is in, and whether a layer above hides it (collecting.Pathed).
+func (Collector) Paths(report *machinereport.Report) []string {
+	paths := []string{}
+	for _, p := range report.ContainerCryptoPolicies {
+		if p.Path != cryptopolicyreport.StateFile { // else a running container's own name for it
+			paths = append(append(paths, p.Path), p.OpenSSLConfigs...)
+		}
+	}
+	return paths
+}
+
+// UnusedIn gives the openssl.cnf files that bring a policy in and that this image has, but
+// does not read.
+func (Collector) UnusedIn(report *machinereport.Report, name string, layers []string) []string {
+	paths := []string{}
+	for _, p := range report.ContainerCryptoPolicies {
+		if slices.ContainsFunc(p.NotFollowedIn, func(image containerpaths.Image) bool { return image.Is(name, layers) }) {
+			paths = append(paths, p.OpenSSLConfigs...)
+		}
+	}
+	return paths
 }

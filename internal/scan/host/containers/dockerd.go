@@ -5,7 +5,7 @@ package containers
 //
 // A command line can hold secrets, so nothing but this option's value is kept, and only of
 // Docker's own service. The option is one of those agreed one by one; the others are in
-// TestStartSettingsAreTheAgreedOnes. They are asked for through subject.Started, which comes
+// TestStartSettingsAreTheAgreedOnes. They are asked for through collecting.Started, which comes
 // after the disk search. This one is needed before it, to say whose the files found are.
 
 import (

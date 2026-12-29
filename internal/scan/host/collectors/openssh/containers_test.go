@@ -12,8 +12,8 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
-	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/subject/openssh"
 )
 
@@ -176,7 +176,7 @@ func TestRunningServers(t *testing.T) {
 		put(t, root, program, "OpenSSH_9.9p1")
 		put(t, root, "/etc/ssh/sshd_config", test.config)
 		report := &machinereport.Report{ContainerSSH: []opensshreport.InContainers{{Path: image.Layers[0] + program, Server: true, Version: "9.9", Settings: []opensshreport.ContainerSetting{test.image}}}}
-		addRunningServer(report, subject.StartedContainer{Name: "container web", Root: root,
+		addRunningServer(report, collecting.StartedContainer{Name: "container web", Root: root,
 			Result: processreport.Result{Processes: []processreport.Process{{Program: test.runs}}},
 			Is: func(inside, path string) bool {
 				return strings.HasSuffix(path, inside) && !(test.ownFile && inside != program)
@@ -208,7 +208,7 @@ func TestRunningServerWithSettingsOfItsOwn(t *testing.T) {
 	} {
 		c.entry.Settings = slices.Clone(c.entry.Settings)
 		report := &machinereport.Report{ContainerSSH: []opensshreport.InContainers{c.entry}}
-		addRunningServer(report, subject.StartedContainer{Name: "container web", Root: root, Layer: layer,
+		addRunningServer(report, collecting.StartedContainer{Name: "container web", Root: root, Layer: layer,
 			Result: processreport.Result{Processes: []processreport.Process{{Program: program}}},
 			Is:     func(inside, path string) bool { return strings.HasSuffix(path, inside) }}, c.changed)
 		if len(report.ContainerSSH) != 1 || !strings.HasPrefix(report.ContainerSSH[0].Settings[0].KexSetting, "mlkem768") {
@@ -226,7 +226,7 @@ func TestRunningServerWithNamedSettings(t *testing.T) {
 		put(t, root, "/etc/ssh/sshd_config", hybridKex)
 		put(t, root, "/s/two", classicalKex)
 		report := &machinereport.Report{}
-		addRunningServer(report, subject.StartedContainer{Name: "container web", Root: root,
+		addRunningServer(report, collecting.StartedContainer{Name: "container web", Root: root,
 			Result: processreport.Result{Processes: []processreport.Process{{Program: program, Settings: map[string]string{"sshd -f": `["` + named + `"]`}}}},
 			Is:     func(string, string) bool { return false }}, nil)
 		if len(report.ContainerSSH) != 1 || len(report.ContainerSSH[0].Settings) != 1 {

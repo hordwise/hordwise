@@ -12,11 +12,10 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/scalar"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/packages"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
 	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // collectPackages asks the package manager which package each library
@@ -46,11 +45,9 @@ func recordPackages(report *machinereport.Report, manager packages.Manager, inst
 	lookup := &ownerLookup{manager: manager, report: report}
 	// The finders that ask the package manager themselves (the libraries,
 	// the Java installations), in the order of the list.
-	for _, finder := range subjects.Finders {
-		if owning, ok := collectors.Asked(finder).(subject.Owning); ok {
-			for _, name := range owning.FindOwners(report, lookup) {
-				owners[name] = true
-			}
+	for _, owning := range collecting.Offering[collecting.Owning](readers.Finders) {
+		for _, name := range owning.FindOwners(report, lookup) {
+			owners[name] = true
 		}
 	}
 
@@ -58,13 +55,9 @@ func recordPackages(report *machinereport.Report, manager packages.Manager, inst
 	// the disk search. There can be hundreds, so they are looked up together
 	// where the package manager allows it. One archive can hold several
 	// libraries, so each file is asked about once.
-	owned := []subject.Owned{}
-	for _, finder := range subjects.Finders {
-		reader := collectors.Asked(finder)
-		if _, owning := reader.(subject.Owning); owning {
-			continue // asked above
-		}
-		if o, ok := reader.(subject.Owned); ok {
+	owned := []collecting.Owned{}
+	for _, o := range collecting.Offering[collecting.Owned](readers.Finders) {
+		if _, owning := o.(collecting.Owning); !owning { // else asked above
 			owned = append(owned, o)
 		}
 	}
@@ -131,19 +124,19 @@ func collectFIPS(report *machinereport.Report, root string) {
 	}
 }
 
-// ownerLookup gives the finders the package manager (subject.OwnerLookup).
+// ownerLookup gives the finders the package manager (collecting.OwnerLookup).
 type ownerLookup struct {
 	manager packages.Manager
 	report  *machinereport.Report
 }
 
 // Owner asks the package manager who owns a file.
-func (l *ownerLookup) Owner(path string) (subject.Owner, bool, error) {
+func (l *ownerLookup) Owner(path string) (collecting.Owner, bool, error) {
 	owner, found, err := l.manager.Owner(path)
 	if err != nil || !found {
-		return subject.Owner{}, found, err
+		return collecting.Owner{}, found, err
 	}
-	return subject.Owner{Package: toPackage(owner), Name: owner.Name, Upstream: owner.Upstream()}, true, nil
+	return collecting.Owner{Package: toPackage(owner), Name: owner.Name, Upstream: owner.Upstream()}, true, nil
 }
 
 // InBaseSystem says whether a file is of the operating system's base, on a

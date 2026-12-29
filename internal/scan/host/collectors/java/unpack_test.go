@@ -15,7 +15,7 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/catalogue"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // repeatedZip builds the kind of file the budget is there for: one piece of
@@ -185,8 +185,8 @@ func TestRealArchiveWithinBudget(t *testing.T) {
 // partFound counts the archives the finder says it could not read.
 type partFound struct{ unreadable int }
 
-func (f *partFound) Note(subject.Topic, string) {}
-func (f *partFound) Unreadable()                { f.unreadable++ }
+func (f *partFound) Note(collecting.Topic, string) {}
+func (f *partFound) Unreadable()                   { f.unreadable++ }
 
 // TestRecogniseKeepsWhatWasRead checks that an archive read only in part is
 // counted as not read, so the report says the search was not complete, and

@@ -4,13 +4,13 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // TestOpenSSL: what one part of the scan keeps, a later one gets; before that
 // there is nothing.
 func TestOpenSSL(t *testing.T) {
-	work := subject.NewWorkspace()
+	work := collecting.NewWorkspace()
 	if got := OpenSSLIn(work); len(got.Folders) != 0 || len(got.Users) != 0 {
 		t.Errorf("nothing kept: %+v", got)
 	}

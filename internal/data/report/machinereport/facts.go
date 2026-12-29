@@ -55,7 +55,7 @@ type ContainerImage struct {
 	// Hidden are the report's files in these layers that a container
 	// made from the image would not see: a later layer replaces or
 	// deletes them. A settings file that is there but not read, as nothing
-	// leads to it any more, is among them (subject.Unused).
+	// leads to it any more, is among them (collecting.Unused).
 	Hidden []string `json:"hidden"`
 }
 

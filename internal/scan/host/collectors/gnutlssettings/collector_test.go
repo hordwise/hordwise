@@ -13,8 +13,8 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/policyfiles"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 func write(t *testing.T, root, name, text string) {
@@ -81,10 +81,10 @@ func TestMarkStarted(t *testing.T) {
 		return processreport.Process{Program: program, Settings: map[string]string{gnutlsrules.ConfigVariable: file}}
 	}
 	report := &machinereport.Report{}
-	started := subject.StartedPrograms{
+	started := collecting.StartedPrograms{
 		Result: &processreport.Result{Processes: []processreport.Process{process("/usr/bin/b", own), process("/usr/bin/a", own), process("/usr/bin/a", own),
 			process("/usr/bin/a", "relative"), process("/usr/bin/a", "")}},
-		Containers: []subject.StartedContainer{{Name: "Docker container web", Root: container,
+		Containers: []collecting.StartedContainer{{Name: "Docker container web", Root: container,
 			Result: processreport.Result{Processes: []processreport.Process{process("/usr/bin/c", "/srv/x")}}}},
 	}
 	if missed := (Collector{}).MarkStarted(report, started); missed != nil {
@@ -106,7 +106,7 @@ func TestMarkStarted(t *testing.T) {
 		}
 	}
 	report.Libraries = []softwarereport.Library{{Name: "GnuTLS"}}
-	if missed := (Collector{}).MarkStarted(report, subject.StartedPrograms{}); len(missed) != 1 {
+	if missed := (Collector{}).MarkStarted(report, collecting.StartedPrograms{}); len(missed) != 1 {
 		t.Errorf("with GnuTLS: %q", missed)
 	}
 }

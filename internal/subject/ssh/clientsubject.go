@@ -134,11 +134,3 @@ func (ClientSubject) AddToCBOM(report *netreport.Client, b subject.CBOM) {
 	})
 	b.AddNotes(ssh.Notes, ssh.Problems)
 }
-
-// Problems is what went wrong reading the client's offer.
-func (ClientSubject) Problems(report *netreport.Client) []string {
-	if report.SSH == nil {
-		return nil
-	}
-	return report.SSH.Problems
-}

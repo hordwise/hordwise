@@ -29,20 +29,20 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/trustreport"
 	"github.com/dernspur/dernspur/internal/scan/host/certread"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
 	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
-var _ subject.Started = Collector{}
+var _ collecting.Started = Collector{}
 
 // StartSettings asks for none: MarkStarted is for the running containers.
 func (Collector) StartSettings() []processreport.StartSetting { return nil }
 
 // MarkStarted reads the trust stores of the images and stopped containers, and then those
 // of the running containers.
-func (Collector) MarkStarted(report *machinereport.Report, started subject.StartedPrograms) []string {
+func (Collector) MarkStarted(report *machinereport.Report, started collecting.StartedPrograms) []string {
 	if started.System == "windows" {
 		return nil
 	}
@@ -175,7 +175,7 @@ func (r *containerReader) images(root string) {
 
 // running reads the store of a running container as it is there, and adds it if it is not
 // one that is in the report already.
-func (r *containerReader) running(container subject.StartedContainer) {
+func (r *containerReader) running(container collecting.StartedContainer) {
 	view := containers.Rooted(container.Root)
 	for _, name := range storeNames() {
 		inside, place := view.Leads(name)
@@ -386,4 +386,16 @@ func filesIn(view *containers.View, f folder, at string, depth int) []string {
 		}
 	}
 	return files
+}
+
+// Paths are the files in images and in containers' own folders: the scan says which image
+// each is in, and whether a layer above hides it (collecting.Pathed).
+func (Collector) Paths(report *machinereport.Report) []string {
+	paths := []string{}
+	for _, store := range report.ContainerTrustStores {
+		if store.Container == "" {
+			paths = append(paths, store.Path)
+		}
+	}
+	return paths
 }

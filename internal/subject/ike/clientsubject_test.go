@@ -54,9 +54,6 @@ func TestClientAnswers(t *testing.T) {
 			t.Errorf("%s: answer %q (%s), want %q with %q", c.name, got.Answer, got.Why, c.answer, c.says)
 		}
 	}
-	if got := (ClientSubject{}).Problems(&netreport.Client{}); got != nil {
-		t.Errorf("another protocol's client has problems %q", got)
-	}
 }
 
 // TestOnlyOnce: an algorithm of several proposals is listed once; the same

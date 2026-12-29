@@ -12,16 +12,16 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/javareport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // Libraries finds the libraries inside Java archives. It holds nothing.
 type Libraries struct{}
 
 var (
-	_ subject.Recogniser = Libraries{}
-	_ subject.Filed      = Libraries{}
-	_ subject.Owned      = Libraries{}
+	_ collecting.Recogniser = Libraries{}
+	_ collecting.Filed      = Libraries{}
+	_ collecting.Owned      = Libraries{}
 )
 
 // Wants says whether a file is a Java archive, by its name.
@@ -32,7 +32,7 @@ func (Libraries) Wants(path string, entry fs.DirEntry) bool { return IsArchive(e
 // search does not look at it further; one that can be read is not taken,
 // as the file may still be something else too. One read only in part (too
 // much packed inside it) is counted too, and what was found in it is kept.
-func (Libraries) Recognise(report *machinereport.Report, path, full string, found subject.Found) bool {
+func (Libraries) Recognise(report *machinereport.Report, path, full string, found collecting.Found) bool {
 	libraries, err := ScanArchive(path, full)
 	switch {
 	case errors.Is(err, ErrReadInPart):

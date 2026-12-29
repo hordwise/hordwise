@@ -1,7 +1,6 @@
 package disk
 
 import (
-	"reflect"
 	"strings"
 	"testing"
 
@@ -9,16 +8,6 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/scalar"
 )
-
-func TestPaths(t *testing.T) {
-	report := &machinereport.Report{DiskEncryption: &diskreport.Encryption{Volumes: []diskreport.Volume{{Device: "/dev/sda3"}}}}
-	if got := (Subject{}).Paths(report); !reflect.DeepEqual(got, []string{"/dev/sda3"}) {
-		t.Errorf("paths: %q", got)
-	}
-	if got := (Subject{}).Paths(&machinereport.Report{}); len(got) != 0 {
-		t.Errorf("paths of nothing: %q", got)
-	}
-}
 
 func TestParts(t *testing.T) {
 	method := func(kind, detail string, public scalar.Tri) diskreport.UnlockMethod {

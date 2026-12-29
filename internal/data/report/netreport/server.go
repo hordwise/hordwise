@@ -27,9 +27,9 @@ const HTTP3Service = "HTTP/3 (QUIC)"
 // human-readable name for what was scanned, such as "LDAPS (TLS)" or
 // "SMTP (STARTTLS)".
 //
-// SQL Service is the exception: it has two ways to start TLS, and both are
+// SQL Server is the exception: it has two ways to start TLS, and both are
 // scanned (see scanSQLServer). TLS holds the result of the usual way
-// (TDS 7.x, where TLS travels inside SQL Service's own packets) and
+// (TDS 7.x, where TLS travels inside SQL Server's own packets) and
 // MSSQLStrict the result of "strict" encryption (TDS 8.0, where TLS starts
 // at the first byte, as with HTTPS). A way the server refused is left
 // out (nil), and the other report has a note saying so.
@@ -122,7 +122,7 @@ func (s *Service) Transport() string {
 	return TransportTCP
 }
 
-// Values of Server.Protocol that the reports treat specially. The scanner
+// Values of Service.Protocol that the reports treat specially. The scanner
 // package names every protocol (scanner.ProtocolQUIC is this one).
 const (
 	ProtocolTLS  = "tls"  // a TLS server (also STARTTLS, and TLS inside OpenVPN)
@@ -133,6 +133,6 @@ const (
 	ProtocolIKE  = "ike" // the key exchange of IPsec VPNs, over UDP
 )
 
-// StartTLSMSSQL is Server.StartTLS for Microsoft SQL Server, whose TLS is
+// StartTLSMSSQL is Service.StartTLS for Microsoft SQL Server, whose TLS is
 // wrapped in its own messages (the starttls package's MSSQL).
 const StartTLSMSSQL = "mssql"

@@ -17,11 +17,11 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
 	"github.com/dernspur/dernspur/internal/scan/host/rootfinds"
 	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
-	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/util/wording"
 )
 
@@ -29,11 +29,11 @@ import (
 type Collector struct{}
 
 var (
-	_ subject.Collecting = Collector{}
-	_ subject.Searcher   = Collector{}
-	_ subject.Filed      = Collector{}
-	_ subject.Folders    = Collector{}
-	_ subject.Owning     = Collector{}
+	_ collecting.Collecting = Collector{}
+	_ collecting.Searcher   = Collector{}
+	_ collecting.Filed      = Collector{}
+	_ collecting.Folders    = Collector{}
+	_ collecting.Owning     = Collector{}
 )
 
 // ReadsFolders says whether this system's library folders are searched yet:
@@ -45,7 +45,7 @@ func ReadsFolders() bool {
 // Collect finds the libraries in the system's library folders, then reads the
 // openssl.cnf of each OpenSSL among them. The machine's FIPS mode must be in
 // the report already.
-func (Collector) Collect(report *machinereport.Report, root string, work *subject.Workspace) {
+func (Collector) Collect(report *machinereport.Report, root string, work *collecting.Workspace) {
 	if !ReadsFolders() {
 		report.Notes = append(report.Notes, // only macOS, of the systems Dernspur is built for
 			"On macOS, Dernspur does not read the system's library folders separately. The disk search still covers them.")

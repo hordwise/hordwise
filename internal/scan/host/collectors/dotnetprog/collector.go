@@ -11,15 +11,16 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/report/dotnetreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // Collector finds the .NET Framework programs. It holds nothing.
 type Collector struct{}
 
 var (
-	_ subject.Recogniser = Collector{}
-	_ subject.Filed      = Collector{}
+	_ collecting.Recogniser = Collector{}
+	_ collecting.Filed      = Collector{}
+	_ collecting.Needing    = Collector{}
 )
 
 // Wants says whether a file is worth checking: a .exe, on Windows (the
@@ -33,7 +34,7 @@ func (Collector) Wants(path string, entry fs.DirEntry) bool {
 // only if it stays below TLS 1.3 and is not in the Windows folder, whose
 // programs follow the installed framework and are not the machine's own
 // software.
-func (Collector) Recognise(report *machinereport.Report, path, full string, found subject.Found) bool {
+func (Collector) Recognise(report *machinereport.Report, path, full string, found collecting.Found) bool {
 	program, isDotNet := Read(full)
 	if !isDotNet {
 		return false
@@ -60,3 +61,7 @@ func (Collector) Files(report *machinereport.Report) []string {
 	}
 	return paths
 }
+
+// Needs (collecting.Needing): the framework's settings can make every program use
+// the system's TLS versions.
+func (Collector) Needs() []string { return []string{collecting.DotNetFramework} }

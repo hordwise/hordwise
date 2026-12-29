@@ -11,9 +11,8 @@ import (
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // mountContainers mounts the stopped containers and gives the folders the
@@ -118,24 +117,21 @@ func findPaths(report *machinereport.Report) []string {
 			paths = append(paths, path)
 		}
 	}
-	for _, finder := range subjects.Finders {
-		reader := collectors.Asked(finder)
-		if files, ok := reader.(subject.Filed); ok {
+	for _, reader := range readers.Finders {
+		if files, ok := reader.Collector.(collecting.Filed); ok {
 			for _, path := range files.Files(report) {
 				add(path)
 			}
 		}
-		if folders, ok := reader.(subject.Folders); ok {
+		if folders, ok := reader.Collector.(collecting.Folders); ok {
 			for _, path := range folders.Folders(report) {
 				add(path)
 			}
 		}
 	}
-	for _, s := range subjects.Hosts { // the subjects' files (the SSH server and client, the VPN settings...)
-		if pathed, ok := s.(subject.Pathed); ok {
-			for _, path := range pathed.Paths(report) {
-				add(path)
-			}
+	for _, pathed := range collecting.Offering[collecting.Pathed](readers.Parts) { // the SSH server and client, the VPN settings...
+		for _, path := range pathed.Paths(report) {
+			add(path)
 		}
 	}
 	if report.Running != nil {
@@ -181,12 +177,10 @@ func recordImages(report *machinereport.Report, names *containers.Names, root st
 				}
 			}
 		}
-		for _, s := range subjects.Hosts { // the files that are there and not read
-			if unused, ok := s.(subject.Unused); ok {
-				for _, path := range unused.UnusedIn(report, image.Name, image.Layers) {
-					if !slices.Contains(recorded.Hidden, path) {
-						recorded.Hidden = append(recorded.Hidden, path)
-					}
+		for _, unused := range collecting.Offering[collecting.Unused](readers.Parts) { // the files that are there and not read
+			for _, path := range unused.UnusedIn(report, image.Name, image.Layers) {
+				if !slices.Contains(recorded.Hidden, path) {
+					recorded.Hidden = append(recorded.Hidden, path)
 				}
 			}
 		}
@@ -209,12 +203,10 @@ func nameContainers(report *machinereport.Report, root string) {
 	}
 	// An item that is a folder (a Java installation) can be a whole layer
 	// folder.
-	for _, finder := range subjects.Finders {
-		if items, ok := collectors.Asked(finder).(subject.Folders); ok {
-			for _, path := range items.Folders(report) {
-				if folder, is := names.Of(path + "/"); is != "" {
-					folders[folder] = is
-				}
+	for _, items := range collecting.Offering[collecting.Folders](readers.Finders) {
+		for _, path := range items.Folders(report) {
+			if folder, is := names.Of(path + "/"); is != "" {
+				folders[folder] = is
 			}
 		}
 	}

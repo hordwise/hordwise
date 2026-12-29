@@ -11,20 +11,23 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/diskreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/collectors/disk/diskcrypt"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // Collector reads the encrypted volumes. It holds nothing.
 type Collector struct{}
 
-var _ subject.Collecting = Collector{}
+var (
+	_ collecting.Collecting = Collector{}
+	_ collecting.Pathed     = Collector{}
+)
 
 // Collect lists the encrypted volumes of a Linux or Windows machine. It looks
 // only at the real machine (root "/" on Linux, "" on Windows), never at the
 // sample files of a test.
-func (Collector) Collect(report *machinereport.Report, root string, _ *subject.Workspace) {
+func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
 	if !(runtime.GOOS == "linux" && root == "/") && !(runtime.GOOS == "windows" && root == "") && !(runtime.GOOS == "freebsd" && root == "/") {
 		return
 	}
@@ -94,4 +97,16 @@ func record(report *machinereport.Report, result diskcrypt.Result, err error) {
 		}
 		report.DiskEncryption.Volumes = append(report.DiskEncryption.Volumes, volume)
 	}
+}
+
+// Paths are the files and folders the findings are at (see
+// collecting.Pathed).
+func (Collector) Paths(report *machinereport.Report) []string {
+	paths := []string{}
+	if report.DiskEncryption != nil {
+		for _, v := range report.DiskEncryption.Volumes {
+			paths = append(paths, v.Device)
+		}
+	}
+	return paths
 }

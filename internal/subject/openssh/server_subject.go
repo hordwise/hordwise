@@ -35,22 +35,11 @@ type Server struct{}
 var (
 	_ subject.Host    = Server{}
 	_ subject.Stacked = Server{}
-	_ subject.Pathed  = Server{}
 	_ subject.Showing = Server{}
 	_ subject.Tabled  = Server{}
 )
 
 func (Server) Name() string { return ServerName }
-
-// Paths are the files and folders the findings are at (see
-// subject.Pathed).
-func (Server) Paths(report *machinereport.Report) []string {
-	paths := []string{}
-	for _, s := range report.SSHServers {
-		paths = append(paths, s.Path)
-	}
-	return paths
-}
 
 // Shown says which findings the section shows with their verdicts (see
 // subject.Showing).

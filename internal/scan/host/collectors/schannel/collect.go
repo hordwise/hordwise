@@ -13,18 +13,21 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
 	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // Collector reads SChannel's settings. It holds nothing.
 type Collector struct{}
 
-var _ subject.Collecting = Collector{}
+var (
+	_ collecting.Collecting = Collector{}
+	_ collecting.Watched    = Collector{}
+)
 
 // Collect reads SChannel's settings from the registry, for this Windows
 // build, and puts them in the report. On other systems there is nothing to
 // read and the report has no SChannel part.
-func (Collector) Collect(report *machinereport.Report, root string, _ *subject.Workspace) {
+func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
 	s := readSystem(windowsBuild(report.Machine.OSVersion))
 	if s == nil {
 		return
@@ -120,4 +123,12 @@ func dll(systemRoot string) string {
 		return ""
 	}
 	return filepath.Join(systemRoot, "System32", "schannel.dll")
+}
+
+// WatchedFiles is SChannel's DLL (see collecting.Watched).
+func (Collector) WatchedFiles(report *machinereport.Report) []string {
+	if report.SChannel == nil {
+		return nil
+	}
+	return []string{report.SChannel.DLL}
 }

@@ -11,7 +11,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // The openssl.cnf of copies of OpenSSL outside the library folders: a file of its own is
@@ -46,7 +46,7 @@ func TestReadMachine(t *testing.T) {
 			disk("OpenSSL", "/opt/none/web", "/opt/none"), disk("OpenSSL", "/opt/unknown/web", ""), noTLS,
 			disk("LibreSSL", "/opt/libre/libcrypto.so", "/opt/libre"), disk("OpenSSL", incus+"/usr/lib/libcrypto.so.3", "/etc/other"),
 		}}
-	Collector{}.Collect(report, root, &subject.Workspace{})
+	Collector{}.Collect(report, root, &collecting.Workspace{})
 	got := []string{}
 	for _, c := range report.OpenSSLConfigs {
 		got = append(got, fmt.Sprintf("%s %v %v, %d included", c.Path, c.Libraries, c.DefaultSettings, len(c.IncludedSettings)))

@@ -1,4 +1,4 @@
-package subject
+package collecting
 
 // What the parts of one host scan leave for each other while it runs.
 

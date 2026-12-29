@@ -6,18 +6,18 @@ package winhttp
 import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // Collector reads WinHTTP's setting. It holds nothing.
 type Collector struct{}
 
-var _ subject.Collecting = Collector{}
+var _ collecting.Collecting = Collector{}
 
 // Collect reads WinHTTP's protocol setting, and says what a list without
 // TLS 1.3 means. On other systems than Windows there is nothing.
-func (Collector) Collect(report *machinereport.Report, root string, _ *subject.Workspace) {
+func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
 	is64 := report.Machine.Architecture != "386" || libfiles.Uses32BitView()
 	record(report, readSystem(is64))
 }

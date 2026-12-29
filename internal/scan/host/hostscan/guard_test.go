@@ -11,21 +11,16 @@ import (
 	"testing"
 
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // faultyFinder stands for a reader that a file breaks: it panics on every
 // file whose name starts "bad", and notes the others it is offered.
-type faultyFinder struct {
-	subject.Finder // the methods the disk search does not call
-	seen           *[]string
-}
-
-func (faultyFinder) Name() string { return "faulty" }
+type faultyFinder struct{ seen *[]string }
 
 func (faultyFinder) Wants(string, fs.DirEntry) bool { return true }
 
-func (f faultyFinder) Recognise(_ *machinereport.Report, path, _ string, _ subject.Found) bool {
+func (f faultyFinder) Recognise(_ *machinereport.Report, path, _ string, _ collecting.Found) bool {
 	name := filepath.Base(path)
 	if strings.HasPrefix(name, "bad") {
 		var empty []int
@@ -53,12 +48,12 @@ func TestOneFileDoesNotEndTheDiskSearch(t *testing.T) {
 		t.Fatal(err)
 	}
 	seen := []string{}
-	before := subjects
-	defer func() { subjects = before }()
-	subjects = subject.Set{Finders: []subject.Finder{faultyFinder{seen: &seen}}}
+	before := readers
+	defer func() { readers = before }()
+	readers = collecting.Set{Finders: []collecting.Reader{{Name: "faulty", Collector: faultyFinder{seen: &seen}}}}
 
 	report := &machinereport.Report{}
-	collectDisk(report, subject.NewWorkspace(), "", []string{folder}, nil, true, false, noProgress{})
+	collectDisk(report, collecting.NewWorkspace(), "", []string{folder}, nil, true, false, noProgress{})
 
 	if len(seen) != 1 || seen[0] != "good" {
 		t.Errorf("files read after the faults: %q", seen)

@@ -13,9 +13,9 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/policyfiles"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 const (
@@ -111,7 +111,7 @@ func TestRunningContainers(t *testing.T) {
 		is := func(program, path string) bool {
 			return containers.IsAt(program, path) && (program == test.library || program == config && test.images)
 		}
-		addRunning(report, subject.StartedContainer{Name: "web", Root: root, Is: is, Result: processreport.Result{Processes: []processreport.Process{
+		addRunning(report, collecting.StartedContainer{Name: "web", Root: root, Is: is, Result: processreport.Result{Processes: []processreport.Process{
 			program("serv", "", gnutls), program("app", "", gnutls), program("app", "", gnutls), program("own", "/x", gnutls), program("sh", "")}}})
 		got := report.ContainerGnuTLSConfigs[1:]
 		if len(got) != test.want {

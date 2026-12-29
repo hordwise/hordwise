@@ -18,25 +18,25 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/gnutlsreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/policyfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
 	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // Collector reads the files. It holds nothing.
 type Collector struct{}
 
 var (
-	_ subject.Collecting = Collector{}
-	_ subject.Started    = Collector{}
+	_ collecting.Collecting = Collector{}
+	_ collecting.Started    = Collector{}
 )
 
 // systemFiles are where the system's own file is: on Linux, and from FreeBSD's packages.
 var systemFiles = []string{"/etc/gnutls/config", "/usr/local/etc/gnutls/config"}
 
 // Collect reads the system's own file. Most systems have none.
-func (Collector) Collect(report *machinereport.Report, root string, _ *subject.Workspace) {
+func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
 	for _, file := range systemFiles {
 		if _, err := rootfs.Stat(root, file); err == nil {
 			config := read(root, file)
@@ -59,7 +59,7 @@ func (Collector) StartSettings() []processreport.StartSetting {
 
 // MarkStarted reads each file that the running programs' variable names, on this
 // machine and in its running containers.
-func (Collector) MarkStarted(report *machinereport.Report, started subject.StartedPrograms) []string {
+func (Collector) MarkStarted(report *machinereport.Report, started collecting.StartedPrograms) []string {
 	if started.System != "windows" {
 		collectImages(report, "/")
 		for _, container := range started.Containers {

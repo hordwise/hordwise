@@ -62,14 +62,10 @@ func TestBestUse(t *testing.T) {
 	}
 }
 
-// TestExpiredAreNotCounted: an expired certificate has no part in the answer,
-// but its file is still among the paths.
+// TestExpiredAreNotCounted: an expired certificate has no part in the answer.
 func TestExpiredAreNotCounted(t *testing.T) {
 	report := &machinereport.Report{Certificates: []certreport.MachineCertificate{{Store: "/a", Expired: true}, {Store: "/b"}}}
 	if parts := (Subject{}).Readiness(report); len(parts) != 1 || parts[0].Path != "/b" {
 		t.Errorf("parts: %+v", parts)
-	}
-	if got := fmt.Sprint(Subject{}.Paths(report)); got != "[/a /b]" {
-		t.Errorf("paths: %s", got)
 	}
 }

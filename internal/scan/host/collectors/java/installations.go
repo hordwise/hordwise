@@ -11,19 +11,19 @@ import (
 	"github.com/dernspur/dernspur/internal/data/containerpaths"
 	"github.com/dernspur/dernspur/internal/data/report/javareport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // Installations finds the Java installations. It holds nothing.
 type Installations struct{}
 
 var (
-	_ subject.Collecting = Installations{}
-	_ subject.Searcher   = Installations{}
-	_ subject.Folders    = Installations{}
-	_ subject.Owning     = Installations{}
-	_ subject.Started    = Installations{}
+	_ collecting.Collecting = Installations{}
+	_ collecting.Searcher   = Installations{}
+	_ collecting.Folders    = Installations{}
+	_ collecting.Owning     = Installations{}
+	_ collecting.Started    = Installations{}
 )
 
 // Folders are the installations' folders: any file in one that a running
@@ -39,7 +39,7 @@ func (Installations) Folders(report *machinereport.Report) []string {
 
 // Collect finds the installations in the usual places and reads their
 // settings. The machine's FIPS mode is known by now.
-func (Installations) Collect(report *machinereport.Report, root string, _ *subject.Workspace) {
+func (Installations) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
 	found, problems := Find(root, report.FIPSMode.IsYes())
 	report.Problems = append(report.Problems, problems...)
 	for _, f := range found {
@@ -65,7 +65,7 @@ func ToReport(f Installation) javareport.Installation {
 
 // Search reads each Java installation the disk search passes (a folder whose
 // "bin" holds a "java"), unless it is listed already.
-func (Installations) Search(report *machinereport.Report, root string, _ subject.Found) subject.Search {
+func (Installations) Search(report *machinereport.Report, root string, _ collecting.Found) collecting.Search {
 	s := &search{report: report, root: root, fipsOn: report.FIPSMode.IsYes(),
 		seen: map[string]bool{}, names: containers.Read(root)}
 	for _, j := range report.Java {
@@ -85,12 +85,12 @@ type search struct {
 
 // ByName reads the installation whose "bin" folder holds this "java". It
 // never stops the other checks.
-func (s *search) ByName(path, _ string, entry fs.DirEntry) subject.Outcome {
+func (s *search) ByName(path, _ string, entry fs.DirEntry) collecting.Outcome {
 	folder := filepath.Dir(path)
 	if name := entry.Name(); (name == "java" || name == "java.exe") && filepath.Base(folder) == "bin" {
 		s.readHome(folder)
 	}
-	return subject.Continue
+	return collecting.Continue
 }
 
 // Inspect has nothing to do.
@@ -135,7 +135,7 @@ func (s *search) inContainer(path string) func(string) string {
 // from (by its version file, or else its first settings file), and gives the
 // names of the packages that own one. One no package owns is marked, for the
 // report's PATH column.
-func (Installations) FindOwners(report *machinereport.Report, lookup subject.OwnerLookup) []string {
+func (Installations) FindOwners(report *machinereport.Report, lookup collecting.OwnerLookup) []string {
 	names := []string{}
 	for i := range report.Java {
 		j := &report.Java[i]

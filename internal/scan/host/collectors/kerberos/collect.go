@@ -9,22 +9,22 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/kerberosreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/settingreport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/kerberosconf"
 	"github.com/dernspur/dernspur/internal/scan/host/policyfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // Collector reads Kerberos's settings. It holds nothing.
 type Collector struct{}
 
-var _ subject.Collecting = Collector{}
+var _ collecting.Collecting = Collector{}
 
 // Collect puts each setting that names encryption types in the report, the machine's own and
 // those of its images and containers. The list that a
 // crypto policy gives is reported with the policy.
-func (Collector) Collect(report *machinereport.Report, root string, _ *subject.Workspace) {
+func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
 	add(report, kerberosconf.Read(root), "")
 	running := []string{}
 	if rootfs.OwnMachine(root) {

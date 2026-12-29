@@ -11,8 +11,8 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/certreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/scan/host/certread"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/collectors/certfiles"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // collect puts files in a folder and gives the report of them, with paths
@@ -20,7 +20,7 @@ import (
 func collect(t *testing.T, report *machinereport.Report, files map[string][]byte) *machinereport.Report {
 	t.Helper()
 	folder := t.TempDir()
-	work := subject.NewWorkspace()
+	work := collecting.NewWorkspace()
 	for name, content := range files {
 		path := filepath.Join(folder, name)
 		if err := os.WriteFile(path, content, 0o600); err != nil {

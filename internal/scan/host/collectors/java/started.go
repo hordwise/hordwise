@@ -14,9 +14,9 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/javareport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
 	"github.com/dernspur/dernspur/internal/scan/host/running"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // securityFileProperty names a file of security settings. It and the other properties
@@ -129,7 +129,7 @@ func fileOfURL(name string) string {
 
 // MarkStarted lists the running Java programs, and gives each installation the
 // settings the programs on it were started with.
-func (Installations) MarkStarted(report *machinereport.Report, started subject.StartedPrograms) []string {
+func (Installations) MarkStarted(report *machinereport.Report, started collecting.StartedPrograms) []string {
 	runs := map[string][]runSettings{}
 	for _, process := range started.Processes() {
 		run, hasSettings := startedWith(process)
@@ -233,7 +233,7 @@ func startedWith(process processreport.Process) (runSettings, bool) {
 // addContainers adds the settings of the programs in running containers to runs, by
 // installation, and gives the folder each container's files are seen under. A program
 // whose Java could be one that was found, and cannot be told to be, is noted.
-func addContainers(report *machinereport.Report, inContainers []subject.StartedContainer, runs map[string][]runSettings) map[string]string {
+func addContainers(report *machinereport.Report, inContainers []collecting.StartedContainer, runs map[string][]runSettings) map[string]string {
 	roots := map[string]string{}
 	for _, container := range inContainers {
 		roots[container.Name] = container.Root

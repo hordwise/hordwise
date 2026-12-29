@@ -12,7 +12,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // OpenSSLs left with only their FIPS provider, whose version is read from its own file: of
@@ -53,7 +53,7 @@ func TestFIPSOnly(t *testing.T) {
 		{Name: "OpenSSL", Path: "/opt/gone/libcrypto.so.3", ConfigFolder: "/opt/gone", ProviderFolder: "/opt/gone"},
 		openSSL(storage+"/base/diff/usr/lib/libcrypto.so.3", "/etc/ssl"),
 	}}
-	Collector{}.Collect(report, root, &subject.Workspace{})
+	Collector{}.Collect(report, root, &collecting.Workspace{})
 	got := []string{}
 	for _, o := range report.OpenSSLFIPSOnly {
 		images := []string{}
@@ -102,7 +102,7 @@ func TestFIPSOnlyOfPrograms(t *testing.T) {
 	}
 	same := func(file, library string) bool { return file == library }
 	for _, test := range []struct{ name, top string }{{"", root}, {"Docker container x", ""}} {
-		in := subject.StartedContainer{Name: test.name, Root: root, Is: same}
+		in := collecting.StartedContainer{Name: test.name, Root: root, Is: same}
 		if test.name == "" {
 			in.Root = "/"
 		}

@@ -2,7 +2,7 @@ package hostscan
 
 // What running programs were started with that overrides the files read. The
 // checks say which settings they want and what follows from them
-// (subject.Started); here they are asked for, and handed over.
+// (collecting.Started); here they are asked for, and handed over.
 
 import (
 	"runtime"
@@ -10,34 +10,22 @@ import (
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
 	"github.com/dernspur/dernspur/internal/scan/host/running"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
-// startedSubjects are what reads for the finders and the host subjects (package
-// collectors) and looks at how programs were started, in the order they are asked.
-func startedSubjects() []subject.Started {
-	list := []subject.Started{}
-	for _, finder := range subjects.Finders {
-		if started, ok := collectors.Asked(finder).(subject.Started); ok {
-			list = append(list, started)
-		}
-	}
-	for _, s := range subjects.Hosts {
-		if started, ok := collectors.Asked(s).(subject.Started); ok {
-			list = append(list, started)
-		}
-	}
-	return list
+// startReaders are the collectors that look at how programs were started, in the order they
+// are asked.
+func startReaders() []collecting.Started {
+	return collecting.Offering[collecting.Started](readers.All())
 }
 
 // startSettings are all the settings they want.
 func startSettings() []running.StartSetting {
 	settings := []running.StartSetting{}
-	for _, s := range startedSubjects() {
+	for _, s := range startReaders() {
 		settings = append(settings, s.StartSettings()...)
 	}
 	return settings
@@ -56,8 +44,8 @@ func markStarted(report *machinereport.Report, result *running.Result) {
 	}
 	inContainers := startedContainers(report)
 	missed := []string{}
-	for _, s := range startedSubjects() {
-		missed = append(missed, s.MarkStarted(report, subject.StartedPrograms{Result: result, System: runtime.GOOS, Same: same, Containers: inContainers})...)
+	for _, s := range startReaders() {
+		missed = append(missed, s.MarkStarted(report, collecting.StartedPrograms{Result: result, System: runtime.GOOS, Same: same, Containers: inContainers})...)
 	}
 	noteSettingsUnread(report, result, missed)
 }
@@ -65,22 +53,22 @@ func markStarted(report *machinereport.Report, result *running.Result) {
 // startedContainers reads the programs of the running containers, for the
 // settings that are wanted there too. It finds none without root, or on a
 // system other than Linux.
-func startedContainers(report *machinereport.Report) []subject.StartedContainer {
+func startedContainers(report *machinereport.Report) []collecting.StartedContainer {
 	wanted := slices.DeleteFunc(startSettings(), func(s running.StartSetting) bool { return !s.InContainers })
 	if runtime.GOOS != "linux" || len(wanted) == 0 {
 		return nil
 	}
-	found := []subject.StartedContainer{}
+	found := []collecting.StartedContainer{}
 	files := &containers.Matcher{}
 	for _, container := range containers.FindRunning() {
 		result, err := running.ReadContainer(container.Pid, wanted)
 		if err != nil {
 			report.Problems = append(report.Problems, problem.CouldNot("read the settings that the programs of "+container.Name+" were started with", err))
-			found = append(found, subject.StartedContainer{Name: container.Name, Root: container.Root, Layer: container.Layer, Unread: true,
+			found = append(found, collecting.StartedContainer{Name: container.Name, Root: container.Root, Layer: container.Layer, Unread: true,
 				Is: func(string, string) bool { return false }})
 			continue
 		}
-		found = append(found, subject.StartedContainer{Name: container.Name, Root: container.Root, Layer: container.Layer, Result: result,
+		found = append(found, collecting.StartedContainer{Name: container.Name, Root: container.Root, Layer: container.Layer, Result: result,
 			Is: func(program, path string) bool { return files.Same(container.Root, program, path) }})
 	}
 	return found

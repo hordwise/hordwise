@@ -47,11 +47,11 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/scalar"
 	"github.com/dernspur/dernspur/internal/scan/host/certificates"
 	"github.com/dernspur/dernspur/internal/scan/host/certread"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/collectors/machinecerts"
 	"github.com/dernspur/dernspur/internal/scan/host/collectors/truststore"
 	"github.com/dernspur/dernspur/internal/scan/host/keyfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/util/crash"
 )
 
@@ -60,22 +60,23 @@ import (
 type Collector struct{}
 
 var (
-	_ subject.Collecting = Collector{}
-	_ subject.Searcher   = Collector{}
+	_ collecting.Collecting = Collector{}
+	_ collecting.Searcher   = Collector{}
+	_ collecting.Needing    = Collector{}
 )
 
-// The topics the disk search notes under (subject.Found): the files that may
+// The topics the disk search notes under (collecting.Found): the files that may
 // be certificates or keys, and, for each reason a file is left out, the
 // files left out for it (only their number is used).
 const (
-	FileTopic    subject.Topic = "inventory-file"
-	leftOutTopic subject.Topic = "inventory-left-out: "
+	FileTopic    collecting.Topic = "inventory-file"
+	leftOutTopic collecting.Topic = "inventory-left-out: "
 )
 
 // Collect reads what the disk search noted, now that the trust stores
 // (their pool is in the workspace) and the machine's certificates are known,
 // then the machine's other Windows stores.
-func (Collector) Collect(report *machinereport.Report, root string, work *subject.Workspace) {
+func (Collector) Collect(report *machinereport.Report, root string, work *collecting.Workspace) {
 	trusted := truststore.Pool(work)
 	collectCertificateFiles(report, work, root, trusted, report.ScanStarted)
 	collectStoreCertificates(report, trusted, report.ScanStarted)
@@ -85,10 +86,10 @@ func (Collector) Collect(report *machinereport.Report, root string, work *subjec
 type leftOut map[string]int
 
 // leftOutSoFar gives the counts the disk search made while it walked.
-func leftOutSoFar(work *subject.Workspace) leftOut {
+func leftOutSoFar(work *collecting.Workspace) leftOut {
 	counts := leftOut{}
 	for _, reason := range leftOutOrder {
-		counts[reason] = len(work.Notes(leftOutTopic + subject.Topic(reason)))
+		counts[reason] = len(work.Notes(leftOutTopic + collecting.Topic(reason)))
 	}
 	return counts
 }
@@ -196,7 +197,7 @@ func fileOwner(path string) string {
 // collectCertificateFiles reads the files the disk search kept (noted under
 // FileTopic), now that the trust stores and the machine's certificates are
 // known.
-func collectCertificateFiles(report *machinereport.Report, work *subject.Workspace, root string, trusted *truststore.Result, now time.Time) {
+func collectCertificateFiles(report *machinereport.Report, work *collecting.Workspace, root string, trusted *truststore.Result, now time.Time) {
 	left := leftOutSoFar(work)
 	known := knownCertificates(report, trusted) // fingerprint: why it is left out
 	// The machine's certificates' key files (on Linux and FreeBSD the
@@ -525,4 +526,10 @@ func knownCertificates(report *machinereport.Report, trusted *truststore.Result)
 		known[c.SHA256Fingerprint] = leftMachine
 	}
 	return known
+}
+
+// Needs (collecting.Needing): the certificates already listed as trusted roots
+// or as the machine's own are left out here.
+func (Collector) Needs() []string {
+	return []string{collecting.TrustStores, collecting.MachineCertificates}
 }

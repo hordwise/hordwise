@@ -7,14 +7,14 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // noted keeps what the disk search was told to note.
-type noted map[subject.Topic][]string
+type noted map[collecting.Topic][]string
 
-func (n noted) Note(topic subject.Topic, path string) { n[topic] = append(n[topic], path) }
-func (noted) Unreadable()                             {}
+func (n noted) Note(topic collecting.Topic, path string) { n[topic] = append(n[topic], path) }
+func (noted) Unreadable()                                {}
 
 // TestInspect walks a small folder as the disk search does.
 func TestInspect(t *testing.T) {

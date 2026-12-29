@@ -9,16 +9,16 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
-// MarkUse (subject.AfterRunning) says, for each service a certificate is configured for,
+// MarkUse (collecting.AfterRunning) says, for each service a certificate is configured for,
 // whether it was running: a process of the service's program is (and on
 // which ports it listens). processes is nil when running programs were not
 // read. "Not seen" means something only if everything could be seen.
 // signs are the signs of each certificate's services, in the report's
 // order (DescribeIn).
-func (Collector) MarkUse(report *machinereport.Report, work *subject.Workspace, hostProcesses *processreport.Result) {
+func (Collector) MarkUse(report *machinereport.Report, work *collecting.Workspace, hostProcesses *processreport.Result) {
 	kept, ok := stateSlot.Kept(work)
 	if !ok {
 		return

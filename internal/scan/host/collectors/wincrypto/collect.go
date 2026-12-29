@@ -22,8 +22,8 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // SystemFile is one of Windows' cryptography files.
@@ -44,11 +44,11 @@ type Algorithm struct {
 // Collector reads Windows' cryptography files and CNG's algorithms. It holds nothing.
 type Collector struct{}
 
-var _ subject.Collecting = Collector{}
+var _ collecting.Collecting = Collector{}
 
 // Collect lists the system files and CNG's algorithms. On other systems
 // than Windows there is nothing, and the report has no such part.
-func (Collector) Collect(report *machinereport.Report, root string, _ *subject.Workspace) {
+func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
 	if runtime.GOOS != "windows" {
 		return
 	}

@@ -6,19 +6,19 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // A container on this machine's own network has the machine's ports: one is
 // listed once, and as the container's if the machine's list does not know whose
 // it is.
 func TestAddTargetsOfSharedNetwork(t *testing.T) {
-	service := func(port int, transport, program string) subject.ProbeTarget {
-		return subject.ProbeTarget{ReportService: servicereport.Service{Port: port, Transport: transport, Address: "127.0.0.1", Programs: []string{program}}}
+	service := func(port int, transport, program string) collecting.ProbeTarget {
+		return collecting.ProbeTarget{ReportService: servicereport.Service{Port: port, Transport: transport, Address: "127.0.0.1", Programs: []string{program}}}
 	}
-	machine := []subject.ProbeTarget{service(22, "tcp", "sshd"), service(443, "tcp", processreport.UnknownProgram)}
-	inside := []subject.ProbeTarget{service(443, "tcp", "nginx"), service(443, "udp", "nginx"), service(22, "tcp", "other")}
-	describe := func(targets []subject.ProbeTarget, roots []string) []string {
+	machine := []collecting.ProbeTarget{service(22, "tcp", "sshd"), service(443, "tcp", processreport.UnknownProgram)}
+	inside := []collecting.ProbeTarget{service(443, "tcp", "nginx"), service(443, "udp", "nginx"), service(22, "tcp", "other")}
+	describe := func(targets []collecting.ProbeTarget, roots []string) []string {
 		all := []string{}
 		for i, target := range targets {
 			all = append(all, target.Transport+" "+target.Programs[0]+" "+target.Container+" "+roots[i])

@@ -21,7 +21,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // A service listening on this machine is connected to, and what it accepted
@@ -87,7 +87,7 @@ func TestProbeServicesLeavesMySQLAlone(t *testing.T) {
 	}()
 	service := servicereport.Service{Address: "127.0.0.1", Protocol: "tls", Programs: []string{"haproxy"}}
 	service.Port = listener.Addr().(*net.TCPAddr).Port
-	target := &subject.ProbeTarget{ReportService: service}
+	target := &collecting.ProbeTarget{ReportService: service}
 	probeService(target, "test-machine")
 	service = target.ReportService
 	if service.TLS != nil || !strings.Contains(service.NotChecked, "MySQL") {
@@ -170,7 +170,7 @@ func TestPortIsListenedToOnce(t *testing.T) {
 	server.StartTLS()
 	defer server.Close()
 
-	service := &subject.ProbeTarget{}
+	service := &collecting.ProbeTarget{}
 	service.Address, service.Port, service.Protocol = "127.0.0.1", listener.Addr().(*net.TCPAddr).Port, "auto"
 	for _, name := range []string{"one.example.com", "two.example.com", "three.example.com"} {
 		if done, why := attempt(service, name); !done || service.TLS.ServerNameSent != name || service.Speaks != "tls" {
@@ -186,7 +186,7 @@ func TestPortIsListenedToOnce(t *testing.T) {
 		t.Errorf("listened for a greeting %d times, want once", got)
 	}
 
-	closed := &subject.ProbeTarget{}
+	closed := &collecting.ProbeTarget{}
 	closed.Address, closed.Port, closed.Protocol = "127.0.0.1", 1, "auto"
 	if done, _ := attempt(closed, ""); done || closed.Speaks != "" {
 		t.Errorf("a closed port: done %v, speaks %q", done, closed.Speaks)

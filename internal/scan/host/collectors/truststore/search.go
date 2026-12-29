@@ -11,29 +11,29 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/containerpaths"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // The topics the disk search notes files under for the trust stores (see
-// subject.Found): CA bundles that programs carry, and the certificate files
+// collecting.Found): CA bundles that programs carry, and the certificate files
 // of RubyGems' ssl_certs folders. The programs with a list of their own are
 // noted by the finders that know them (libraries, Go programs).
 const (
-	BundleTopic   subject.Topic = "ca-bundle"
-	RubyGemsTopic subject.Topic = "rubygems-certificate"
+	BundleTopic   collecting.Topic = "ca-bundle"
+	RubyGemsTopic collecting.Topic = "rubygems-certificate"
 )
 
 // Search notes the CA bundles and RubyGems certificates the disk search
 // passes, for Collect to read.
-func (Collector) Search(_ *machinereport.Report, _ string, found subject.Found) subject.Search {
+func (Collector) Search(_ *machinereport.Report, _ string, found collecting.Found) collecting.Search {
 	return &search{found: found}
 }
 
 // search is the trust stores' part of one disk search.
-type search struct{ found subject.Found }
+type search struct{ found collecting.Found }
 
 // ByName never picks a file out: the files noted are also read by others.
-func (*search) ByName(string, string, fs.DirEntry) subject.Outcome { return subject.Continue }
+func (*search) ByName(string, string, fs.DirEntry) collecting.Outcome { return collecting.Continue }
 
 // Inspect notes CA bundles that programs carry, and RubyGems' own
 // certificates for rubygems.org, one file each. RubyGems' in containers are not

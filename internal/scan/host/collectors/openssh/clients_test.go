@@ -12,7 +12,6 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
-	"github.com/dernspur/dernspur/internal/subject/openssh"
 )
 
 const (
@@ -219,7 +218,7 @@ func TestCollectServerKeys(t *testing.T) {
 		t.Errorf("host certificates %+v", s.HostCertificates)
 	}
 	report.SSHClients = []opensshreport.Client{{Path: clientConfig}}
-	if got := append(openssh.Server{}.Paths(report), openssh.Client{}.Paths(report)...); strings.Join(got, " ") != etcConfig+" "+clientConfig {
+	if got := append(Server{}.Paths(report), Client{}.Paths(report)...); strings.Join(got, " ") != etcConfig+" "+clientConfig {
 		t.Errorf("paths %v", got)
 	}
 }

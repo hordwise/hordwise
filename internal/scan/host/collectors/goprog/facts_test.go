@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/subject/goprog"
 
 	"github.com/dernspur/dernspur/internal/data/report/goreport"
@@ -18,7 +19,6 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/scalar"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // What is read from a program's build information.
@@ -111,7 +111,7 @@ func TestWants(t *testing.T) {
 // noted records what is noted.
 type noted struct{ notes []string }
 
-func (n *noted) Note(topic subject.Topic, path string) {
+func (n *noted) Note(topic collecting.Topic, path string) {
 	n.notes = append(n.notes, string(topic)+" "+path)
 }
 func (n *noted) Unreadable() {}
@@ -159,7 +159,7 @@ func TestRecognise(t *testing.T) {
 func TestStarted(t *testing.T) {
 	report := &machinereport.Report{GoPrograms: []goreport.Program{{Path: "/a", OtherPaths: []string{"/Link"}, UsesTLS: true}, {Path: "/z", UsesTLS: true}}}
 	report.Machine.Administrator = scalar.Yes
-	Collector{}.MarkStarted(report, subject.StartedPrograms{System: "linux", Same: strings.ToLower, Result: &processreport.Result{Processes: []processreport.Process{
+	Collector{}.MarkStarted(report, collecting.StartedPrograms{System: "linux", Same: strings.ToLower, Result: &processreport.Result{Processes: []processreport.Process{
 		{Program: "/LINK", Settings: map[string]string{"GODEBUG": "tlsmlkem=0"}}, {Program: "/link", EnvironmentUnread: true}, {Program: "/link"}, {Program: "/z"}}}})
 	if a, z := report.GoPrograms[0].RunningUnchecked, report.GoPrograms[1].RunningUnchecked; a != goreport.UncheckedUnread || z != "" {
 		t.Errorf("one copy of the first could not be read: %q, %q", a, z)
@@ -168,11 +168,11 @@ func TestStarted(t *testing.T) {
 		t.Errorf("run under another name: %q", got)
 	}
 	report.GoPrograms[0].Path = "/var/lib/docker/overlay2/0123/diff/a"
-	Collector{}.MarkStarted(report, subject.StartedPrograms{System: "linux", Same: strings.ToLower, Result: &processreport.Result{}})
+	Collector{}.MarkStarted(report, collecting.StartedPrograms{System: "linux", Same: strings.ToLower, Result: &processreport.Result{}})
 	if got := report.GoPrograms[0].RunningUnchecked; got != "" {
 		t.Errorf("in an image that no container runs: %q", got)
 	}
-	Collector{}.MarkStarted(report, subject.StartedPrograms{System: "freebsd", Same: strings.ToLower, Result: &processreport.Result{}})
+	Collector{}.MarkStarted(report, collecting.StartedPrograms{System: "freebsd", Same: strings.ToLower, Result: &processreport.Result{}})
 	if got := report.GoPrograms[0].RunningUnchecked; got != goreport.UncheckedContainer {
 		t.Errorf("in an image, on a system whose containers are not looked at: %q", got)
 	}

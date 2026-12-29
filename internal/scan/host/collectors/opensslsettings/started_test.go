@@ -15,7 +15,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/subject/opensslsettings"
 )
 
@@ -40,7 +40,7 @@ func TestRunningOpenSSLConfigs(t *testing.T) {
 	for _, path := range []string{off, on, old, unused, "relative.cnf"} {
 		processes = append(processes, processreport.Process{Program: "/usr/sbin/tool", Settings: map[string]string{"OPENSSL_CONF": path}})
 	}
-	Collector{}.MarkStarted(report, subject.StartedPrograms{Result: &processreport.Result{Processes: processes}})
+	Collector{}.MarkStarted(report, collecting.StartedPrograms{Result: &processreport.Result{Processes: processes}})
 	want := map[string]string{off: "allows no ML-KEM group", on: "", old: "switches TLS 1.3 off", unused: "", "relative.cnf": ""}
 	for _, c := range report.RunningOpenSSLConfigs {
 		got, found := opensslrules.Restricts(c.DefaultSettings)
@@ -90,7 +90,7 @@ func TestNodeConfig(t *testing.T) {
 		}
 	}
 	report := &machinereport.Report{}
-	Collector{}.MarkStarted(report, subject.StartedPrograms{Result: &processreport.Result{Processes: []processreport.Process{
+	Collector{}.MarkStarted(report, collecting.StartedPrograms{Result: &processreport.Result{Processes: []processreport.Process{
 		{Program: "/usr/bin/node", Settings: map[string]string{"OPENSSL_CONF": "/a.cnf", "--openssl-config": "/b.cnf"}},
 		{Program: "/usr/bin/tool", Settings: map[string]string{"OPENSSL_CONF": "/b.cnf"}}}}})
 	rows := opensslsettings.Subject{}.Rows(report, nil, nil).Extra
@@ -124,15 +124,15 @@ func TestRunningConfigsInContainers(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	container := func(name string, files ...string) subject.StartedContainer {
-		c := subject.StartedContainer{Name: "Docker container " + name, Root: filepath.Join(top, name)}
+	container := func(name string, files ...string) collecting.StartedContainer {
+		c := collecting.StartedContainer{Name: "Docker container " + name, Root: filepath.Join(top, name)}
 		for _, file := range files {
 			c.Result.Processes = append(c.Result.Processes, processreport.Process{Program: "/usr/sbin/tool", Settings: map[string]string{"OPENSSL_CONF": file}})
 		}
 		return c
 	}
 	report := &machinereport.Report{}
-	Collector{}.MarkStarted(report, subject.StartedPrograms{Containers: []subject.StartedContainer{
+	Collector{}.MarkStarted(report, collecting.StartedPrograms{Containers: []collecting.StartedContainer{
 		container("web", "/srv/app.cnf", "/srv/app.cnf", "/srv/link.cnf", "/srv/out.cnf", "/srv/up.cnf", "app.cnf"), container("api", "/srv/app.cnf")}})
 	got := []string{}
 	for _, c := range report.RunningOpenSSLConfigs {
@@ -180,7 +180,7 @@ func TestWhoUsesWhichFile(t *testing.T) {
 		return processreport.Process{Program: "/bin/" + program, Settings: map[string]string{opensslrules.ConfigVariable: path}}
 	}
 	report := &machinereport.Report{}
-	started := subject.StartedPrograms{Result: &processreport.Result{Processes: []processreport.Process{
+	started := collecting.StartedPrograms{Result: &processreport.Result{Processes: []processreport.Process{
 		process("z", b), process("z", a), process("c", a), process("z", a), {Program: "/bin/none"},
 	}}}
 	if got := (Collector{}).MarkStarted(report, started); got != nil {

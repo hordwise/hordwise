@@ -2,122 +2,118 @@ package main
 
 // A safety net for the direction of dependencies.
 //
-// The code that judges and draws reports must not depend on the code that
-// reads machines and talks to servers, so that a change to a scanner cannot
-// break it, and reading a saved results file needs no scanner. That is easy
-// to undo by accident: one import of the list of subjects brings in every
-// scanner.
+// Dernspur has three parts, over the data that they share (internal/data and internal/util):
+//
+//   - the scanner (internal/scan), which reads machines and talks to services;
+//   - the reports (internal/subject, internal/judge and internal/render), which judge and draw
+//     what is in a results file;
+//   - the command line (this package), which has both.
+//
+// The first two do not import each other: a change to one cannot break the other, a program
+// that only reads saved results needs no scanner, and one that only scans needs no policy and
+// no reports. That is easy to undo by accident with one import.
 
 import (
 	"os/exec"
+	"slices"
 	"strings"
 	"testing"
 )
 
-// corePackages are the folders under internal/ that must stay apart from the
-// scanners (each with the folders inside it).
-var corePackages = []string{"data", "judge", "render"}
+const internal = "github.com/dernspur/dernspur/internal/"
 
-func TestCoreDoesNotDependOnScanners(t *testing.T) {
-	const internal = "github.com/dernspur/dernspur/internal/"
-	patterns := []string{internal + "subject", internal + "subject/layout"}
-	for _, folder := range corePackages {
-		patterns = append(patterns, internal+folder+"/...")
-	}
-	for _, pattern := range patterns {
-		out, err := exec.Command("go", "list", "-deps", pattern).Output()
-		if err != nil {
-			t.Fatalf("go list -deps %s: %v", pattern, err)
-		}
-		for _, dependency := range strings.Fields(string(out)) {
-			path, ours := strings.CutPrefix(dependency, internal)
-			// Of the subjects, the core may use only the interfaces and
-			// the shared layout.
-			subject := strings.HasPrefix(path, "subject/") && path != "subject/layout"
-			if ours && (strings.HasPrefix(path, "scan/") || subject) {
-				t.Errorf("%s depends on %s: hand it what it needs instead (see subject.Set)", pattern, path)
-			}
-		}
-	}
+// systems are those that Dernspur is built for. Some files are only for one of them, so each
+// is asked about.
+var systems = []string{"linux", "windows", "darwin", "freebsd"}
+
+// parts are the folders under internal/ of each part of the program.
+var parts = map[string][]string{
+	"the scanner": {"scan"},
+	"the reports": {"subject", "judge", "render"},
+	"shared":      {"data", "util"},
 }
 
-// TestReadersDoNotDependOnSubjects: a subject uses readers, never the other
-// way round, so that two subjects can share a reader and a change to one
-// check cannot break it. (hostscan is not a reader: it runs the subjects. A
-// collector is the half of one subject that reads: see the next test.)
-func TestReadersDoNotDependOnSubjects(t *testing.T) {
-	const internal = "github.com/dernspur/dernspur/internal/"
-	out, err := exec.Command("go", "list", internal+"scan/host/...", internal+"scan/protocols/...").Output()
-	if err != nil {
-		t.Fatalf("go list: %v", err)
+// partOf gives the part of the program that a package is in, "" for one that is not
+// Dernspur's.
+func partOf(path string) string {
+	folder, ours := strings.CutPrefix(path, internal)
+	if !ours {
+		return ""
 	}
-	for _, reader := range strings.Fields(string(out)) {
-		if reader == internal+"scan/host/hostscan" || strings.HasPrefix(reader, internal+"scan/host/collectors") {
-			continue
-		}
-		deps, err := exec.Command("go", "list", "-deps", reader).Output()
-		if err != nil {
-			t.Fatalf("go list -deps %s: %v", reader, err)
-		}
-		for _, dependency := range strings.Fields(string(deps)) {
-			path, ours := strings.CutPrefix(dependency, internal)
-			if ours && strings.HasPrefix(path, "subject/") {
-				t.Errorf("%s depends on %s: move what it needs into a package of its own", reader, path)
-			}
+	folder, _, _ = strings.Cut(folder, "/")
+	for part, folders := range parts {
+		if slices.Contains(folders, folder) {
+			return part
 		}
 	}
+	return "no part"
 }
 
-// TestCollectorsUseOnlyTheirOwnSubject: a collector may take a name or a rule
-// from the subject it reads for, but a change to another check cannot break it.
-func TestCollectorsUseOnlyTheirOwnSubject(t *testing.T) {
-	const internal = "github.com/dernspur/dernspur/internal/"
-	const folder = internal + "scan/host/collectors/"
-	seen := 0
-	for collector, imports := range importsOf(t, folder+"...") {
-		name, isCollector := strings.CutPrefix(collector, folder)
-		if !isCollector {
-			continue // the table of the collectors, which names every subject
-		}
-		name, _, _ = strings.Cut(name, "/") // a package inside a collector's folder
-		seen++
-		for _, imported := range imports {
-			if other, isSubject := strings.CutPrefix(imported, internal+"subject/"); isSubject && other != name && !strings.HasPrefix(other, name+"/") {
-				t.Errorf("collector %s imports subject %s", name, other)
-			}
-		}
-	}
-	if seen < 4 {
-		t.Errorf("found only %d collectors: is this test looking in the right folder?", seen)
-	}
-}
-
-// TestNoSubjectScans: a subject judges and draws from the report only, so that a
-// program that only judges saved results carries no scanner. What reads or connects
-// goes in a package under internal/scan (see package collectors, and
-// scanner/scans.go).
-//
-// It knows scanning code by its folder, and by package connect, which every connection
-// is opened with (see TestScannersConnectThroughConnect). Package subject itself may
-// name connect, for the ports that the host scan is to try (subject.ProbeTarget).
-func TestNoSubjectScans(t *testing.T) {
-	const internal = "github.com/dernspur/dernspur/internal/"
-	seen := map[string]bool{}
-	// Some files are only for one system, so each system is asked about.
-	for _, system := range []string{"linux", "windows", "darwin", "freebsd"} {
+// TestPartsAreSeparate: the scanner and the reports use only themselves and what is shared,
+// and what is shared uses neither.
+func TestPartsAreSeparate(t *testing.T) {
+	for _, system := range systems {
 		t.Setenv("GOOS", system)
-		for path, imports := range importsOf(t, internal+"subject/...") {
-			name := strings.TrimPrefix(path, internal+"subject/")
-			seen[name] = true
+		seen := map[string]int{}
+		for path, imports := range importsOf(t, internal+"...") {
+			if path == internal+"licences" || path == internal+"doccheck" { // the licences' text, and a check of the documents
+				continue
+			}
+			part := partOf(path)
+			if part == "no part" {
+				t.Errorf("%s is in no part of the program: add its folder to parts", path)
+			}
+			seen[part]++
 			for _, imported := range imports {
-				if strings.HasPrefix(imported, internal+"scan/") || imported == internal+"util/connect" && name != internal+"subject" {
-					t.Errorf("subject %s uses scanning code (%s)", name, strings.TrimPrefix(imported, internal))
+				if other := partOf(imported); other != "" && other != part && other != "shared" {
+					t.Errorf("%s: %s (%s) imports %s (%s)", system, path, part, imported, other)
+				}
+			}
+		}
+		if seen["the scanner"] < 30 || seen["the reports"] < 30 || seen["shared"] < 20 {
+			t.Errorf("%s: found only %v packages: is this test looking in the right folder?", system, seen)
+		}
+	}
+}
+
+// TestJudgingIsHandedItsSubjects: the code that judges and draws may use the interfaces and
+// the shared layout, but not the subjects themselves: it is handed those (subject.Set).
+func TestJudgingIsHandedItsSubjects(t *testing.T) {
+	for _, folder := range []string{"subject", "subject/layout", "judge/...", "render/..."} {
+		for path, imports := range importsOf(t, internal+folder) {
+			for _, imported := range imports {
+				if name, is := strings.CutPrefix(imported, internal+"subject/"); is && name != "layout" {
+					t.Errorf("%s imports subject %s: hand it what it needs instead (see subject.Set)", path, name)
 				}
 			}
 		}
 	}
-	if len(seen) < 20 {
-		t.Errorf("found only %d subjects: is this test looking in the right folder?", len(seen))
+}
+
+// TestReadersDoNotDependOnCollectors: a collector uses readers, never the other way round, so
+// that two collectors can share a reader and a change to one check cannot break it. (hostscan
+// is not a reader: it runs the collectors.)
+func TestReadersDoNotDependOnCollectors(t *testing.T) {
+	const collectors = internal + "scan/host/collectors"
+	for path, imports := range importsOf(t, internal+"scan/...") {
+		if path == internal+"scan/host/hostscan" || strings.HasPrefix(path, collectors) {
+			continue
+		}
+		for _, imported := range imports {
+			if strings.HasPrefix(imported, collectors) {
+				t.Errorf("%s imports %s: move what it needs into a package of its own", path, imported)
+			}
+		}
+	}
+}
+
+// TestNoReportConnects: package connect, which every connection is opened with (see
+// TestScannersConnectThroughConnect), is shared, but no report is to open one.
+func TestNoReportConnects(t *testing.T) {
+	for path, imports := range importsOf(t, internal+"...") {
+		if partOf(path) == "the reports" && slices.Contains(imports, internal+"util/connect") {
+			t.Errorf("%s uses package connect", path)
+		}
 	}
 }
 
@@ -135,22 +131,4 @@ func importsOf(t *testing.T, pattern string) map[string][]string {
 		found[fields[0]] = fields[1:]
 	}
 	return found
-}
-
-// TestScanningDoesNotJudge: a scan gathers facts, and package judge works out
-// the answers afterwards, the same way for a new scan and a saved one. A
-// scanner that knew the policy could come to record a different thing under a
-// different one. (tlsanswer only reads facts: subjects use it to draw.)
-func TestScanningDoesNotJudge(t *testing.T) {
-	const internal = "github.com/dernspur/dernspur/internal/"
-	out, err := exec.Command("go", "list", "-deps", internal+"scan/...").Output()
-	if err != nil {
-		t.Fatalf("go list -deps: %v", err)
-	}
-	for _, dependency := range strings.Fields(string(out)) {
-		switch path := strings.TrimPrefix(dependency, internal); path {
-		case "judge", "judge/policy", "judge/readiness", "judge/estate":
-			t.Errorf("scanning depends on %s: judge the report after the scan instead (package judge)", path)
-		}
-	}
 }

@@ -20,7 +20,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/trustreport"
 	"github.com/dernspur/dernspur/internal/scan/host/certread"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // The time of the scan in these tests.
@@ -293,7 +293,7 @@ func TestSameCAInTwoFiles(t *testing.T) {
 
 // TestPool checks that the parts that ask for the roots always get an answer.
 func TestPool(t *testing.T) {
-	work := subject.NewWorkspace()
+	work := collecting.NewWorkspace()
 	if empty := Pool(work); empty == nil || empty.AddedLocally == nil || empty.RefusedCAs == nil {
 		t.Errorf("before the stores are read: %+v", empty)
 	}

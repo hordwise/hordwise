@@ -19,21 +19,21 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
 	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // tcpService is a service to connect to at an address ("127.0.0.1:443").
-func tcpService(address string) *subject.ProbeTarget {
+func tcpService(address string) *collecting.ProbeTarget {
 	at, _ := net.ResolveTCPAddr("tcp", address)
-	return &subject.ProbeTarget{ReportService: servicereport.Service{Address: "127.0.0.1", Port: at.Port, Transport: netreport.TransportTCP, Protocol: "auto"}}
+	return &collecting.ProbeTarget{ReportService: servicereport.Service{Address: "127.0.0.1", Port: at.Port, Transport: netreport.TransportTCP, Protocol: "auto"}}
 }
 
 // TestJavaHomes: the folders of one kind of server, in one place, each once.
 func TestJavaHomes(t *testing.T) {
-	service := func(application, home, container string) subject.ProbeTarget {
-		return subject.ProbeTarget{Home: home, ReportService: servicereport.Service{Application: application, Container: container}}
+	service := func(application, home, container string) collecting.ProbeTarget {
+		return collecting.ProbeTarget{Home: home, ReportService: servicereport.Service{Application: application, Container: container}}
 	}
-	services := []subject.ProbeTarget{service("Tomcat", "/a", ""), service("Tomcat", "/a", ""), service("Tomcat", "", ""), service("Jetty", "/j", ""),
+	services := []collecting.ProbeTarget{service("Tomcat", "/a", ""), service("Tomcat", "/a", ""), service("Tomcat", "", ""), service("Jetty", "/j", ""),
 		service("Tomcat", "/b", ""), service("Tomcat", "/c", "web"), service("Tomcat", "/d", "")}
 	roots := []string{"/", "/", "/", "/", "/", "/", "/elsewhere"}
 	if got := javaHomes(services, roots, "/", "", "Tomcat"); !reflect.DeepEqual(got, []string{"/a", "/b"}) {
@@ -130,21 +130,15 @@ type brokenWay struct{ elsewhere }
 
 func (*brokenWay) Dial(string, string, time.Duration) (net.Conn, error) { panic("broken") }
 
-// probing is a subject that asks for these services and nothing else.
-type probing struct {
-	subject.Host
-	targets []subject.ProbeTarget
-}
+// probing is a collector that asks for these services and nothing else.
+type probing struct{ targets []collecting.ProbeTarget }
 
-// Name is not in the table of collectors, so the scan asks this subject itself.
-func (p probing) Name() string { return "probing" }
-
-func (p probing) Targets(processreport.Result) []subject.ProbeTarget { return p.targets }
+func (p probing) Targets(processreport.Result) []collecting.ProbeTarget { return p.targets }
 
 // TestOneServiceDoesNotEndTheCheck: a service whose answer stops the scan is
 // said to be unchecked, those that were ruled out keep their reason, and the
 // rest are still done. It cannot run beside other tests, as it changes the
-// list of subjects.
+// list of collectors.
 func TestOneServiceDoesNotEndTheCheck(t *testing.T) {
 	log.SetOutput(io.Discard) // the trace of the panic made here
 	defer log.SetOutput(os.Stderr)
@@ -153,9 +147,9 @@ func TestOneServiceDoesNotEndTheCheck(t *testing.T) {
 	good, broken, left := *tcpService(server.Listener.Addr().String()), *tcpService("127.0.0.1:9"), *tcpService("127.0.0.1:10")
 	broken.Via = &brokenWay{}
 	left.NotChecked = "left alone"
-	before := subjects
-	defer func() { subjects = before }()
-	subjects = subject.Set{Hosts: []subject.Host{probing{targets: []subject.ProbeTarget{broken, left, good}}}}
+	before := readers
+	defer func() { readers = before }()
+	readers = collecting.Set{Parts: []collecting.Reader{{Name: "probing", Collector: probing{targets: []collecting.ProbeTarget{broken, left, good}}}}}
 
 	report := &machinereport.Report{}
 	probeServices(report, t.TempDir(), &processreport.Result{})

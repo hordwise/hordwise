@@ -29,12 +29,12 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/scan/host/certificates"
 	"github.com/dernspur/dernspur/internal/scan/host/certread"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/collectors/truststore"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/namedfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/running"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/util/wording"
 )
 
@@ -42,12 +42,14 @@ import (
 type Collector struct{}
 
 var (
-	_ subject.Collecting   = Collector{}
-	_ subject.AfterRunning = Collector{}
+	_ collecting.Collecting   = Collector{}
+	_ collecting.AfterRunning = Collector{}
+	_ collecting.Needing      = Collector{}
+	_ collecting.Pathed       = Collector{}
 )
 
 // stateSlot is where the collector keeps its scan state in the workspace.
-var stateSlot = subject.NewSlot[*state]("machine_certificates")
+var stateSlot = collecting.NewSlot[*state]("machine_certificates")
 
 // state is what the reading leaves for MarkUse, which runs once the running
 // programs are known. The report does not keep it.
@@ -64,7 +66,7 @@ type state struct {
 // Collect reads the machine's own certificates: on Windows the registry's
 // stores, elsewhere the usual certificate files under root. The trust
 // stores' pool (truststore.Pool) is where issuers are looked for.
-func (Collector) Collect(report *machinereport.Report, root string, work *subject.Workspace) {
+func (Collector) Collect(report *machinereport.Report, root string, work *collecting.Workspace) {
 	now := report.ScanStarted
 	var read *certificates.Result
 	pool := []*x509.Certificate{}
@@ -335,4 +337,18 @@ func isProgram(path string, names []string) bool {
 		}
 	}
 	return false
+}
+
+// Needs (collecting.Needing): a certificate's issuer is looked for among the
+// roots that the trust stores' collector read.
+func (Collector) Needs() []string { return []string{collecting.TrustStores} }
+
+// Paths are the files and folders the findings are at (see
+// collecting.Pathed).
+func (Collector) Paths(report *machinereport.Report) []string {
+	paths := []string{}
+	for _, c := range report.Certificates {
+		paths = append(paths, c.Store)
+	}
+	return paths
 }

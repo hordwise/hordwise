@@ -13,8 +13,8 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
 	"github.com/dernspur/dernspur/internal/data/servicerules"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/subject/servicesettings"
 )
 
@@ -73,7 +73,7 @@ func TestTraefikCommandLine(t *testing.T) {
 
 // startedReport is the report after Traefik has been found running, on the
 // machine or in containers.
-func startedReport(started subject.StartedPrograms) *machinereport.Report {
+func startedReport(started collecting.StartedPrograms) *machinereport.Report {
 	report := &machinereport.Report{}
 	started.System = "linux"
 	Collector{}.MarkStarted(report, started)
@@ -102,7 +102,7 @@ func TestTraefikStarted(t *testing.T) {
 	folder := t.TempDir()
 	write(t, folder, "a.yml", weakTraefik)
 	file := filepath.Join(folder, "a.yml")
-	report := startedReport(subject.StartedPrograms{Result: &processreport.Result{Processes: []processreport.Process{
+	report := startedReport(collecting.StartedPrograms{Result: &processreport.Result{Processes: []processreport.Process{
 		traefikRun(map[string]string{serviceconf.TraefikFolderOption: folder}),
 		traefikRun(map[string]string{serviceconf.TraefikFileOption: file}), // the same file again
 		traefikRun(map[string]string{serviceconf.TraefikFileOption: "a.yml"}),
@@ -114,7 +114,7 @@ func TestTraefikStarted(t *testing.T) {
 	if len(servicesettings.Restrictions(report)) != 1 {
 		t.Error("the setting is not held against the machine")
 	}
-	if got := startedReport(subject.StartedPrograms{}); len(got.ServiceSettings) != 0 {
+	if got := startedReport(collecting.StartedPrograms{}); len(got.ServiceSettings) != 0 {
 		t.Errorf("no programs could be listed: %q", listed(got))
 	}
 }
@@ -123,15 +123,15 @@ func TestTraefikStarted(t *testing.T) {
 // containers is two settings.
 func TestTraefikInContainers(t *testing.T) {
 	t.Parallel()
-	container := func(name string, process processreport.Process, files map[string]string) subject.StartedContainer {
+	container := func(name string, process processreport.Process, files map[string]string) collecting.StartedContainer {
 		root := t.TempDir()
 		for file, text := range files {
 			write(t, root, file, text)
 		}
-		return subject.StartedContainer{Name: name, Root: root, Result: processreport.Result{Processes: []processreport.Process{process}}}
+		return collecting.StartedContainer{Name: name, Root: root, Result: processreport.Result{Processes: []processreport.Process{process}}}
 	}
 	named := traefikRun(map[string]string{serviceconf.TraefikFolderOption: "/config", serviceconf.TraefikFileOption: "/other.yml"})
-	report := startedReport(subject.StartedPrograms{Containers: []subject.StartedContainer{
+	report := startedReport(collecting.StartedPrograms{Containers: []collecting.StartedContainer{
 		container("one", named, map[string]string{"/config/tls.yml": weakTraefik, "/other.yml": weakTraefik}),
 		container("two", named, map[string]string{"/config/tls.yml": weakTraefik}),
 		container("own file", named, map[string]string{"/config/tls.yml": weakTraefik, "/etc/traefik/traefik.yml": weakTraefik}),
@@ -171,7 +171,7 @@ func TestTraefikConfigFile(t *testing.T) {
 		for file, text := range test.files {
 			write(t, root, file, text)
 		}
-		report := startedReport(subject.StartedPrograms{Containers: []subject.StartedContainer{{Root: root, Result: processreport.Result{
+		report := startedReport(collecting.StartedPrograms{Containers: []collecting.StartedContainer{{Root: root, Result: processreport.Result{
 			Processes: []processreport.Process{traefikRun(map[string]string{serviceconf.TraefikConfigOption: test.file, serviceconf.TraefikFolderOption: "/d"})}}}}})
 		got := []string{}
 		for _, s := range report.ServiceSettings {
@@ -195,7 +195,7 @@ func TestServicesInContainers(t *testing.T) {
 		curve = "server {\n  listen 443 ssl;\n  ssl_ecdh_curve X25519;\n}\n"
 		httpd = "Listen 443\nInclude conf/extra/tls.conf\n"
 	)
-	container := func(name string, programs []string, files map[string]string) subject.StartedContainer {
+	container := func(name string, programs []string, files map[string]string) collecting.StartedContainer {
 		root := t.TempDir()
 		for file, text := range files {
 			write(t, root, file, text)
@@ -204,10 +204,10 @@ func TestServicesInContainers(t *testing.T) {
 		for _, program := range programs {
 			processes = append(processes, processreport.Process{Program: program})
 		}
-		return subject.StartedContainer{Name: name, Root: root, Result: processreport.Result{Processes: processes}}
+		return collecting.StartedContainer{Name: name, Root: root, Result: processreport.Result{Processes: processes}}
 	}
 	nginxFiles := map[string]string{"/usr/sbin/nginx": "", "/etc/nginx/nginx.conf": curve}
-	report := startedReport(subject.StartedPrograms{Containers: []subject.StartedContainer{
+	report := startedReport(collecting.StartedPrograms{Containers: []collecting.StartedContainer{
 		container("web", []string{"/bin/sh", "/usr/sbin/nginx", "/usr/sbin/nginx"}, nginxFiles),
 		container("web2", []string{"/usr/sbin/nginx"}, nginxFiles),
 		container("not running", []string{"/bin/sh"}, nginxFiles),
@@ -255,7 +255,7 @@ func TestNamedFiles(t *testing.T) {
 	binds := put("d/20.cfg", "frontend f\n  bind :8443 ssl crt /c.pem\n")
 	local := put("local.cfg", "frontend f\n  bind 127.0.0.1:8444 ssl crt /c.pem\n")
 	own := put("own.cfg", "frontend f\n  bind :8445 ssl crt /c.pem ssl-max-ver TLSv1.3\n")
-	report := startedReport(subject.StartedPrograms{Result: &processreport.Result{Processes: []processreport.Process{
+	report := startedReport(collecting.StartedPrograms{Result: &processreport.Result{Processes: []processreport.Process{
 		// Neither HAProxy file says anything alone. The second copy never uses the default.
 		named("/opt/haproxy", "haproxy -f", tls12, own),
 		named("/opt/haproxy", "haproxy -f", tls12, folder+"/d"),
@@ -326,7 +326,7 @@ func TestNamedFilesWinOverUsual(t *testing.T) {
 	if len(report.ServiceSettings) != 1 || report.ServiceSettings[0].Unused != "" {
 		t.Fatalf("alone, the setting is used: %+v", report.ServiceSettings)
 	}
-	Collector{}.MarkStarted(report, subject.StartedPrograms{System: "linux", Result: &processreport.Result{Processes: []processreport.Process{
+	Collector{}.MarkStarted(report, collecting.StartedPrograms{System: "linux", Result: &processreport.Result{Processes: []processreport.Process{
 		named("/opt/haproxy", "haproxy -f", main, folder+"/z.cfg")}}})
 	if got := report.ServiceSettings; len(got) != 2 || got[0].File != main || got[0].Unused == "" || got[1].Unused != "" {
 		t.Errorf("the second file's setting comes later and wins: %+v", got)
@@ -336,15 +336,15 @@ func TestNamedFilesWinOverUsual(t *testing.T) {
 // In a container the usual file is not read if the service was told of another.
 func TestNamedFilesInContainers(t *testing.T) {
 	t.Parallel()
-	container := func(name string, process processreport.Process) subject.StartedContainer {
+	container := func(name string, process processreport.Process) collecting.StartedContainer {
 		root := t.TempDir()
 		write(t, root, "/usr/sbin/nginx", "")
 		for _, file := range []string{"/etc/nginx/nginx.conf", "/s/n.conf"} {
 			write(t, root, file, "http { server { listen 443 ssl; ssl_ecdh_curve X25519; } }")
 		}
-		return subject.StartedContainer{Name: name, Root: root, Result: processreport.Result{Processes: []processreport.Process{process, {Program: "/usr/sbin/nginx"}}}}
+		return collecting.StartedContainer{Name: name, Root: root, Result: processreport.Result{Processes: []processreport.Process{process, {Program: "/usr/sbin/nginx"}}}}
 	}
-	report := startedReport(subject.StartedPrograms{Containers: []subject.StartedContainer{
+	report := startedReport(collecting.StartedPrograms{Containers: []collecting.StartedContainer{
 		container("told", named("/usr/sbin/nginx", "nginx -c", "/s/n.conf")),
 		container("gone", named("/usr/sbin/nginx", "nginx -c", "/s/gone.conf")),
 	}})
@@ -379,7 +379,7 @@ func TestGivenSettings(t *testing.T) {
 	redis := func(value string) processreport.Process {
 		return given("/opt/redis-server", "redis-server --tls", serviceconf.Given{Name: "tls-port", Value: "6379"}, serviceconf.Given{Name: "tls-protocols", Value: value})
 	}
-	Collector{}.MarkStarted(report, subject.StartedPrograms{System: "linux", Result: &processreport.Result{Processes: []processreport.Process{
+	Collector{}.MarkStarted(report, collecting.StartedPrograms{System: "linux", Result: &processreport.Result{Processes: []processreport.Process{
 		postgres, redis("TLSv1.2"), redis("TLSv1.3"), redis("TLSv1.2"),
 		given("/opt/mysqld", "mysqld --tls", serviceconf.Given{Name: "tls_version", Value: "TLSv1.2"}), // its files are not known
 		given("/opt/traefik", serviceconf.TraefikTransport, serviceconf.Given{Name: "tcpServersTransport.tls.curvePreferences", Value: "X25519,CurveP256"}),
@@ -409,7 +409,7 @@ func TestGivenInContainer(t *testing.T) {
 	root := t.TempDir()
 	write(t, root, "/usr/sbin/mysqld", "")
 	write(t, root, "/etc/my.cnf", "[mysqld]\ntls_version=TLSv1.3\ntls_ciphersuites=A\n")
-	report := startedReport(subject.StartedPrograms{Containers: []subject.StartedContainer{{Name: "web", Root: root,
+	report := startedReport(collecting.StartedPrograms{Containers: []collecting.StartedContainer{{Name: "web", Root: root,
 		Result: processreport.Result{Processes: []processreport.Process{given("/usr/sbin/mysqld", "mysqld --tls", serviceconf.Given{Name: "tls_version", Value: "TLSv1.2"})}}}}})
 	if got, want := listed(report), []string{"tls_version TLSv1.2 the command line in web", "tls_ciphersuites A /etc/my.cnf line 3 in web"}; !slices.Equal(got, want) {
 		t.Errorf("got  %q\nwant %q", got, want)
@@ -447,7 +447,7 @@ func TestTraefikLooksForItsFile(t *testing.T) {
 		for file, text := range test.files {
 			write(t, root, file, text)
 		}
-		report := startedReport(subject.StartedPrograms{Containers: []subject.StartedContainer{{Root: root, Result: processreport.Result{
+		report := startedReport(collecting.StartedPrograms{Containers: []collecting.StartedContainer{{Root: root, Result: processreport.Result{
 			Processes: []processreport.Process{traefikRun(map[string]string{serviceconf.TraefikFolders: test.looks, serviceconf.TraefikFolderOption: "/d"})}}}}})
 		got := []string{}
 		for _, s := range report.ServiceSettings {

@@ -59,13 +59,6 @@ func TestAnswers(t *testing.T) {
 	}
 }
 
-// TestNoReport: a report with no VNC part has nothing incomplete.
-func TestNoReport(t *testing.T) {
-	if (Subject{}).Incomplete(&netreport.Service{}) != nil {
-		t.Error("no VNC report, but incomplete")
-	}
-}
-
 // TestTypesNotListed: VeNCrypt was offered, but not what is inside it.
 func TestTypesNotListed(t *testing.T) {
 	report := &netreport.Service{VNC: &vncreport.Report{SecurityTypes: []vncreport.TypeReport{vncreport.DescribeType(2)}, Problems: []string{"another", vncreport.SubtypesProblem + ": EOF"}}}

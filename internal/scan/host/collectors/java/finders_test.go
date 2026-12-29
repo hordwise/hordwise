@@ -13,6 +13,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/javareport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/collectors/java"
 	"github.com/dernspur/dernspur/internal/subject"
 	javasubject "github.com/dernspur/dernspur/internal/subject/java"
@@ -199,15 +200,15 @@ type owners struct {
 }
 
 func (o *owners) InBaseSystem(string) bool { return false }
-func (o *owners) Owner(path string) (subject.Owner, bool, error) {
+func (o *owners) Owner(path string) (collecting.Owner, bool, error) {
 	o.asked = append(o.asked, path)
 	switch path {
 	case "/usr/jdk/release":
-		return subject.Owner{Name: "jdk", Package: &softwarereport.Package{Name: "jdk", Version: "21-1"}}, true, nil
+		return collecting.Owner{Name: "jdk", Package: &softwarereport.Package{Name: "jdk", Version: "21-1"}}, true, nil
 	case "/opt/broken/release":
-		return subject.Owner{}, false, errors.New("the package database is damaged")
+		return collecting.Owner{}, false, errors.New("the package database is damaged")
 	}
-	return subject.Owner{}, false, nil
+	return collecting.Owner{}, false, nil
 }
 
 // TestFindOwners checks which file the package manager is asked about, and that
@@ -307,8 +308,8 @@ func TestUnreadableSettingsAreAProblem(t *testing.T) {
 // found counts what a finder tells the search.
 type found struct{ unreadable int }
 
-func (f *found) Note(subject.Topic, string) {}
-func (f *found) Unreadable()                { f.unreadable++ }
+func (f *found) Note(collecting.Topic, string) {}
+func (f *found) Unreadable()                   { f.unreadable++ }
 
 // TestRecogniseCountsDamagedArchives checks an archive that is no archive is
 // counted and taken, so the search stops with it.

@@ -36,7 +36,6 @@ import (
 	"github.com/dernspur/dernspur/internal/scan/protocol"
 	"github.com/dernspur/dernspur/internal/scan/protocols/starttls"
 	"github.com/dernspur/dernspur/internal/scan/protocols/tlsscan"
-	"github.com/dernspur/dernspur/internal/subject/list"
 	"github.com/dernspur/dernspur/internal/util/connect"
 	"github.com/dernspur/dernspur/internal/util/hostname"
 )
@@ -61,15 +60,11 @@ const (
 // whether a protocol over UDP is tried instead.
 var errCannotConnect = errors.New("cannot connect")
 
-// subjects are the checks a scan makes: all there are. Only a test changes
-// it, to scan with fewer or with one of its own.
-var subjects = list.All()
-
 // AllProtocols lists every value Options.Protocol accepts, for help text.
 func AllProtocols() []string {
 	names := []string{ProtocolAuto, ProtocolTLS}
-	for _, scannable := range subjects.Scannables() { // the protocols that are subjects
-		names = append(names, scannable.Protocol())
+	for _, scan := range scans { // the protocols with a part of the report of their own
+		names = append(names, scan.Protocol())
 	}
 	for _, carrier := range carriers {
 		names = append(names, carrier.Protocol())
@@ -122,7 +117,7 @@ type Options struct {
 
 	// OpenVPNKey is the shared key of an OpenVPN server that uses tls-auth
 	// or tls-crypt (the --openvpn-key option). Other targets ignore it.
-	// Only the OpenVPN subject knows its type. Leave it nil, not a nil
+	// Only package openvpn knows its type. Leave it nil, not a nil
 	// pointer, where there is none.
 	OpenVPNKey any
 
@@ -229,7 +224,7 @@ func Scan(options Options) (*netreport.Service, error) {
 // or the port number.
 func detectsByGreeting(options Options) bool {
 	return (options.Protocol == ProtocolAuto || options.Protocol == "") &&
-		carriers.OnProbePort(options.Port) == nil && subjects.ScannableOnUDPPort(options.Port) == nil
+		carriers.OnProbePort(options.Port) == nil && scans.OnUDPPort(options.Port) == nil
 }
 
 // chooseProtocol fills in the report's protocol, how it was chosen, and the
@@ -239,7 +234,7 @@ func detectsByGreeting(options Options) bool {
 func chooseProtocol(report *netreport.Service, options Options) error {
 	// Which protocol?
 	switch {
-	case options.Protocol == ProtocolTLS || subjects.Scannable(options.Protocol) != nil || carriers.Named(options.Protocol) != nil:
+	case options.Protocol == ProtocolTLS || scans.Named(options.Protocol) != nil || carriers.Named(options.Protocol) != nil:
 		report.Protocol = options.Protocol
 		report.ProtocolDetection = netreport.ChosenProtocol(options.Protocol)
 		if usesTCP(options.Protocol) {
@@ -255,10 +250,10 @@ func chooseProtocol(report *netreport.Service, options Options) error {
 		// (OpenVPN) is tried first on its usual port.
 		report.Protocol = carriers.OnProbePort(options.Port).Protocol()
 		report.ProtocolDetection = netreport.GuessedFromPort(report.Protocol)
-	case (options.Protocol == ProtocolAuto || options.Protocol == "") && subjects.ScannableOnUDPPort(options.Port) != nil:
+	case (options.Protocol == ProtocolAuto || options.Protocol == "") && scans.OnUDPPort(options.Port) != nil:
 		// A protocol that runs over UDP (IKE) cannot be detected by
 		// connecting, so go by the port number.
-		report.Protocol = subjects.ScannableOnUDPPort(options.Port).Protocol()
+		report.Protocol = scans.OnUDPPort(options.Port).Protocol()
 		report.ProtocolDetection = netreport.GuessedFromPort(report.Protocol)
 	case options.Protocol == ProtocolAuto || options.Protocol == "":
 		protocol, startTLS, how, err := detectAtAnyAddress(report, options)
@@ -366,8 +361,8 @@ func runScan(report *netreport.Service, options Options, address string) error {
 		target := protocol.Target{Address: address, Port: options.Port, Host: options.Host, ServerName: options.ServerName,
 			Timeout: options.Timeout, Via: options.Via, Chosen: options.Protocol == report.Protocol, Key: options.OpenVPNKey}
 		// A protocol with a part of the report of its own (scans.go).
-		if scannable := subjects.Scannable(report.Protocol); scannable != nil {
-			scans[report.Protocol].Scan(report, target)
+		if scan := scans.Named(report.Protocol); scan != nil {
+			scan.Scan(report, target)
 		} else if carrier := carriers.Named(report.Protocol); carrier != nil {
 			// A protocol that carries TLS (QUIC) fills in the TLS report.
 			noAnswer, err := carrier.Scan(report, target)
@@ -402,8 +397,8 @@ func acceptedAnyVersion(report *tlsreport.Report) bool {
 // serviceLabel gives a readable name for what was scanned. The second
 // result is true if the name is only a guess from the port number.
 func serviceLabel(protocol string, startTLS string, port string) (string, bool) {
-	if scannable := subjects.Scannable(protocol); scannable != nil {
-		return scannable.Service(port), false
+	if scan := scans.Named(protocol); scan != nil {
+		return scan.Service(port), false
 	}
 	if carrier := carriers.Named(protocol); carrier != nil {
 		return carrier.Service(port)
@@ -427,7 +422,7 @@ func serviceLabel(protocol string, startTLS string, port string) (string, bool) 
 // It connects and waits briefly to see whether the server speaks first:
 //
 //   - SSH servers send a banner starting "SSH-" (found through the
-//     protocols that are subjects, which say how their greeting starts).
+//     protocols in scans, which say how their greeting starts).
 //   - Mail and FTP servers send a greeting: "* OK" for IMAP, "+OK" for POP3,
 //     and a "220" line for SMTP and FTP (told apart by the words in it, and
 //     LMTP by the words or by port 24). NNTP greets with "200" or "201",
@@ -474,8 +469,8 @@ func classifyGreeting(buffer []byte, port string) (string, string, string, error
 		// A silent server: go by the port number.
 		// Some VNC servers (x11vnc) wait before greeting, in case the client
 		// is a web browser.
-		if scannable := subjects.ScannableOnPort(port); scannable != nil {
-			return scannable.Protocol(), "", netreport.GuessedFromPort(scannable.Protocol()), nil
+		if scan := scans.OnPort(port); scan != nil {
+			return scan.Protocol(), "", netreport.GuessedFromPort(scan.Protocol()), nil
 		}
 		if hint, found := starttls.OnPort(int(scalar.ParsePort(port))); found && hint.ByPort {
 			return ProtocolTLS, hint.Name, netreport.GuessedFromPort(hint.Name), nil
@@ -487,8 +482,8 @@ func classifyGreeting(buffer []byte, port string) (string, string, string, error
 		// A TLS "alert" (a refusal) sent before we said anything: a TLS
 		// server that cannot work, such as Net-SNMP with no usable version.
 		return ProtocolTLS, "", "TLS, found automatically (the server sent a TLS alert as soon as it was connected to)", nil
-	case subjects.ScannableByGreeting(greeting) != nil:
-		protocol := subjects.ScannableByGreeting(greeting).Protocol()
+	case scans.ByGreeting(greeting) != nil:
+		protocol := scans.ByGreeting(greeting).Protocol()
 		return protocol, "", netreport.ProtocolLabel(protocol) + fromGreeting, nil
 	case known && startTLS.Name == starttls.MySQL:
 		return ProtocolTLS, starttls.MySQL, mysqlDetection(buffer), nil

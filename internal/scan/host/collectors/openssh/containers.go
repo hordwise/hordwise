@@ -24,20 +24,20 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
 	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // Containers finds the OpenSSH programs of images and containers. It holds nothing.
 type Containers struct{}
 
 var (
-	_ subject.Recogniser = Containers{}
-	_ subject.Filed      = Containers{}
-	_ subject.Started    = Containers{}
+	_ collecting.Recogniser = Containers{}
+	_ collecting.Filed      = Containers{}
+	_ collecting.Started    = Containers{}
 )
 
 // programFolders are where OpenSSH's programs are. A copy anywhere else has settings
@@ -56,7 +56,7 @@ func (Containers) Wants(file string, entry fs.DirEntry) bool {
 // Recognise adds the program to the report. Its settings are read later, when the
 // images are known (MarkStarted). The file is not taken, as it can have a library
 // built in.
-func (Containers) Recognise(report *machinereport.Report, file, full string, _ subject.Found) bool {
+func (Containers) Recognise(report *machinereport.Report, file, full string, _ collecting.Found) bool {
 	if version, _, _ := sysconfig.SSHDVersionAt(full); version != "" {
 		report.ContainerSSH = append(report.ContainerSSH, opensshreport.InContainers{
 			Path: file, Server: path.Base(file) == "sshd", Version: version, Settings: []opensshreport.ContainerSetting{}})
@@ -80,7 +80,7 @@ func (Containers) StartSettings() []processreport.StartSetting { return nil }
 
 // MarkStarted reads the settings in each image that has one of the programs, and then
 // those of the running containers.
-func (Containers) MarkStarted(report *machinereport.Report, started subject.StartedPrograms) []string {
+func (Containers) MarkStarted(report *machinereport.Report, started collecting.StartedPrograms) []string {
 	if started.System == "windows" {
 		return nil
 	}
@@ -216,7 +216,7 @@ func couldNotRead(file string) string {
 // lasts, so what is running says little of the client.) changed is from readImages:
 // where the container's settings are there already, those it runs with take their
 // place, as something may be mounted over its files.
-func addRunningServer(report *machinereport.Report, container subject.StartedContainer, changed map[string]int) {
+func addRunningServer(report *machinereport.Report, container collecting.StartedContainer, changed map[string]int) {
 	i := slices.IndexFunc(container.Result.Processes, func(p processreport.Process) bool { return path.Base(p.Program) == "sshd" })
 	if i < 0 {
 		return
@@ -271,7 +271,7 @@ func addRunningServer(report *machinereport.Report, container subject.StartedCon
 
 // sameSettings says whether what a running container has set is what an image has, from
 // the same files.
-func sameSettings(container subject.StartedContainer, inImage, inContainer opensshreport.ContainerSetting) bool {
+func sameSettings(container collecting.StartedContainer, inImage, inContainer opensshreport.ContainerSetting) bool {
 	return inImage.KexSetting == inContainer.KexSetting && inImage.CiphersSetting == inContainer.CiphersSetting &&
 		inImage.MACsSetting == inContainer.MACsSetting && inImage.NotRead == inContainer.NotRead &&
 		sameFile(container, inImage.Layers, inImage.KexSetIn, inContainer.KexSetIn) &&
@@ -283,7 +283,7 @@ func sameSettings(container subject.StartedContainer, inImage, inContainer opens
 // one that does in an image: another image can have the same setting, and that does
 // not make it the container's own image. With no setting in either there is no file
 // to compare, and the two are taken to be the same.
-func sameFile(container subject.StartedContainer, layers []string, inImage, inContainer string) bool {
+func sameFile(container collecting.StartedContainer, layers []string, inImage, inContainer string) bool {
 	if inImage != inContainer || inImage == "" {
 		return inImage == inContainer
 	}

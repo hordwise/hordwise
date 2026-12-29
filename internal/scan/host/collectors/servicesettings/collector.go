@@ -13,16 +13,16 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // Collector reads the services' settings. It holds nothing.
 type Collector struct{}
 
 var (
-	_ subject.Collecting = Collector{}
-	_ subject.Started    = Collector{}
+	_ collecting.Collecting = Collector{}
+	_ collecting.Started    = Collector{}
 )
 
 // readers list each program's settings under root, if it is installed, in the report's
@@ -84,7 +84,7 @@ func usual(layout serviceconf.Layout, read func(string, serviceconf.Layout) []se
 
 // Collect reads the settings. Windows' services use SChannel, whose settings
 // are read by their own collector.
-func (Collector) Collect(report *machinereport.Report, root string, _ *subject.Workspace) {
+func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
 	if runtime.GOOS != "windows" {
 		report.ServiceSettings = read(root)
 	}

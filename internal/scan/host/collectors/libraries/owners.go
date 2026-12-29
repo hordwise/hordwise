@@ -10,14 +10,14 @@ import (
 	"github.com/dernspur/dernspur/internal/data/catalogue"
 	"github.com/dernspur/dernspur/internal/data/containerpaths"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/util/wording"
 )
 
 // FindOwners asks the package manager which package each library came from,
 // and gives the names of the packages that own one. A library no package
 // owns is marked, for the report's PATH column.
-func (Collector) FindOwners(report *machinereport.Report, lookup subject.OwnerLookup) []string {
+func (Collector) FindOwners(report *machinereport.Report, lookup collecting.OwnerLookup) []string {
 	names, baseSystem := []string{}, []string{}
 	for i := range report.Libraries {
 		library := &report.Libraries[i]

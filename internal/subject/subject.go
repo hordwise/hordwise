@@ -1,17 +1,11 @@
 package subject
 
 import (
-	"io/fs"
-
 	"github.com/dernspur/dernspur/internal/data/report/judgement"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
 	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
 	"github.com/dernspur/dernspur/internal/data/report/trustreport"
-	"github.com/dernspur/dernspur/internal/util/connect"
 )
 
 // Server is a network protocol, one part of a server's report
@@ -52,11 +46,6 @@ type Server interface {
 
 	// AddToCBOM adds the subject's components to the CBOM.
 	AddToCBOM(report *netreport.Service, b CBOM)
-
-	// Incomplete gives the words (package coverage) for what the scan of
-	// the subject's part could not cover: none if it was covered, or the
-	// report has no such part.
-	Incomplete(report *netreport.Service) []string
 }
 
 // Verdicts gives the judgement of each subject of a server's report.
@@ -101,32 +90,13 @@ type Ranked interface {
 	BestFirst() []string
 }
 
-// Scannable is the part of a Server subject that is a protocol dernspur
-// can scan: a subject that is only a part of another's report would
-// not have it. The scanner reads these to know the protocols, instead of
-// having a list of its own.
-type Scannable interface {
-	// Protocol is the name given with --protocol and kept in the report's
-	// Protocol field ("pptp"), and the name the policy file uses for it.
+// OwnProtocol is a Server subject that is a protocol of its own, with rules of its own in the
+// policy file. One that is only a part of another's report would not have it. How a server of
+// the protocol is found and scanned is for the scanner to know (package scan/protocol).
+type OwnProtocol interface {
+	// Protocol is the name in the report's Protocol field ("pptp"), and the name the
+	// policy file uses for it.
 	Protocol() string
-
-	// Service is the readable name of what was scanned ("PPTP VPN"); port
-	// is the port scanned, for a protocol that is named differently on
-	// another (IKE's NAT traversal).
-	Service(port string) string
-
-	// UDPPorts are the ports where the protocol runs over UDP. UDP cannot
-	// be told apart by connecting, so a scan of one of these ports goes by
-	// the number alone; nil for a protocol that uses TCP.
-	UDPPorts() []string
-
-	// Ports are the ports the protocol usually uses, on which a silent
-	// server is taken to speak it; nil for none.
-	Ports() []string
-
-	// Greeting is how the server's first message starts ("SSH-"), if the
-	// server speaks first and that tells it from the others; "" for none.
-	Greeting() string
 
 	// AlgorithmNames are the names the policy file may give rules for.
 	AlgorithmNames() []string
@@ -167,10 +137,6 @@ type Client interface {
 	// AddToCBOM adds the subject's components to the CBOM, and describes
 	// the client (see CBOM.DescribeClient).
 	AddToCBOM(report *netreport.Client, b CBOM)
-
-	// Problems gives what went wrong while reading the subject's part of the
-	// client's offer: none if the report has no such part.
-	Problems(report *netreport.Client) []string
 }
 
 // MachineAnswer describes an answer of its own that a host subject gives
@@ -369,130 +335,11 @@ type Described interface {
 	MachineProperties(report *machinereport.Report) []Property
 }
 
-// AfterRunning is implemented by what collects for a host subject and says, once the running
-// programs are known, whether what it found is in use (a certificate's
-// service, for example). processes is nil when the running programs were not
-// read (a scan of sample files). It runs after every subject has collected.
-type AfterRunning interface {
-	MarkUse(report *machinereport.Report, work *Workspace, processes *processreport.Result)
-}
-
-// Started is implemented by a finder, or by what collects for a host subject, for
-// which it matters how running programs were started: a variable in the
-// environment, or an option, can override the files on the disk.
-type Started interface {
-	// StartSettings are the settings it wants to know. Nothing else is read
-	// from an environment or kept of a command line.
-	StartSettings() []processreport.StartSetting
-
-	// MarkStarted puts what the running programs were started with in the
-	// report. It is called once, after everything has been collected. It
-	// returns what a reader should be told may have been missed if not every
-	// program could be read ("`OPENSSL_CONF`"); nothing if that does not
-	// matter on this machine, or the report says it already.
-	MarkStarted(report *machinereport.Report, started StartedPrograms) []string
-}
-
-// StartedPrograms are the running programs, for Started.
-type StartedPrograms struct {
-	// Result is nil if the running programs could not be listed.
-	Result *processreport.Result
-	// System is the operating system scanned, as Go calls it ("linux").
-	System string
-	// Same puts a path in a form that can be compared with another's: links
-	// followed and, on Windows, in lower case.
-	Same func(path string) string
-	// Containers are the running containers, with the settings that have
-	// InContainers. Nothing is there unless a setting has it.
-	Containers []StartedContainer
-}
-
-// StartedContainer is a running container and its programs.
-type StartedContainer struct {
-	Name   string // "Docker container web"
-	Root   string // the folder its files are seen under
-	Layer  string // the folder with what it has written itself, "" if not known
-	Result processreport.Result
-
-	// Unread is true if its programs could not be read: Result is then empty.
-	Unread bool
-
-	// Is says whether a program of it, by its path in the container, is the
-	// file at a path on this machine.
-	Is func(program, path string) bool
-}
-
-// Processes are the running programs, none if they could not be listed.
-func (s StartedPrograms) Processes() []processreport.Process {
-	if s.Result == nil {
-		return nil
-	}
-	return s.Result.Processes
-}
-
-// Probing is the collector of a host subject that wants this machine's own
-// services connected to. The host scan asks it which ports, connects to them
-// (only if the user asked for that) and puts the results in the report: a
-// collector cannot use the scanner itself, which knows every subject.
-type Probing interface {
-	// Targets lists the listening ports, from the running programs. One
-	// with NotChecked set is not to be connected to.
-	Targets(processes processreport.Result) []ProbeTarget
-}
-
-// ReportService is the report's entry for a listening port. It has this name
-// so that it can be embedded: a Service has a field called Service, which an
-// embedded field of that name would hide.
-type ReportService = servicereport.Service
-
-// ProbeTarget is a listening port that a Probing collector wants connected to:
-// the report's entry for it, and what the connecting needs to know that the
-// report does not keep.
-type ProbeTarget struct {
-	ReportService
-
-	// Home is the folder the configuration of a Java application server is
-	// under, where it could be told (see Service.Application).
-	Home string
-
-	// Via is how to connect to the port (package connect): from inside its
-	// container's network for a service in a container, and nil, the
-	// ordinary way, for one of the machine's own.
-	Via connect.Way
-
-	// IsMySQLServer is set when the listener is the MySQL or MariaDB server
-	// itself, on loopback, where it does not count connections. Any other
-	// port that turns out to speak MySQL is not probed.
-	IsMySQLServer bool
-
-	// Speaks is the protocol the port was found to speak the first time it
-	// was scanned, as scanner.Options has it, or "" before that. A port is
-	// asked again for each host name it serves, and this saves listening for
-	// a greeting every time, which takes two seconds.
-	Speaks string
-}
-
 // Concluding is a host subject whose readiness parts depend on other parts:
 // it is given those gathered so far (the libraries', with their use) and
 // returns its own.
 type Concluding interface {
 	Conclude(report *machinereport.Report, parts []machinereport.PQPart) []machinereport.PQPart
-}
-
-// Pathed is implemented by a host subject whose findings are files or
-// folders that may be inside a container or an image: the scan tells which
-// container each is in.
-type Pathed interface {
-	// Paths are the report's paths of the subject's findings.
-	Paths(report *machinereport.Report) []string
-}
-
-// Unused is a Pathed subject whose files can be in an image without counting there:
-// nothing in that image leads to the file any more.
-type Unused interface {
-	Pathed
-	// UnusedIn gives those files, for the image with this name and these layers.
-	UnusedIn(report *machinereport.Report, name string, layers []string) []string
 }
 
 // Showing is implemented by a host subject, or a finder, that shows each of
@@ -622,118 +469,6 @@ type Finder interface {
 	AddToCBOM(report *machinereport.Report, b CBOM)
 }
 
-// Recogniser is implemented by what reads for a finder (package
-// scan/host/collectors) whose things are files that the disk search offers it.
-type Recogniser interface {
-	// Wants is the search's cheap question, asked of every file before it
-	// is opened: from the path and the directory entry alone (its name,
-	// mode and size), could this be one of the kind? It must not open the
-	// file, so that a search of a million files stays quick.
-	Wants(path string, entry fs.DirEntry) bool
-
-	// Recognise opens a file Wants said yes to and, if it is of the kind,
-	// adds what it found to the report. taken says that no other check of
-	// the search applies to the file, and the other finders are not offered
-	// it.
-	Recognise(report *machinereport.Report, path, full string, found Found) (taken bool)
-}
-
-// Filed is implemented by what reads for a finder whose things are files.
-type Filed interface {
-	// Files are the report's paths of the kind, which the scan looks for in
-	// containers and among what running programs use.
-	Files(report *machinereport.Report) []string
-}
-
-// Collecting is what reads facts from the machine and puts them in the report.
-//
-// For a host subject, it is a collector of its own, a package under
-// scan/host/collectors: the subject then works only from the report, and a
-// program that judges saved results does not carry the code that reads
-// machines. Some host subjects still implement it themselves; no new one
-// should (cmd/dernspur/dependencies_test.go lists them).
-//
-// A finder implements it if it also looks in the usual places before the disk
-// search (the libraries in the system's library folders, and the configuration
-// they use).
-type Collecting interface {
-	// Collect reads the facts under root ("/" for the real machine, or the
-	// folder of a test's sample files). It is called once, after the
-	// machine's FIPS mode is known, and for a host subject after its
-	// packages are too, unless a finder needs it earlier. A subject that
-	// needs another's facts as well says which (see Needing). work is what
-	// the scan's parts leave for each other (see Workspace).
-	Collect(report *machinereport.Report, root string, work *Workspace)
-}
-
-// Searcher is implemented by a finder that does more in the disk search than
-// answer Wants and Recognise: it reads files by their names or places before
-// the other finders are offered them (cryptography libraries), and looks at
-// every file that is not stopped (a library built into a program), keeping
-// what it learns across files, such as which programs need which library. A
-// stateless finder makes one Search for each scan.
-type Searcher interface {
-	Search(report *machinereport.Report, root string, found Found) Search
-}
-
-// Search is a finder's part of one disk search.
-type Search interface {
-	// ByName reads a file that its name or place picks out, and says what
-	// the search does next with it.
-	ByName(path, full string, entry fs.DirEntry) Outcome
-
-	// Inspect looks at a file no check stopped, whatever else it is.
-	Inspect(path, full string, entry fs.DirEntry)
-
-	// Finish is called when the walk is over. The report's DiskSearch is
-	// already there, for the search's own counts.
-	Finish()
-}
-
-// Outcome is what a Search says about a file it was offered by name.
-type Outcome int
-
-const (
-	// Continue: nothing picked the file out; the finders are offered it.
-	Continue Outcome = iota
-	// Handled: the file is read; the finders are not offered it, but
-	// Inspect still looks at it.
-	Handled
-	// Stop: nothing more is done with the file (it was listed already, or
-	// could not be read).
-	Stop
-)
-
-// Found is what the disk search gives a finder to pass facts on with.
-type Found interface {
-	// Note records a file for a later stage of the scan, under a topic (see
-	// Workspace): the Go programs that carry Go's own list of root
-	// certificates, for the trust stores.
-	Note(topic Topic, path string)
-
-	// Unreadable says that a file the finder asked for could not be read
-	// (a damaged archive); the search counts them in its summary.
-	Unreadable()
-}
-
-// Owned is implemented by a finder whose items can belong to a package, so
-// the scan asks the package manager who owns each (in one batch, as there
-// can be hundreds).
-type Owned interface {
-	// Paths are the paths to ask about.
-	Paths(report *machinereport.Report) []string
-	// SetPackage records the package that owns the file at path.
-	SetPackage(report *machinereport.Report, path string, p *softwarereport.Package)
-}
-
-// Folders is implemented by a finder with items that are folders (a Java
-// installation) rather than files, or that stand for one (Erlang's TLS): a file
-// inside one that a running program uses counts as the item's use, and a
-// container's folder can be the whole installation. Such an item needs no Files.
-type Folders interface {
-	Folders(report *machinereport.Report) []string
-}
-
 // Drawn is implemented by a finder that has a section of its own in the host
 // report (the Java installations, the OpenSSL configurations). It is drawn
 // whether or not the finder is Present, in its place among the subjects'
@@ -861,35 +596,6 @@ type Crowded interface {
 	// how many to list, and the plural noun for "... and 3 more Go
 	// programs".
 	Crowd() (prefix string, limit int, plural string)
-}
-
-// Owning is implemented by a finder that does more with the package manager
-// than Owned allows: its items also take facts from the package (a
-// library's upstream version), and the package manager may say that a file
-// belongs to the base system. The scan gives it the package manager's
-// answers; it sets the packages and says which packages own something, so
-// the leftover cryptography packages can be listed.
-type Owning interface {
-	FindOwners(report *machinereport.Report, owners OwnerLookup) (names []string)
-}
-
-// OwnerLookup is the package manager, as far as a finder needs it.
-type OwnerLookup interface {
-	// Owner says which package owns the file at path. Errors are added to
-	// the report's problems by the caller.
-	Owner(path string) (owner Owner, found bool, err error)
-	// InBaseSystem says whether a file is part of the operating system's base
-	// (FreeBSD), which is not made of packages.
-	InBaseSystem(path string) bool
-}
-
-// Owner is the package that owns a file.
-type Owner struct {
-	// Package is the package in the report's form.
-	Package *softwarereport.Package
-	// Name is the package's name, and Upstream the version it carries of the
-	// software itself (without the distribution's release number).
-	Name, Upstream string
 }
 
 // OtherLibrary is one row of the table of other cryptography libraries.

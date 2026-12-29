@@ -1,9 +1,9 @@
 package hostscan
 
 // This file connects to the services listening on this machine and in its
-// running containers, with the network scanner, for the subjects that ask.
-// Which ports is their collectors' business (subject.Probing), and what to make of the
-// results is their own.
+// running containers, with the network scanner, for the collectors that ask.
+// Which ports is their business (collecting.Probing), and what to make of the results is
+// that of the subject that judges them.
 
 import (
 	"encoding/json"
@@ -22,12 +22,11 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
 	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/running"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
 	"github.com/dernspur/dernspur/internal/scan/scanner"
-	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/util/connect"
 )
 
@@ -47,8 +46,8 @@ func probeServices(report *machinereport.Report, root string, processes *process
 	}
 	check := &servicereport.Check{Services: []servicereport.Service{}}
 	roots := []string{}
-	targets := []subject.ProbeTarget{}
-	add := func(found []subject.ProbeTarget, container, folder string, shared bool) {
+	targets := []collecting.ProbeTarget{}
+	add := func(found []collecting.ProbeTarget, container, folder string, shared bool) {
 		targets, roots = addTargets(targets, roots, found, container, folder, shared)
 	}
 	add(targetsOf(*processes), "", root, false)
@@ -116,12 +115,12 @@ func probeServices(report *machinereport.Report, root string, processes *process
 // machine's too, and one already in the list is not done twice. If the list
 // does not say whose it is, it is the container's. (In a network of its own,
 // the same address and port is another service.)
-func addTargets(targets []subject.ProbeTarget, roots []string, found []subject.ProbeTarget, container, folder string, shared bool) ([]subject.ProbeTarget, []string) {
+func addTargets(targets []collecting.ProbeTarget, roots []string, found []collecting.ProbeTarget, container, folder string, shared bool) ([]collecting.ProbeTarget, []string) {
 	for _, service := range found {
 		service.Container = container
 		same := -1
 		if shared {
-			same = slices.IndexFunc(targets, func(other subject.ProbeTarget) bool {
+			same = slices.IndexFunc(targets, func(other collecting.ProbeTarget) bool {
 				return other.Via == nil && other.Address == service.Address && other.Port == service.Port && other.Transport == service.Transport
 			})
 		}
@@ -137,7 +136,7 @@ func addTargets(targets []subject.ProbeTarget, roots []string, found []subject.P
 
 // javaHomes lists the folders the servers of one kind ("Tomcat", "Jetty")
 // among the services were started with, for one root and container.
-func javaHomes(services []subject.ProbeTarget, roots []string, root, container, application string) []string {
+func javaHomes(services []collecting.ProbeTarget, roots []string, root, container, application string) []string {
 	homes := []string{}
 	for i, service := range services {
 		if service.Application == application && service.Home != "" && roots[i] == root && service.Container == container &&
@@ -149,12 +148,10 @@ func javaHomes(services []subject.ProbeTarget, roots []string, root, container, 
 }
 
 // targetsOf asks the collectors which of the programs' ports to connect to.
-func targetsOf(processes processreport.Result) []subject.ProbeTarget {
-	found := []subject.ProbeTarget{}
-	for _, s := range subjects.Hosts {
-		if probing, ok := collectors.Asked(s).(subject.Probing); ok {
-			found = append(found, probing.Targets(processes)...)
-		}
+func targetsOf(processes processreport.Result) []collecting.ProbeTarget {
+	found := []collecting.ProbeTarget{}
+	for _, probing := range collecting.Offering[collecting.Probing](readers.Parts) {
+		found = append(found, probing.Targets(processes)...)
 	}
 	return found
 }
@@ -164,7 +161,7 @@ func targetsOf(processes processreport.Result) []subject.ProbeTarget {
 type containerServices struct {
 	name     string
 	root     string
-	services []subject.ProbeTarget
+	services []collecting.ProbeTarget
 	named    serviceconf.Named // the settings files its services were told of
 
 	// shared is true if the container uses this machine's own network
@@ -316,7 +313,7 @@ func webNames(root string, certificates []certreport.MachineCertificate, contain
 // refused is set: the first name that is answered takes the default's place,
 // and the others are compared with it. A port that did not answer for any
 // other reason, such as one that does not speak TLS, is left alone.
-func probeSites(service *subject.ProbeTarget, names []string, already string, refused bool) {
+func probeSites(service *collecting.ProbeTarget, names []string, already string, refused bool) {
 	if service.TLS == nil && !refused {
 		return
 	}
@@ -369,7 +366,7 @@ func sameAnswer(a, b *tlsreport.Report) bool {
 // name first, as some servers answer only to a name, and if that gets
 // nowhere the scan is made again without one. refused says the port did not
 // answer either way (as opposed to answering, or not being TLS).
-func probeService(service *subject.ProbeTarget, hostName string) (refused bool) {
+func probeService(service *collecting.ProbeTarget, hostName string) (refused bool) {
 	// failure is why the first attempt got nowhere: the second, without a
 	// name, can fail only because it has none.
 	var failure string
@@ -388,7 +385,7 @@ func probeService(service *subject.ProbeTarget, hostName string) (refused bool) 
 
 // probeNamed scans one port with one server name, and records what it
 // accepted or why not.
-func probeNamed(service *subject.ProbeTarget, name string) {
+func probeNamed(service *collecting.ProbeTarget, name string) {
 	if done, why := attempt(service, name); !done {
 		service.NotChecked = why
 	}
@@ -397,7 +394,7 @@ func probeNamed(service *subject.ProbeTarget, name string) {
 // attempt scans the port once with the given server name. It says whether
 // that settled the matter (the service's result, or NotChecked, is set), and
 // if not, why the attempt failed.
-func attempt(service *subject.ProbeTarget, name string) (done bool, failure string) {
+func attempt(service *collecting.ProbeTarget, name string) (done bool, failure string) {
 	protocol := service.Protocol
 	if service.Speaks != "" {
 		protocol = service.Speaks

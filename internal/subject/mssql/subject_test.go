@@ -76,25 +76,21 @@ func (i *inventory) AddNotes(notes, problems []string) {
 func TestInventory(t *testing.T) {
 	usual, strict := tlsWith(), tlsWith()
 	usual.Notes, usual.Problems = []string{"note 7"}, []string{"problem 7"}
-	strict.Notes, strict.Problems, strict.Incomplete = []string{"note 8"}, []string{"problem 8"}, []string{"why"}
+	strict.Notes, strict.Problems = []string{"note 8"}, []string{"problem 8"}
 	modes := []string{"mssql-tds7 SQL Server TDS 7.x", "mssql-tds8-strict SQL Server strict TDS 8.0"}
 	notes := []string{"SQL Server TDS 7.x: note 7", "SQL Server TDS 7.x: problem 7", "SQL Server strict TDS 8.0: note 8", "SQL Server strict TDS 8.0: problem 8"}
 	for _, c := range []struct {
 		report       *netreport.Service
 		modes, notes []string
-		incomplete   []string
 	}{
-		{&netreport.Service{TLS: usual, MSSQLStrict: strict}, modes, notes, []string{"why"}},
-		{&netreport.Service{TLS: usual}, modes[:1], notes[:2], nil},
-		{&netreport.Service{MSSQLStrict: strict}, modes[1:], notes[2:], []string{"why"}},
+		{&netreport.Service{TLS: usual, MSSQLStrict: strict}, modes, notes},
+		{&netreport.Service{TLS: usual}, modes[:1], notes[:2]},
+		{&netreport.Service{MSSQLStrict: strict}, modes[1:], notes[2:]},
 	} {
 		got := &inventory{}
 		Subject{}.AddToCBOM(c.report, got)
 		if !slices.Equal(got.modes, c.modes) || !slices.Equal(got.notes, c.notes) {
 			t.Errorf("parts %q, notes %q; want %q, %q", got.modes, got.notes, c.modes, c.notes)
-		}
-		if got := (Subject{}).Incomplete(c.report); !slices.Equal(got, c.incomplete) {
-			t.Errorf("incomplete %q, want %q", got, c.incomplete)
 		}
 		if got := (Subject{}).Judges(c.report); got != (c.report.MSSQLStrict != nil) {
 			t.Errorf("judges %v", got)

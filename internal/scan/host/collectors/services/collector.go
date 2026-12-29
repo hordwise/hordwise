@@ -20,8 +20,8 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
 	"github.com/dernspur/dernspur/internal/data/tlsport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/protocols/starttls"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 const (
@@ -66,7 +66,7 @@ var tlsPrograms = map[string]string{
 // Collector chooses the ports. It holds nothing.
 type Collector struct{}
 
-var _ subject.Probing = Collector{}
+var _ collecting.Probing = Collector{}
 
 // listener is one port and the programs listening on it.
 type listener struct {
@@ -77,7 +77,7 @@ type listener struct {
 }
 
 // Targets lists the listening ports, saying which to connect to and how.
-func (Collector) Targets(processes processreport.Result) []subject.ProbeTarget {
+func (Collector) Targets(processes processreport.Result) []collecting.ProbeTarget {
 	ports := map[int]*listener{}
 	add := func(port int, address, program, path, application, home string) {
 		l := ports[port]
@@ -113,7 +113,7 @@ func (Collector) Targets(processes processreport.Result) []subject.ProbeTarget {
 		numbers = append(numbers, port)
 	}
 	sort.Ints(numbers)
-	targets := []subject.ProbeTarget{}
+	targets := []collecting.ProbeTarget{}
 	for _, port := range numbers {
 		l := ports[port]
 		if port == 22 || slices.ContainsFunc(l.programs, isSSHServer) {
@@ -124,7 +124,7 @@ func (Collector) Targets(processes processreport.Result) []subject.ProbeTarget {
 			address = "127.0.0.1"
 		}
 		sort.Strings(l.programs)
-		target := subject.ProbeTarget{Home: l.home, ReportService: servicereport.Service{
+		target := collecting.ProbeTarget{Home: l.home, ReportService: servicereport.Service{
 			Port: port, Transport: netreport.TransportTCP, Address: address, Programs: l.programs, Application: l.application}}
 		// Its own server on loopback is safe to probe (see isMySQL).
 		target.IsMySQLServer = slices.ContainsFunc(l.programs, isMySQL) && net.ParseIP(address).IsLoopback()

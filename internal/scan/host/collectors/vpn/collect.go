@@ -14,14 +14,18 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/settingreport"
 	"github.com/dernspur/dernspur/internal/data/report/vpnreport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/collectors/vpn/vpnconfig"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // Collector reads the VPN software and its settings. It holds nothing.
 type Collector struct{}
 
-var _ subject.Collecting = Collector{}
+var (
+	_ collecting.Collecting = Collector{}
+	_ collecting.Pathed     = Collector{}
+	_ collecting.Watched    = Collector{}
+)
 
 // windowsNote says what is missing on Windows, where the lack of a VPN section could
 // be read as the lack of a VPN.
@@ -29,7 +33,7 @@ const windowsNote = "Dernspur does not read VPN settings on Windows, which means
 
 // Collect finds the IPsec software and reads the settings. It needs the
 // packages, so it runs after they are in the report.
-func (Collector) Collect(report *machinereport.Report, root string, _ *subject.Workspace) {
+func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
 	if runtime.GOOS == "windows" {
 		report.Notes = append(report.Notes, windowsNote)
 		return
@@ -125,4 +129,29 @@ func sortedKeys(m map[string]string) []string {
 	}
 	slices.Sort(keys)
 	return keys
+}
+
+// Paths are the files and folders the findings are at (see
+// collecting.Pathed).
+func (Collector) Paths(report *machinereport.Report) []string {
+	paths := []string{}
+	if report.VPN != nil {
+		for _, c := range report.VPN.IPsec {
+			paths = append(paths, c.File)
+		}
+		for _, t := range report.VPN.WireGuard {
+			paths = append(paths, t.File)
+		}
+		paths = append(paths, report.VPN.NotRead...)
+	}
+	return paths
+}
+
+// WatchedFiles are the programs of the VPN software (see collecting.Watched).
+func (Collector) WatchedFiles(report *machinereport.Report) []string {
+	files := []string{}
+	for _, program := range report.VPNSoftware {
+		files = append(files, program.Program)
+	}
+	return files
 }

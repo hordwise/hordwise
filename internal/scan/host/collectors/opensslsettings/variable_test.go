@@ -14,8 +14,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/opensslsettings"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // An image that sets OPENSSL_CONF reads the file it names, if there is one, and not
@@ -70,7 +69,7 @@ func TestImagesThatNameTheirFile(t *testing.T) {
 			t.Errorf("%s: got %q, want %q", name, got, test.want)
 		}
 		unused := func(image string) []string {
-			return slices.DeleteFunc((opensslsettings.Subject{}).UnusedIn(report, "Podman image "+image, []string{layer}), func(file string) bool { return file == layer+other })
+			return slices.DeleteFunc((Collector{}).UnusedIn(report, "Podman image "+image, []string{layer}), func(file string) bool { return file == layer+other })
 		}
 		if got := unused("child:1"); !slices.Equal(got, test.child) {
 			t.Errorf("%s: unused %q, want %q", name, got, test.child)
@@ -134,8 +133,8 @@ func TestNamedFileOfRunningContainer(t *testing.T) {
 	report := &machinereport.Report{}
 	report.ContainerOpenSSLConfigs = append(report.ContainerOpenSSLConfigs,
 		opensslreport.ContainerConfig{Path: "/srv/other.cnf", Container: "web"}, opensslreport.ContainerConfig{Path: "/srv/other.cnf", Container: "db"})
-	addConfigs(report, subject.StartedContainer{Name: "web", Root: root}, []processreport.Process{{Settings: map[string]string{opensslrules.ConfigVariable: "/srv/link.cnf"}}})
-	dropRepeated(report, subject.StartedContainer{Name: "web", Root: filepath.Clean(root)})
+	addConfigs(report, collecting.StartedContainer{Name: "web", Root: root}, []processreport.Process{{Settings: map[string]string{opensslrules.ConfigVariable: "/srv/link.cnf"}}})
+	dropRepeated(report, collecting.StartedContainer{Name: "web", Root: filepath.Clean(root)})
 	if got := found(report); len(got) != 1 || !strings.HasPrefix(got[0], "db ") {
 		t.Errorf("got %q", got)
 	}

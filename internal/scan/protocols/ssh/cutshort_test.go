@@ -33,7 +33,7 @@ func TestReasonGiven(t *testing.T) {
 		if !strings.Contains(problems, want) || strings.Contains(problems, sshreport.RefusalAdvice) != advice {
 			t.Errorf("%s: %q, want %q, advice %v", name, problems, want, advice)
 		}
-		if !slices.Equal(sshsubject.Subject{}.Incomplete(report), []string{coverage.NoHandshake}) {
+		if !slices.Equal(report.Incomplete(), []string{coverage.NoHandshake}) {
 			t.Errorf("%s: incomplete %q", name, report.SSH.Incomplete)
 		}
 	}
@@ -47,7 +47,7 @@ func TestReasonGiven(t *testing.T) {
 	for _, greeting := range []string{"Not allowed at this time\r\n", "Exceeded MaxStartups\r\n"} {
 		check(greeting, "the server refused the connection", true, &connecttest.Server{Says: []string{greeting}})
 	}
-	if (sshsubject.Subject{}).Incomplete(&netreport.Service{}) != nil {
+	if (&netreport.Service{}).Incomplete() != nil {
 		t.Error("no SSH report, but incomplete")
 	}
 }
@@ -124,12 +124,12 @@ func TestKeyServesItsAlgorithm(t *testing.T) {
 // spoken to says so.
 func TestClientRead(t *testing.T) {
 	report := &netreport.Client{}
-	if (sshsubject.ClientSubject{}).Problems(report) != nil {
+	if len(report.AllProblems()) != 0 {
 		t.Error("problems without a report")
 	}
 	conn, _ := (&connecttest.Server{Says: []string{"SSH-2.0-OpenSSH_10.0\r\n"}}).Dial("", "", 0)
 	Listening{}.ReadClient(report, bufio.NewReader(conn), conn)
-	if report.Introduced != "SSH-2.0-OpenSSH_10.0" || len(sshsubject.ClientSubject{}.Problems(report)) != 1 {
+	if report.Introduced != "SSH-2.0-OpenSSH_10.0" || len(report.AllProblems()) != 1 {
 		t.Errorf("%q, problems %q", report.Introduced, report.SSH.Problems)
 	}
 	if got := (sshsubject.ClientSubject{}).Readiness(report).Service; got != "SSH OpenSSH_10.0" {

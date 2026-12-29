@@ -26,29 +26,18 @@ const Name = netreport.ProtocolIKE
 type Subject struct{}
 
 var (
-	_ subject.Server    = Subject{}
-	_ subject.Scannable = Subject{}
-	_ subject.Ranked    = Subject{}
+	_ subject.Server      = Subject{}
+	_ subject.OwnProtocol = Subject{}
+	_ subject.Ranked      = Subject{}
 )
 
 func (Subject) Name() string { return Name }
 
 func (Subject) Present(report *netreport.Service) bool { return report.IKE != nil }
 
-// The protocol: how an IKE server is found and scanned. It runs over UDP,
-// which cannot be told apart by connecting, so a scan of port 500 or 4500
-// is taken to be IKE. Port 4500 is NAT traversal.
+// Its protocol, and the names that a policy can have rules for.
 
-func (Subject) Protocol() string { return Name }
-func (Subject) Service(port string) string {
-	if port == "4500" {
-		return "IKE / IPsec VPN with NAT traversal (UDP)"
-	}
-	return "IKE / IPsec VPN (UDP)"
-}
-func (Subject) Ports() []string          { return nil }
-func (Subject) UDPPorts() []string       { return []string{"500", "4500"} }
-func (Subject) Greeting() string         { return "" }
+func (Subject) Protocol() string         { return Name }
 func (Subject) AlgorithmNames() []string { return ikereport.AllAlgorithmNames() }
 
 // BestFirst is the order the findings are listed in.
@@ -423,12 +412,4 @@ func Assets(kind string, role subject.Role, algorithms []ikereport.AlgorithmRepo
 		})
 	}
 	return assets
-}
-
-// Incomplete is what the IKE scan could not cover.
-func (Subject) Incomplete(report *netreport.Service) []string {
-	if report.IKE == nil {
-		return nil
-	}
-	return report.IKE.Incomplete
 }

@@ -15,9 +15,31 @@ import (
 	"github.com/dernspur/dernspur/internal/util/connect"
 )
 
-// Scanning scans a server and fills in the part of the report that a network subject
-// judges and draws.
+// Scanning is a protocol that has a part of the report of its own (SSH): how a server of it
+// is found, and how it is scanned. (One whose result is a TLS report is a Carrier.)
 type Scanning interface {
+	// Protocol is the name given with --protocol and kept in the report's
+	// Protocol field ("pptp"), and the name the policy file uses for it.
+	Protocol() string
+
+	// Service is the readable name of what was scanned ("PPTP VPN"); port
+	// is the port scanned, for a protocol that is named differently on
+	// another (IKE's NAT traversal).
+	Service(port string) string
+
+	// UDPPorts are the ports where the protocol runs over UDP. UDP cannot
+	// be told apart by connecting, so a scan of one of these ports goes by
+	// the number alone; nil for a protocol that uses TCP.
+	UDPPorts() []string
+
+	// Ports are the ports the protocol usually uses, on which a silent
+	// server is taken to speak it; nil for none.
+	Ports() []string
+
+	// Greeting is how the server's first message starts ("SSH-"), if the
+	// server speaks first and that tells it from the others; "" for none.
+	Greeting() string
+
 	// Scan scans the server and puts the result in its part of the report.
 	Scan(report *netreport.Service, target Target)
 }

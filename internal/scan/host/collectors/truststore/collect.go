@@ -32,9 +32,9 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/trustreport"
 	"github.com/dernspur/dernspur/internal/scan/host/certread"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/rootfinds"
-	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/util/wording"
 )
 
@@ -42,19 +42,20 @@ import (
 type Collector struct{}
 
 var (
-	_ subject.Collecting = Collector{}
-	_ subject.Searcher   = Collector{}
+	_ collecting.Collecting = Collector{}
+	_ collecting.Searcher   = Collector{}
+	_ collecting.Pathed     = Collector{}
 )
 
 // poolSlot is where the trust stores' reading is kept in the scan's
-// workspace (*subject.Workspace), for the parts that check certificates
+// workspace (*collecting.Workspace), for the parts that check certificates
 // against the trusted roots. Pool gets it back.
-var poolSlot = subject.NewSlot[*Result]("trust_stores")
+var poolSlot = collecting.NewSlot[*Result]("trust_stores")
 
 // Pool gives what the trust stores read, from the scan's workspace, or an
 // empty result if the subject did not run. A subject that uses it says so in its
-// Needs (subject.Needing).
-func Pool(work *subject.Workspace) *Result {
+// Needs (collecting.Needing).
+func Pool(work *collecting.Workspace) *Result {
 	if read, ok := poolSlot.Kept(work); ok {
 		return read
 	}
@@ -67,7 +68,7 @@ func Pool(work *subject.Workspace) *Result {
 // list), and after the disk search, which noted the CA bundles and the
 // programs with a list of their own. A root is expired if it was when the
 // scan started.
-func (Collector) Collect(report *machinereport.Report, root string, work *subject.Workspace) {
+func (Collector) Collect(report *machinereport.Report, root string, work *collecting.Workspace) {
 	var read *Result
 	var folders []string
 	var users map[string][]string

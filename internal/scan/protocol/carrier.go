@@ -10,7 +10,7 @@ import (
 
 // Carrier is a protocol dernspur scans whose result is a TLS report
 // (report.TLS): QUIC, for example, carries TLS 1.3 inside it. A carrier
-// has no part of the report of its own, so it is not a Server subject: the
+// has no part of the report of its own, so it is not a Scanning: the
 // TLS subject judges, summarises and draws what it found. It only knows how
 // to be found (--protocol) and scanned.
 type Carrier interface {

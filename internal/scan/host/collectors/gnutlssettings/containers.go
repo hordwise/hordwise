@@ -16,10 +16,10 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/gnutlsreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/policyfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // copiesInImages are the copies of GnuTLS that the disk search found in images and
@@ -88,7 +88,7 @@ func addImage(report *machinereport.Report, at string, layers []string, config g
 
 // addRunning reads the file of a running container as its programs see it, unless it is an
 // image's. This also finds what is mounted where the container's records do not say so.
-func addRunning(report *machinereport.Report, container subject.StartedContainer) {
+func addRunning(report *machinereport.Report, container collecting.StartedContainer) {
 	view := containers.Rooted(container.Root)
 	name, place := systemsOwn(view)
 	if place == "" || slices.ContainsFunc(report.ContainerGnuTLSConfigs, func(c gnutlsreport.InContainers) bool {

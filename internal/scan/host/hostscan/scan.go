@@ -11,13 +11,12 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/collectors"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
 	"github.com/dernspur/dernspur/internal/scan/host/running"
 	"github.com/dernspur/dernspur/internal/scan/host/tpm"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/list"
 )
 
 // Options are the settings for one scan of this machine.
@@ -58,9 +57,9 @@ type Options struct {
 	Progress Progress
 }
 
-// subjects are the checks a scan makes: all there are. Only a test changes
+// readers are what a scan reads the machine with: all there are. Only a test changes
 // it, to scan with fewer or with one of its own.
-var subjects = list.All()
+var readers = collectors.All()
 
 // Scan scans the machine it runs on. It always returns a report: anything
 // that cannot be read is listed in the report's problems. The report holds
@@ -87,34 +86,27 @@ func Scan(options Options) *machinereport.Report {
 
 	// The parts, in order (collect.go).
 	// What one part finds for a later part to read.
-	found := subject.NewWorkspace()
+	found := collecting.NewWorkspace()
 	// Each step is guarded: a fault in one leaves the others (guard.go).
 	step := func(what string, run func()) { guard(report, what, run) }
-	collect := func(name string, c subject.Collecting) {
-		step("collecting "+name, func() { c.Collect(report, options.root, found) })
-	}
 	progress := options.progress()
 	progress.Stage("Reading libraries and settings")
 	step("reading the FIPS mode", func() { collectFIPS(report, options.root) })
 	// The finders that look in the usual places (the libraries, with their
 	// OpenSSL configuration).
-	for _, finder := range subjects.Finders {
-		if collector, ok := collectors.For(finder); ok {
-			collect(finder.Name(), collector)
-		}
-	}
-	// The subjects whose settings the disk search reads. The order comes from
-	// what each says it needs (subject.Needing). A mistake in that is found by
-	// the test of package list, not here.
-	beforeSearch, afterSearch, _ := subjects.CollectingOrder()
-	collectHosts := func(hosts []subject.Host) {
-		for _, s := range hosts {
-			if collector, ok := collectors.For(s); ok {
-				collect(s.Name(), collector)
+	collectAll := func(list []collecting.Reader) {
+		for _, reader := range list {
+			if collector, ok := reader.Collector.(collecting.Collecting); ok {
+				step("collecting "+reader.Name, func() { collector.Collect(report, options.root, found) })
 			}
 		}
 	}
-	collectHosts(beforeSearch)
+	collectAll(readers.Finders)
+	// The parts whose settings the disk search reads. The order comes from
+	// what each says it needs (collecting.Needing). A mistake in that is found by
+	// a test of the list, not here.
+	beforeSearch, afterSearch, _ := readers.CollectingOrder()
+	collectAll(beforeSearch)
 	// Stopped Incus containers on ZFS are mounted for the disk search
 	// (containers.go), on a whole-machine scan of the real machine.
 	starts, mounted, release := options.SearchPaths, []containers.Mounted(nil), func() {}
@@ -132,9 +124,9 @@ func Scan(options Options) *machinereport.Report {
 	progress.Stage("Finding which package each file came from")
 	step("asking the package manager", func() { collectPackages(report) })
 	progress.Stage("Reading certificates and other settings")
-	// The subjects collect their own facts (the VPN settings need the FIPS
+	// The collectors of the other parts (the VPN settings need the FIPS
 	// mode and Libreswan's package, so they come after those).
-	collectHosts(afterSearch)
+	collectAll(afterSearch)
 	// The security chip, only on the real machine.
 	if options.root == "/" || options.root == "" {
 		step("reading the security chip", func() { report.TPM = tpm.Read(options.root) })
@@ -150,10 +142,9 @@ func Scan(options Options) *machinereport.Report {
 		}
 		step("reading the running programs", func() { processes = collectRunning(report) })
 	}
-	for _, s := range subjects.Hosts { // whether what each found is in use (a certificate's service)
-		collector := collectors.Asked(s)
-		if marking, ok := collector.(subject.AfterRunning); ok {
-			step("marking what "+s.Name()+" has in use", func() { marking.MarkUse(report, found, processes) })
+	for _, reader := range readers.Parts { // whether what each found is in use (a certificate's service)
+		if marking, ok := reader.Collector.(collecting.AfterRunning); ok {
+			step("marking what "+reader.Name+" has in use", func() { marking.MarkUse(report, found, processes) })
 		}
 	}
 	if options.ProbeServices {

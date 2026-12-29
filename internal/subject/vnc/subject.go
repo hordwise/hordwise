@@ -35,9 +35,9 @@ const Name = "vnc"
 type Subject struct{}
 
 var (
-	_ subject.Server    = Subject{}
-	_ subject.Embedding = Subject{}
-	_ subject.Scannable = Subject{}
+	_ subject.Server      = Subject{}
+	_ subject.Embedding   = Subject{}
+	_ subject.OwnProtocol = Subject{}
 )
 
 func (Subject) Name() string { return Name }
@@ -47,20 +47,10 @@ func (Subject) Present(report *netreport.Service) bool { return report.VNC != ni
 // Embeds: the TLS report is drawn and added to the CBOM inside VNC's own.
 func (Subject) Embeds() []string { return []string{tls.Name} }
 
-// The protocol: how a VNC server is found and scanned.
+// Its protocol, and the names that a policy can have rules for.
 
 func (Subject) Protocol() string         { return Name }
-func (Subject) Service(string) string    { return "VNC remote desktop" }
-func (Subject) UDPPorts() []string       { return nil }
-func (Subject) Greeting() string         { return "RFB " }
 func (Subject) AlgorithmNames() []string { return vncreport.AllAlgorithmNames() }
-
-// Ports are the usual VNC ports (5900 plus the display number). Some VNC
-// servers (x11vnc) wait before greeting, in case the client is a web
-// browser, so a silent server on one of them is taken to be VNC.
-func (Subject) Ports() []string {
-	return []string{"5900", "5901", "5902", "5903", "5904", "5905", "5906", "5907", "5908", "5909"}
-}
 
 // Judge classifies each security type. A type with no building blocks
 // (VeNCrypt with a certificate) is judged by the TLS scan, which the TLS
@@ -234,11 +224,3 @@ func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 }
 
 func itoa(n int) string { return strconv.Itoa(n) }
-
-// Incomplete is what the VNC scan could not cover.
-func (Subject) Incomplete(report *netreport.Service) []string {
-	if report.VNC == nil {
-		return nil
-	}
-	return report.VNC.Incomplete
-}

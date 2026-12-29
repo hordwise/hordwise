@@ -37,7 +37,7 @@ var (
 
 // Name is the subject's name. The .NET program finder needs what this subject
 // collects, so the scan collects it before the disk search (see
-// subject.Needing).
+// collecting.Needing in the scan).
 func (Subject) Name() string { return Name }
 
 // ReadinessAnswer is empty: the parts count towards the TLS answer, which

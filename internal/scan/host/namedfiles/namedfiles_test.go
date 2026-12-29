@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 // The programs are read once however many ask, and only for this machine itself.
@@ -22,7 +22,7 @@ func TestReadOnce(t *testing.T) {
 		times++
 		return result, failure
 	}
-	work := subject.NewWorkspace()
+	work := collecting.NewWorkspace()
 	if got := Here(work, t.TempDir()); len(got) != 0 || times != 0 {
 		t.Errorf("another folder's files are not this machine's: %v, read %d times", got, times)
 	}
@@ -35,7 +35,7 @@ func TestReadOnce(t *testing.T) {
 		t.Errorf("read %d times", times)
 	}
 	failure = errors.New("no")
-	if got := Here(subject.NewWorkspace(), "/"); len(got) != 0 {
+	if got := Here(collecting.NewWorkspace(), "/"); len(got) != 0 {
 		t.Errorf("the programs could not be read: %v", got)
 	}
 }

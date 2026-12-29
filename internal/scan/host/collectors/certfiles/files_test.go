@@ -26,9 +26,9 @@ import (
 	"github.com/dernspur/dernspur/internal/judge/policy"
 	"github.com/dernspur/dernspur/internal/scan/host/certificates"
 	"github.com/dernspur/dernspur/internal/scan/host/certread"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/collectors/certfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/collectors/truststore"
-	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/subject/list"
 )
 
@@ -89,7 +89,7 @@ func TestCertificateFiles(t *testing.T) {
 
 	report := &machinereport.Report{Certificates: []certreport.MachineCertificate{{SHA256Fingerprint: "elsewhere",
 		KeyLocation: certificates.KeyFile, KeyProvider: machineKeyPath}}}
-	found := workspace{subject.NewWorkspace()}
+	found := workspace{collecting.NewWorkspace()}
 	search := certfiles.Collector{}.Search(report, "/", found)
 	filepath.WalkDir(folder, func(path string, entry os.DirEntry, err error) error {
 		if err == nil {
@@ -178,12 +178,12 @@ func class(report *machinereport.Report, part, item string) string {
 }
 
 // workspace is a scan's workspace, and the disk search's place to note files
-// (subject.Found).
-type workspace struct{ *subject.Workspace }
+// (collecting.Found).
+type workspace struct{ *collecting.Workspace }
 
 func (workspace) Unreadable() {}
 
-var _ subject.Found = workspace{}
+var _ collecting.Found = workspace{}
 
 // SUSE has a file for every root certificate that it trusts, also those that are only for
 // e-mail. They came with the system, and are counted and not listed.
@@ -192,7 +192,7 @@ func TestSystemFoldersAreCounted(t *testing.T) {
 	trustedCert, trustedPEM, _ := testCertificate(t, "for TLS")
 	_, mailPEM, _ := testCertificate(t, "for e-mail")
 	report := &machinereport.Report{}
-	found := workspace{subject.NewWorkspace()}
+	found := workspace{collecting.NewWorkspace()}
 	search := certfiles.Collector{}.Search(report, "/", found)
 	for path, text := range map[string][]byte{"/var/lib/ca-certificates/openssl/tls.pem": trustedPEM,
 		"/var/lib/ca-certificates/openssl/mail.pem": mailPEM, "/etc/mine/mail.pem": mailPEM} {

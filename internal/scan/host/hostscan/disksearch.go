@@ -7,7 +7,7 @@ package hostscan
 //   - library file names, OpenSSL built into Node.js or Python's
 //     cryptography package, and what is built into any program (package
 //     collectors/libraries, with the rest of the finders that take part in the
-//     search: subject.Searcher);
+//     search: collecting.Searcher);
 //   - "java" or "java.exe" in a "bin" folder: a Java installation
 //     (package java), such as one bundled inside an application;
 //   - .jar, .war and .ear files: the libraries inside (package java);
@@ -30,17 +30,16 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/containerpaths"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/disksearch"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/util/crash"
 )
 
 // collectDisk runs the disk search and adds what it finds to the report.
 // wholeDisk says that no folders were asked for, so that starts are all of
 // the machine's. progress is told of each file as the search reaches it.
-func collectDisk(report *machinereport.Report, found *subject.Workspace, root string, starts, exclude []string, includeCaches, wholeDisk bool, progress Progress) {
+func collectDisk(report *machinereport.Report, found *collecting.Workspace, root string, starts, exclude []string, includeCaches, wholeDisk bool, progress Progress) {
 	for _, path := range exclude {
 		if _, err := os.Stat(inRoot(root, path)); errors.Is(err, fs.ErrNotExist) {
 			report.Notes = append(report.Notes, "`--skip-path` names "+path+", which does not exist on this machine.")
@@ -86,15 +85,15 @@ func foldersNotRead(report *machinereport.Report) string {
 // file. What it finds goes straight into the report.
 type diskVisitor struct {
 	report *machinereport.Report
-	found  *subject.Workspace // files noted for later parts of the scan
+	found  *collecting.Workspace // files noted for later parts of the scan
 	root   string
 
-	// searches are the finders' parts of this search (subject.Searcher).
-	searches []subject.Search
+	// searches are the finders' parts of this search (collecting.Searcher).
+	searches []collecting.Search
 
 	// recognisers are what the files are offered to, in the finders' order. They
 	// are looked up once, as they are asked about every file.
-	recognisers []subject.Recogniser
+	recognisers []collecting.Recogniser
 
 	archivesNotRead int
 	faults          int         // files that stopped a reader (see visit)
@@ -103,27 +102,17 @@ type diskVisitor struct {
 
 // newDiskVisitor gets ready to search, knowing what was already found in the
 // usual places.
-func newDiskVisitor(report *machinereport.Report, found *subject.Workspace, root string) *diskVisitor {
+func newDiskVisitor(report *machinereport.Report, found *collecting.Workspace, root string) *diskVisitor {
 	d := &diskVisitor{
 		report: report,
 		found:  found,
 		root:   root,
 	}
-	for _, finder := range subjects.Finders {
-		reader := collectors.Asked(finder)
-		if searcher, ok := reader.(subject.Searcher); ok {
-			d.searches = append(d.searches, searcher.Search(report, root, d))
-		}
-		if recogniser, ok := reader.(subject.Recogniser); ok {
-			d.recognisers = append(d.recognisers, recogniser)
-		}
+	// The finders come first, and then the readers of parts (the trust stores' CA bundles).
+	for _, searcher := range collecting.Offering[collecting.Searcher](readers.All()) {
+		d.searches = append(d.searches, searcher.Search(report, root, d))
 	}
-	for _, host := range subjects.Hosts { // the collectors' parts (the trust stores' CA bundles)
-		collector := collectors.Asked(host)
-		if searcher, ok := collector.(subject.Searcher); ok {
-			d.searches = append(d.searches, searcher.Search(report, root, d))
-		}
-	}
+	d.recognisers = collecting.Offering[collecting.Recogniser](readers.Finders)
 	if program, err := os.Executable(); err == nil {
 		d.self, _ = os.Stat(program)
 	}
@@ -176,23 +165,23 @@ func (d *diskVisitor) inspect(path string, entry fs.DirEntry) {
 func (d *diskVisitor) visitByName(path, full, name string, entry fs.DirEntry) bool {
 	for _, search := range d.searches {
 		switch search.ByName(path, full, entry) {
-		case subject.Stop:
+		case collecting.Stop:
 			return false
-		case subject.Handled:
+		case collecting.Handled:
 			return true
 		}
 	}
 	return d.offerToFinders(path, full, entry)
 }
 
-// Unreadable counts a file a finder could not read (subject.Found).
+// Unreadable counts a file a finder could not read (collecting.Found).
 func (d *diskVisitor) Unreadable() { d.archivesNotRead++ }
 
-// Note records a file for a later stage of the scan (subject.Found).
-func (d *diskVisitor) Note(topic subject.Topic, path string) { d.found.Note(topic, path) }
+// Note records a file for a later stage of the scan (collecting.Found).
+func (d *diskVisitor) Note(topic collecting.Topic, path string) { d.found.Note(topic, path) }
 
 // offerToFinders offers a file no name picked out to the kinds of thing
-// the disk search finds (subject.Recogniser). It says whether to go on
+// the disk search finds (collecting.Recogniser). It says whether to go on
 // with the other checks.
 func (d *diskVisitor) offerToFinders(path, full string, entry fs.DirEntry) bool {
 	for _, recogniser := range d.recognisers {

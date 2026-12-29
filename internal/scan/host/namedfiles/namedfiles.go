@@ -9,13 +9,13 @@ package namedfiles
 import (
 	"runtime"
 
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/running"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // slot keeps the names, so that the programs are read once however many ask.
-var slot = subject.NewSlot[serviceconf.Named]("named settings files")
+var slot = collecting.NewSlot[serviceconf.Named]("named settings files")
 
 // read is running.Read, but for the tests.
 var read = running.Read
@@ -24,7 +24,7 @@ var read = running.Read
 // names unless that is this machine itself, and none on Windows, where these services have
 // their settings elsewhere. If the programs cannot be read there are none
 // either, and the reading of them for the report says so.
-func Here(work *subject.Workspace, root string) serviceconf.Named {
+func Here(work *collecting.Workspace, root string) serviceconf.Named {
 	if root != "/" || runtime.GOOS == "windows" {
 		return nil
 	}

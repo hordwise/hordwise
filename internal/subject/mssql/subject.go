@@ -142,11 +142,3 @@ func labelled(label string, items []string) []string {
 	}
 	return result
 }
-
-// Incomplete is what the strict (TDS 8.0) scan; TDS 7.x is in the TLS report could not cover.
-func (Subject) Incomplete(report *netreport.Service) []string {
-	if report.MSSQLStrict == nil {
-		return nil
-	}
-	return report.MSSQLStrict.Incomplete
-}

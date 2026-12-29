@@ -15,9 +15,8 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/scalar"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/policyfiles"
-	"github.com/dernspur/dernspur/internal/subject"
-	policysubject "github.com/dernspur/dernspur/internal/subject/cryptopolicy"
 )
 
 const (
@@ -83,7 +82,7 @@ func TestImagePolicies(t *testing.T) {
 	if !slices.Equal(got, want) {
 		t.Errorf("got\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
-	if paths := (policysubject.Subject{}).Paths(report); len(paths) != 4 {
+	if paths := (Collector{}).Paths(report); len(paths) != 4 {
 		t.Errorf("paths: %q", paths)
 	}
 	if len(report.Problems) > 0 {
@@ -167,7 +166,7 @@ func TestRunningPolicies(t *testing.T) {
 		if test.fips {
 			report.FIPSMode = scalar.Yes
 		}
-		addRunning(report, subject.StartedContainer{Name: "Podman container web", Root: root,
+		addRunning(report, collecting.StartedContainer{Name: "Podman container web", Root: root,
 			Result: processreport.Result{Processes: []processreport.Process{{Program: "/usr/sbin/app", Files: test.files}}},
 			Is:     func(string, string) bool { return test.sameFile }})
 		name, libraries := "", ""
@@ -217,7 +216,7 @@ func TestContainerThatSetsAPolicy(t *testing.T) {
 	if p.Container != "Podman container set" || p.Path != set+cryptopolicyreport.StateFile || p.Policy.Name != "DEFAULT:NOPQ" || !slices.Equal(p.Libraries, []string{"OpenSSL"}) || strings.Contains(groupNames(p.Policy), "MLKEM") {
 		t.Errorf("%+v", p)
 	}
-	if paths := (policysubject.Subject{}).Paths(report); !slices.Contains(paths, p.Path) {
+	if paths := (Collector{}).Paths(report); !slices.Contains(paths, p.Path) {
 		t.Errorf("not among the paths: %q", paths)
 	}
 
@@ -226,7 +225,7 @@ func TestContainerThatSetsAPolicy(t *testing.T) {
 	write(t, mounted, cryptopolicyreport.StateFile, "DEFAULT\n")
 	write(t, mounted, policyfiles.OpenSSLFile, hybrid)
 	write(t, mounted, openSSLConfig, including)
-	addRunning(report, subject.StartedContainer{Name: "Podman container set", Root: mounted, Layer: set,
+	addRunning(report, collecting.StartedContainer{Name: "Podman container set", Root: mounted, Layer: set,
 		Result: processreport.Result{Processes: []processreport.Process{{Files: []string{library}}}}, Is: func(string, string) bool { return false }})
 	if len(report.ContainerCryptoPolicies) != 2 || !strings.Contains(groupNames(p.Policy), "MLKEM") {
 		t.Errorf("as it runs: %+v", report.ContainerCryptoPolicies)

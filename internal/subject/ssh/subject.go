@@ -29,23 +29,18 @@ const Name = netreport.ProtocolSSH
 type Subject struct{}
 
 var (
-	_ subject.Server    = Subject{}
-	_ subject.Scannable = Subject{}
-	_ subject.Ranked    = Subject{}
+	_ subject.Server      = Subject{}
+	_ subject.OwnProtocol = Subject{}
+	_ subject.Ranked      = Subject{}
 )
 
 func (Subject) Name() string { return Name }
 
 func (Subject) Present(report *netreport.Service) bool { return report.SSH != nil }
 
-// The protocol: how an SSH server is found and scanned. A server speaks
-// first, with a banner that starts "SSH-", so no port is guessed.
+// Its protocol, and the names that a policy can have rules for.
 
 func (Subject) Protocol() string         { return Name }
-func (Subject) Service(string) string    { return "SSH" }
-func (Subject) UDPPorts() []string       { return nil }
-func (Subject) Ports() []string          { return nil }
-func (Subject) Greeting() string         { return "SSH-" }
 func (Subject) AlgorithmNames() []string { return sshreport.AllAlgorithmNames() }
 
 // BestFirst is the order the findings are listed in, whatever order the
@@ -343,12 +338,4 @@ func Version(banner string) string {
 		return parts[1]
 	}
 	return "2.0"
-}
-
-// Incomplete is what the SSH scan could not cover.
-func (Subject) Incomplete(report *netreport.Service) []string {
-	if report.SSH == nil {
-		return nil
-	}
-	return report.SSH.Incomplete
 }

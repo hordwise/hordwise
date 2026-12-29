@@ -6,14 +6,14 @@
 // know the other.
 package rootfinds
 
-import "github.com/dernspur/dernspur/internal/subject"
+import "github.com/dernspur/dernspur/internal/scan/host/collecting"
 
-// The topics that the disk search notes programs under (subject.Found), each a
+// The topics that the disk search notes programs under (collecting.Found), each a
 // kind of program that carries a list of root certificates of its own.
 const (
-	NodeLists     subject.Topic = "node-list"     // Node.js programs, those in containers too
-	ChromiumLists subject.Topic = "chromium-list" // programs with Chromium's list in them
-	GoLists       subject.Topic = "go-root-list"  // Go programs with Go's fallback list
+	NodeLists     collecting.Topic = "node-list"     // Node.js programs, those in containers too
+	ChromiumLists collecting.Topic = "chromium-list" // programs with Chromium's list in them
+	GoLists       collecting.Topic = "go-root-list"  // Go programs with Go's fallback list
 )
 
 // OpenSSL are the OPENSSLDIR folders of the OpenSSL and LibreSSL in the
@@ -24,14 +24,14 @@ type OpenSSL struct {
 }
 
 // openSSLSlot is where the folders are kept in the scan's workspace.
-var openSSLSlot = subject.NewSlot[OpenSSL]("openssl-folders")
+var openSSLSlot = collecting.NewSlot[OpenSSL]("openssl-folders")
 
 // KeepOpenSSL leaves the folders in the workspace.
-func KeepOpenSSL(work *subject.Workspace, found OpenSSL) { openSSLSlot.Keep(work, found) }
+func KeepOpenSSL(work *collecting.Workspace, found OpenSSL) { openSSLSlot.Keep(work, found) }
 
 // OpenSSLIn gives the folders kept in the workspace. There are none if no
 // library folder was searched.
-func OpenSSLIn(work *subject.Workspace) OpenSSL {
+func OpenSSLIn(work *collecting.Workspace) OpenSSL {
 	found, _ := openSSLSlot.Kept(work)
 	return found
 }

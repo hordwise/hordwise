@@ -22,7 +22,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/certreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/scan/host/certificates"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 var serial int64
@@ -217,7 +217,7 @@ func TestCollect(t *testing.T) {
 	put("etc/ssl/certs/broken.crt", append(asPEM(leaf.Raw), asPEM([]byte("damaged"))...))
 	put("etc/nginx/nginx.conf", []byte("http { server { listen 443 ssl; ssl_certificate /etc/ssl/certs/web.crt; } }\n"))
 	report := &machinereport.Report{ScanStarted: time.Unix(5e9, 0)}
-	work := subject.NewWorkspace()
+	work := collecting.NewWorkspace()
 	Collector{}.Collect(report, root, work)
 	if len(report.Certificates) != 1 || !report.Certificates[0].Expired || len(report.Certificates[0].UsedBy) != 1 || report.Certificates[0].Container != "" {
 		t.Errorf("certificates: %+v", report.Certificates)

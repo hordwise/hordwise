@@ -14,7 +14,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 )
 
 const javaLayer = "/var/lib/docker/overlay2/abc/diff"
@@ -41,8 +41,8 @@ func TestContainerOptions(t *testing.T) {
 	} {
 		// The machine has a Java at the same path as the container's.
 		report := &machinereport.Report{Java: []javareport.Installation{{Path: "/opt/jdk"}, {Path: javaLayer + "/opt/jdk"}}}
-		Installations{}.MarkStarted(report, subject.StartedPrograms{Same: func(path string) string { return path },
-			Containers: []subject.StartedContainer{{Name: "Docker container web", Root: "/none", Result: processreport.Result{Processes: []processreport.Process{test.process}},
+		Installations{}.MarkStarted(report, collecting.StartedPrograms{Same: func(path string) string { return path },
+			Containers: []collecting.StartedContainer{{Name: "Docker container web", Root: "/none", Result: processreport.Result{Processes: []processreport.Process{test.process}},
 				Is: func(program, path string) bool { return test.same && path == javaLayer+program }}}})
 		var got []string
 		for _, run := range report.Java[1].Running {

@@ -361,11 +361,3 @@ func onlyOnce(list []ikereport.AlgorithmReport, items []ikereport.AlgorithmRepor
 	}
 	return list
 }
-
-// Problems is what went wrong reading the client's offer.
-func (ClientSubject) Problems(report *netreport.Client) []string {
-	if report.IKE == nil {
-		return nil
-	}
-	return report.IKE.Problems
-}

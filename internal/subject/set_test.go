@@ -8,61 +8,13 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/netreport"
 )
 
-// Made-up subjects, each with only the methods the set asks for.
-
-type plainServer struct{ Server } // cannot be scanned
-
-type scannedServer struct {
-	Server
-	Scannable
-	name, greeting string
-	tcp, udp       []string
-}
-
-func (s scannedServer) Protocol() string   { return s.name }
-func (s scannedServer) Greeting() string   { return s.greeting }
-func (s scannedServer) Ports() []string    { return s.tcp }
-func (s scannedServer) UDPPorts() []string { return s.udp }
-
+// madeUpHost has only the method the set asks for.
 type madeUpHost struct {
 	Host
 	answer MachineAnswer
 }
 
 func (h madeUpHost) ReadinessAnswer() MachineAnswer { return h.answer }
-
-// TestFindingByPort: what a port or a greeting is taken for. One that no
-// protocol claims gives nothing, not the first in the list.
-func TestFindingByPort(t *testing.T) {
-	set := Set{
-		Servers: []Server{plainServer{}, scannedServer{name: "quiet", udp: []string{"500", "4500"}},
-			scannedServer{name: "loud", greeting: "HELLO ", tcp: []string{"5900", "5901"}}},
-	}
-	protocol := func(s Scannable) string {
-		if s == nil {
-			return ""
-		}
-		return s.Protocol()
-	}
-	for _, c := range []struct{ what, got, want string }{
-		{"by name", protocol(set.Scannable("loud")), "loud"},
-		{"by a name not there", protocol(set.Scannable("other")), ""},
-		{"TCP 5901", protocol(set.ScannableOnPort("5901")), "loud"},
-		{"TCP 500", protocol(set.ScannableOnPort("500")), ""},
-		{"UDP 4500", protocol(set.ScannableOnUDPPort("4500")), "quiet"},
-		{"UDP 5900", protocol(set.ScannableOnUDPPort("5900")), ""},
-		{"greeting", protocol(set.ScannableByGreeting("HELLO there")), "loud"},
-		{"another greeting", protocol(set.ScannableByGreeting("220 mail")), ""},
-		{"no greeting", protocol(set.ScannableByGreeting("")), ""},
-	} {
-		if c.got != c.want {
-			t.Errorf("%s: %q, want %q", c.what, c.got, c.want)
-		}
-	}
-	if got := set.Scannables(); len(got) != 2 {
-		t.Errorf("%d protocols can be scanned, want 2", len(got))
-	}
-}
 
 // TestAnswersCounted: which of the machine's answers count, and their order.
 func TestAnswersCounted(t *testing.T) {

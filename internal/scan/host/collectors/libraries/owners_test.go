@@ -10,19 +10,19 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // packages is a package manager made of a map: path -> "name version".
 type packages map[string]string
 
-func (p packages) Owner(path string) (subject.Owner, bool, error) {
+func (p packages) Owner(path string) (collecting.Owner, bool, error) {
 	if path == "/broken" {
-		return subject.Owner{}, false, errors.New("the package manager failed")
+		return collecting.Owner{}, false, errors.New("the package manager failed")
 	}
 	name, version, found := strings.Cut(p[path], " ")
-	return subject.Owner{Name: name, Upstream: version, Package: &softwarereport.Package{Name: name}}, found, nil
+	return collecting.Owner{Name: name, Upstream: version, Package: &softwarereport.Package{Name: name}}, found, nil
 }
 
 func (p packages) InBaseSystem(path string) bool { return path == "/base" }

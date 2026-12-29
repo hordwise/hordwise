@@ -1,7 +1,7 @@
-// Package list is the list of subjects: the one place that names them. The
-// code that scans imports it; the code that judges and draws is handed it
-// (see subject.Set). Adding a check is a new package under internal/subject
-// and one line here.
+// Package list is the list of subjects: the one place that names them. The command line
+// hands it to the code that judges and draws (see subject.Set). Adding a check is a new
+// package under internal/subject and one line here, and for the scan the same in
+// scan/host/collectors, with the same name.
 package list
 
 import (
@@ -73,8 +73,8 @@ var finders = []subject.Finder{
 }
 
 // hosts are the subjects of the machine's report, in the order they are judged
-// and their readiness parts listed. They are not collected in this order: the
-// scan works that out from what each says it needs (subject.Needing).
+// and their readiness parts listed. Their
+// collectors are listed in the same order (a test checks).
 var hosts = []subject.Host{
 	installed.Subject{},
 	signingkeys.Subject{},

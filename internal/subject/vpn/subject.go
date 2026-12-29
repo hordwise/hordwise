@@ -36,7 +36,6 @@ type Subject struct{}
 var (
 	_ subject.Host    = Subject{}
 	_ subject.Stacked = Subject{}
-	_ subject.Pathed  = Subject{}
 	_ subject.Showing = Subject{}
 
 	_ subject.Answering = Subject{}
@@ -48,22 +47,6 @@ func (Subject) Name() string { return Name }
 // subject.Showing).
 func (Subject) Shown() subject.Shown {
 	return subject.Shown{Contains: []string{" allows strongSwan key establishment: ", " allows Libreswan key establishment: ", " uses WireGuard key establishment: "}}
-}
-
-// Paths are the files and folders the findings are at (see
-// subject.Pathed).
-func (Subject) Paths(report *machinereport.Report) []string {
-	paths := []string{}
-	if report.VPN != nil {
-		for _, c := range report.VPN.IPsec {
-			paths = append(paths, c.File)
-		}
-		for _, t := range report.VPN.WireGuard {
-			paths = append(paths, t.File)
-		}
-		paths = append(paths, report.VPN.NotRead...)
-	}
-	return paths
 }
 
 // ReadinessAnswer describes the answer the parts make up. It is worked out

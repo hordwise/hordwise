@@ -45,8 +45,8 @@ func knownAlgorithmNames(protocol string, subjects subject.Set) []string {
 		return tlsreport.AllAlgorithmNames()
 	}
 	// A protocol that is a subject gives its own names.
-	if scannable := subjects.Scannable(protocol); scannable != nil {
-		return scannable.AlgorithmNames()
+	if own := subjects.OwnProtocol(protocol); own != nil {
+		return own.AlgorithmNames()
 	}
 	return nil
 }

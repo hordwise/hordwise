@@ -15,8 +15,8 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
 	"github.com/dernspur/dernspur/internal/data/servicerules"
+	"github.com/dernspur/dernspur/internal/scan/host/collecting"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/subject"
 )
 
 // StartSettings asks for the settings files and settings that services were given.
@@ -25,7 +25,7 @@ func (Collector) StartSettings() []processreport.StartSetting { return serviceco
 // MarkStarted adds the TLS options that each running Traefik was told of when it
 // was started, those in the settings files that other services were told of, and all those
 // of the services that run in containers.
-func (Collector) MarkStarted(report *machinereport.Report, started subject.StartedPrograms) []string {
+func (Collector) MarkStarted(report *machinereport.Report, started collecting.StartedPrograms) []string {
 	if started.System == "windows" {
 		return nil // no service's settings files are read there
 	}
@@ -147,7 +147,7 @@ func inBoth(a, b servicereport.Setting) servicereport.Setting {
 // Tried 2026-12-24 with the official images of nginx, Apache, HAProxy, Caddy, Valkey
 // and PostgreSQL 17 and 19 on Docker 29. A service that was told of its files when it was
 // started reads those and not the usual ones, which an image often still has.
-func containerSettings(container subject.StartedContainer) []servicereport.Setting {
+func containerSettings(container collecting.StartedContainer) []servicereport.Setting {
 	runs := map[string]bool{} // the names of the programs
 	for _, process := range container.Result.Processes {
 		runs[path.Base(process.Program)] = true

@@ -6,12 +6,14 @@
 // libraries.
 package opensslsettings
 
-import "github.com/dernspur/dernspur/internal/subject"
+import "github.com/dernspur/dernspur/internal/scan/host/collecting"
 
 // Collector reads the configuration files. It holds nothing.
 type Collector struct{}
 
 var (
-	_ subject.Collecting = Collector{}
-	_ subject.Started    = Collector{}
+	_ collecting.Collecting = Collector{}
+	_ collecting.Started    = Collector{}
+	_ collecting.Pathed     = Collector{}
+	_ collecting.Unused     = Collector{}
 )

@@ -31,7 +31,6 @@ var (
 	_ subject.Placed  = Subject{}
 	_ subject.Showing = Subject{}
 	_ subject.Rooting = Subject{}
-	_ subject.Pathed  = Subject{}
 )
 
 // Place says the section is drawn after the OpenSSL configurations, where it
