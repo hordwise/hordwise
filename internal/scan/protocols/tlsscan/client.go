@@ -31,43 +31,6 @@ const (
 	extensionALPN uint16 = 16
 )
 
-// extensionNames names the extensions a client is likely to send, for the
-// report's list of extensions. Unknown ones are shown by number.
-var extensionNames = map[uint16]string{
-	0:      "server_name",
-	1:      "max_fragment_length",
-	5:      "status_request",
-	10:     "supported_groups",
-	11:     "ec_point_formats",
-	13:     "signature_algorithms",
-	15:     "heartbeat",
-	16:     "application_layer_protocol_negotiation",
-	17:     "status_request_v2",
-	18:     "signed_certificate_timestamp",
-	21:     "padding",
-	22:     "encrypt_then_mac",
-	23:     "extended_master_secret",
-	27:     "compress_certificate",
-	28:     "record_size_limit",
-	34:     "delegated_credential",
-	35:     "session_ticket",
-	41:     "pre_shared_key",
-	42:     "early_data",
-	43:     "supported_versions",
-	44:     "cookie",
-	45:     "psk_key_exchange_modes",
-	47:     "certificate_authorities",
-	49:     "post_handshake_auth",
-	50:     "signature_algorithms_cert",
-	51:     "key_share",
-	57:     "quic_transport_parameters",
-	0x4469: "application_settings",
-	0x44CD: "application_settings",
-	0xCA34: "trust_anchors", // a draft (draft-ietf-tls-trust-anchor-ids), which Chrome sends
-	0xFE0D: "encrypted_client_hello",
-	0xFF01: "renegotiation_info",
-}
-
 // Cipher suite numbers that are signals rather than real suites.
 const (
 	suiteEmptyRenegotiationInfo uint16 = 0x00FF // secure renegotiation (RFC 5746)
@@ -223,7 +186,7 @@ func parseClientHello(body []byte, report *tlsreport.ClientReport) error {
 				sawGREASE = true
 				continue
 			}
-			report.Extensions = append(report.Extensions, extensionName(extensionType))
+			report.Extensions = append(report.Extensions, tlsreport.ExtensionText(extensionType))
 
 			switch extensionType {
 			case extensionServerName:
@@ -317,7 +280,7 @@ func parseClientHello(body []byte, report *tlsreport.ClientReport) error {
 
 	// Encrypted Client Hello hides the real server name. Browsers also send
 	// a dummy one, which looks the same, so we cannot say which this is.
-	if slices.Contains(report.Extensions, extensionName(0xFE0D)) {
+	if slices.Contains(report.Extensions, tlsreport.ExtensionText(0xFE0D)) {
 		report.Signals = append(report.Signals, "encrypted_client_hello: this either hides the real server name, or is the dummy that browsers send. Dernspur cannot tell which.")
 	}
 	if sawGREASE {
@@ -369,14 +332,6 @@ func readNumbers(list *byteReader) []uint16 {
 // values they do not know.
 func isGREASE(id uint16) bool {
 	return id&0x0F0F == 0x0A0A && id>>8 == id&0xFF
-}
-
-// extensionName names an extension, with its number.
-func extensionName(id uint16) string {
-	if name, found := extensionNames[id]; found {
-		return fmt.Sprintf("%s (%d)", name, id)
-	}
-	return fmt.Sprintf("unknown (%d)", id)
 }
 
 // unknownName is how numbers missing from registry.go are named. They have

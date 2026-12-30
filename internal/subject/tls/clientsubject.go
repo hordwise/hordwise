@@ -227,7 +227,12 @@ func (s ClientSubject) Draw(report *netreport.Client, v *judgement.Report, d sub
 	if len(tls.Extensions) == 0 {
 		d.Note("None were found.")
 	} else {
-		d.Line(2, strings.Join(tls.Extensions, ", "))
+		rows = [][]string{}
+		for _, text := range tls.Extensions {
+			extension := tlsreport.ReadExtension(text)
+			rows = append(rows, []string{extension.Name, extension.ID, extension.Meaning})
+		}
+		d.NamedTable(2, []string{"NAME", "ID", "MEANING"}, rows)
 	}
 
 	drawTranscript(d, report)

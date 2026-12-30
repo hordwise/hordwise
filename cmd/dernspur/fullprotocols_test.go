@@ -111,7 +111,7 @@ func protocolClients() map[string]func(r *netreport.Client) {
 				CipherSuites:     []tlsreport.CipherSuiteReport{{ID: "0x1302", Name: "TLS_AES_256_GCM_SHA384", Primitives: []string{"AES-256", "GCM"}}},
 				Groups:           []tlsreport.GroupReport{{ID: "0x11EC", Name: "X25519MLKEM768", Primitives: []string{"X25519", "ML-KEM-768"}}, {ID: "0x001D", Name: "x25519", Primitives: []string{"X25519"}}},
 				SignatureSchemes: []tlsreport.SchemeReport{{ID: "0x0905", Name: "mldsa65", Primitives: []string{"ML-DSA-65"}}, {ID: "0x0201", Name: "rsa_pkcs1_sha1", Primitives: []string{"RSA", "PKCS1-v1.5", "SHA-1"}}}, CertificateSignatureSchemes: []tlsreport.SchemeReport{{ID: "0x0401", Name: "rsa_pkcs1_sha256", Primitives: []string{"RSA", "PKCS1-v1.5", "SHA-256"}}},
-				Signals: []string{"TLS_FALLBACK_SCSV"}, Extensions: []string{"server_name"}, Notes: []string{"A note."}, Problems: []string{"A problem."}}
+				Signals: []string{"TLS_FALLBACK_SCSV"}, Extensions: []string{"server_name (0)", "unknown (30583)"}, Notes: []string{"A note."}, Problems: []string{"A problem."}}
 		},
 		"ike": func(r *netreport.Client) {
 			sent := ikereport.DescribeKeyEstablishment(20)

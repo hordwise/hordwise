@@ -102,7 +102,9 @@ OTHER SIGNALS
 EXTENSIONS SENT
 ---------------
   This section lists the TLS extensions in the client's first message, in the order sent.
-  server_name
+  NAME         ID     MEANING
+  server_name  0      The name of the server that the client wants to reach.
+  unknown      30583  Dernspur does not know this extension.
 
 PROBLEMS
 --------
