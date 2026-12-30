@@ -169,6 +169,13 @@ func TestFullPageHasTheReadinessOverview(t *testing.T) {
 	_ = WriteReadinessFullText(list.All(), &text, readinessReport())
 
 	page, plainPage := withoutBreaks(full.String()), withoutBreaks(plain.String())
+	// Every coloured answer is bold (class "answer"), in each of the three columns.
+	if odd := regexp.MustCompile(`<td class="(yes|partly|no|unknown)"[^>]*>[^<]*`).FindString(plainPage); odd != "" {
+		t.Errorf("an answer that is not bold: %s", odd)
+	}
+	if !regexp.MustCompile(`<td class="answer (yes|partly|no)">(PQ|Classical)`).MatchString(plainPage) {
+		t.Error("no authentication answer in bold")
+	}
 	for _, want := range []string{
 		`class="overview"`, `class="total"`, `id="search"`, `id="show"`, `id="key-establishment"`, `id="overall"`,
 		`<a href="#overview-S">Services (2)</a>`, `<details class="facts guide"><summary>How to read this report</summary>`,
