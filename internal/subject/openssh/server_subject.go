@@ -281,7 +281,7 @@ func judgeAuthorizedKeys(a *opensshreport.AuthorizedKeys, c subject.Classifier, 
 
 // isPoorKey says whether a key's verdict rejects it for a reason other
 // than being quantum-vulnerable: a reason of the policy's own ("RSA key
-// too small", "deprecated"), or a kind of key the policy does not know.
+// too small", "no longer approved"), or a kind of key the policy does not know.
 func isPoorKey(verdict judgement.Verdict) bool {
 	switch verdict.Classification {
 	case judgement.NotCovered:
@@ -303,7 +303,7 @@ func (Server) Draw(report *machinereport.Report, v *judgement.Report, readiness 
 		setting, setIn := server.KexSetting, server.KexSetIn
 		switch {
 		case server.Unreadable != "":
-			setting = "not known, as Dernspur could not read " + server.Unreadable
+			setting = layout.NotKnown(server.Unreadable)
 		case setting == "":
 			setting = layout.NotSet("sshd")
 		}
@@ -323,7 +323,7 @@ func (Server) Draw(report *machinereport.Report, v *judgement.Report, readiness 
 		hostSetting := server.HostKeyAlgorithmsSetting
 		switch {
 		case server.HostKeysUnreadable != "" && hostSetting == "":
-			hostSetting = "not known, as Dernspur could not read " + server.HostKeysUnreadable
+			hostSetting = layout.NotKnown(server.HostKeysUnreadable)
 		case hostSetting == "":
 			hostSetting = layout.NotSet("sshd")
 		}
@@ -340,7 +340,7 @@ func (Server) Draw(report *machinereport.Report, v *judgement.Report, readiness 
 		}
 		rows = append([][]string{{"KexAlgorithms", setting, setIn}, {"HostKeyAlgorithms", hostSetting, server.HostKeyAlgorithmsSetIn}}, loginKeyRows(server)...)
 		rows = append(rows, signatureRows(server.SignatureSettings, "`Match`")...)
-		layout.SettingsTable(d, append(rows, layout.SymmetricSettingRows(server.CiphersSetting, server.CiphersSetIn, server.MACsSetting, server.MACsSetIn, "sshd")...))
+		layout.SettingsTable(d, append(rows, layout.SymmetricSettingRows(server.CiphersSetting, server.CiphersSetIn, server.MACsSetting, server.MACsSetIn, "sshd", server.HostKeysUnreadable)...))
 		rows = [][]string{}
 		for _, a := range server.KeyEstablishment {
 			rows = append(rows, []string{a.Name, layout.TypeKeyEstablishment, d.VerdictCell(v.Of(opensshreport.PartSSHDKex, a.Name))})
@@ -469,6 +469,13 @@ func drawAuthorizedKeys(d subject.Drawing, report *machinereport.Report, server 
 		notes = append(notes, "This table counts the keys by kind. Dernspur found "+wording.Count(a.Keys, "key")+" for "+wording.Count(a.Users, "user")+", "+files)
 	} else {
 		notes = append(notes, "Dernspur found no keys "+files)
+	}
+	if a.FilesUnreadable != "" {
+		these := "These are sshd's default files"
+		if len(names) == 1 {
+			these = "This is sshd's default file"
+		}
+		notes = append(notes, these+", as Dernspur could not read "+wording.Code(a.FilesUnreadable)+", which can name others.")
 	}
 	if len(a.PoorKeys(v)) > 0 {
 		notes = append(notes, "Keys that the policy rejects for another reason are also listed by user.")

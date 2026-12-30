@@ -170,7 +170,7 @@ PLATFORMS
 
     Java
       Post-quantum key establishment:  unknown
-      Reason:                          neither this Java's version nor its TLS code could be read
+      Reason:                          Neither this Java's version nor its TLS code could be read
       Policy compliance:               not assessed
       Path:                            /opt/unknown
       Package:                         (none)

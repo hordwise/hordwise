@@ -27,7 +27,7 @@ func TestStateText(t *testing.T) {
 		"listening on 80, 443": {Use: machinereport.UseListening, Ports: []int{80, 443}},
 		"running":              {Use: machinereport.UseRunning},
 		"not running":          {Use: machinereport.UseNotSeen},
-		"not checked":          {},
+		"not known":            {},
 	} {
 		if got := stateText(s); got != want {
 			t.Errorf("got %q, want %q", got, want)

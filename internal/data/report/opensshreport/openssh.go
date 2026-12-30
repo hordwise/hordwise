@@ -19,6 +19,9 @@ type AuthorizedKeys struct {
 	// keys it gives are not known.
 	Files   string `json:"files"`
 	Command string `json:"command,omitempty"`
+	// FilesUnreadable names a settings file that could not be read, and could
+	// set AuthorizedKeysFile. Files is then sshd's default.
+	FilesUnreadable string `json:"files_unreadable,omitempty"`
 
 	// Users counts the users with at least one key, Keys the keys.
 	Users int `json:"users"`

@@ -109,7 +109,7 @@ func TestGnuTLSInImagesThatDiffer(t *testing.T) {
 	report.Libraries[0].Name, report.Libraries[0].UpstreamVersion = "GnuTLS", "3.8.10"
 	report.Libraries[0].LibraryEvidence = softwarereport.LibraryEvidence{LookedFor: []string{catalogue.MLKEM}} // its file was read
 	parts := (Finder{}).Stacks(report)
-	if got := inImages(parts[0]); got != "no: the crypto policy DEFAULT allows GnuTLS no post-quantum TLS group | yes: supports ML-KEM"+policyAllowsPhrase {
+	if got := inImages(parts[0]); got != "no: the crypto policy DEFAULT allows no post-quantum TLS group in GnuTLS | yes: supports ML-KEM"+policyAllowsPhrase {
 		t.Errorf("in the images: %s", got)
 	}
 	if len(parts) != 2 || parts[0].PostQuantum != machinereport.ReadyYes || parts[1].PostQuantum != machinereport.ReadyNo || parts[1].Path != baseLayer+stateFile {

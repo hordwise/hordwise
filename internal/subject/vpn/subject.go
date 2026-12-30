@@ -199,7 +199,11 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, r *machin
 		d.Note("Dernspur could not read " + wording.List(vpn.NotRead) + ". To read " + them + ", run Dernspur as root.")
 	}
 	if len(vpn.IPsec)+len(vpn.WireGuard) == 0 {
-		d.Line(2, "None were found.")
+		none := "None were found."
+		if len(vpn.NotRead) > 0 {
+			none = "None were found in the settings that Dernspur could read."
+		}
+		d.Line(2, none)
 	}
 	columns := []string{"KEY ESTABLISHMENT", d.VerdictColumn()}
 	for i := range vpn.IPsec {

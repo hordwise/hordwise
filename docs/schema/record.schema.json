@@ -4675,6 +4675,10 @@
           "description": "The AuthorizedKeysFile setting in force.",
           "type": "string"
         },
+        "files_unreadable": {
+          "description": "A settings file that could not be read, and could name other files. The files are then those of sshd's default.",
+          "type": "string"
+        },
         "keys": {
           "description": "The number of keys.",
           "type": "integer"

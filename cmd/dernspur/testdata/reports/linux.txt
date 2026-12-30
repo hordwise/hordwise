@@ -344,8 +344,8 @@ SSH
 
       SETTING        VALUE                                                  SET IN
       KexAlgorithms  not known, as Dernspur could not read /opt/ssh_config
-      Ciphers        not set, which means that ssh uses its own default
-      MACs           not set, which means that ssh uses its own default
+      Ciphers        not known, as Dernspur could not read /opt/ssh_config
+      MACs           not known, as Dernspur could not read /opt/ssh_config
 
 VPN
 ---
@@ -356,8 +356,8 @@ VPN
   SOFTWARE
     This section lists the VPN software on this machine, and whether it supports post-quantum key
     establishment.
-    NAME              POST-QUANTUM  REASON           PATH
-    strongSwan 6.0.6  ready         supports ML-KEM  /usr/sbin/charon
+    NAME              POST-QUANTUM  REASON                                       PATH
+    strongSwan 6.0.6  ready         Supports ML-KEM, if its settings ask for it  /usr/sbin/charon
 
   CONNECTIONS
     This section lists the VPN connections set up on this machine (strongSwan, Libreswan, WireGuard). It
@@ -372,7 +372,7 @@ VPN
       IKE proposals:                   aes256-sha384-ecp384-ke1_mlkem768
       ESP proposals:                   aes256gcm16
       Post-quantum key establishment:  ready
-      Reason:                          requires ML-KEM-768
+      Reason:                          Requires ML-KEM-768
 
       KEY ESTABLISHMENT     POLICY COMPLIANCE
       ECP-384 (NIST P-384)  compliant
@@ -457,7 +457,7 @@ CERTIFICATES AND KEYS
                                     used)
       Private key:                  /etc/ssl/web.key
       Post-quantum authentication:  not ready
-      Reason:                       its key, its signature, its issuers' keys and its issuer's signature
+      Reason:                       Its key, its signature, its issuers' keys and its issuer's signature
                                     are classical
 
       Used by
@@ -489,7 +489,7 @@ CERTIFICATES AND KEYS
                                     does not show who issued the certificate)
       Private key:                  not found
       Post-quantum authentication:  not ready
-      Reason:                       its key is classical
+      Reason:                       Its key is classical
 
     CN=alone.example
       File:                         /etc/ssl/alone.pem
@@ -506,7 +506,7 @@ CERTIFICATES AND KEYS
       Chain:                        incomplete, as the next issuer is not in this machine's stores
       Private key:                  /home/ann/alone.key (PKCS #11)
       Post-quantum authentication:  not ready
-      Reason:                       its key and its signature are classical; the issuer is not in the
+      Reason:                       Its key and its signature are classical; the issuer is not in the
                                     machine's stores, which means that the chain above is not known
 
   TRUST STORES

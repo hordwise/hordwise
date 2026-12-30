@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/dernspur/dernspur/internal/scan/host/problem"
 )
 
 // pairs gives the certificate and key of each use.
@@ -109,7 +111,7 @@ func TestFilesNotPermitted(t *testing.T) {
 		}
 	}
 	problems := strings.Join(result.Problems, "\n")
-	if len(result.Problems) != 1 || !strings.Contains(problems, "/srv/keys/ftp.pem, which Dernspur could not read: permission denied (run as root)") ||
+	if len(result.Problems) != 1 || !strings.Contains(problems, "could not read the certificate file /srv/keys/ftp.pem, which is named in ") || !strings.HasSuffix(problems, "To include it, run Dernspur as "+problem.Administrator()) ||
 		len(result.NotRead) != 1 || result.NotRead[0].Path != "/etc/ssl/certs/shut.crt" || !result.NotRead[0].Refused {
 		t.Errorf("problems: %q, not read: %+v", problems, result.NotRead)
 	}
@@ -136,7 +138,7 @@ func TestServiceFiles(t *testing.T) {
 	if !reflect.DeepEqual(pool, []string{"Middle", "Top"}) {
 		t.Errorf("issuers %q", pool)
 	}
-	if len(result.Problems) != 1 || !strings.Contains(result.Problems[0], "/srv/none.pem, which Dernspur could not read: it does not exist") {
+	if len(result.Problems) != 1 || !strings.Contains(result.Problems[0], "could not find the certificate file /srv/none.pem, which is named in Apache's settings") {
 		t.Errorf("problems %q", result.Problems)
 	}
 }

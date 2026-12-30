@@ -46,11 +46,11 @@ func (Collector) MarkStarted(report *machinereport.Report, started collecting.St
 	}
 	missed := []string{}
 	if installed("/", serviceconf.Traefik.Programs) {
-		missed = append(missed, "Traefik's options")
+		missed = append(missed, "Traefik")
 	}
 	for _, one := range nameable {
 		if installed("/", one.layout.Programs) {
-			missed = append(missed, one.layout.Name+"'s settings")
+			missed = append(missed, one.layout.Name)
 		}
 	}
 	return missed

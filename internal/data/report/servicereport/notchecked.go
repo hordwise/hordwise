@@ -7,8 +7,10 @@ import "slices"
 const (
 	NotRecognised = "neither the port nor its program is known to use TLS"
 	PlainHTTP     = "it is the standard port for HTTP without encryption"
-	WouldBeBanned = "MySQL and MariaDB block an address after unfinished connections, and Dernspur connects to one only if it listens on loopback"
-	MayBeBanned   = "MySQL and MariaDB block an address after unfinished connections, and this port may lead to one in a container or on another machine"
+	WouldBeBanned = "it is MySQL or MariaDB, and Dernspur connects to those only on loopback. " + mayBlock
+	MayBeBanned   = "it may lead to MySQL or MariaDB in a container or on another machine. " + mayBlock
+
+	mayBlock = "Both can block this machine's address after unfinished connections"
 )
 
 // NotTried says whether a port has no result because Dernspur chose not to connect to

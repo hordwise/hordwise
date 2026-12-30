@@ -230,11 +230,11 @@ func TestCollectServerUnreadable(t *testing.T) {
 	}
 	s := report.SSHServers[0]
 	if s.Unreadable != "/etc/ssh/more" || s.HostKeysUnreadable != "/etc/ssh/more" || s.KexSetting != "" ||
-		len(report.Problems) != 1 || !strings.Contains(report.Problems[0], "/etc/ssh/more") || !strings.Contains(s.AuthorizedKeys.Files, "assumed") {
+		len(report.Problems) != 1 || !strings.Contains(report.Problems[0], "/etc/ssh/more") || s.AuthorizedKeys.FilesUnreadable != "/etc/ssh/more" || s.AuthorizedKeys.Files != defaultAuthorizedKeysFile {
 		t.Errorf("%+v, problems %q", s, report.Problems)
 	}
 	report = serversIn(t, map[string]string{etcConfig: "KexAlgorithms curve25519-sha256\nAuthorizedKeysFile none\nPubkeyAuthentication no\nAuthenticationMethods password\nInclude /etc/ssh/more\n", "/etc/ssh/more/file": ""})
-	if s := report.SSHServers[0]; s.Unreadable != "" || s.HostKeysUnreadable == "" || len(report.Problems) != 0 || strings.Contains(s.AuthorizedKeys.Files, "assumed") {
+	if s := report.SSHServers[0]; s.Unreadable != "" || s.HostKeysUnreadable == "" || len(report.Problems) != 0 || s.AuthorizedKeys.FilesUnreadable != "" {
 		t.Errorf("found before the unreadable part: %+v, problems %q", s, report.Problems)
 	}
 	// What is not read could let some people log in with a key.

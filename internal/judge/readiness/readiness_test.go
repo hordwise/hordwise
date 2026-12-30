@@ -215,7 +215,7 @@ func TestReadinessOtherBackEnds(t *testing.T) {
 	if got := answers(report.PQReadiness); got != want {
 		t.Errorf("parts:\n got %s\nwant %s", got, want)
 	}
-	if why := report.PQReadiness.Parts[1].Why; why != "the crypto policy DEFAULT allows GnuTLS no post-quantum TLS group" {
+	if why := report.PQReadiness.Parts[1].Why; why != "the crypto policy DEFAULT allows no post-quantum TLS group in GnuTLS" {
 		t.Errorf("GnuTLS why: %q", why)
 	}
 }

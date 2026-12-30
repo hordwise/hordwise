@@ -89,7 +89,7 @@ func TestServices(t *testing.T) {
 	// A named file that is not there is a problem, said once.
 	write(t, root, "/etc/nginx/sites/b.conf", []byte("ssl_certificate /srv/tls/gone.pem;\n"))
 	problems := strings.Join(ReadFiles(root, nil).Problems, "\n")
-	if !strings.Contains(problems, "nginx (/etc/nginx/sites/b.conf) names the certificate file /srv/tls/gone.pem") {
+	if !strings.Contains(problems, "could not find the certificate file /srv/tls/gone.pem, which is named in nginx's settings (/etc/nginx/sites/b.conf)") {
 		t.Errorf("problems: %q", problems)
 	}
 }
@@ -105,8 +105,8 @@ func TestProblemsSaidOnce(t *testing.T) {
 
 	problems := ReadFiles(root, nil).Problems
 	for _, want := range []string{
-		"HAProxy (/usr/local/etc/haproxy.conf) names the certificate file /srv/tls/gone.pem",
-		"nginx (/etc/nginx/nginx.conf) names the certificate file /srv/tls/gone.pem",
+		"could not find the certificate file /srv/tls/gone.pem, which is named in HAProxy's settings (/usr/local/etc/haproxy.conf)",
+		"could not find the certificate file /srv/tls/gone.pem, which is named in nginx's settings (/etc/nginx/nginx.conf)",
 		"Dernspur could not read a certificate in /srv/tls/bad.pem",
 	} {
 		if n := strings.Count(strings.Join(problems, "\n"), want); n != 1 {

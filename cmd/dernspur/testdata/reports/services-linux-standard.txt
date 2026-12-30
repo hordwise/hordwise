@@ -177,8 +177,7 @@ TLS
     result may be different from another machine, as a firewall, gateway or load balancer can be in
     between.
     Not tried as host names on port 443: *.example: a wildcard; more: too many names.
-    There is no result for ports 8081 in Podman container web (nginx) and 9000 (unknown program): no
-    answer.
+    There is no result for ports 8081 in Podman container web (nginx) and 9000: no answer.
     Some programs have no name here, as Dernspur was not run as root. It connects to those only on
     well-known ports.
     PORT                          PROGRAM        PROTOCOL  TLS VERSIONS      POST-QUANTUM

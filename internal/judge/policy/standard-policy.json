@@ -128,7 +128,7 @@
     "ECDSA":          { "classification": "non-compliant", "reason": "quantum-vulnerable" },
     "Ed25519":        { "classification": "non-compliant", "reason": "quantum-vulnerable" },
     "Ed448":          { "classification": "non-compliant", "reason": "quantum-vulnerable" },
-    "DSA":            { "classification": "non-compliant", "reason": "deprecated" },
+    "DSA":            { "classification": "non-compliant", "reason": "no longer approved for making signatures" },
     "ML-DSA-44":      { "classification": "compliant-not-preferred",    "reason": "lowest ML-DSA security level" },
     "ML-DSA-65":      { "classification": "compliant" },
     "ML-DSA-87":      { "classification": "compliant" },

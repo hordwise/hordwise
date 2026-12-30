@@ -848,6 +848,7 @@ authority_sha256_fingerprint: The fingerprint of the authority's key.
 == opensshreport.AuthorizedKeys: A summary of users' SSH keys that can log in.
 files: The AuthorizedKeysFile setting in force.
 command: An AuthorizedKeysCommand. Dernspur cannot list its keys, as it never runs one.
+files_unreadable: A settings file that could not be read, and could name other files. The files are then those of sshd's default.
 users: Users with at least one key.
 keys: The number of keys.
 kinds: The keys counted by kind.

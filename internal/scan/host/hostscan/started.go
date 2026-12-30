@@ -14,6 +14,7 @@ import (
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
 	"github.com/dernspur/dernspur/internal/scan/host/running"
+	"github.com/dernspur/dernspur/internal/util/wording"
 )
 
 // startReaders are the collectors that look at how programs were started, in the order they
@@ -75,19 +76,41 @@ func startedContainers(report *machinereport.Report) []collecting.StartedContain
 }
 
 // noteSettingsUnread says, once, that some programs' settings may have been
-// missed. what names them, for the software this machine has.
+// missed. what names them, for the software this machine has: a program, or a variable
+// (in backticks) that many programs read.
 func noteSettingsUnread(report *machinereport.Report, result *running.Result, what []string) {
 	if result == nil || len(what) == 0 {
 		return
 	}
-	why := ""
+	why, advice := "", ""
 	switch {
 	case !report.Machine.Administrator.IsYes():
-		why = "it was not run as " + problem.Administrator()
+		why, advice = "Dernspur was not run as "+problem.Administrator(), " To include them, run Dernspur as "+problem.Administrator()+"."
 	case result.Hidden > 0 || slices.ContainsFunc(result.Processes, func(p running.Process) bool { return p.EnvironmentUnread }):
-		why = "it could not read some running programs"
+		why = "Dernspur could not read some running programs"
 	default:
 		return
 	}
-	report.Problems = append(report.Problems, "Dernspur may have missed settings that programs were started with ("+strings.Join(what, ", ")+"), as "+why+".")
+	programs, variables := []string{}, []string{}
+	for _, name := range what {
+		if strings.HasPrefix(name, "`") {
+			variables = append(variables, name)
+		} else {
+			programs = append(programs, name)
+		}
+	}
+	variable := "the variables "
+	if len(variables) == 1 {
+		variable = "the variable "
+	}
+	text := why + ", which means that it may have missed "
+	switch {
+	case len(programs) == 0:
+		text += variable + wording.List(variables) + " of running programs."
+	case len(variables) == 0:
+		text += "settings that these programs were started with: " + wording.List(programs) + "."
+	default:
+		text += "settings that these programs were started with: " + wording.List(programs) + ". It may also have missed " + variable + wording.List(variables) + "."
+	}
+	report.Problems = append(report.Problems, text+advice)
 }

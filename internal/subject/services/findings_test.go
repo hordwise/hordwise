@@ -79,6 +79,10 @@ func TestNoResult(t *testing.T) {
 		"Port 80 (httpd) was not checked, as it is the standard port for HTTP without encryption.": {servicereport.PlainHTTP, []string{"80 (httpd)"}},
 		"These ports were not checked, as neither the port nor its program is known to use TLS: 1 (a), 2 (b).": {
 			servicereport.NotRecognised, []string{"1 (a)", "2 (b)"}},
+		"Port 3306 was not checked, as it may lead to MySQL or MariaDB in a container or on another machine. Both can block this machine's address after unfinished connections.": {
+			servicereport.MayBeBanned, []string{"3306"}},
+		"These ports were not checked, as each may lead to MySQL or MariaDB in a container or on another machine: 3306, 3306 in web. Both can block this machine's address after unfinished connections.": {
+			servicereport.MayBeBanned, []string{"3306", "3306 in web"}},
 		"Port 8 (a) was checked, but accepted no TLS connection.": {servicereport.NoneAccepted, []string{"8 (a)"}},
 		"Ports 8 (a) and 9 (b) were checked, but accepted no TLS connection (server replied 454).": {
 			servicereport.NoneAccepted + ": server replied 454", []string{"8 (a)", "9 (b)"}},

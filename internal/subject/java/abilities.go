@@ -38,7 +38,7 @@ var (
 var limitNotes = map[catalogue.JavaLimit]string{
 	catalogue.JavaWithoutGroup: catalogue.HybridGroup + " is not in this Java's TLS code",
 	catalogue.JavaNotByDefault: catalogue.HybridGroup + " is in this Java, but off by default. A program must ask for it with `" + javareport.NamedGroupsProperty + "`",
-	catalogue.JavaInFIPSMode:   "in FIPS mode, Java cannot use ML-KEM, ML-DSA, EdDSA or X25519",
+	catalogue.JavaInFIPSMode:   "this machine is in FIPS mode, in which Java does not support ML-KEM, ML-DSA, EdDSA or X25519",
 }
 
 // AnswerEntries works out what each installation does.

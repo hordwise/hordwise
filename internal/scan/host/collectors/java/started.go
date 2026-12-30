@@ -152,7 +152,7 @@ func (Installations) MarkStarted(report *machinereport.Report, started collectin
 	if len(report.Java) == 0 {
 		return nil
 	}
-	return []string{"Java options"}
+	return []string{"Java"}
 }
 
 // runSettings are one running program's.

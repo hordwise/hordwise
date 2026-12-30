@@ -36,7 +36,7 @@ type helpEntry struct {
 
 var helpEntries = []helpEntry{
 	{
-		shown: "FIPS mode, Java cannot use ML-KEM, ML-DSA, EdDSA or X25519",
+		shown: "in which Java does not support ML-KEM, ML-DSA, EdDSA or X25519",
 		help: "This machine is in FIPS mode, where Java takes its cryptography from the system's NSS library through a link called `SunPKCS11`. " +
 			"That link could not use ML-KEM, ML-DSA, EdDSA or X25519 in the versions tested (Java 21 and 25 with NSS 3.124), even if NSS itself supports them. " +
 			"Dernspur assumes the same of other versions.",
@@ -127,6 +127,14 @@ var helpEntries = []helpEntry{
 		help: "The crypto policy neither allows nor blocks ML-KEM for this library, as the library does not read it. " +
 			"This is usual for a copy that came with another program or was built by hand. " +
 			"Dernspur judges it by what the library supports, but the settings of the program that uses it may allow less. " + cryptoPolicyHelp,
+	},
+	{
+		// strongSwan and Libreswan (subject/vpn).
+		shown: "supports ML-KEM, if its settings ask for it",
+		atEnd: true,
+		help: "This version of the VPN software supports ML-KEM. " +
+			"A connection uses it only if its settings ask for it, as the software does not offer ML-KEM by default. " +
+			"The Connections part shows which connections do.",
 	},
 	{
 		// Botan and wolfSSL (subject/libraries). Before the next entry, whose

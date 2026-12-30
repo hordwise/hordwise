@@ -23,6 +23,8 @@ package certificates
 import (
 	"bytes"
 	"crypto/x509"
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -179,8 +181,7 @@ func (r *Result) addServices(root string, uses []ServiceUse, position map[string
 	for _, use := range uses {
 		data, err := rootfs.ReadFile(root, use.Certificate, maxFile)
 		if err != nil {
-			r.addProblem(use.Service + " (" + use.Config + ") names the certificate file " + use.Certificate +
-				", which Dernspur could not read: " + errorText(err))
+			r.addProblem(notRead("certificate file "+use.Certificate, use, err))
 			continue
 		}
 		found, bad := certread.ParseCertificates(data)
@@ -203,7 +204,7 @@ func (r *Result) addServices(root string, uses []ServiceUse, position map[string
 		leaf := found[0]
 		key, keyFile := serviceKey(root, use, data)
 		if key == KeyMissing {
-			r.addProblem(use.Service + " (" + use.Config + ") names the key file " + use.Key + ", which does not exist")
+			r.addProblem(notRead("key file "+use.Key, use, fs.ErrNotExist))
 		}
 		fingerprint := certread.Fingerprint(leaf)
 		if i, known := position[fingerprint]; known {
@@ -253,15 +254,17 @@ func serviceKey(root string, use ServiceUse, certificateFile []byte) (location, 
 	return KeyNotNamed, ""
 }
 
-// errorText is an error without the file name Go puts in it.
-func errorText(err error) string {
-	if os.IsNotExist(err) {
-		return "it does not exist"
+// notRead says that a file that a service's settings name could not be read. what is
+// the kind of file and its path.
+func notRead(what string, use ServiceUse, err error) string {
+	named := what + ", which is named in " + use.Service + "'s settings (" + use.Config + ")"
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return "Dernspur could not find the " + named
+	case errors.Is(err, fs.ErrPermission):
+		return "Dernspur could not read the " + named + ". To include it, run Dernspur as " + problem.Administrator()
 	}
-	if os.IsPermission(err) {
-		return "permission denied (run as root)"
-	}
-	return err.Error()
+	return problem.CouldNot("read the "+named, err)
 }
 
 // filesIn lists the certificate files of a folder, as paths under the

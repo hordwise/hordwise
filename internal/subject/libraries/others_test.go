@@ -1,6 +1,7 @@
 package libraries
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
@@ -43,5 +44,19 @@ func TestOtherLibrariesWithoutCountedSSH(t *testing.T) {
 	others := Finder{}.otherLibraries(report)
 	if len(others) != 2 || others[0].Where != `C:\putty.exe` || others[1].OtherNames != 1 {
 		t.Errorf("got %+v", others)
+	}
+}
+
+// The FIPS provider has the algorithms of its version, whatever the policy says of it.
+func TestFIPSProviderAlgorithms(t *testing.T) {
+	for version, want := range map[string]struct {
+		algorithms string
+		none       bool
+	}{"3.5.10": {"ML-KEM ML-DSA SLH-DSA", false}, "3.0.7": {"", true}, "": {"", false}} {
+		report := &machinereport.Report{Libraries: []softwarereport.Library{{Name: fipsProviderName, UpstreamVersion: version, Path: "/fips.so"}}}
+		got := Finder{}.otherLibraries(report)[0]
+		if strings.Join(got.Algorithms, " ") != want.algorithms || got.NoAlgorithms != want.none {
+			t.Errorf("%q: %q, none %v", version, got.Algorithms, got.NoAlgorithms)
+		}
 	}
 }

@@ -458,6 +458,9 @@ func otherLibraryRow(other subject.OtherLibrary, verdict judgement.Verdict, plac
 		}
 		cell, algorithms = reasonsText(verdict.Classification, reasons), "none found"
 	}
+	if other.NoAlgorithms {
+		algorithms = "none found"
+	}
 	if len(other.Algorithms) > 0 {
 		algorithms = strings.Join(other.Algorithms, ", ")
 	}

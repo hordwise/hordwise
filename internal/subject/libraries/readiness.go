@@ -405,11 +405,11 @@ func libraryPolicyAllows(policy *cryptopolicyreport.Policy, library string, fall
 			// writes every library's file from the same setting.
 			return noTLS13(policy)
 		case library == "GnuTLS" && policy.GnuTLSSet:
-			return listAllows(policy, "GnuTLS ", policy.GnuTLSGroups, "TLS group")
+			return listAllows(policy, "GnuTLS", policy.GnuTLSGroups, "TLS group")
 		case library == "NSS" && policy.NSSSet:
-			return listAllows(policy, "NSS ", policy.NSSGroups, "TLS group")
+			return listAllows(policy, "NSS", policy.NSSGroups, "TLS group")
 		case library == "libssh" && policy.LibsshSet:
-			return listAllows(policy, "libssh ", policy.LibsshKeyEstablishment, "key establishment")
+			return listAllows(policy, "libssh", policy.LibsshKeyEstablishment, "key establishment")
 		}
 	}
 	return fallback
@@ -439,7 +439,7 @@ func noTLS13(policy *cryptopolicyreport.Policy) policyAnswer {
 }
 
 // listAllows judges one list of the policy's algorithms. library is whose
-// list it is, with a space after it, or "" for the general one.
+// list it is, or "" for the general one.
 func listAllows(policy *cryptopolicyreport.Policy, library string, list []settingreport.Algorithm, what string) policyAnswer {
 	names, restsOn := []string{}, []string{}
 	for _, a := range list {
@@ -453,11 +453,14 @@ func listAllows(policy *cryptopolicyreport.Policy, library string, list []settin
 			}
 		}
 	}
-	allows := "the crypto policy " + policy.Name + " allows " + library
-	if len(names) == 0 {
-		return policyAnswer{why: allows + "no post-quantum " + what}
+	allows, in := "the crypto policy "+policy.Name+" allows ", ""
+	if library != "" {
+		in = " in " + library
 	}
-	return policyAnswer{allowed: true, why: allows + strings.Join(names, ", "), restsOn: restsOn}
+	if len(names) == 0 {
+		return policyAnswer{why: allows + "no post-quantum " + what + in}
+	}
+	return policyAnswer{allowed: true, why: allows + strings.Join(names, ", ") + in, restsOn: restsOn}
 }
 
 // followsPolicy says whether a library uses the crypto policy's
@@ -518,7 +521,7 @@ func usesFIPSProvider(report *machinereport.Report, openssl softwarereport.Libra
 // provider's version: ML-KEM came with OpenSSL 3.5's FIPS provider.
 func fipsProviderAnswer(report *machinereport.Report, openssl softwarereport.Library) (string, string) {
 	for _, library := range report.Libraries {
-		if library.Name != "OpenSSL FIPS provider" || openssl.ProviderFolder == "" || filepath.Dir(library.Path) != filepath.Clean(openssl.ProviderFolder) {
+		if library.Name != fipsProviderName || openssl.ProviderFolder == "" || filepath.Dir(library.Path) != filepath.Clean(openssl.ProviderFolder) {
 			continue
 		}
 		if !vercmp.Readable(library.UpstreamVersion) {

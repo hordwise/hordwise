@@ -239,7 +239,7 @@ func drawChain(c certreport.MachineCertificate, v *judgement.Report, d subject.D
 func formatDate(t time.Time) string { return t.UTC().Format("2006-01-02") }
 
 // stateText says whether a service was running: "listening on 443, 80", "running", "not
-// running", or that it was not checked.
+// running", or that it is not known.
 func stateText(s certreport.Service) string {
 	switch s.Use {
 	case machinereport.UseListening:
@@ -253,7 +253,7 @@ func stateText(s certreport.Service) string {
 	case machinereport.UseNotSeen:
 		return "not running"
 	}
-	return "not checked"
+	return "not known"
 }
 
 // providerText is " (provider)", or nothing.

@@ -276,7 +276,7 @@ func collectServers(report *machinereport.Report, root string, named []serviceco
 		server.AuthorizedKeys = authorized
 		keysOf[authorized] = keys
 		if config.Unreadable != "" && config.AuthorizedKeysFile == "" {
-			server.AuthorizedKeys.Files += " (sshd's default, assumed: " + config.Unreadable + " could not be read)"
+			server.AuthorizedKeys.FilesUnreadable = config.Unreadable
 		}
 		server.CiphersSetting, server.CiphersSetIn = config.Ciphers, config.CiphersFile
 		server.MACsSetting, server.MACsSetIn = config.MACs, config.MACsFile

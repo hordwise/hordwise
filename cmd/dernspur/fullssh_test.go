@@ -98,7 +98,8 @@ func sshMachine() *machinereport.Report {
 func closedSSHMachine() *machinereport.Report {
 	r := emptyHost()
 	r.SSHServers = []opensshreport.Server{{Path: "/etc/ssh/sshd_config", Starts: opensshreport.StartsYes, Program: "/usr/sbin/sshd", Version: "10.2", Unreadable: "/etc/ssh/sshd_config", HostKeysUnreadable: "/etc/ssh/sshd_config",
-		HostKeyAlgorithmsSetting: "ssh-ed25519", HostKeyAlgorithmsSetIn: "/etc/ssh/sshd_config.d/1.conf", HostKeyAlgorithms: sshNames(sshreport.HostKeyAlgorithmPrimitives, "ssh-ed25519")}}
+		HostKeyAlgorithmsSetting: "ssh-ed25519", HostKeyAlgorithmsSetIn: "/etc/ssh/sshd_config.d/1.conf", HostKeyAlgorithms: sshNames(sshreport.HostKeyAlgorithmPrimitives, "ssh-ed25519"),
+		AuthorizedKeys: &opensshreport.AuthorizedKeys{Files: ".ssh/authorized_keys .ssh/authorized_keys2", FilesUnreadable: "/etc/ssh/sshd_config", NotRead: 2}}}
 	r.SSHClients = []opensshreport.Client{{Path: "/etc/ssh/ssh_config", Program: "/usr/bin/ssh", Version: "10.2", Unreadable: "/etc/ssh/ssh_config"}}
 	return r
 }

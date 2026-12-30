@@ -49,7 +49,7 @@ CERTIFICATES AND KEYS
       Chain:                        incomplete, as the next issuer is not in this machine's stores
       Private key:                  /etc/ssl/b7.key
       Post-quantum authentication:  not ready
-      Reason:                       its key, its signature, its issuer's key and its issuer's signature
+      Reason:                       Its key, its signature, its issuer's key and its issuer's signature
                                     are classical; the issuer is not in the machine's stores, which means
                                     that the chain above is not known
 
@@ -68,7 +68,7 @@ CERTIFICATES AND KEYS
                                     longer safe for signatures, and being phased out)
       Private key:                  /etc/ssl/b1.key
       Post-quantum authentication:  not ready
-      Reason:                       its key, its signature, its issuers' keys and its issuers' signatures
+      Reason:                       Its key, its signature, its issuers' keys and its issuers' signatures
                                     are classical
 
       Certificate authorities above it
@@ -90,7 +90,7 @@ CERTIFICATES AND KEYS
       Signed with:                  RSA with SHA-1
       Private key:                  /etc/ssl/b4.key
       Post-quantum authentication:  not ready
-      Reason:                       its key, its signature, its issuers' keys and its issuers' signatures
+      Reason:                       Its key, its signature, its issuers' keys and its issuers' signatures
                                     are classical
 
       Certificate authorities above it
@@ -109,7 +109,7 @@ CERTIFICATES AND KEYS
       Chain:                        incomplete, as the next issuer is not in this machine's stores
       Private key:                  /etc/ssl/b5.key
       Post-quantum authentication:  partly
-      Reason:                       its signature, its issuers' keys and its issuers' signatures are
+      Reason:                       Its signature, its issuers' keys and its issuers' signatures are
                                     classical; the issuer is not in the machine's stores, which means
                                     that the chain above is not known
 
@@ -130,7 +130,7 @@ CERTIFICATES AND KEYS
                                     does not show who issued the certificate)
       Private key:                  /etc/ssl/b6.key
       Post-quantum authentication:  not ready
-      Reason:                       its key is classical
+      Reason:                       Its key is classical
 
   TRUST STORES
     A trust store is a list of the root certificate authorities that software trusts. This section lists

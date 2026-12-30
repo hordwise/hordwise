@@ -54,7 +54,7 @@ func softwareParts(report *machinereport.Report) []subject.StackPart {
 		case program.Name == "Libreswan" && vercmp.Before(program.Version, 5, 4, 2):
 			part.NotReady("this Libreswan lets the other side skip an additional key exchange (CVE-2026-115846, fixed in 5.4.2)")
 		case program.Name == "Libreswan" && fips:
-			part.NotReady("in FIPS mode, Libreswan refuses ML-KEM")
+			part.NotReady("this machine is in FIPS mode, in which Libreswan does not support ML-KEM")
 		case program.Name == "NetBird":
 			switch program.MLKEMSetting {
 			case vpnreport.On:
@@ -68,7 +68,7 @@ func softwareParts(report *machinereport.Report) []subject.StackPart {
 		case program.Name == "Tailscale":
 			part.Ready("uses ML-KEM with every device that has Tailscale " + catalogue.Since(program.Name, catalogue.MLKEM) + " or later")
 		default:
-			part.Ready("supports ML-KEM")
+			part.Ready("supports ML-KEM, if its settings ask for it")
 		}
 		parts = append(parts, part)
 	}

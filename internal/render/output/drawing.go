@@ -2,6 +2,7 @@ package output
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/report/judgement"
@@ -30,9 +31,29 @@ func (d drawing) Subheading(title string)       { subheading(d.text, title) }
 func (d drawing) OpenTopic()                    { openTopic(d.text) }
 func (d drawing) Explain(sentence string)       { explain(d.text, sentence) }
 
-func (d drawing) Table(indent int, rows [][]string)       { table(d.text, indent, rows) }
+// Table is a table of facts. A reason is shown as a sentence starts.
+func (d drawing) Table(indent int, rows [][]string) {
+	shown := [][]string{}
+	for _, row := range rows {
+		if len(row) == 2 && row[0] == "Reason:" {
+			row = []string{row[0], capitalReason(row[1])}
+		}
+		shown = append(shown, row)
+	}
+	table(d.text, indent, shown)
+}
+
 func (d drawing) HeadedTable(indent int, rows [][]string) { headedTable(d.text, indent, rows) }
 func (d drawing) NamedTable(indent int, names []string, rows [][]string) {
+	if reason := slices.Index(names, "REASON"); reason >= 0 { // as in the software tables
+		shown := [][]string{}
+		for _, row := range rows {
+			row = slices.Clone(row)
+			row[reason] = capitalReason(row[reason])
+			shown = append(shown, row)
+		}
+		rows = shown
+	}
 	namedTable(d.text, indent, names, rows)
 }
 

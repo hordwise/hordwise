@@ -105,7 +105,7 @@ func TestUsageMerges(t *testing.T) {
 // TestSettingsUnread: missed settings are said once, with the reason, and
 // only if there was something to miss.
 func TestSettingsUnread(t *testing.T) {
-	what := []string{"OPENSSL_CONF", "GODEBUG"}
+	what := []string{"Java", "`OPENSSL_CONF`", "nginx", "`GODEBUG`"}
 	unread := &running.Result{Processes: []running.Process{{}, {EnvironmentUnread: true}}}
 	for _, test := range []struct {
 		name          string
@@ -117,14 +117,14 @@ func TestSettingsUnread(t *testing.T) {
 		{"all read", scalar.Yes, &running.Result{Processes: []running.Process{{}}}, what, ""},
 		{"programs not listed", scalar.No, nil, what, ""},
 		{"nothing to miss", scalar.No, unread, nil, ""},
-		{"not root", scalar.No, &running.Result{}, what, "it was not run as "},
+		{"not root", scalar.No, &running.Result{}, what, "Dernspur was not run as "},
 		{"hidden", scalar.Yes, &running.Result{Hidden: 1}, what, "some running programs"},
 		{"one unread", scalar.Yes, unread, what, "some running programs"},
 	} {
 		report := &machinereport.Report{Machine: machinereport.Machine{Administrator: test.administrator}}
 		noteSettingsUnread(report, test.result, test.what)
 		if got := strings.Join(report.Problems, "\n"); !strings.Contains(got, test.want) || (got == "") != (test.want == "") ||
-			got != "" && !strings.Contains(got, "(OPENSSL_CONF, GODEBUG)") {
+			got != "" && !strings.Contains(got, "these programs were started with: Java and nginx. It may also have missed the variables `OPENSSL_CONF` and `GODEBUG`.") {
 			t.Errorf("%s: %q", test.name, got)
 		}
 	}

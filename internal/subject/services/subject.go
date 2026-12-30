@@ -83,6 +83,15 @@ func programs(s servicereport.Service) string {
 	return text
 }
 
+// portText is a port and who listens on it, "443 (nginx)", or the port alone where that
+// is not known: another note says why some programs have no name.
+func portText(s entry) string {
+	if s.service.Application == "" && unnamed(s.service) {
+		return where(s)
+	}
+	return where(s) + " (" + named(s.service) + ")"
+}
+
 // where says which port a service is, for a table or a label: the port, and
 // the container and site when it is not the machine's own default.
 func where(s entry) string {
@@ -551,7 +560,7 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 			if _, seen := skipped[s.NotChecked]; !seen {
 				reasons = append(reasons, s.NotChecked)
 			}
-			skipped[s.NotChecked] = append(skipped[s.NotChecked], where(s)+" ("+named(s.service)+")")
+			skipped[s.NotChecked] = append(skipped[s.NotChecked], portText(s))
 			continue
 		}
 		versions := []string{}
@@ -617,7 +626,16 @@ func noResult(reason string, ports []string) string {
 		if len(ports) == 1 {
 			return "Port " + ports[0] + " was not checked, as " + reason + "."
 		}
-		return "These ports were not checked, as " + reason + ": " + strings.Join(ports, ", ") + "."
+		// The ports go after the first sentence: some reasons have a second.
+		first, second, _ := strings.Cut(reason, ". ")
+		if of, found := strings.CutPrefix(first, "it "); found {
+			first = "each " + of
+		}
+		text := "These ports were not checked, as " + first + ": " + strings.Join(ports, ", ") + "."
+		if second != "" {
+			text += " " + second + "."
+		}
+		return text
 	}
 	which, was := "Port "+ports[0], " was"
 	if len(ports) > 1 {

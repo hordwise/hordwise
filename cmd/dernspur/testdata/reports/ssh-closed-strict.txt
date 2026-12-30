@@ -38,9 +38,9 @@ SSH
       HostKeyAlgorithms
           Value: ssh-ed25519   Set in: /etc/ssh/sshd_config.d/1.conf
       Ciphers
-          Value:   not set, which means that sshd uses its own default
+          Value:   not known, as Dernspur could not read /etc/ssh/sshd_config
       MACs
-          Value:   not set, which means that sshd uses its own default
+          Value:   not known, as Dernspur could not read /etc/ssh/sshd_config
 
     Algorithms that these settings allow
       NAME         TYPE                POLICY COMPLIANCE
@@ -48,6 +48,11 @@ SSH
 
     Host keys
       Some host keys may be missing from this report, as Dernspur could not read /etc/ssh/sshd_config.
+
+    SSH keys that users can log in with
+      Dernspur found no keys in `.ssh/authorized_keys` and `.ssh/authorized_keys2`. These are sshd's
+      default files, as Dernspur could not read `/etc/ssh/sshd_config`, which can name others. The key
+      files of 2 users could not be read. To read them, run Dernspur as root or administrator.
 
   CLIENT SETTINGS
     This section shows how this machine's SSH client is set up: the algorithms it offers when it connects
@@ -59,8 +64,8 @@ SSH
 
       SETTING        VALUE                                                      SET IN
       KexAlgorithms  not known, as Dernspur could not read /etc/ssh/ssh_config
-      Ciphers        not set, which means that ssh uses its own default
-      MACs           not set, which means that ssh uses its own default
+      Ciphers        not known, as Dernspur could not read /etc/ssh/ssh_config
+      MACs           not known, as Dernspur could not read /etc/ssh/ssh_config
 
 PLATFORMS
 ---------

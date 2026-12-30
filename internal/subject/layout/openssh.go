@@ -21,12 +21,23 @@ func NotSet(program string) string {
 	return "not set, which means that " + program + " uses its own default"
 }
 
+// NotKnown is a setting's value where a file that may have it could not be read.
+func NotKnown(unreadable string) string {
+	return "not known, as Dernspur could not read " + unreadable
+}
+
 // SymmetricSettingRows are the Ciphers and MACs rows of an SSH server's or
 // client's settings table (SettingsTable). program is "sshd" or "ssh", for "not set".
-func SymmetricSettingRows(ciphers, ciphersSetIn, macs, macsSetIn, program string) [][]string {
+// unreadable is a settings file that could not be read, "" if there is none: a setting
+// that was not found may then be there.
+func SymmetricSettingRows(ciphers, ciphersSetIn, macs, macsSetIn, program, unreadable string) [][]string {
 	rows := [][]string{{"Ciphers", ciphers, ciphersSetIn}, {"MACs", macs, macsSetIn}}
 	for _, row := range rows {
-		if row[1] == "" {
+		switch {
+		case row[1] != "":
+		case unreadable != "":
+			row[1] = NotKnown(unreadable)
+		default:
 			row[1] = NotSet(program)
 		}
 	}

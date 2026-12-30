@@ -96,13 +96,14 @@ MACHINES
         To reduce this risk: upgrade to Postfix 3.11 or later, or to 3.8.8 or later and set
                              `tls_eecdh_auto_curves` and `tls_ffdhe_auto_groups` to nothing (ML-KEM also
                              needs OpenSSL 3.5 or later)
-      * Java 21.0.13.1 (TLS, on disk, not running): in FIPS mode, Java cannot use ML-KEM, ML-DSA, EdDSA
-        or X25519
+      * Java 21.0.13.1 (TLS, on disk, not running): this machine is in FIPS mode, in which Java does not
+        support ML-KEM, ML-DSA, EdDSA or X25519
         /usr/lib/jvm/java-21-openjdk
-      * Java 25.0.5.1 (TLS, on disk, not running): in FIPS mode, Java cannot use ML-KEM, ML-DSA, EdDSA or
-        X25519
+      * Java 25.0.5.1 (TLS, on disk, not running): this machine is in FIPS mode, in which Java does not
+        support ML-KEM, ML-DSA, EdDSA or X25519
         /usr/lib/jvm/java-25-openjdk
-      * Libreswan 5.4.2 (VPN, on disk, not running): in FIPS mode, Libreswan refuses ML-KEM
+      * Libreswan 5.4.2 (VPN, on disk, not running): this machine is in FIPS mode, in which Libreswan
+        does not support ML-KEM
         /usr/libexec/ipsec/pluto
     Certificates and SSH keys found:
       * exim.alma.test (used by Exim, which is running): not post-quantum (its key is classical)
@@ -714,10 +715,12 @@ TLS
       Each runtime's own settings, trust store and security providers are in Platforms.
       NAME            FOR  POST-QUANTUM  POLICY COMPLIANCE  IN USE BY
       Java 21.0.13.1  TLS  not ready     non-compliant      Not running
-          Reason:             In FIPS mode, Java cannot use ML-KEM, ML-DSA, EdDSA or X25519
+          Reason:             This machine is in FIPS mode, in which Java does not support ML-KEM,
+                              ML-DSA, EdDSA or X25519
           Path:               /usr/lib/jvm/java-21-openjdk
       Java 25.0.5.1   TLS  not ready     non-compliant      Not running
-          Reason:             In FIPS mode, Java cannot use ML-KEM, ML-DSA, EdDSA or X25519
+          Reason:             This machine is in FIPS mode, in which Java does not support ML-KEM,
+                              ML-DSA, EdDSA or X25519
           Policy compliance:  (post-quantum key establishment was added, but may not be on by default. To
                               find out, scan a server that runs on this Java, or connect a client that
                               runs on it to `dernspur listen`)
@@ -1113,9 +1116,10 @@ VPN
     establishment.
     NAME              POST-QUANTUM
     Libreswan 5.4.2   not ready
-        Reason: in FIPS mode, Libreswan refuses ML-KEM   Path: /usr/libexec/ipsec/pluto
+        Reason:  This machine is in FIPS mode, in which Libreswan does not support ML-KEM
+        Path:    /usr/libexec/ipsec/pluto
     strongSwan 6.0.6  ready
-        Reason: supports ML-KEM   Path: /usr/libexec/strongswan/starter
+        Reason: Supports ML-KEM, if its settings ask for it   Path: /usr/libexec/strongswan/starter
 
   CONNECTIONS
     This section lists the VPN connections set up on this machine (strongSwan, Libreswan, WireGuard). It
@@ -1129,7 +1133,7 @@ VPN
       IKE proposals:                   aes256gcm16-prfsha384-ecp256-ke1_mlkem768-ke1_none
       ESP proposals:                   default
       Post-quantum key establishment:  ready
-      Reason:                          asks for ML-KEM-768 first, but also accepts connections without it
+      Reason:                          Asks for ML-KEM-768 first, but also accepts connections without it
 
       KEY ESTABLISHMENT     POLICY COMPLIANCE
       ECP-256 (NIST P-256)  compliant (fallback for clients or servers that do not support post-quantum)
@@ -1141,7 +1145,7 @@ VPN
       IKE proposals:                   aes256gcm16-prfsha384-ecp384-ke1_mlkem1024
       ESP proposals:                   aes256gcm16
       Post-quantum key establishment:  ready
-      Reason:                          requires ML-KEM-1024
+      Reason:                          Requires ML-KEM-1024
 
       KEY ESTABLISHMENT     POLICY COMPLIANCE
       ECP-384 (NIST P-384)  compliant
@@ -1160,7 +1164,7 @@ VPN
       IKE proposals:                   aes_gcm256-sha2_256-dh19;addke1=ml_kem_768
       ESP proposals:                   aes_gcm256, aes_gcm128
       Post-quantum key establishment:  not ready
-      Reason:                          asks for ML-KEM-768, but Libreswan refuses ML-KEM in FIPS mode and
+      Reason:                          Asks for ML-KEM-768, but Libreswan refuses ML-KEM in FIPS mode and
                                        does not load the connection
 
       KEY ESTABLISHMENT     POLICY COMPLIANCE
@@ -1175,7 +1179,7 @@ VPN
       Set in:                          /etc/crypto-policies/back-ends/libreswan.config
       ESP proposals:                   aes_gcm256, aes_gcm128
       Post-quantum key establishment:  not ready
-      Reason:                          no ML-KEM in its proposals
+      Reason:                          No ML-KEM in its proposals
 
       KEY ESTABLISHMENT     POLICY COMPLIANCE
       ECP-256 (NIST P-256)  non-compliant (quantum-vulnerable)
@@ -1191,7 +1195,7 @@ VPN
       Set up with:                     wg-quick
       Peers:                           1 peer, 0 with a pre-shared key
       Post-quantum key establishment:  not ready
-      Reason:                          no peer has a pre-shared key, which means that only X25519
+      Reason:                          No peer has a pre-shared key, which means that only X25519
                                        protects the traffic
 
       KEY ESTABLISHMENT  POLICY COMPLIANCE
@@ -1202,7 +1206,7 @@ VPN
       Set up with:                     wg-quick
       Peers:                           1 peer, 1 with a pre-shared key
       Post-quantum key establishment:  ready
-      Reason:                          every peer has a pre-shared key, which protects the traffic even
+      Reason:                          Every peer has a pre-shared key, which protects the traffic even
                                        if X25519 is broken
 
       KEY ESTABLISHMENT  POLICY COMPLIANCE
@@ -1213,7 +1217,7 @@ VPN
       Set up with:                     NetworkManager
       Peers:                           1 peer, 0 with a pre-shared key, 1 with one kept outside the file
       Post-quantum key establishment:  unknown
-      Reason:                          the pre-shared key of 1 peer is kept outside the file, where
+      Reason:                          The pre-shared key of 1 peer is kept outside the file, where
                                        Dernspur cannot check it
 
       KEY ESTABLISHMENT  POLICY COMPLIANCE
@@ -1232,7 +1236,8 @@ PLATFORMS
 
     Java 25.0.5.1 (Red Hat, Inc., JDK)
       Post-quantum key establishment:  not ready
-      Reason:                          in FIPS mode, Java cannot use ML-KEM, ML-DSA, EdDSA or X25519
+      Reason:                          This machine is in FIPS mode, in which Java does not support
+                                       ML-KEM, ML-DSA, EdDSA or X25519
       Policy compliance:               non-compliant (post-quantum key establishment was added, but may
                                        not be on by default. To find out, scan a server that runs on this
                                        Java, or connect a client that runs on it to `dernspur listen`)
@@ -1247,7 +1252,8 @@ PLATFORMS
 
     Java 21.0.13.1 (Red Hat, Inc., JDK)
       Post-quantum key establishment:  not ready
-      Reason:                          in FIPS mode, Java cannot use ML-KEM, ML-DSA, EdDSA or X25519
+      Reason:                          This machine is in FIPS mode, in which Java does not support
+                                       ML-KEM, ML-DSA, EdDSA or X25519
       Policy compliance:               non-compliant
       Path:                            /usr/lib/jvm/java-21-openjdk
       Package:                         java-21-openjdk-headless 1:21.0.13.1.2-1.2.el10.alma.1
@@ -1279,7 +1285,7 @@ CERTIFICATES AND KEYS
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/pki/tls/private/exim.pem)
       Post-quantum authentication:  not ready
-      Reason:                       its key is classical
+      Reason:                       Its key is classical
 
       Used by
         SERVICE  STATE                      NAMED IN
@@ -1300,7 +1306,7 @@ CERTIFICATES AND KEYS
                                     used)
       Private key:                  key file next to it (/etc/pki/tls/private/localhost.key)
       Post-quantum authentication:  not ready
-      Reason:                       its key, its signature and its issuer's key are classical
+      Reason:                       Its key, its signature and its issuer's key are classical
 
       Used by
         SERVICE  STATE                       NAMED IN
@@ -1325,7 +1331,7 @@ CERTIFICATES AND KEYS
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/pki/tls/private/postfix.key)
       Post-quantum authentication:  not ready
-      Reason:                       its key is classical
+      Reason:                       Its key is classical
 
     CN=localhost.localdomain
       File:                         /etc/pki/cstest/cert.pem
@@ -1338,7 +1344,7 @@ CERTIFICATES AND KEYS
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/pki/cstest/key.pem)
       Post-quantum authentication:  not ready
-      Reason:                       its key is classical
+      Reason:                       Its key is classical
 
       Used by
         SERVICE  STATE                                NAMED IN
@@ -1360,7 +1366,7 @@ CERTIFICATES AND KEYS
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/pki/dovecot/private/dovecot.pem)
       Post-quantum authentication:  not ready
-      Reason:                       its key is classical
+      Reason:                       Its key is classical
 
       Used by
         SERVICE  STATE                            NAMED IN
@@ -1377,7 +1383,7 @@ CERTIFICATES AND KEYS
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/srv/tls/ftp.key)
       Post-quantum authentication:  not ready
-      Reason:                       its key is classical
+      Reason:                       Its key is classical
 
       Used by
         SERVICE  STATE            NAMED IN
@@ -1394,7 +1400,7 @@ CERTIFICATES AND KEYS
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/var/lib/pgsql/data/server.key)
       Post-quantum authentication:  not ready
-      Reason:                       its key is classical
+      Reason:                       Its key is classical
 
       Used by
         SERVICE     STATE              NAMED IN
@@ -1411,7 +1417,7 @@ CERTIFICATES AND KEYS
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/pki/tls/dbssl/db.key)
       Post-quantum authentication:  not ready
-      Reason:                       its key is classical
+      Reason:                       Its key is classical
 
       Used by
         SERVICE        STATE              NAMED IN
@@ -1428,7 +1434,7 @@ CERTIFICATES AND KEYS
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/openldap/certs/ldap.key)
       Post-quantum authentication:  not ready
-      Reason:                       its key is classical
+      Reason:                       Its key is classical
 
       Used by
         SERVICE           STATE                  NAMED IN
@@ -1445,7 +1451,7 @@ CERTIFICATES AND KEYS
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/cockpit/ws-certs.d/20-site.cert)
       Post-quantum authentication:  not ready
-      Reason:                       its key is classical
+      Reason:                       Its key is classical
 
       Used by
         SERVICE  STATE        NAMED IN
@@ -1463,7 +1469,7 @@ CERTIFICATES AND KEYS
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/prosody/certs/localhost.key)
       Post-quantum authentication:  not ready
-      Reason:                       its key is classical
+      Reason:                       Its key is classical
 
       Used by
         SERVICE  STATE        NAMED IN
@@ -1480,7 +1486,7 @@ CERTIFICATES AND KEYS
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/prosody/certs/xmpp2.example.test.key)
       Post-quantum authentication:  not ready
-      Reason:                       its key is classical
+      Reason:                       Its key is classical
 
       Used by
         SERVICE  STATE        NAMED IN
@@ -1498,7 +1504,7 @@ CERTIFICATES AND KEYS
       Private key:                  key file next to it
                                     (/etc/prosody/certs/xmpp3.example.test/privkey.pem)
       Post-quantum authentication:  not ready
-      Reason:                       its key is classical
+      Reason:                       Its key is classical
 
       Used by
         SERVICE  STATE        NAMED IN
@@ -1642,16 +1648,22 @@ OTHER CRYPTOGRAPHY LIBRARIES
   This section lists the cryptography libraries that do not count towards the PQ readiness answers. They
   either supply algorithms to other software, or are used only for their cryptography and not for TLS or
   SSH.
-  NAME                            PQ ALGORITHMS  POLICY COMPLIANCE
-  Libgcrypt 1.11.0                ML-KEM         compliant
-      Purpose: cryptography for GnuPG and other programs   Path: /usr/lib64/libgcrypt.so.20.5.0
-  OpenSSL FIPS provider 3.5.10    not known      not assessed (the policy has no rule for this library)
-      Purpose: algorithms for OpenSSL's FIPS mode   Path: /usr/lib64/ossl-modules/fips.so
-  OpenSSL legacy provider 3.5.10  not known      not assessed (the policy has no rule for this library)
+  NAME                            POLICY COMPLIANCE
+  Libgcrypt 1.11.0                compliant
+      Purpose:            cryptography for GnuPG and other programs
+      PQ algorithms:      ML-KEM
+      Path:               /usr/lib64/libgcrypt.so.20.5.0
+  OpenSSL FIPS provider 3.5.10    not assessed (the policy has no rule for this library)
+      Purpose:            algorithms for OpenSSL's FIPS mode
+      PQ algorithms:      ML-KEM, ML-DSA, SLH-DSA
+      Path:               /usr/lib64/ossl-modules/fips.so
+  OpenSSL legacy provider 3.5.10  not assessed (the policy has no rule for this library)
       Purpose:            older algorithms for OpenSSL, such as MD4 and RC4
+      PQ algorithms:      not known
       Path:               /usr/lib64/ossl-modules/legacy.so
-  OpenSSL legacy provider 4.1.1   not known      not assessed (the policy has no rule for this library)
+  OpenSSL legacy provider 4.1.1   not assessed (the policy has no rule for this library)
       Purpose:            older algorithms for OpenSSL, such as MD4 and RC4
+      PQ algorithms:      not known
       Path:               /usr/local/lib64/ossl-modules/legacy.so (not from a package)
   "(not from a package)" after a path means that the system's package manager did not install the file,
   which means that system updates will not change it.

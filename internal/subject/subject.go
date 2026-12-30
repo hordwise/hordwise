@@ -605,6 +605,8 @@ type OtherLibrary struct {
 	Name, Purpose, Where string
 	// Algorithms are the post-quantum algorithms it is known to have.
 	Algorithms []string
+	// NoAlgorithms says that it is known to have none.
+	NoAlgorithms bool
 	// OtherNames is how many other names the file has.
 	OtherNames int
 	// Part and Item say where the policy's verdict for it is kept

@@ -22,6 +22,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
 	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/util/vercmp"
 )
 
 // Name is the finder's name.
@@ -204,8 +205,15 @@ func (Finder) otherLibraries(report *machinereport.Report) []subject.OtherLibrar
 		if isSSHProgram(l) && judgedByConfig(report, l) {
 			continue
 		}
+		algorithms, none := catalogue.PostQuantumOnly(l.Capabilities), false
+		if l.Name == fipsProviderName && vercmp.Readable(l.UpstreamVersion) {
+			// It has the algorithms of the OpenSSL of its own version, as
+			// seen in the file of 3.5.10. ML-KEM came to both in 3.5.
+			algorithms = catalogue.PostQuantumOnly(catalogue.Of(catalogue.Evidence{Name: "OpenSSL", Version: l.UpstreamVersion}).Capabilities)
+			none = len(algorithms) == 0
+		}
 		others = append(others, subject.OtherLibrary{
-			Name: title(l), Purpose: purpose(l), Algorithms: catalogue.PostQuantumOnly(l.Capabilities),
+			Name: title(l), Purpose: purpose(l), Algorithms: algorithms, NoAlgorithms: none,
 			Where: l.Path, OtherNames: len(l.OtherPaths),
 			Part: softwarereport.PartLibrary, Item: l.Path,
 		})
@@ -213,13 +221,16 @@ func (Finder) otherLibraries(report *machinereport.Report) []subject.OtherLibrar
 	return others
 }
 
+// fipsProviderName is what libfiles calls OpenSSL's FIPS provider.
+const fipsProviderName = "OpenSSL FIPS provider"
+
 // purposes say what the libraries that are not counted in the answers are for.
 var purposes = map[string]string{
 	"Libgcrypt":               "cryptography for GnuPG and other programs",
 	"Nettle":                  "cryptography for GnuTLS and other programs",
 	"liboqs":                  "post-quantum algorithms for other libraries",
 	"OpenSSL legacy provider": "older algorithms for OpenSSL, such as MD4 and RC4",
-	"OpenSSL FIPS provider":   "algorithms for OpenSSL's FIPS mode",
+	fipsProviderName:          "algorithms for OpenSSL's FIPS mode",
 	catalogue.OQSProvider:     "post-quantum algorithms for OpenSSL",
 }
 

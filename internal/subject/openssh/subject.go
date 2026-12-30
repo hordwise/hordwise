@@ -140,7 +140,7 @@ func (Client) Draw(report *machinereport.Report, v *judgement.Report, _ *machine
 		setting := client.KexSetting
 		switch {
 		case client.Unreadable != "":
-			setting = "not known, as Dernspur could not read " + client.Unreadable
+			setting = layout.NotKnown(client.Unreadable)
 		case setting == "":
 			setting = layout.NotSet("ssh")
 		}
@@ -155,7 +155,7 @@ func (Client) Draw(report *machinereport.Report, v *judgement.Report, _ *machine
 		d.Table(4, rows)
 		d.Gap()
 		rows = append([][]string{{"KexAlgorithms", setting, client.KexSetIn}}, signatureRows(client.SignatureSettings, "`Host` or `Match`")...)
-		layout.SettingsTable(d, append(rows, layout.SymmetricSettingRows(client.CiphersSetting, client.CiphersSetIn, client.MACsSetting, client.MACsSetIn, "ssh")...))
+		layout.SettingsTable(d, append(rows, layout.SymmetricSettingRows(client.CiphersSetting, client.CiphersSetIn, client.MACsSetting, client.MACsSetIn, "ssh", client.Unreadable)...))
 		if len(client.UserIncludes) > 0 {
 			d.Line(4, "Not read (a user's own files): "+strings.Join(client.UserIncludes, ", "))
 		}
