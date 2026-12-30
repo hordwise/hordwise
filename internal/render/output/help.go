@@ -75,9 +75,9 @@ var helpEntries = []helpEntry{
 		// The reason the standard policy gives for PKCS1-v1.5.
 		shown: "PKCS1-v1.5: older padding",
 		help: "PKCS1-v1.5 is an older way of preparing data for an RSA signature. " +
-			"RSA-PSS is preferred, but PKCS1-v1.5 is still widely used, especially in certificates.",
+			"The policy prefers RSA-PSS, but PKCS1-v1.5 is still widely used, especially in certificates.",
 		inText: "PKCS1-v1.5 is an older way of preparing data for an RSA signature. " +
-			"RSA-PSS is preferred, but PKCS1-v1.5 is still widely used, especially in certificates.",
+			"The policy prefers RSA-PSS, but PKCS1-v1.5 is still widely used, especially in certificates.",
 	},
 	{
 		// The reason of key establishment without forward secrecy.
@@ -89,12 +89,12 @@ var helpEntries = []helpEntry{
 	{
 		// The reasons that the standard policy gives for AES-128, for CBC and CTR, and for
 		// those two in SSH and IKE where a weak MAC is on offer.
-		shown:  "AES-128: AES-256 is preferred",
+		shown:  "weaker against quantum computers",
 		help:   aes128Help,
 		inText: aes128Help,
 	},
 	{
-		shown:  "GCM or ChaCha20-Poly1305 is preferred",
+		shown:  "no built-in integrity check",
 		help:   aeadHelp,
 		inText: aeadHelp,
 	},
@@ -132,10 +132,38 @@ var helpEntries = []helpEntry{
 		inText: phasedOutHelp,
 	},
 	{
-		shown:  "AES-256 is preferred",
+		// The reasons that the standard policy gives for ciphers and MACs that are sound but
+		// not preferred. "Rarely used" is the reason of more than one, so each is found with
+		// its name, and the reason alone has words that are true of them all.
+		shown:  "short 64-bit integrity check",
+		help:   umac64Help,
+		inText: umac64Help,
+	},
+	{
+		shown:  "not NIST-approved",
+		help:   umac128Help,
+		inText: umac128Help,
+	},
+	{
+		shown:  "AES-192: rarely used",
+		help:   aes192Help,
+		inText: aes192Help,
+	},
+	{
+		shown:  "AES-XCBC: rarely used",
+		help:   aesMACHelp,
+		inText: aesMACHelp,
+	},
+	{
+		shown:  "AES-CMAC: rarely used",
+		help:   aesMACHelp,
+		inText: aesMACHelp,
+	},
+	{
+		shown:  "rarely used",
 		alone:  true,
-		help:   aes128Help,
-		inText: aes128Help,
+		help:   rarelyUsedHelp,
+		inText: rarelyUsedHelp,
 	},
 	{
 		shown: "in which Java does not support ML-KEM, ML-DSA, EdDSA or X25519",
@@ -305,18 +333,29 @@ const (
 	oldVersionHelp = " so that connections still work when the other side does not support %[1]s 1.3. " +
 		"%[1]s 1.2 has no post-quantum key establishment, which means that a future quantum computer could decrypt recorded traffic from those connections."
 
-	aes128Help = "A future quantum computer could weaken AES-128, which is why AES-256 is preferred."
+	aes128Help = "A future quantum computer could weaken AES-128, which is why the policy prefers AES-256."
 
 	aeadHelp = "GCM and ChaCha20-Poly1305 detect tampering by themselves. Other modes, such as CBC, rely on a separate integrity check."
 
 	weakMACHelp = "CTR and CBC modes do not detect tampering by themselves, and rely on a separate integrity algorithm (MAC). " +
 		"At least one of those on offer is weak."
 
-	sha224Help = "SHA-224 is not known to be broken, but it is being phased out. SHA-256 is preferred."
+	sha224Help = "SHA-224 is not known to be broken, but it is being phased out. The policy prefers SHA-256."
 
-	hmacSHA1Help = "HMAC-SHA-1 is not known to be broken, but it is being phased out. HMAC-SHA-256 is preferred."
+	hmacSHA1Help = "HMAC-SHA-1 is not known to be broken, but it is being phased out. The policy prefers HMAC-SHA-256."
 
-	phasedOutHelp = "\u201cBeing phased out\u201d is said of an algorithm that is not known to be broken, but should no longer be used. A version with SHA-256 is preferred."
+	phasedOutHelp = "\u201cBeing phased out\u201d is said of an algorithm that is not known to be broken, but should no longer be used. The policy prefers a version with SHA-256."
+
+	umac64Help = "UMAC-64 has a short integrity check, which is easier to forge than a long one. The policy prefers HMAC-SHA-256."
+
+	umac128Help = "UMAC-128 is not known to be weak, but NIST has not approved it. The policy prefers HMAC-SHA-256."
+
+	aes192Help = "AES-192 is not known to be weak, but few products use it. The policy prefers AES-256."
+
+	aesMACHelp = "AES-XCBC and AES-CMAC are not known to be weak, but few products use them. " +
+		"The policy prefers HMAC-SHA-2, or a cipher with its own integrity check, such as AES-GCM."
+
+	rarelyUsedHelp = "\u201cRarely used\u201d is said of an algorithm that is not known to be weak, but that few products use."
 
 	sha1Help = "An attacker can create two different documents with the same SHA-1 hash, which means that a signature on one is also valid for the other. " +
 		"SHA-1 is being phased out."
@@ -420,7 +459,7 @@ func explainBelow(text *document, indent int, rows [][]string) {
 		return // which has the "?" buttons
 	}
 	for _, entry := range helpEntries {
-		if entry.inText == "" || text.explained[entry.shown] {
+		if entry.inText == "" || text.explained[entry.inText] {
 			continue
 		}
 		looked := entry.shown
@@ -433,7 +472,7 @@ func explainBelow(text *document, indent int, rows [][]string) {
 			if text.explained == nil {
 				text.explained = map[string]bool{}
 			}
-			text.explained[entry.shown] = true
+			text.explained[entry.inText] = true
 			noteAt(text, indent, entry.inText)
 		}
 	}

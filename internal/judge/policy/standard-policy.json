@@ -159,18 +159,18 @@
     "HMAC-SHA-256": { "classification": "compliant" },
     "HMAC-SHA-384": { "classification": "compliant" },
     "HMAC-SHA-512": { "classification": "compliant" },
-    "AES-XCBC":     { "classification": "compliant-not-preferred", "reason": "sound, but rarely used: HMAC-SHA-2 or an AEAD cipher is preferred" },
-    "AES-CMAC":     { "classification": "compliant-not-preferred", "reason": "sound, but rarely used: HMAC-SHA-2 or an AEAD cipher is preferred" },
+    "AES-XCBC":     { "classification": "compliant-not-preferred", "reason": "rarely used" },
+    "AES-CMAC":     { "classification": "compliant-not-preferred", "reason": "rarely used" },
     "HMAC-Tiger":   { "classification": "non-compliant", "reason": "obsolete; deprecated" },
     "DES-MAC":      { "classification": "non-compliant", "reason": "obsolete; deprecated" },
     "KPDK-MD5":     { "classification": "non-compliant", "reason": "obsolete; deprecated" },
     "HMAC-RIPEMD-160": { "classification": "non-compliant", "reason": "obsolete" },
-    "UMAC-64":      { "classification": "compliant-not-preferred", "reason": "short 64-bit integrity check; HMAC-SHA-256 is preferred" },
-    "UMAC-128":     { "classification": "compliant-not-preferred", "reason": "not NIST-approved; HMAC-SHA-256 is preferred" },
+    "UMAC-64":      { "classification": "compliant-not-preferred", "reason": "short 64-bit integrity check" },
+    "UMAC-128":     { "classification": "compliant-not-preferred", "reason": "not NIST-approved" },
     "NULL-MAC":     { "classification": "non-compliant", "reason": "no integrity check at all" },
 
-    "AES-128":           { "classification": "compliant-not-preferred", "reason": "AES-256 is preferred" },
-    "AES-192":           { "classification": "compliant-not-preferred", "reason": "rarely used; AES-128 or AES-256 is preferred" },
+    "AES-128":           { "classification": "compliant-not-preferred", "reason": "weaker against quantum computers" },
+    "AES-192":           { "classification": "compliant-not-preferred", "reason": "rarely used" },
     "AES-256":           { "classification": "compliant" },
     "XTS":               { "classification": "compliant" },
     "CBC-plain":         { "classification": "non-compliant", "reason": "disk encryption that lets planted data be recognised" },
@@ -198,8 +198,8 @@
     "CCM":    { "classification": "compliant-not-preferred", "reason": "sound, but slower and less widely used than GCM" },
     "CCM-12": { "classification": "compliant-not-preferred", "reason": "shorter integrity check than standard CCM" },
     "CCM-8":  { "classification": "compliant-not-preferred", "reason": "short integrity check" },
-    "CBC":    { "classification": "compliant-not-preferred", "reason": "GCM or ChaCha20-Poly1305 is preferred" },
-    "CTR":    { "classification": "compliant-not-preferred", "reason": "GCM or ChaCha20-Poly1305 is preferred" }
+    "CBC":    { "classification": "compliant-not-preferred", "reason": "no built-in integrity check" },
+    "CTR":    { "classification": "compliant-not-preferred", "reason": "no built-in integrity check" }
   },
   "uses": {
     "strong-mac": {

@@ -93,7 +93,7 @@ INTEGRITY (MAC)
   NAME        POLICY COMPLIANCE
   HMAC-SHA-1  non-compliant (being phased out)
   “Being phased out” is said of an algorithm that is not known to be broken, but should no longer be
-  used. A version with SHA-256 is preferred.
+  used. The policy prefers a version with SHA-256.
 
 AUTHENTICATION
 --------------

@@ -424,7 +424,7 @@ PLATFORMS
       NAME                        POLICY COMPLIANCE
       aes256-cts-hmac-sha384-192  compliant
       aes128-cts-hmac-sha1-96     non-compliant (HMAC-SHA-1: being phased out)
-      HMAC-SHA-1 is not known to be broken, but it is being phased out. HMAC-SHA-256 is preferred.
+      HMAC-SHA-1 is not known to be broken, but it is being phased out. The policy prefers HMAC-SHA-256.
 
   JAVA
     Java has its own TLS code and its own list of trusted root certificate authorities, which is why
@@ -456,7 +456,7 @@ CERTIFICATES AND KEYS
                                     are classical
       “Classical, accepted for now” means that a future quantum computer could break the key. The policy
       accepts it for now, because post-quantum certificates and keys are not yet widely available.
-      PKCS1-v1.5 is an older way of preparing data for an RSA signature. RSA-PSS is preferred, but
+      PKCS1-v1.5 is an older way of preparing data for an RSA signature. The policy prefers RSA-PSS, but
       PKCS1-v1.5 is still widely used, especially in certificates.
 
       Used by

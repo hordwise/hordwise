@@ -884,7 +884,7 @@ func TestCompliantFindingsAreGrouped(t *testing.T) {
 
 	want := []string{
 		"2 TLS 1.3 cipher suites: TLS_AES_256_GCM_SHA384, TLS_CHACHA20_POLY1305_SHA256 (compliant)",
-		"TLS 1.3 cipher suite: TLS_AES_128_GCM_SHA256 (compliant-not-preferred; AES-128: AES-256 is preferred)",
+		"TLS 1.3 cipher suite: TLS_AES_128_GCM_SHA256 (compliant-not-preferred; AES-128: weaker against quantum computers)",
 	}
 	if !slices.Equal(verdicts.Compliant.Lines(), want) {
 		t.Errorf("findings:\n%s\nwant:\n%s", strings.Join(verdicts.Compliant.Lines(), "\n"), strings.Join(want, "\n"))
@@ -1057,8 +1057,8 @@ func TestClientFindingsAreBestFirst(t *testing.T) {
 		"Encryption: AES-CCM-16 (256-bit key) (compliant-not-preferred; CCM: sound, but slower and less widely used than GCM)",
 		"Encryption: AES-CCM-12 (256-bit key) (compliant-not-preferred; CCM-12: shorter integrity check than standard CCM)",
 		"Encryption: AES-CCM-8 (256-bit key) (compliant-not-preferred; CCM-8: short integrity check)",
-		"Encryption: AES-CBC (256-bit key) (compliant-not-preferred; CBC: GCM or ChaCha20-Poly1305 is preferred)",
-		"PRF: AES128-XCBC (compliant-not-preferred; AES-XCBC: sound, but rarely used: HMAC-SHA-2 or an AEAD cipher is preferred)",
+		"Encryption: AES-CBC (256-bit key) (compliant-not-preferred; CBC: no built-in integrity check)",
+		"PRF: AES128-XCBC (compliant-not-preferred; AES-XCBC: rarely used)",
 	}
 	if !slices.Equal(verdicts.Compliant.Lines(), want) {
 		t.Errorf("findings:\n%s\nwant:\n%s", strings.Join(verdicts.Compliant.Lines(), "\n"), strings.Join(want, "\n"))

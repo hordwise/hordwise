@@ -37,19 +37,19 @@ This section lists everything that meets the policy. Compliant does not always m
   - classical, accepted for now
   - PKCS1-v1.5: older padding
 - ⚠️ TLS 1.3 cipher suite: TLS_AES_128_GCM_SHA256
-  - AES-128: AES-256 is preferred
+  - AES-128: weaker against quantum computers
 - ⚠️ 4 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256, TLS_DHE_RSA_WITH_AES_256_GCM_SHA384, TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256
   - TLS 1.2 fallback
 - ⚠️ 2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_DHE_RSA_WITH_AES_128_GCM_SHA256
   - TLS 1.2 fallback
-  - AES-128: AES-256 is preferred
+  - AES-128: weaker against quantum computers
 - ⚠️ 2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384, TLS_DHE_RSA_WITH_AES_256_CBC_SHA256
   - TLS 1.2 fallback
-  - CBC: GCM or ChaCha20-Poly1305 is preferred
+  - CBC: no built-in integrity check
 - ⚠️ 2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, TLS_DHE_RSA_WITH_AES_128_CBC_SHA256
   - TLS 1.2 fallback
-  - AES-128: AES-256 is preferred
-  - CBC: GCM or ChaCha20-Poly1305 is preferred
+  - AES-128: weaker against quantum computers
+  - CBC: no built-in integrity check
 - ⚠️ Certificate key: RSA 2048 bits in certificate CN=server.example.com
   - classical, accepted for now
 
@@ -141,9 +141,9 @@ This server lets the client decide the priority. The list below is in Dernspur's
 |---|---|---|
 | TLS_AES_256_GCM_SHA384 | 0x1302 | ✅ compliant |
 | TLS_CHACHA20_POLY1305_SHA256 | 0x1303 | ✅ compliant |
-| TLS_AES_128_GCM_SHA256 | 0x1301 | ⚠️ compliant (AES-128: AES-256 is preferred) |
+| TLS_AES_128_GCM_SHA256 | 0x1301 | ⚠️ compliant (AES-128: weaker against quantum computers) |
 
-A future quantum computer could weaken AES-128, which is why AES-256 is preferred.
+A future quantum computer could weaken AES-128, which is why the policy prefers AES-256.
 
 ### TLS 1.2
 
@@ -153,16 +153,16 @@ This server lets the client decide the priority. The list below is in Dernspur's
 |---|---|---|---|---|
 | TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 | 0xC030 | ECDHE | RSA | ⚠️ compliant (ECDHE: TLS 1.2 fallback) |
 | TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 | 0xCCA8 | ECDHE | RSA | ⚠️ compliant (ECDHE: TLS 1.2 fallback) |
-| TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 | 0xC02F | ECDHE | RSA | ⚠️ compliant (ECDHE: TLS 1.2 fallback; AES-128: AES-256 is preferred) |
+| TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 | 0xC02F | ECDHE | RSA | ⚠️ compliant (ECDHE: TLS 1.2 fallback; AES-128: weaker against quantum computers) |
 | TLS_DHE_RSA_WITH_AES_256_GCM_SHA384 | 0x009F | DHE | RSA | ⚠️ compliant (DHE: TLS 1.2 fallback) |
 | TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256 | 0xCCAA | DHE | RSA | ⚠️ compliant (DHE: TLS 1.2 fallback) |
-| TLS_DHE_RSA_WITH_AES_128_GCM_SHA256 | 0x009E | DHE | RSA | ⚠️ compliant (DHE: TLS 1.2 fallback; AES-128: AES-256 is preferred) |
+| TLS_DHE_RSA_WITH_AES_128_GCM_SHA256 | 0x009E | DHE | RSA | ⚠️ compliant (DHE: TLS 1.2 fallback; AES-128: weaker against quantum computers) |
 | TLS_RSA_WITH_AES_256_GCM_SHA384 | 0x009D | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk) |
 | TLS_RSA_WITH_AES_128_GCM_SHA256 | 0x009C | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk) |
-| TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384 | 0xC028 | ECDHE | RSA | ⚠️ compliant (ECDHE: TLS 1.2 fallback; CBC: GCM or ChaCha20-Poly1305 is preferred) |
-| TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 | 0xC027 | ECDHE | RSA | ⚠️ compliant (ECDHE: TLS 1.2 fallback; AES-128: AES-256 is preferred; CBC: GCM or ChaCha20-Poly1305 is preferred) |
-| TLS_DHE_RSA_WITH_AES_256_CBC_SHA256 | 0x006B | DHE | RSA | ⚠️ compliant (DHE: TLS 1.2 fallback; CBC: GCM or ChaCha20-Poly1305 is preferred) |
-| TLS_DHE_RSA_WITH_AES_128_CBC_SHA256 | 0x0067 | DHE | RSA | ⚠️ compliant (DHE: TLS 1.2 fallback; AES-128: AES-256 is preferred; CBC: GCM or ChaCha20-Poly1305 is preferred) |
+| TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384 | 0xC028 | ECDHE | RSA | ⚠️ compliant (ECDHE: TLS 1.2 fallback; CBC: no built-in integrity check) |
+| TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 | 0xC027 | ECDHE | RSA | ⚠️ compliant (ECDHE: TLS 1.2 fallback; AES-128: weaker against quantum computers; CBC: no built-in integrity check) |
+| TLS_DHE_RSA_WITH_AES_256_CBC_SHA256 | 0x006B | DHE | RSA | ⚠️ compliant (DHE: TLS 1.2 fallback; CBC: no built-in integrity check) |
+| TLS_DHE_RSA_WITH_AES_128_CBC_SHA256 | 0x0067 | DHE | RSA | ⚠️ compliant (DHE: TLS 1.2 fallback; AES-128: weaker against quantum computers; CBC: no built-in integrity check) |
 | TLS_RSA_WITH_AES_256_CBC_SHA256 | 0x003D | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk) |
 | TLS_RSA_WITH_AES_128_CBC_SHA256 | 0x003C | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk) |
 | TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA | 0xC014 | ECDHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: being phased out) |
@@ -178,7 +178,7 @@ This server lets the client decide the priority. The list below is in Dernspur's
 
 GCM and ChaCha20-Poly1305 detect tampering by themselves. Other modes, such as CBC, rely on a separate integrity check.
 
-HMAC-SHA-1 is not known to be broken, but it is being phased out. HMAC-SHA-256 is preferred.
+HMAC-SHA-1 is not known to be broken, but it is being phased out. The policy prefers HMAC-SHA-256.
 
 ## Signature schemes
 
@@ -208,9 +208,9 @@ No post-quantum certificate was presented. This is a future risk: it does not pu
 | rsa_pkcs1_sha512 | 0x0601 | ⚠️ compliant (classical, accepted for now; PKCS1-v1.5: older padding) |
 | rsa_pkcs1_sha224 | 0x0301 | ❌ **non-compliant** (SHA-224: being phased out) |
 
-PKCS1-v1.5 is an older way of preparing data for an RSA signature. RSA-PSS is preferred, but PKCS1-v1.5 is still widely used, especially in certificates.
+PKCS1-v1.5 is an older way of preparing data for an RSA signature. The policy prefers RSA-PSS, but PKCS1-v1.5 is still widely used, especially in certificates.
 
-SHA-224 is not known to be broken, but it is being phased out. SHA-256 is preferred.
+SHA-224 is not known to be broken, but it is being phased out. The policy prefers SHA-256.
 
 ## Certificates
 

@@ -77,9 +77,9 @@ SSH
       curve25519-sha256  key establishment           non-compliant (X25519: quantum-vulnerable)
       rsa-sha2-512       login key algorithm         non-compliant (RSA: quantum-vulnerable)
       ssh-ed25519        host-based login algorithm  non-compliant (Ed25519: quantum-vulnerable)
-      aes128-cbc         cipher                      compliant (AES-128: AES-256 is preferred; CBC: GCM
-                                                     or ChaCha20-Poly1305 is preferred)
-      A future quantum computer could weaken AES-128, which is why AES-256 is preferred.
+      aes128-cbc         cipher                      compliant (AES-128: weaker against quantum
+                                                     computers; CBC: no built-in integrity check)
+      A future quantum computer could weaken AES-128, which is why the policy prefers AES-256.
       GCM and ChaCha20-Poly1305 detect tampering by themselves. Other modes, such as CBC, rely on a
       separate integrity check.
 
@@ -334,13 +334,13 @@ PROBLEMS
           "primitives": [
             "AES-128"
           ],
-          "text": "AES-256 is preferred"
+          "text": "weaker against quantum computers"
         },
         {
           "primitives": [
             "CBC"
           ],
-          "text": "GCM or ChaCha20-Poly1305 is preferred"
+          "text": "no built-in integrity check"
         }
       ]
     },
