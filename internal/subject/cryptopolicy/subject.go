@@ -61,16 +61,16 @@ func (Subject) Readiness(*machinereport.Report) []machinereport.PQPart { return 
 // shows them, with how each is judged and drawn.
 func lists(c *cryptopolicyreport.Policy) []list {
 	return []list{
-		{"TLS versions (OpenSSL)", "allows TLS version", cryptopolicyreport.PartPolicyTLSVersion, subject.ProtocolTLS, "", c.TLSVersions, "", false, "opensslcnf", judgement.ClientsOrServers},
-		{"TLS groups (OpenSSL)", "allows TLS group", cryptopolicyreport.PartPolicyTLSGroup, subject.ProtocolTLS, subject.UseKeyEstablishment, c.TLSGroups, c.TLSGroupsNote, false, "opensslcnf", judgement.ClientsOrServers},
-		{"TLS signature schemes (OpenSSL)", "allows TLS signature scheme", cryptopolicyreport.PartPolicyTLSScheme, subject.ProtocolTLS, subject.UseEndEntity, c.TLSSignatureSchemes, "", false, "opensslcnf", judgement.ClientsOrServers},
-		{"TLS groups (GnuTLS)", "allows GnuTLS group", cryptopolicyreport.PartPolicyGnuTLSGroup, subject.ProtocolTLS, subject.UseKeyEstablishment, c.GnuTLSGroups, "", true, "gnutls", judgement.ClientsOrServers},
-		{"TLS groups (NSS)", "allows NSS group", cryptopolicyreport.PartPolicyNSSGroup, subject.ProtocolTLS, subject.UseKeyEstablishment, c.NSSGroups, "", true, "nss", judgement.ClientsOrServers},
-		{"SSH server key establishment (OpenSSH)", "allows SSH server key establishment", cryptopolicyreport.PartPolicySSHKex, subject.ProtocolSSH, subject.UseKeyEstablishment, c.SSHServerKeyEstablishment, "", false, "opensshserver", ""},
-		{"SSH client key establishment (OpenSSH)", "allows SSH client key establishment", cryptopolicyreport.PartPolicySSHClientKex, subject.ProtocolSSH, subject.UseKeyEstablishment, c.SSHClientKeyEstablishment, "", true, "openssh", judgement.Servers},
-		{"SSH key establishment (libssh)", "allows libssh key establishment", cryptopolicyreport.PartPolicyLibsshKex, subject.ProtocolSSH, subject.UseKeyEstablishment, c.LibsshKeyEstablishment, "", true, "libssh", judgement.ClientsOrServers},
-		{"SSH server host key algorithms (OpenSSH)", "allows SSH server host key algorithm", cryptopolicyreport.PartPolicySSHHostKey, subject.ProtocolSSH, subject.UseEndEntity, c.SSHServerHostKeys, "", false, "opensshserver", ""},
-		{"Kerberos encryption types", "allows Kerberos encryption type", cryptopolicyreport.PartPolicyKerberosType, subject.ProtocolMachine, "", c.KerberosTypes, "", true, "krb5", ""},
+		{"TLS versions (OpenSSL)", "allows TLS version", cryptopolicyreport.PartPolicyTLSVersion, subject.ProtocolTLS, "", c.TLSVersions, "", false, "opensslcnf"},
+		{"TLS groups (OpenSSL)", "allows TLS group", cryptopolicyreport.PartPolicyTLSGroup, subject.ProtocolTLS, subject.UseKeyEstablishment, c.TLSGroups, c.TLSGroupsNote, false, "opensslcnf"},
+		{"TLS signature schemes (OpenSSL)", "allows TLS signature scheme", cryptopolicyreport.PartPolicyTLSScheme, subject.ProtocolTLS, subject.UseEndEntity, c.TLSSignatureSchemes, "", false, "opensslcnf"},
+		{"TLS groups (GnuTLS)", "allows GnuTLS group", cryptopolicyreport.PartPolicyGnuTLSGroup, subject.ProtocolTLS, subject.UseKeyEstablishment, c.GnuTLSGroups, "", true, "gnutls"},
+		{"TLS groups (NSS)", "allows NSS group", cryptopolicyreport.PartPolicyNSSGroup, subject.ProtocolTLS, subject.UseKeyEstablishment, c.NSSGroups, "", true, "nss"},
+		{"SSH server key establishment (OpenSSH)", "allows SSH server key establishment", cryptopolicyreport.PartPolicySSHKex, subject.ProtocolSSH, subject.UseKeyEstablishment, c.SSHServerKeyEstablishment, "", false, "opensshserver"},
+		{"SSH client key establishment (OpenSSH)", "allows SSH client key establishment", cryptopolicyreport.PartPolicySSHClientKex, subject.ProtocolSSH, subject.UseKeyEstablishment, c.SSHClientKeyEstablishment, "", true, "openssh"},
+		{"SSH key establishment (libssh)", "allows libssh key establishment", cryptopolicyreport.PartPolicyLibsshKex, subject.ProtocolSSH, subject.UseKeyEstablishment, c.LibsshKeyEstablishment, "", true, "libssh"},
+		{"SSH server host key algorithms (OpenSSH)", "allows SSH server host key algorithm", cryptopolicyreport.PartPolicySSHHostKey, subject.ProtocolSSH, subject.UseEndEntity, c.SSHServerHostKeys, "", false, "opensshserver"},
+		{"Kerberos encryption types", "allows Kerberos encryption type", cryptopolicyreport.PartPolicyKerberosType, subject.ProtocolMachine, "", c.KerberosTypes, "", true, "krb5"},
 	}
 }
 
@@ -85,7 +85,6 @@ type list struct {
 	note       string // said instead of the table, if it is not empty
 	optional   bool   // left out when empty: older releases have no file for it
 	file       string // the policy file it comes from, without its folder and ending
-	others     string // who is at the other end, where not only clients (judgement.FallbackFor)
 }
 
 // Judge classifies what the policy allows, as the network scan classifies
@@ -104,9 +103,6 @@ func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subje
 				classify = fallback.ClassifyTLS12
 			}
 			verdict := classify(c, l.protocol, l.use, algorithm.Name, algorithm.Primitives)
-			if l.others != "" {
-				verdict = judgement.FallbackFor(l.others, verdict)
-			}
 			f.Judge(l.part, algorithm.Name, verdict)
 			f.NoteAbout("Crypto policy "+policy.Name, l.what+" "+tlsreport.SchemeLabel(algorithm.Name), verdict)
 		}

@@ -2,26 +2,21 @@ package judgement
 
 import "testing"
 
-// A fallback's reason names the other side, and is still known as one. A reason of the
-// user's own is left alone.
-func TestFallbackFor(t *testing.T) {
-	for _, c := range []struct{ others, reason, want string }{
-		{Servers, FallbackReason, "fallback for servers that do not support post-quantum"},
-		{ClientsOrServers, TLS12FallbackReason, "fallback for clients or servers that do not support TLS 1.3"},
-		{Clients, FallbackReason, FallbackReason},
-		{Servers, "for our own clients only", "for our own clients only"},
+// What is said of TLS 1.2 names DTLS 1.2 instead in a DTLS report, and is still known as a
+// fallback. Every other reason is left alone, and so is the verdict given.
+func TestForDTLS(t *testing.T) {
+	for reason, want := range map[string]string{
+		TLS12FallbackReason:       DTLS12FallbackReason,
+		FallbackReason:            FallbackReason,
+		"our own TLS 1.2 clients": "our own TLS 1.2 clients",
 	} {
-		before := Verdict{Reasons: []Reason{{Text: c.reason}}}
-		got := FallbackFor(c.others, before).Reasons[0].Text
-		if got != c.want || before.Reasons[0].Text != c.reason {
-			t.Errorf("%s: got %q, want %q (the verdict given now says %q)", c.others, got, c.want, before.Reasons[0].Text)
+		before := Verdict{Reasons: []Reason{{Text: reason}}}
+		got := ForDTLS(before).Reasons[0].Text
+		if got != want || before.Reasons[0].Text != reason {
+			t.Errorf("%q: got %q, want %q (the verdict given now says %q)", reason, got, want, before.Reasons[0].Text)
 		}
-		if IsFallback(got) != IsFallback(c.reason) {
+		if IsFallback(got) != IsFallback(reason) {
 			t.Errorf("%q: a fallback? %v", got, IsFallback(got))
 		}
-	}
-	dtls := ForDTLS(FallbackFor(Servers, Verdict{Reasons: []Reason{{Text: TLS12FallbackReason}}})).Reasons[0].Text
-	if dtls != "fallback for servers that do not support DTLS 1.3" || !IsFallback(dtls) {
-		t.Errorf("DTLS: %q", dtls)
 	}
 }

@@ -130,8 +130,11 @@ TLS
 
     TLS versions (OpenSSL)
       NAME     POLICY COMPLIANCE
-      TLS 1.2  compliant (fallback for clients or servers that do not support TLS 1.3)
+      TLS 1.2  compliant (TLS 1.2 fallback)
       TLS 1.3  compliant
+      “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side
+      does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future
+      quantum computer could decrypt recorded traffic from those connections.
 
     TLS groups (OpenSSL)
       The first is used if OpenSSL has it.
@@ -211,7 +214,10 @@ SSH
     SSH server key establishment (OpenSSH)
       NAME                   POLICY COMPLIANCE
       mlkem768x25519-sha256  compliant
-      curve25519-sha256      compliant (fallback for clients that do not support post-quantum)
+      curve25519-sha256      compliant (classical fallback)
+      “Classical fallback” marks what the policy accepts so that connections still work when the other
+      side does not support post-quantum. A future quantum computer could decrypt recorded traffic from
+      those connections.
 
     SSH client key establishment (OpenSSH)
       NAME               POLICY COMPLIANCE
@@ -244,8 +250,7 @@ SSH
     Algorithms that these settings allow (/etc/ssh/sshd_config)
       NAME                   TYPE                POLICY COMPLIANCE
       mlkem768x25519-sha256  key establishment   compliant
-      curve25519-sha256      key establishment   compliant (X25519: fallback for clients that do not
-                                                 support post-quantum)
+      curve25519-sha256      key establishment   compliant (X25519: classical fallback)
       ssh-ed25519            host key algorithm  compliant (classical, accepted for now)
       ssh-rsa                host key algorithm  non-compliant (RSA-1024: RSA key too small)
       aes256-ctr             cipher              non-compliant (CTR: can be used with a weak integrity

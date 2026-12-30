@@ -74,7 +74,7 @@ func TestVerdictsAreEachConnectionsOwn(t *testing.T) {
 	vpn.Subject{}.AnswerEntries(report)
 	verdicts := policy.Default(list.All()).JudgeHost(report)
 	for _, want := range []struct{ part, item, classification, reason string }{
-		{vpnreport.PartVPNKexFallback, "ECP-256 (NIST P-256)", judgement.NotPreferred, "fallback for clients or servers that do not support post-quantum"},
+		{vpnreport.PartVPNKexFallback, "ECP-256 (NIST P-256)", judgement.NotPreferred, "classical fallback"},
 		{vpnreport.PartVPNKexHybrid, "ECP-256 (NIST P-256)", judgement.Compliant, ""},
 		{vpnreport.PartVPNKex, "ECP-256 (NIST P-256)", judgement.NonCompliant, "quantum-vulnerable"},
 		{vpnreport.PartWireGuardKexPreshared, "X25519", judgement.Compliant, "a pre-shared key also protects the traffic"},

@@ -57,7 +57,7 @@ func VersionsSection(d subject.Drawing, protocol, which, only string) {
 
 // WithoutOwnName is a verdict for a row that names what was judged already: a
 // reason about that one primitive does not name it again, so P-256's row says
-// "fallback for ..." and not "P-256: fallback for ...".
+// "classical fallback" and not "P-256: classical fallback".
 //
 // primitives are the row's. The hash that an SSH key exchange uses does not count as
 // one, but a reason about that hash still names it. A hybrid has two, so its

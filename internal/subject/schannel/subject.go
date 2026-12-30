@@ -223,14 +223,7 @@ func judgeEntry(c subject.Classifier, f subject.HostFindings, fallback subject.F
 	if part == windowsreport.PartSChannelGroup { // one list for every version
 		classify = fallback.Classify
 	}
-	others := judgement.ClientsOrServers // one list for both ends
-	switch e.Side {
-	case "client":
-		others = judgement.Servers
-	case "server":
-		others = judgement.Clients
-	}
-	verdict := judgement.FallbackFor(others, classify(c, subject.ProtocolTLS, use, e.Name, primitives))
+	verdict := classify(c, subject.ProtocolTLS, use, e.Name, primitives)
 	f.Judge(part, item, verdict)
 	if e.Status == windowsreport.StatusOnRequest {
 		what += " (" + e.Status + ")"
@@ -319,15 +312,12 @@ func drawVersions(s *windowsreport.SChannel, v *judgement.Report, d subject.Draw
 	}
 }
 
-// versionCell is the verdict on a version. Both sides have the same one, but its reason
-// names the other side ("fallback for clients ..."), which is both where both can use it.
+// versionCell is the verdict on a version, which is the same for each side that can use it.
 func versionCell(server, client windowsreport.SChannelEntry, v *judgement.Report, d subject.Drawing) string {
 	of := func(e windowsreport.SChannelEntry) judgement.Verdict {
 		return layout.WithoutOwnName(v.Of(windowsreport.PartSChannelProtocol, windowsreport.ProtocolSideItem(e.Name, e.Side)), e.Primitives)
 	}
 	switch {
-	case usable(server) && usable(client):
-		return d.VerdictCell(judgement.FallbackFor(judgement.ClientsOrServers, of(server)))
 	case usable(server):
 		return d.VerdictCell(of(server))
 	case usable(client):

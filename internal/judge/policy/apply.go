@@ -386,19 +386,6 @@ func appendOnce(list []string, item string) []string {
 // offered. They use the same primitives and the same "tls" and "ssh"
 // algorithm names as the server reports, so one policy covers both.
 
-// forClient is the policy as a client's report asks it. One rule covers the
-// classical fallback of both ends, and its reason is written for a server's, so here
-// it names the other side instead. A reason of the user's own is left as it is.
-type forClient struct{ *Policy }
-
-func (p forClient) Classify(protocol, name string, primitives []string) Verdict {
-	return p.ClassifyAs(protocol, "", name, primitives)
-}
-
-func (p forClient) ClassifyAs(protocol, use, name string, primitives []string) Verdict {
-	return judgement.FallbackFor(judgement.Servers, p.Policy.ClassifyAs(protocol, use, name, primitives))
-}
-
 // ---------------------------------------------------------------------------
 // Helpers for the above
 // ---------------------------------------------------------------------------
@@ -484,7 +471,7 @@ func (p *Policy) JudgeClient(report *netreport.Client) *judgement.Verdicts {
 				f = rankedFindings(ranked.BestFirst())
 			}
 			f.trust = p.trust
-			s.Judge(report, forClient{p}, subjectFindings{f})
+			s.Judge(report, p, subjectFindings{f})
 			if verdicts.Subjects == nil {
 				verdicts.Subjects = map[string]*judgement.Report{}
 			}

@@ -41,10 +41,10 @@ COMPLIANT FINDINGS
   * TLS 1.3 key establishment group: X25519MLKEM768
   ...
   * Protocol version: TLS 1.2
-    - fallback for clients that do not support TLS 1.3
+    - TLS 1.2 fallback
   * 7 TLS 1.3 key establishment groups: x25519, secp256r1 (P-256), x448, secp384r1 (P-384), secp521r1
     (P-521), ffdhe2048, ffdhe3072
-    - fallback for clients that do not support post-quantum
+    - classical fallback
   ...
 NON-COMPLIANT FINDINGS
 ----------------------

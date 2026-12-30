@@ -141,9 +141,6 @@ func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subje
 		}
 		for _, algorithm := range connection.KeyEstablishment {
 			verdict := fallback.Classify(c, subject.ProtocolIKE, use, algorithm.Name, algorithm.Primitives)
-			// Either end can be the client: a laptop's gateway is the server, and of
-			// two joined offices, the one that starts the connection is the client.
-			verdict = judgement.FallbackFor(judgement.ClientsOrServers, verdict)
 			f.Judge(part, algorithm.Name, verdict)
 			f.Note(connection.ProposalsSetIn+" allows "+connection.Software+" key establishment", algorithm.Name, verdict)
 		}

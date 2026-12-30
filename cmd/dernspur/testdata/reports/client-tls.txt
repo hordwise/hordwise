@@ -27,7 +27,7 @@ COMPLIANT FINDINGS
   * Key establishment group: X25519MLKEM768
   * Signature scheme for authentication: mldsa65
   * Key establishment group: x25519
-    - X25519: fallback for servers that do not support post-quantum
+    - X25519: classical fallback
   * Certificate signature scheme: rsa_pkcs1_sha256
     - classical, accepted for now
     - PKCS1-v1.5: older padding
@@ -59,7 +59,10 @@ KEY ESTABLISHMENT
   own.
     NAME            ID      TYPE  POLICY COMPLIANCE
     X25519MLKEM768  0x11EC        compliant
-    x25519          0x001D        compliant (fallback for servers that do not support post-quantum)
+    x25519          0x001D        compliant (classical fallback)
+    “Classical fallback” marks what the policy accepts so that connections still work when the other side
+    does not support post-quantum. A future quantum computer could decrypt recorded traffic from those
+    connections.
   Key shares sent
   The client did not send a public key in advance. It waits for the server to choose a group.
 
@@ -166,7 +169,7 @@ NOTES
               "primitives": [
                 "X25519"
               ],
-              "text": "fallback for servers that do not support post-quantum"
+              "text": "classical fallback"
             }
           ]
         },
@@ -214,7 +217,7 @@ NOTES
         "Cipher suite: TLS_AES_256_GCM_SHA384 (compliant)",
         "Key establishment group: X25519MLKEM768 (compliant)",
         "Signature scheme for authentication: mldsa65 (compliant)",
-        "Key establishment group: x25519 (compliant-not-preferred; X25519: fallback for servers that do not support post-quantum)",
+        "Key establishment group: x25519 (compliant-not-preferred; X25519: classical fallback)",
         "Certificate signature scheme: rsa_pkcs1_sha256 (compliant-not-preferred; classical, accepted for now; PKCS1-v1.5: older padding)"
       ],
       "non_compliant": [

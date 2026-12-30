@@ -11,7 +11,6 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/netreport"
 	"github.com/dernspur/dernspur/internal/data/report/sshreport"
 	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/subject/list"
 )
 
@@ -92,27 +91,6 @@ func TestFallbackReason(t *testing.T) {
 		if rule.Classification != NotPreferred || rule.Reason != FallbackReason {
 			t.Errorf("%s: %+v", name, rule)
 		}
-	}
-}
-
-// TestClientFallbackReason: a client's report names the other side, a service's is
-// unchanged, and a reason of the user's own stays.
-func TestClientFallbackReason(t *testing.T) {
-	pol := Default(list.All())
-	reason := func(c subject.Classifier) string {
-		return c.ClassifyAs("tls", UseClassicalFallback, "x25519", []string{"X25519"}).Reasons[0].Text
-	}
-	if got := reason(forClient{pol}); got != "fallback for servers that do not support post-quantum" {
-		t.Errorf("a client's: %q", got)
-	}
-	if got := reason(pol); got != FallbackReason {
-		t.Errorf("a service's, afterwards: %q", got)
-	}
-	rule := pol.Uses[UseClassicalFallback]["X25519"]
-	rule.Reason = "our own words"
-	pol.Uses[UseClassicalFallback]["X25519"] = rule
-	if got := reason(forClient{pol}); got != "our own words" {
-		t.Errorf("the user's own: %q", got)
 	}
 }
 

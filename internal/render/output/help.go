@@ -22,6 +22,8 @@ import (
 	"html"
 	"slices"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/dernspur/dernspur/internal/data/report/judgement"
 )
@@ -50,6 +52,24 @@ var helpEntries = []helpEntry{
 		help:  "A future quantum computer could break the key. The policy accepts it for now, because post-quantum certificates and keys are not yet widely available.",
 		inText: "\u201cClassical, accepted for now\u201d means that a future quantum computer could break the key. " +
 			"The policy accepts it for now, because post-quantum certificates and keys are not yet widely available.",
+	},
+	{
+		// The reasons that the standard policy gives for a fallback.
+		shown: judgement.FallbackReason,
+		help: "The policy accepts this so that connections still work when the other side does not support post-quantum. " +
+			"A future quantum computer could decrypt recorded traffic from those connections.",
+		inText: "\u201cClassical fallback\u201d marks what the policy accepts so that connections still work when the other side does not support post-quantum. " +
+			"A future quantum computer could decrypt recorded traffic from those connections.",
+	},
+	{
+		shown:  judgement.TLS12FallbackReason,
+		help:   "The policy accepts this" + fmt.Sprintf(oldVersionHelp, "TLS"),
+		inText: "\u201cTLS 1.2 fallback\u201d marks what the policy accepts" + fmt.Sprintf(oldVersionHelp, "TLS"),
+	},
+	{
+		shown:  judgement.DTLS12FallbackReason,
+		help:   "The policy accepts this" + fmt.Sprintf(oldVersionHelp, "DTLS"),
+		inText: "\u201cDTLS 1.2 fallback\u201d marks what the policy accepts" + fmt.Sprintf(oldVersionHelp, "DTLS"),
 	},
 	{
 		// The reason the standard policy gives for PKCS1-v1.5.
@@ -281,6 +301,10 @@ func helpForLabel(label string) string {
 // and as the sentence under a table. Each says which algorithm it is about, as a reason
 // can be shared by more than one.
 const (
+	// oldVersionHelp is the end of a sentence, with TLS or DTLS to fill in.
+	oldVersionHelp = " so that connections still work when the other side does not support %[1]s 1.3. " +
+		"%[1]s 1.2 has no post-quantum key establishment, which means that a future quantum computer could decrypt recorded traffic from those connections."
+
 	aes128Help = "A future quantum computer could weaken AES-128, which is why AES-256 is preferred."
 
 	aeadHelp = "GCM and ChaCha20-Poly1305 detect tampering by themselves. Other modes, such as CBC, rely on a separate integrity check."
@@ -351,12 +375,41 @@ func addHelp(value string) string {
 			continue
 		}
 		for _, phrase := range phrases(entry) {
-			if strings.Contains(value, phrase) {
-				value = strings.ReplaceAll(value, phrase, helpStart+entry.shown+popupSplit+entry.help+helpEnd)
-			}
+			value = replacePhrase(value, phrase, helpStart+entry.shown+popupSplit+entry.help+helpEnd)
 		}
 	}
 	return value
+}
+
+// phraseAt is where a phrase is in a text, or -1. A phrase that is only the end of a
+// longer word there does not count: "TLS 1.2 fallback" is not in "DTLS 1.2 fallback".
+func phraseAt(text, phrase string) int {
+	first, _ := utf8.DecodeRuneInString(phrase)
+	for from := 0; ; {
+		at := strings.Index(text[from:], phrase)
+		if at < 0 {
+			return -1
+		}
+		at += from
+		before, _ := utf8.DecodeLastRuneInString(text[:at])
+		if !unicode.IsLetter(first) || !unicode.IsLetter(before) {
+			return at
+		}
+		from = at + len(phrase)
+	}
+}
+
+// replacePhrase puts mark in place of a phrase, wherever phraseAt finds it.
+func replacePhrase(text, phrase, mark string) string {
+	var out strings.Builder
+	for {
+		at := phraseAt(text, phrase)
+		if at < 0 {
+			return out.String() + text
+		}
+		out.WriteString(text[:at] + mark)
+		text = text[at+len(phrase):]
+	}
 }
 
 // explainBelow writes, under a table in text or Markdown, the sentence of each message
@@ -375,7 +428,7 @@ func explainBelow(text *document, indent int, rows [][]string) {
 			looked = "(" + entry.shown + ")"
 		}
 		if slices.ContainsFunc(rows, func(row []string) bool {
-			return slices.ContainsFunc(row, func(cell string) bool { return strings.Contains(cell, looked) })
+			return slices.ContainsFunc(row, func(cell string) bool { return phraseAt(cell, looked) >= 0 })
 		}) {
 			if text.explained == nil {
 				text.explained = map[string]bool{}

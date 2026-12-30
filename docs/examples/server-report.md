@@ -22,13 +22,13 @@ This section lists everything that meets the policy. Compliant does not always m
 - ✅ TLS 1.3 key establishment group: X25519MLKEM768
 - ✅ 2 TLS 1.3 cipher suites: TLS_AES_256_GCM_SHA384, TLS_CHACHA20_POLY1305_SHA256
 - ⚠️ Protocol version: TLS 1.2
-  - fallback for clients that do not support TLS 1.3
+  - TLS 1.2 fallback
 - ⚠️ 7 TLS 1.3 key establishment groups: x25519, secp256r1 (P-256), x448, secp384r1 (P-384), secp521r1 (P-521), ffdhe2048, ffdhe3072
-  - fallback for clients that do not support post-quantum
+  - classical fallback
 - ⚠️ 5 TLS 1.2 ECDHE curves: x25519, secp256r1 (P-256), x448, secp384r1 (P-384), secp521r1 (P-521)
-  - fallback for clients that do not support TLS 1.3
+  - TLS 1.2 fallback
 - ⚠️ TLS 1.2 DHE group: 2048-bit prime
-  - fallback for clients that do not support TLS 1.3
+  - TLS 1.2 fallback
 - ⚠️ 3 TLS 1.3 signature schemes for authentication: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512
   - classical, accepted for now
 - ⚠️ 3 TLS 1.2 signature schemes for authentication: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512
@@ -39,15 +39,15 @@ This section lists everything that meets the policy. Compliant does not always m
 - ⚠️ TLS 1.3 cipher suite: TLS_AES_128_GCM_SHA256
   - AES-128: AES-256 is preferred
 - ⚠️ 4 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256, TLS_DHE_RSA_WITH_AES_256_GCM_SHA384, TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256
-  - fallback for clients that do not support TLS 1.3
+  - TLS 1.2 fallback
 - ⚠️ 2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_DHE_RSA_WITH_AES_128_GCM_SHA256
-  - fallback for clients that do not support TLS 1.3
+  - TLS 1.2 fallback
   - AES-128: AES-256 is preferred
 - ⚠️ 2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384, TLS_DHE_RSA_WITH_AES_256_CBC_SHA256
-  - fallback for clients that do not support TLS 1.3
+  - TLS 1.2 fallback
   - CBC: GCM or ChaCha20-Poly1305 is preferred
 - ⚠️ 2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, TLS_DHE_RSA_WITH_AES_128_CBC_SHA256
-  - fallback for clients that do not support TLS 1.3
+  - TLS 1.2 fallback
   - AES-128: AES-256 is preferred
   - CBC: GCM or ChaCha20-Poly1305 is preferred
 - ⚠️ Certificate key: RSA 2048 bits in certificate CN=server.example.com
@@ -74,9 +74,11 @@ This section lists the versions of TLS that the scan looked for. Only TLS 1.3 su
 | Version | Accepted | Policy compliance |
 |---|---|---|
 | TLS 1.3 | yes | ✅ compliant |
-| TLS 1.2 | yes | ⚠️ compliant (fallback for clients that do not support TLS 1.3) |
+| TLS 1.2 | yes | ⚠️ compliant (TLS 1.2 fallback) |
 | TLS 1.1 | no |  |
 | TLS 1.0 | no |  |
+
+“TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future quantum computer could decrypt recorded traffic from those connections.
 
 ## Key establishment
 
@@ -89,13 +91,15 @@ This is the server's order of priority. A client can send a key for one group in
 | Name | ID | Type | Policy compliance |
 |---|---|---|---|
 | X25519MLKEM768 | 0x11EC | Hybrid post-quantum (elliptic curve + ML-KEM) | ✅ compliant |
-| x25519 | 0x001D | Elliptic curve | ⚠️ compliant (fallback for clients that do not support post-quantum) |
-| secp256r1 (P-256) | 0x0017 | Elliptic curve | ⚠️ compliant (fallback for clients that do not support post-quantum) |
-| x448 | 0x001E | Elliptic curve | ⚠️ compliant (fallback for clients that do not support post-quantum) |
-| secp384r1 (P-384) | 0x0018 | Elliptic curve | ⚠️ compliant (fallback for clients that do not support post-quantum) |
-| secp521r1 (P-521) | 0x0019 | Elliptic curve | ⚠️ compliant (fallback for clients that do not support post-quantum) |
-| ffdhe2048 | 0x0100 | Finite-field Diffie-Hellman | ⚠️ compliant (fallback for clients that do not support post-quantum) |
-| ffdhe3072 | 0x0101 | Finite-field Diffie-Hellman | ⚠️ compliant (fallback for clients that do not support post-quantum) |
+| x25519 | 0x001D | Elliptic curve | ⚠️ compliant (classical fallback) |
+| secp256r1 (P-256) | 0x0017 | Elliptic curve | ⚠️ compliant (classical fallback) |
+| x448 | 0x001E | Elliptic curve | ⚠️ compliant (classical fallback) |
+| secp384r1 (P-384) | 0x0018 | Elliptic curve | ⚠️ compliant (classical fallback) |
+| secp521r1 (P-521) | 0x0019 | Elliptic curve | ⚠️ compliant (classical fallback) |
+| ffdhe2048 | 0x0100 | Finite-field Diffie-Hellman | ⚠️ compliant (classical fallback) |
+| ffdhe3072 | 0x0101 | Finite-field Diffie-Hellman | ⚠️ compliant (classical fallback) |
+
+“Classical fallback” marks what the policy accepts so that connections still work when the other side does not support post-quantum. A future quantum computer could decrypt recorded traffic from those connections.
 
 ### TLS 1.2 and older: ECDHE curves
 
@@ -103,17 +107,19 @@ This server lets the client decide the priority. The list below is in Dernspur's
 
 | Name | ID | Type | Policy compliance |
 |---|---|---|---|
-| x25519 | 0x001D | Elliptic curve | ⚠️ compliant (fallback for clients that do not support TLS 1.3) |
-| x448 | 0x001E | Elliptic curve | ⚠️ compliant (fallback for clients that do not support TLS 1.3) |
-| secp256r1 (P-256) | 0x0017 | Elliptic curve | ⚠️ compliant (fallback for clients that do not support TLS 1.3) |
-| secp384r1 (P-384) | 0x0018 | Elliptic curve | ⚠️ compliant (fallback for clients that do not support TLS 1.3) |
-| secp521r1 (P-521) | 0x0019 | Elliptic curve | ⚠️ compliant (fallback for clients that do not support TLS 1.3) |
+| x25519 | 0x001D | Elliptic curve | ⚠️ compliant (TLS 1.2 fallback) |
+| x448 | 0x001E | Elliptic curve | ⚠️ compliant (TLS 1.2 fallback) |
+| secp256r1 (P-256) | 0x0017 | Elliptic curve | ⚠️ compliant (TLS 1.2 fallback) |
+| secp384r1 (P-384) | 0x0018 | Elliptic curve | ⚠️ compliant (TLS 1.2 fallback) |
+| secp521r1 (P-521) | 0x0019 | Elliptic curve | ⚠️ compliant (TLS 1.2 fallback) |
+
+“TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future quantum computer could decrypt recorded traffic from those connections.
 
 ### TLS 1.2 and older: DHE prime sizes
 
 | Size | Type | Policy compliance |
 |---|---|---|
-| 2048 bits | Finite-field Diffie-Hellman | ⚠️ compliant (fallback for clients that do not support TLS 1.3) |
+| 2048 bits | Finite-field Diffie-Hellman | ⚠️ compliant (TLS 1.2 fallback) |
 
 ### TLS 1.2 and older: other
 
@@ -145,18 +151,18 @@ This server lets the client decide the priority. The list below is in Dernspur's
 
 | Name | ID | Key establishment | Authentication | Policy compliance |
 |---|---|---|---|---|
-| TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 | 0xC030 | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3) |
-| TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 | 0xCCA8 | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3) |
-| TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 | 0xC02F | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3; AES-128: AES-256 is preferred) |
-| TLS_DHE_RSA_WITH_AES_256_GCM_SHA384 | 0x009F | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3) |
-| TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256 | 0xCCAA | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3) |
-| TLS_DHE_RSA_WITH_AES_128_GCM_SHA256 | 0x009E | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3; AES-128: AES-256 is preferred) |
+| TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 | 0xC030 | ECDHE | RSA | ⚠️ compliant (ECDHE: TLS 1.2 fallback) |
+| TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 | 0xCCA8 | ECDHE | RSA | ⚠️ compliant (ECDHE: TLS 1.2 fallback) |
+| TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 | 0xC02F | ECDHE | RSA | ⚠️ compliant (ECDHE: TLS 1.2 fallback; AES-128: AES-256 is preferred) |
+| TLS_DHE_RSA_WITH_AES_256_GCM_SHA384 | 0x009F | DHE | RSA | ⚠️ compliant (DHE: TLS 1.2 fallback) |
+| TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256 | 0xCCAA | DHE | RSA | ⚠️ compliant (DHE: TLS 1.2 fallback) |
+| TLS_DHE_RSA_WITH_AES_128_GCM_SHA256 | 0x009E | DHE | RSA | ⚠️ compliant (DHE: TLS 1.2 fallback; AES-128: AES-256 is preferred) |
 | TLS_RSA_WITH_AES_256_GCM_SHA384 | 0x009D | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk) |
 | TLS_RSA_WITH_AES_128_GCM_SHA256 | 0x009C | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk) |
-| TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384 | 0xC028 | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3; CBC: GCM or ChaCha20-Poly1305 is preferred) |
-| TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 | 0xC027 | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3; AES-128: AES-256 is preferred; CBC: GCM or ChaCha20-Poly1305 is preferred) |
-| TLS_DHE_RSA_WITH_AES_256_CBC_SHA256 | 0x006B | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3; CBC: GCM or ChaCha20-Poly1305 is preferred) |
-| TLS_DHE_RSA_WITH_AES_128_CBC_SHA256 | 0x0067 | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3; AES-128: AES-256 is preferred; CBC: GCM or ChaCha20-Poly1305 is preferred) |
+| TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384 | 0xC028 | ECDHE | RSA | ⚠️ compliant (ECDHE: TLS 1.2 fallback; CBC: GCM or ChaCha20-Poly1305 is preferred) |
+| TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 | 0xC027 | ECDHE | RSA | ⚠️ compliant (ECDHE: TLS 1.2 fallback; AES-128: AES-256 is preferred; CBC: GCM or ChaCha20-Poly1305 is preferred) |
+| TLS_DHE_RSA_WITH_AES_256_CBC_SHA256 | 0x006B | DHE | RSA | ⚠️ compliant (DHE: TLS 1.2 fallback; CBC: GCM or ChaCha20-Poly1305 is preferred) |
+| TLS_DHE_RSA_WITH_AES_128_CBC_SHA256 | 0x0067 | DHE | RSA | ⚠️ compliant (DHE: TLS 1.2 fallback; AES-128: AES-256 is preferred; CBC: GCM or ChaCha20-Poly1305 is preferred) |
 | TLS_RSA_WITH_AES_256_CBC_SHA256 | 0x003D | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk) |
 | TLS_RSA_WITH_AES_128_CBC_SHA256 | 0x003C | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk) |
 | TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA | 0xC014 | ECDHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: being phased out) |
@@ -165,6 +171,8 @@ This server lets the client decide the priority. The list below is in Dernspur's
 | TLS_DHE_RSA_WITH_AES_128_CBC_SHA | 0x0033 | DHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: being phased out) |
 | TLS_RSA_WITH_AES_256_CBC_SHA | 0x0035 | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk; HMAC-SHA-1: being phased out) |
 | TLS_RSA_WITH_AES_128_CBC_SHA | 0x002F | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk; HMAC-SHA-1: being phased out) |
+
+“TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future quantum computer could decrypt recorded traffic from those connections.
 
 “Recorded traffic is at risk” means that anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic.
 

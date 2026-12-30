@@ -58,7 +58,8 @@ func TestShortReasonsAreThePolicys(t *testing.T) {
 	for _, said := range []string{of("PKCS1-v1.5"), of("AES-128"), of("SHA-224"), of("HMAC-SHA-1"), standard.Primitives["SHA-1"].Reason, standard.Primitives["DSA"].Reason,
 		standard.Primitives["HMAC-SHA-1"].Reason, standard.Primitives["AES-128"].Reason, standard.Primitives["CBC"].Reason, standard.Primitives["CTR"].Reason,
 		standard.Uses["weak-mac"]["CBC"].Reason, standard.Uses["weak-mac"]["CTR"].Reason,
-		standard.Primitives["RSA-key-transport"].Reason, standard.Primitives["ECDH-static"].Reason, judgement.ClassicalCertificateReason} {
+		standard.Primitives["RSA-key-transport"].Reason, standard.Primitives["ECDH-static"].Reason, judgement.ClassicalCertificateReason,
+		judgement.FallbackReason, judgement.TLS12FallbackReason, judgement.DTLS12FallbackReason} {
 		if !slices.ContainsFunc(helpEntries, func(e helpEntry) bool { return e.shown == said && e.inText != "" }) {
 			t.Errorf("%q has no explanation", said)
 		}
@@ -75,6 +76,9 @@ func TestReasonAlone(t *testing.T) {
 		"AES-128: AES-256 is preferred":                1,
 		"rarely used; AES-128 or AES-256 is preferred": 0,
 		"DSA: no longer approved":                      1,
+		"classical fallback":                           1,
+		"ECDHE: TLS 1.2 fallback":                      1,
+		"ECDHE: DTLS 1.2 fallback":                     1, // and not TLS 1.2's inside it
 	} {
 		page := &document{html: true}
 		namedTable(page, 2, []string{"NAME", verdictColumn}, [][]string{{"a", "non-compliant (" + reason + ")"}})
@@ -86,5 +90,25 @@ func TestReasonAlone(t *testing.T) {
 	namedTable(text, 2, []string{"NAME", verdictColumn}, [][]string{{"HMAC-SHA-1", "non-compliant (being phased out)"}})
 	if !strings.Contains(strings.Join(strings.Fields(text.String()), " "), "A version with SHA-256 is preferred.") {
 		t.Errorf("not explained in text:\n%s", text.String())
+	}
+}
+
+// TestPhraseAt: a phrase is found whole, at the start, in the middle and more than once,
+// but not as the end of a longer word.
+func TestPhraseAt(t *testing.T) {
+	const phrase = "TLS 1.2 fallback"
+	for text, want := range map[string]string{
+		phrase:                                   "X",
+		"ECDHE: " + phrase + " (" + phrase + ")": "ECDHE: X (X)",
+		"D" + phrase:                             "D" + phrase,
+		"D" + phrase + ", " + phrase:             "D" + phrase + ", X",
+		"":                                       "",
+	} {
+		if got := replacePhrase(text, phrase, "X"); got != want {
+			t.Errorf("%q: got %q, want %q", text, got, want)
+		}
+	}
+	if got := replacePhrase("libssl, but unused", ", but", "X"); got != "libsslX unused" {
+		t.Errorf("a phrase that starts with a comma: %q", got)
 	}
 }

@@ -200,7 +200,7 @@
           "primitives": [
             "TLS-1.2"
           ],
-          "text": "fallback for clients or servers that do not support TLS 1.3"
+          "text": "TLS 1.2 fallback"
         }
       ]
     },
@@ -225,7 +225,7 @@
           "primitives": [
             "P-256"
           ],
-          "text": "fallback for clients or servers that do not support post-quantum"
+          "text": "classical fallback"
         }
       ]
     },
@@ -274,7 +274,7 @@
           "primitives": [
             "X25519"
           ],
-          "text": "fallback for clients that do not support post-quantum"
+          "text": "classical fallback"
         }
       ]
     },
@@ -344,7 +344,7 @@
           "primitives": [
             "X25519"
           ],
-          "text": "fallback for clients that do not support post-quantum"
+          "text": "classical fallback"
         }
       ]
     },

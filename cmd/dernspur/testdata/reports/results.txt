@@ -241,11 +241,11 @@ COMPLIANT FINDINGS
   * 3 TLS 1.3 key establishment groups: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024
   * TLS 1.3 cipher suite: TLS_AES_256_GCM_SHA384
   * Protocol version: TLS 1.2
-    - fallback for clients that do not support TLS 1.3
+    - TLS 1.2 fallback
   * 3 TLS 1.3 key establishment groups: secp384r1 (P-384), x25519, secp256r1 (P-256)
-    - fallback for clients that do not support post-quantum
+    - classical fallback
   * 3 TLS 1.2 ECDHE curves: secp384r1 (P-384), x25519, secp256r1 (P-256)
-    - fallback for clients that do not support TLS 1.3
+    - TLS 1.2 fallback
   * 3 TLS 1.3 signature schemes for authentication: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384,
     rsa_pss_rsae_sha512
     - classical, accepted for now
@@ -258,15 +258,15 @@ COMPLIANT FINDINGS
   * TLS 1.3 cipher suite: TLS_AES_128_GCM_SHA256
     - AES-128: AES-256 is preferred
   * TLS 1.2 cipher suite: TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
-    - ECDHE: fallback for clients that do not support TLS 1.3
+    - ECDHE: TLS 1.2 fallback
   * TLS 1.2 cipher suite: TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
-    - ECDHE: fallback for clients that do not support TLS 1.3
+    - ECDHE: TLS 1.2 fallback
     - AES-128: AES-256 is preferred
   * TLS 1.2 cipher suite: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384
-    - ECDHE: fallback for clients that do not support TLS 1.3
+    - ECDHE: TLS 1.2 fallback
     - CBC: GCM or ChaCha20-Poly1305 is preferred
   * TLS 1.2 cipher suite: TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256
-    - ECDHE: fallback for clients that do not support TLS 1.3
+    - ECDHE: TLS 1.2 fallback
     - AES-128: AES-256 is preferred
     - CBC: GCM or ChaCha20-Poly1305 is preferred
   * Certificate key: RSA 2048 bits in certificate CN=server2028.pqc.test
@@ -293,9 +293,12 @@ PROTOCOL VERSIONS
   establishment.
   VERSION  ACCEPTED  POLICY COMPLIANCE
   TLS 1.3  yes       compliant
-  TLS 1.2  yes       compliant (fallback for clients that do not support TLS 1.3)
+  TLS 1.2  yes       compliant (TLS 1.2 fallback)
   TLS 1.1  no
   TLS 1.0  no
+  “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side
+  does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future
+  quantum computer could decrypt recorded traffic from those connections.
 
 KEY ESTABLISHMENT
 -----------------
@@ -308,25 +311,28 @@ KEY ESTABLISHMENT
     NAME                ID      POLICY COMPLIANCE
     X25519MLKEM768      0x11EC  compliant
         Type:               Hybrid post-quantum (elliptic curve + ML-KEM)
-    secp384r1 (P-384)   0x0018  compliant (fallback for clients that do not support post-quantum)
+    secp384r1 (P-384)   0x0018  compliant (classical fallback)
         Type:               Elliptic curve
-    x25519              0x001D  compliant (fallback for clients that do not support post-quantum)
+    x25519              0x001D  compliant (classical fallback)
         Type:               Elliptic curve
-    secp256r1 (P-256)   0x0017  compliant (fallback for clients that do not support post-quantum)
+    secp256r1 (P-256)   0x0017  compliant (classical fallback)
         Type:               Elliptic curve
     SecP256r1MLKEM768   0x11EB  compliant
         Type:               Hybrid post-quantum (elliptic curve + ML-KEM)
     SecP384r1MLKEM1024  0x11ED  compliant
         Type:               Hybrid post-quantum (elliptic curve + ML-KEM)
+    “Classical fallback” marks what the policy accepts so that connections still work when the other side
+    does not support post-quantum. A future quantum computer could decrypt recorded traffic from those
+    connections.
   TLS 1.2 and older: ECDHE curves
   This server decides the priority, which is listed below.
     NAME               ID      TYPE            POLICY COMPLIANCE
-    secp384r1 (P-384)  0x0018  Elliptic curve  compliant (fallback for clients that do not support TLS
-                                               1.3)
-    x25519             0x001D  Elliptic curve  compliant (fallback for clients that do not support TLS
-                                               1.3)
-    secp256r1 (P-256)  0x0017  Elliptic curve  compliant (fallback for clients that do not support TLS
-                                               1.3)
+    secp384r1 (P-384)  0x0018  Elliptic curve  compliant (TLS 1.2 fallback)
+    x25519             0x001D  Elliptic curve  compliant (TLS 1.2 fallback)
+    secp256r1 (P-256)  0x0017  Elliptic curve  compliant (TLS 1.2 fallback)
+    “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side
+    does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future
+    quantum computer could decrypt recorded traffic from those connections.
   TLS 1.2 and older: DHE prime sizes
     None were found.
   TLS 1.2 and older: other
@@ -350,16 +356,14 @@ CIPHER SUITES
   This server decides the priority, which is listed below.
     NAME                                   ID      KEY ESTABLISHMENT  AUTHENTICATION  POLICY COMPLIANCE
     TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384  0xC030  ECDHE              RSA             compliant
-        Policy compliance:  (ECDHE: fallback for clients that do not support TLS 1.3)
+        Policy compliance:  (ECDHE: TLS 1.2 fallback)
     TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256  0xC02F  ECDHE              RSA             compliant
-        Policy compliance:  (ECDHE: fallback for clients that do not support TLS 1.3; AES-128: AES-256 is
-                            preferred)
+        Policy compliance:  (ECDHE: TLS 1.2 fallback; AES-128: AES-256 is preferred)
     TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384  0xC028  ECDHE              RSA             compliant
-        Policy compliance:  (ECDHE: fallback for clients that do not support TLS 1.3; CBC: GCM or
-                            ChaCha20-Poly1305 is preferred)
+        Policy compliance:  (ECDHE: TLS 1.2 fallback; CBC: GCM or ChaCha20-Poly1305 is preferred)
     TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256  0xC027  ECDHE              RSA             compliant
-        Policy compliance:  (ECDHE: fallback for clients that do not support TLS 1.3; AES-128: AES-256 is
-                            preferred; CBC: GCM or ChaCha20-Poly1305 is preferred)
+        Policy compliance:  (ECDHE: TLS 1.2 fallback; AES-128: AES-256 is preferred; CBC: GCM or
+                            ChaCha20-Poly1305 is preferred)
     TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA     0xC014  ECDHE              RSA             non-compliant
         Policy compliance:  (HMAC-SHA-1: being phased out)
     TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA     0xC013  ECDHE              RSA             non-compliant
@@ -378,6 +382,9 @@ CIPHER SUITES
     TLS_RSA_WITH_AES_128_CBC_SHA           0x002F  RSA key transport  RSA             non-compliant
         Policy compliance:  (RSA key transport: recorded traffic is at risk; HMAC-SHA-1: being phased
                             out)
+    “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side
+    does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future
+    quantum computer could decrypt recorded traffic from those connections.
     “Recorded traffic is at risk” means that anyone who obtains the private key, by theft or with a
     future quantum computer, can decrypt recorded traffic.
     GCM and ChaCha20-Poly1305 detect tampering by themselves. Other modes, such as CBC, rely on a
@@ -523,7 +530,7 @@ COMPLIANT FINDINGS
   * 7 key establishment methods: ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521,
     diffie-hellman-group18-sha512, diffie-hellman-group16-sha512, diffie-hellman-group-exchange-sha256,
     diffie-hellman-group14-sha256
-    - fallback for clients that do not support post-quantum
+    - classical fallback
   * Host key algorithm: ecdsa-sha2-nistp256
     - classical, accepted for now
   * 2 host key algorithms: rsa-sha2-512, rsa-sha2-256
@@ -552,20 +559,23 @@ KEY ESTABLISHMENT
   mlkem1024nistp384-sha384              compliant
       Type:               Hybrid post-quantum (post-quantum + elliptic curve)
       Algorithm:          ML-KEM-1024 combined with NIST P-384
-  ecdh-sha2-nistp256                    compliant (fallback for clients that do not support post-quantum)
+  ecdh-sha2-nistp256                    compliant (classical fallback)
       Type: Elliptic curve Diffie-Hellman   Algorithm: NIST P-256
-  ecdh-sha2-nistp384                    compliant (fallback for clients that do not support post-quantum)
+  ecdh-sha2-nistp384                    compliant (classical fallback)
       Type: Elliptic curve Diffie-Hellman   Algorithm: NIST P-384
-  ecdh-sha2-nistp521                    compliant (fallback for clients that do not support post-quantum)
+  ecdh-sha2-nistp521                    compliant (classical fallback)
       Type: Elliptic curve Diffie-Hellman   Algorithm: NIST P-521
-  diffie-hellman-group-exchange-sha256  compliant (fallback for clients that do not support post-quantum)
+  diffie-hellman-group-exchange-sha256  compliant (classical fallback)
       Type: Finite-field Diffie-Hellman   Algorithm: group size chosen by the server
-  diffie-hellman-group14-sha256         compliant (fallback for clients that do not support post-quantum)
+  diffie-hellman-group14-sha256         compliant (classical fallback)
       Type: Finite-field Diffie-Hellman   Algorithm: 2048-bit group
-  diffie-hellman-group16-sha512         compliant (fallback for clients that do not support post-quantum)
+  diffie-hellman-group16-sha512         compliant (classical fallback)
       Type: Finite-field Diffie-Hellman   Algorithm: 4096-bit group
-  diffie-hellman-group18-sha512         compliant (fallback for clients that do not support post-quantum)
+  diffie-hellman-group18-sha512         compliant (classical fallback)
       Type: Finite-field Diffie-Hellman   Algorithm: 8192-bit group
+  “Classical fallback” marks what the policy accepts so that connections still work when the other side
+  does not support post-quantum. A future quantum computer could decrypt recorded traffic from those
+  connections.
 
 ENCRYPTION
 ----------
@@ -763,22 +773,28 @@ TLS
 
     TLS versions (OpenSSL)
       NAME     POLICY COMPLIANCE
-      TLS 1.2  compliant (fallback for clients or servers that do not support TLS 1.3)
+      TLS 1.2  compliant (TLS 1.2 fallback)
       TLS 1.3  compliant
+      “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side
+      does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future
+      quantum computer could decrypt recorded traffic from those connections.
 
     TLS groups (OpenSSL)
       NAME                POLICY COMPLIANCE
       SecP256r1MLKEM768   compliant
       X25519MLKEM768      compliant
       SecP384r1MLKEM1024  compliant
-      secp256r1 (P-256)   compliant (fallback for clients or servers that do not support post-quantum)
-      secp521r1 (P-521)   compliant (fallback for clients or servers that do not support post-quantum)
-      secp384r1 (P-384)   compliant (fallback for clients or servers that do not support post-quantum)
-      ffdhe2048           compliant (fallback for clients or servers that do not support post-quantum)
-      ffdhe3072           compliant (fallback for clients or servers that do not support post-quantum)
-      ffdhe4096           compliant (fallback for clients or servers that do not support post-quantum)
-      ffdhe6144           compliant (fallback for clients or servers that do not support post-quantum)
-      ffdhe8192           compliant (fallback for clients or servers that do not support post-quantum)
+      secp256r1 (P-256)   compliant (classical fallback)
+      secp521r1 (P-521)   compliant (classical fallback)
+      secp384r1 (P-384)   compliant (classical fallback)
+      ffdhe2048           compliant (classical fallback)
+      ffdhe3072           compliant (classical fallback)
+      ffdhe4096           compliant (classical fallback)
+      ffdhe6144           compliant (classical fallback)
+      ffdhe8192           compliant (classical fallback)
+      “Classical fallback” marks what the policy accepts so that connections still work when the other
+      side does not support post-quantum. A future quantum computer could decrypt recorded traffic from
+      those connections.
 
     TLS signature schemes (OpenSSL)
       NAME                    POLICY COMPLIANCE
@@ -810,23 +826,23 @@ TLS
       X25519MLKEM768      compliant
       SecP256r1MLKEM768   compliant
       SecP384r1MLKEM1024  compliant
-      secp256r1 (P-256)   compliant (fallback for clients or servers that do not support post-quantum)
-      secp521r1 (P-521)   compliant (fallback for clients or servers that do not support post-quantum)
-      secp384r1 (P-384)   compliant (fallback for clients or servers that do not support post-quantum)
-      ffdhe2048           compliant (fallback for clients or servers that do not support post-quantum)
-      ffdhe3072           compliant (fallback for clients or servers that do not support post-quantum)
-      ffdhe4096           compliant (fallback for clients or servers that do not support post-quantum)
-      ffdhe6144           compliant (fallback for clients or servers that do not support post-quantum)
-      ffdhe8192           compliant (fallback for clients or servers that do not support post-quantum)
+      secp256r1 (P-256)   compliant (classical fallback)
+      secp521r1 (P-521)   compliant (classical fallback)
+      secp384r1 (P-384)   compliant (classical fallback)
+      ffdhe2048           compliant (classical fallback)
+      ffdhe3072           compliant (classical fallback)
+      ffdhe4096           compliant (classical fallback)
+      ffdhe6144           compliant (classical fallback)
+      ffdhe8192           compliant (classical fallback)
 
     TLS groups (NSS)
       NAME                POLICY COMPLIANCE
       X25519MLKEM768      compliant
       SecP256r1MLKEM768   compliant
       SecP384r1MLKEM1024  compliant
-      secp256r1 (P-256)   compliant (fallback for clients or servers that do not support post-quantum)
-      secp521r1 (P-521)   compliant (fallback for clients or servers that do not support post-quantum)
-      secp384r1 (P-384)   compliant (fallback for clients or servers that do not support post-quantum)
+      secp256r1 (P-256)   compliant (classical fallback)
+      secp521r1 (P-521)   compliant (classical fallback)
+      secp384r1 (P-384)   compliant (classical fallback)
 
   OPENSSL CONFIGURATION
     This section lists the settings files that OpenSSL reads. They can change which algorithms the
@@ -879,59 +895,41 @@ SSH
       NAME                                  POLICY COMPLIANCE
       mlkem768nistp256-sha256               compliant
       mlkem1024nistp384-sha384              compliant
-      ecdh-sha2-nistp256                    compliant (fallback for clients that do not support
-                                            post-quantum)
-      ecdh-sha2-nistp384                    compliant (fallback for clients that do not support
-                                            post-quantum)
-      ecdh-sha2-nistp521                    compliant (fallback for clients that do not support
-                                            post-quantum)
-      diffie-hellman-group-exchange-sha256  compliant (fallback for clients that do not support
-                                            post-quantum)
-      diffie-hellman-group14-sha256         compliant (fallback for clients that do not support
-                                            post-quantum)
-      diffie-hellman-group16-sha512         compliant (fallback for clients that do not support
-                                            post-quantum)
-      diffie-hellman-group18-sha512         compliant (fallback for clients that do not support
-                                            post-quantum)
+      ecdh-sha2-nistp256                    compliant (classical fallback)
+      ecdh-sha2-nistp384                    compliant (classical fallback)
+      ecdh-sha2-nistp521                    compliant (classical fallback)
+      diffie-hellman-group-exchange-sha256  compliant (classical fallback)
+      diffie-hellman-group14-sha256         compliant (classical fallback)
+      diffie-hellman-group16-sha512         compliant (classical fallback)
+      diffie-hellman-group18-sha512         compliant (classical fallback)
+      “Classical fallback” marks what the policy accepts so that connections still work when the other
+      side does not support post-quantum. A future quantum computer could decrypt recorded traffic from
+      those connections.
 
     SSH client key establishment (OpenSSH)
       NAME                                  POLICY COMPLIANCE
       mlkem768nistp256-sha256               compliant
       mlkem1024nistp384-sha384              compliant
-      ecdh-sha2-nistp256                    compliant (fallback for servers that do not support
-                                            post-quantum)
-      ecdh-sha2-nistp384                    compliant (fallback for servers that do not support
-                                            post-quantum)
-      ecdh-sha2-nistp521                    compliant (fallback for servers that do not support
-                                            post-quantum)
-      diffie-hellman-group-exchange-sha256  compliant (fallback for servers that do not support
-                                            post-quantum)
-      diffie-hellman-group14-sha256         compliant (fallback for servers that do not support
-                                            post-quantum)
-      diffie-hellman-group16-sha512         compliant (fallback for servers that do not support
-                                            post-quantum)
-      diffie-hellman-group18-sha512         compliant (fallback for servers that do not support
-                                            post-quantum)
+      ecdh-sha2-nistp256                    compliant (classical fallback)
+      ecdh-sha2-nistp384                    compliant (classical fallback)
+      ecdh-sha2-nistp521                    compliant (classical fallback)
+      diffie-hellman-group-exchange-sha256  compliant (classical fallback)
+      diffie-hellman-group14-sha256         compliant (classical fallback)
+      diffie-hellman-group16-sha512         compliant (classical fallback)
+      diffie-hellman-group18-sha512         compliant (classical fallback)
 
     SSH key establishment (libssh)
       NAME                                  POLICY COMPLIANCE
       mlkem768x25519-sha256                 compliant
       mlkem768nistp256-sha256               compliant
       mlkem1024nistp384-sha384              compliant
-      ecdh-sha2-nistp256                    compliant (fallback for clients or servers that do not
-                                            support post-quantum)
-      ecdh-sha2-nistp384                    compliant (fallback for clients or servers that do not
-                                            support post-quantum)
-      ecdh-sha2-nistp521                    compliant (fallback for clients or servers that do not
-                                            support post-quantum)
-      diffie-hellman-group-exchange-sha256  compliant (fallback for clients or servers that do not
-                                            support post-quantum)
-      diffie-hellman-group14-sha256         compliant (fallback for clients or servers that do not
-                                            support post-quantum)
-      diffie-hellman-group16-sha512         compliant (fallback for clients or servers that do not
-                                            support post-quantum)
-      diffie-hellman-group18-sha512         compliant (fallback for clients or servers that do not
-                                            support post-quantum)
+      ecdh-sha2-nistp256                    compliant (classical fallback)
+      ecdh-sha2-nistp384                    compliant (classical fallback)
+      ecdh-sha2-nistp521                    compliant (classical fallback)
+      diffie-hellman-group-exchange-sha256  compliant (classical fallback)
+      diffie-hellman-group14-sha256         compliant (classical fallback)
+      diffie-hellman-group16-sha512         compliant (classical fallback)
+      diffie-hellman-group18-sha512         compliant (classical fallback)
 
     SSH server host key algorithms (OpenSSH)
       NAME                                      POLICY COMPLIANCE
@@ -1082,8 +1080,11 @@ VPN
       Reason:                          Asks for ML-KEM-768 first, but also accepts connections without it
 
       KEY ESTABLISHMENT     POLICY COMPLIANCE
-      ECP-256 (NIST P-256)  compliant (fallback for clients or servers that do not support post-quantum)
+      ECP-256 (NIST P-256)  compliant (classical fallback)
       ML-KEM-768            compliant
+      “Classical fallback” marks what the policy accepts so that connections still work when the other
+      side does not support post-quantum. A future quantum computer could decrypt recorded traffic from
+      those connections.
 
     strongSwan connection pq-required
       File:                            /etc/strongswan/swanctl/conf.d/pq.conf
@@ -1633,7 +1634,7 @@ COMPLIANT FINDINGS
   * 3 key establishment groups: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024
   * 2 signature schemes for authentication: mldsa65, mldsa87
   * Protocol version: TLS 1.2
-    - fallback for servers that do not support TLS 1.3
+    - TLS 1.2 fallback
   * Cipher suite: TLS_AES_128_GCM_SHA256
     - AES-128: AES-256 is preferred
   * Cipher suite: TLS_AES_128_CCM_SHA256
@@ -1641,21 +1642,21 @@ COMPLIANT FINDINGS
     - CCM: sound, but slower and less widely used than GCM
   * 3 cipher suites: TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
     TLS_DHE_RSA_WITH_AES_256_GCM_SHA384
-    - fallback for servers that do not support TLS 1.3
+    - TLS 1.2 fallback
   * 2 cipher suites: TLS_ECDHE_ECDSA_WITH_AES_256_CCM, TLS_DHE_RSA_WITH_AES_256_CCM
-    - fallback for servers that do not support TLS 1.3
+    - TLS 1.2 fallback
     - CCM: sound, but slower and less widely used than GCM
   * 3 cipher suites: TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
     TLS_DHE_RSA_WITH_AES_128_GCM_SHA256
-    - fallback for servers that do not support TLS 1.3
+    - TLS 1.2 fallback
     - AES-128: AES-256 is preferred
   * 2 cipher suites: TLS_ECDHE_ECDSA_WITH_AES_128_CCM, TLS_DHE_RSA_WITH_AES_128_CCM
-    - fallback for servers that do not support TLS 1.3
+    - TLS 1.2 fallback
     - AES-128: AES-256 is preferred
     - CCM: sound, but slower and less widely used than GCM
   * 8 key establishment groups: secp256r1 (P-256), secp384r1 (P-384), secp521r1 (P-521), ffdhe2048,
     ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192
-    - fallback for servers that do not support post-quantum
+    - classical fallback
   * Signature scheme for authentication: mldsa44
     - ML-DSA-44: lowest ML-DSA security level
   * 9 signature schemes for authentication: ecdsa_secp256r1_sha256, ecdsa_secp384r1_sha384,
@@ -1679,7 +1680,10 @@ PROTOCOL VERSIONS
   establishment.
   VERSION  POLICY COMPLIANCE
   TLS 1.3  compliant
-  TLS 1.2  compliant (fallback for servers that do not support TLS 1.3)
+  TLS 1.2  compliant (TLS 1.2 fallback)
+  “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side
+  does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future
+  quantum computer could decrypt recorded traffic from those connections.
 
 KEY ESTABLISHMENT
 -----------------
@@ -1696,22 +1700,25 @@ KEY ESTABLISHMENT
         Type:               Hybrid post-quantum (elliptic curve + ML-KEM)
     SecP384r1MLKEM1024  0x11ED  compliant
         Type:               Hybrid post-quantum (elliptic curve + ML-KEM)
-    secp256r1 (P-256)   0x0017  compliant (fallback for servers that do not support post-quantum)
+    secp256r1 (P-256)   0x0017  compliant (classical fallback)
         Type:               Elliptic curve
-    secp521r1 (P-521)   0x0019  compliant (fallback for servers that do not support post-quantum)
+    secp521r1 (P-521)   0x0019  compliant (classical fallback)
         Type:               Elliptic curve
-    secp384r1 (P-384)   0x0018  compliant (fallback for servers that do not support post-quantum)
+    secp384r1 (P-384)   0x0018  compliant (classical fallback)
         Type:               Elliptic curve
-    ffdhe2048           0x0100  compliant (fallback for servers that do not support post-quantum)
+    ffdhe2048           0x0100  compliant (classical fallback)
         Type:               Finite-field Diffie-Hellman
-    ffdhe3072           0x0101  compliant (fallback for servers that do not support post-quantum)
+    ffdhe3072           0x0101  compliant (classical fallback)
         Type:               Finite-field Diffie-Hellman
-    ffdhe4096           0x0102  compliant (fallback for servers that do not support post-quantum)
+    ffdhe4096           0x0102  compliant (classical fallback)
         Type:               Finite-field Diffie-Hellman
-    ffdhe6144           0x0103  compliant (fallback for servers that do not support post-quantum)
+    ffdhe6144           0x0103  compliant (classical fallback)
         Type:               Finite-field Diffie-Hellman
-    ffdhe8192           0x0104  compliant (fallback for servers that do not support post-quantum)
+    ffdhe8192           0x0104  compliant (classical fallback)
         Type:               Finite-field Diffie-Hellman
+    “Classical fallback” marks what the policy accepts so that connections still work when the other side
+    does not support post-quantum. A future quantum computer could decrypt recorded traffic from those
+    connections.
   Key shares sent
   The client sent a public key in advance for each of these groups, as it expects the server to choose
   one of them. The server can still ask for any other group that the client offers.
@@ -1735,32 +1742,32 @@ CIPHER SUITES
       Policy compliance:  compliant (AES-128: AES-256 is preferred; CCM: sound, but slower and less
                           widely used than GCM)
   TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384  0xC02C  ECDHE              ECDSA
-      Policy compliance:  compliant (ECDHE: fallback for servers that do not support TLS 1.3)
+      Policy compliance:  compliant (ECDHE: TLS 1.2 fallback)
   TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384    0xC030  ECDHE              RSA
-      Policy compliance:  compliant (ECDHE: fallback for servers that do not support TLS 1.3)
+      Policy compliance:  compliant (ECDHE: TLS 1.2 fallback)
   TLS_ECDHE_ECDSA_WITH_AES_256_CCM         0xC0AD  ECDHE              ECDSA
-      Policy compliance:  compliant (ECDHE: fallback for servers that do not support TLS 1.3; CCM: sound,
-                          but slower and less widely used than GCM)
+      Policy compliance:  compliant (ECDHE: TLS 1.2 fallback; CCM: sound, but slower and less widely used
+                          than GCM)
   TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256  0xC02B  ECDHE              ECDSA
-      Policy compliance:  compliant (ECDHE: fallback for servers that do not support TLS 1.3; AES-128:
-                          AES-256 is preferred)
+      Policy compliance:  compliant (ECDHE: TLS 1.2 fallback; AES-128: AES-256 is preferred)
   TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256    0xC02F  ECDHE              RSA
-      Policy compliance:  compliant (ECDHE: fallback for servers that do not support TLS 1.3; AES-128:
-                          AES-256 is preferred)
+      Policy compliance:  compliant (ECDHE: TLS 1.2 fallback; AES-128: AES-256 is preferred)
   TLS_ECDHE_ECDSA_WITH_AES_128_CCM         0xC0AC  ECDHE              ECDSA
-      Policy compliance:  compliant (ECDHE: fallback for servers that do not support TLS 1.3; AES-128:
-                          AES-256 is preferred; CCM: sound, but slower and less widely used than GCM)
-  TLS_DHE_RSA_WITH_AES_256_GCM_SHA384      0x009F  DHE                RSA
-      Policy compliance:  compliant (DHE: fallback for servers that do not support TLS 1.3)
-  TLS_DHE_RSA_WITH_AES_256_CCM             0xC09F  DHE                RSA
-      Policy compliance:  compliant (DHE: fallback for servers that do not support TLS 1.3; CCM: sound,
+      Policy compliance:  compliant (ECDHE: TLS 1.2 fallback; AES-128: AES-256 is preferred; CCM: sound,
                           but slower and less widely used than GCM)
+  TLS_DHE_RSA_WITH_AES_256_GCM_SHA384      0x009F  DHE                RSA
+      Policy compliance:  compliant (DHE: TLS 1.2 fallback)
+  TLS_DHE_RSA_WITH_AES_256_CCM             0xC09F  DHE                RSA
+      Policy compliance:  compliant (DHE: TLS 1.2 fallback; CCM: sound, but slower and less widely used
+                          than GCM)
   TLS_DHE_RSA_WITH_AES_128_GCM_SHA256      0x009E  DHE                RSA
-      Policy compliance:  compliant (DHE: fallback for servers that do not support TLS 1.3; AES-128:
-                          AES-256 is preferred)
+      Policy compliance:  compliant (DHE: TLS 1.2 fallback; AES-128: AES-256 is preferred)
   TLS_DHE_RSA_WITH_AES_128_CCM             0xC09E  DHE                RSA
-      Policy compliance:  compliant (DHE: fallback for servers that do not support TLS 1.3; AES-128:
-                          AES-256 is preferred; CCM: sound, but slower and less widely used than GCM)
+      Policy compliance:  compliant (DHE: TLS 1.2 fallback; AES-128: AES-256 is preferred; CCM: sound,
+                          but slower and less widely used than GCM)
+  “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side
+  does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future
+  quantum computer could decrypt recorded traffic from those connections.
   A future quantum computer could weaken AES-128, which is why AES-256 is preferred.
 
 SIGNATURE SCHEMES

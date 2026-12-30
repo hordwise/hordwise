@@ -78,7 +78,6 @@ func (Client) Judge(report *machinereport.Report, c subject.Classifier, f subjec
 		for i := range client.KeyEstablishment {
 			algorithm := &client.KeyEstablishment[i]
 			verdict := fallback.Classify(c, subject.ProtocolSSH, subject.UseKeyEstablishment, algorithm.Name, algorithm.Primitives)
-			verdict = judgement.FallbackFor(judgement.Servers, verdict)
 			f.Judge(opensshreport.PartSSHClientKex, algorithm.Name, verdict)
 			f.Note(client.KexSetIn+" allows SSH client key establishment", algorithm.Name, verdict)
 		}

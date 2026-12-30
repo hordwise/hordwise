@@ -42,53 +42,33 @@ const ClassicalCertificateReason = "classical, accepted for now"
 
 // FallbackReason is the reason the standard policy gives for classical key establishment
 // that is only a fallback, and TLS12FallbackReason the one for TLS 1.2 that is, with the
-// curves and cipher suites in it. Both are written for a service, whose other side is
-// clients (see FallbackFor).
+// curves and cipher suites in it. DTLS12FallbackReason is the same for DTLS 1.2 (ForDTLS).
+//
+// They are short, as they are repeated in many narrow cells: a "?" on the web page and a
+// sentence under the table elsewhere explain them (render/output/help.go). They do not
+// say whose fallback it is, as one rule covers services, clients and machines.
 const (
-	FallbackReason      = "fallback for clients that do not support post-quantum"
-	TLS12FallbackReason = "fallback for clients that do not support TLS 1.3"
+	FallbackReason       = "classical fallback"
+	TLS12FallbackReason  = "TLS 1.2 fallback"
+	DTLS12FallbackReason = "DTLS 1.2 fallback"
 )
-
-// The other side of what is judged, for FallbackFor: a client connects to servers, and a
-// library or a system-wide setting can be used by either end.
-const (
-	Clients          = "clients"
-	Servers          = "servers"
-	ClientsOrServers = "clients or servers"
-)
-
-// FallbackFor is a verdict on something whose other side is not clients: its reason for
-// a fallback names that side instead. A reason of the user's own is left as it is.
-func FallbackFor(others string, verdict Verdict) Verdict {
-	verdict.Reasons = slices.Clone(verdict.Reasons)
-	for i, reason := range verdict.Reasons {
-		if IsFallback(reason.Text) {
-			verdict.Reasons[i].Text = strings.Replace(reason.Text, " "+Clients+" ", " "+others+" ", 1)
-		}
-	}
-	return verdict
-}
 
 // ForDTLS is a verdict on something of DTLS 1.2. One rule covers the curves and cipher
-// suites of TLS 1.2 and DTLS 1.2, and its reason speaks of TLS 1.3, so here it names
-// DTLS 1.3 instead. A reason of the user's own is left as it is.
+// suites of TLS 1.2 and DTLS 1.2, and its reason speaks of TLS 1.2, so here it names
+// DTLS 1.2 instead. A reason of the user's own is left as it is.
 func ForDTLS(verdict Verdict) Verdict {
 	verdict.Reasons = slices.Clone(verdict.Reasons)
 	for i, reason := range verdict.Reasons {
-		if IsFallback(reason.Text) && strings.HasSuffix(reason.Text, " TLS 1.3") {
-			verdict.Reasons[i].Text = strings.Replace(reason.Text, "TLS 1.3", "DTLS 1.3", 1)
+		if reason.Text == TLS12FallbackReason {
+			verdict.Reasons[i].Text = DTLS12FallbackReason
 		}
 	}
 	return verdict
 }
 
-// IsFallback says whether a reason is one of those above, whoever the other side is.
+// IsFallback says whether a reason is one of those above.
 func IsFallback(reason string) bool {
-	reason = strings.Replace(reason, "DTLS 1.3", "TLS 1.3", 1)
-	for _, others := range []string{ClientsOrServers, Servers} {
-		reason = strings.Replace(reason, "for "+others+" that", "for "+Clients+" that", 1)
-	}
-	return reason == FallbackReason || reason == TLS12FallbackReason
+	return reason == FallbackReason || reason == TLS12FallbackReason || reason == DTLS12FallbackReason
 }
 
 // RecordedTrafficReason is the reason the standard policy gives for key

@@ -103,14 +103,14 @@ func TestTLS12Fallback(t *testing.T) {
 	}
 }
 
-// TestDTLS12Fallback: what is said of DTLS 1.2 names DTLS 1.3, in a service's report and
+// TestDTLS12Fallback: what is said of DTLS 1.2 names DTLS 1.2, in a service's report and
 // in a client's.
 func TestDTLS12Fallback(t *testing.T) {
 	pol := BuiltIn(Standard, list.All())
 	report := fallbackReport(tlsreport.PreferenceClient, hybridGroup, classicalGroup)
 	report.ProtocolVersions = []tlsreport.VersionReport{{Version: "DTLS 1.2", Supported: true, Primitives: []string{"DTLS-1.2"}}}
 	report.CipherSuites[0].Version = "DTLS 1.2"
-	const want = "fallback for clients that do not support DTLS 1.3"
+	const want = "DTLS 1.2 fallback"
 	v := judgeTLS(pol, report)
 	for part, item := range map[string]string{tlsreport.PartVersion: "DTLS 1.2", tlsreport.PartCipherSuite: tlsreport.CipherSuiteItem("DTLS 1.2", "good")} {
 		if got := v.Of(part, item); got.Reasons[0].Text != want {
@@ -123,11 +123,11 @@ func TestDTLS12Fallback(t *testing.T) {
 			ProtocolVersions: []tlsreport.VersionReport{{Version: family + " 1.3", Primitives: []string{family + "-1.3"}}, {Version: family + " 1.2", Primitives: []string{family + "-1.2"}}}}}
 		v := judgeClient(pol, client, "tls")
 		for part, item := range map[string]string{tlsreport.PartVersion: family + " 1.2", tlsreport.PartCipherSuite: "good"} {
-			if got := v.Of(part, item).Reasons[0].Text; got != "fallback for servers that do not support "+family+" 1.3" {
+			if got := v.Of(part, item).Reasons[0].Text; got != family+" 1.2 fallback" {
 				t.Errorf("a client's %s: %q", item, got)
 			}
 		}
-		if got := v.Of(tlsreport.PartGroup, "x25519").Reasons[0].Text; got != "fallback for servers that do not support post-quantum" {
+		if got := v.Of(tlsreport.PartGroup, "x25519").Reasons[0].Text; got != "classical fallback" {
 			t.Errorf("a client's group: %q", got)
 		}
 	}

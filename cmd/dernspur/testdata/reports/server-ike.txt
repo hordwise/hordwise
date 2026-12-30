@@ -21,7 +21,7 @@ COMPLIANT FINDINGS
   * PRF: HMAC-SHA-256
   * Signature hash: SHA-256
   * Key establishment: ECP-384 (NIST P-384)
-    - P-384: fallback for clients that do not support post-quantum
+    - P-384: classical fallback
 
 NON-COMPLIANT FINDINGS
 ----------------------
@@ -63,8 +63,11 @@ KEY ESTABLISHMENT
     ML-KEM-768  compliant
   First key establishment
     NAME                  POLICY COMPLIANCE
-    ECP-384 (NIST P-384)  compliant (fallback for clients that do not support post-quantum)
+    ECP-384 (NIST P-384)  compliant (classical fallback)
     MODP-1024             non-compliant (Diffie-Hellman group too small)
+    “Classical fallback” marks what the policy accepts so that connections still work when the other side
+    does not support post-quantum. A future quantum computer could decrypt recorded traffic from those
+    connections.
 
 ENCRYPTION
 ----------
@@ -161,7 +164,7 @@ NOTES
               "primitives": [
                 "P-384"
               ],
-              "text": "fallback for clients that do not support post-quantum"
+              "text": "classical fallback"
             }
           ]
         },
@@ -259,7 +262,7 @@ NOTES
         "Post-quantum key establishment: ML-KEM-768 (compliant)",
         "PRF: HMAC-SHA-256 (compliant)",
         "Signature hash: SHA-256 (compliant)",
-        "Key establishment: ECP-384 (NIST P-384) (compliant-not-preferred; P-384: fallback for clients that do not support post-quantum)"
+        "Key establishment: ECP-384 (NIST P-384) (compliant-not-preferred; P-384: classical fallback)"
       ],
       "non_compliant": [
         "IKE version: IKEv1 (IKEv1: deprecated by RFC 9395)",
