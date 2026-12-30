@@ -148,7 +148,7 @@ func (o *hostOptions) run(command *cobra.Command) error {
 	if o.wanted() {
 		w := newReportWriter(o.format, report.Machine.HostName)
 		if err := errors.Join(writeRecord(w, record, o.format, o.compact), w.Close()); err != nil {
-			fmt.Fprintln(stderr, "error:", err)
+			fmt.Fprintln(stderr, "error:", asTyped(err))
 			failed = errReported
 		}
 		notes = stderr // standard output holds the report

@@ -48,10 +48,10 @@ func run(args []string) int {
 	case errors.Is(err, errReported):
 		return 1
 	case errors.As(err, &went):
-		fmt.Fprintln(stderr, "error:", err)
+		fmt.Fprintln(stderr, "error:", asTyped(err))
 		return 1
 	}
-	fmt.Fprintln(stderr, "error:", err)
+	fmt.Fprintln(stderr, "error:", asTyped(err))
 	fmt.Fprintf(stderr, "For help, run: %s --help\n", helpFor(command).CommandPath())
 	return 2
 }

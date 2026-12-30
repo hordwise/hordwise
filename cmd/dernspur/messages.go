@@ -8,6 +8,7 @@ package main
 import (
 	"io"
 	"os"
+	"strings"
 
 	"github.com/dernspur/dernspur/internal/render/output"
 	"golang.org/x/term"
@@ -19,6 +20,10 @@ var (
 	// stdout takes lines that are not a report or a file's contents.
 	stdout = output.Terminal(standard{&os.Stdout})
 )
+
+// asTyped gives an error's words for the terminal. A scan's errors are also kept in its report,
+// where an option is in backticks (see wording.Code); messages show it as it is typed.
+func asTyped(err error) string { return strings.ReplaceAll(err.Error(), "`", "") }
 
 // watched says whether a person can see the messages as they appear: standard
 // error is a terminal. It is a variable so that tests can say that it is.
