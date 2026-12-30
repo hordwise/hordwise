@@ -95,7 +95,8 @@ func TestHelpAtTheEndOfACell(t *testing.T) {
 	}
 	for said, want := range map[string]string{
 		"FIPS mode: its FIPS provider 3.0.7 has no ML-KEM (added in 3.5)": "FIPS provider module",
-		"supports ML-KEM":                                                                                       "post-quantum key establishment method ML-KEM",
+		"supports ML-KEM": "post-quantum key establishment method ML-KEM",
+		"supports ML-KEM, but tries classical first":                                                            "ML-KEM is used only if the server insists on it",
 		"Offers X25519MLKEM768 by default":                                                                      "carries its own TLS",
 		"supports ML-KEM, and it does not follow the crypto policy":                                             "the library does not read it",
 		"No running program uses it, but installed software links to it: curl, wget":                            "built to load it",

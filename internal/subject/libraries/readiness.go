@@ -105,7 +105,7 @@ func (Finder) Stacks(report *machinereport.Report) []subject.StackPart {
 			// 5.8.4 (built with ML-KEM) negotiated x25519 or P-256 with its
 			// default groups, and X25519MLKEM768 or SecP256r1MLKEM768 with
 			// one that allowed only ML-KEM.
-			part.NotKnown("has ML-KEM and lists it, but sends a classical key share first. A server that accepts it (OpenSSL's default does) agrees no ML-KEM; it is used only with a server that insists, or a program that asks")
+			part.NotKnown("supports ML-KEM, but tries classical first")
 		default:
 			part.Ready("supports ML-KEM")
 			switch {

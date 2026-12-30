@@ -129,6 +129,16 @@ var helpEntries = []helpEntry{
 			"Dernspur judges it by what the library supports, but the settings of the program that uses it may allow less. " + cryptoPolicyHelp,
 	},
 	{
+		// Botan and wolfSSL (subject/libraries). Before the next entry, whose
+		// words it includes.
+		shown: "supports ML-KEM, but tries classical first",
+		atEnd: true,
+		help: "When this library connects to a server, its default settings try a classical key establishment method first. " +
+			"A server that accepts it, as OpenSSL does by default, then uses that method, not ML-KEM. " +
+			"ML-KEM is used only if the server insists on it, or if the program using the library asks for it. " +
+			"The scan cannot tell whether either applies, which is why the answer is \u201cunknown\u201d.",
+	},
+	{
 		shown: "supports ML-KEM",
 		atEnd: true,
 		help:  supportsHelp,

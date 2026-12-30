@@ -31,9 +31,7 @@ TLS
       NAME           FOR  POST-QUANTUM  POLICY COMPLIANCE  IN USE BY  PATH
       OpenSSL 3.5.1  TLS  ready         compliant                     /lib/OpenSSL-3.5.1
       Botan 3.7.1    TLS  unknown       compliant                     /lib/Botan-3.7.1
-          Reason:             Has ML-KEM and lists it, but sends a classical key share first. A server
-                              that accepts it (OpenSSL's default does) agrees no ML-KEM; it is used only
-                              with a server that insists, or a program that asks
+          Reason:             Supports ML-KEM, but tries classical first
       GnuTLS 3.8.14  TLS  not ready     compliant                     /lib/GnuTLS-3.8.14
           Reason:             Has ML-KEM, but offers it only when a setting asks for it
       OpenSSL 3.0.2  TLS  not ready     non-compliant                 /lib/OpenSSL-3.0.2
