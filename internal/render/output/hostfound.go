@@ -623,6 +623,8 @@ func writeInUseNote(text *document, report *machinereport.Report) {
 		// Seen counts the processes that could be looked into; Hidden those
 		// that could not (they need root or administrator rights).
 		total := running.Seen + running.Hidden
+		// This follows from the sentence before it, which means it belongs in
+		// the same list item. What to do about it comes last.
 		const allCounts = "Dernspur therefore cannot tell which software is unused. To be safe, all the software listed counts towards the PQ readiness answer."
 		switch {
 		case running.Complete:
@@ -632,15 +634,13 @@ func writeInUseNote(text *document, report *machinereport.Report) {
 		case running.DebugPrivilegeOff:
 			points = append(points,
 				fmt.Sprintf("The IN USE BY column covers only %d of the %s that were running during the scan. "+
-					"Windows refused Dernspur the other %d, because the debug privilege was not switched on. Scan again with `--debug-privilege` to see more.",
-					running.Seen, wording.Count(total+running.Protected, "process"), running.Hidden+running.Protected),
-				allCounts)
+					"Windows refused Dernspur the other %d, because the debug privilege was not switched on. %s Scan again with `--debug-privilege` to see more.",
+					running.Seen, wording.Count(total+running.Protected, "process"), running.Hidden+running.Protected, allCounts))
 		default:
 			points = append(points,
 				fmt.Sprintf("The IN USE BY column covers only %d of the %s that were running during the scan. "+
-					"Dernspur could not look into the other %d, because it was not run as root or administrator. Scan as root or administrator to see every process.",
-					running.Seen, wording.Count(total, "process"), running.Hidden),
-				allCounts)
+					"Dernspur could not look into the other %d, because it was not run as root or administrator. %s Scan as root or administrator to see every process.",
+					running.Seen, wording.Count(total, "process"), running.Hidden, allCounts))
 		}
 		if running.Containers > 0 {
 			points = append(points, fmt.Sprintf("%s in containers or sandboxes %s not looked into.", wording.Count(running.Containers, "process"), wording.Were(running.Containers)))
