@@ -43,7 +43,7 @@ func TestFullReport(t *testing.T) {
 		`<h2>1.1. `, "</div>\n</details>\n</section>\n</div>\n<div class=\"report card partly\" data-part=\"2\">", `<h2>2.1. `, "</div>\n</details>\n</section>\n</div>\n<div class=\"report card yes\" data-part=\"3\">",
 		`<h2>3.1. `, "</div>\n</details>\n</section>\n</div>\n<script>")
 	// The machine's sections all start closed; the first of each of the others is open.
-	if n := strings.Count(page, ` open>`); n != 3 {
+	if n := strings.Count(page, ` open>`) - strings.Count(page, `class="inner" open>`); n != 3 {
 		t.Errorf("%d sections are open, want the first of the overview's, of the server's and of the client's", n)
 	}
 	if strings.Count(page, "<div") != strings.Count(page, "</div>") || strings.Count(page, "<details") != strings.Count(page, "</details>") ||

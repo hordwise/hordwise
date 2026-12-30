@@ -66,6 +66,7 @@ func beginTopic(text *document, section subject.Section) {
 
 // endTopic stops drawing the topic.
 func endTopic(text *document) {
+	endInner(text)
 	text.topic = topicState{}
 }
 
@@ -87,7 +88,7 @@ func nestedHeading(text *document, title string, level int) {
 	openTopic(text)
 	switch {
 	case text.html && level == 3: // a section's title, in capitals
-		htmlHeading(text, level, sentenceCase(title))
+		openInner(text, sentenceCase(title))
 	case text.html:
 		htmlHeading(text, level, title)
 	case text.markdown && level == 3:

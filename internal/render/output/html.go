@@ -33,6 +33,7 @@ import (
 	"html"
 	"io"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -105,7 +106,12 @@ div.cell.clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-l
 [popover].popup div.cell { margin: 0 0 1rem; font-size: 0.9rem; }
 div.section-body { padding: 0 0 0.8rem 1.3rem; }
 div.section-body > :first-child { margin-top: 0; }
-body:has(#showall:checked) details.section::details-content { content-visibility: visible; }
+details.inner { border-top: 1px solid #e3e5e8; }
+details.inner > summary { cursor: pointer; padding: 0.45rem 0; }
+details.inner > summary h3 { display: inline; margin: 0; }
+div.inner-body { padding: 0 0 0.8rem 1.2rem; }
+div.inner-body > :first-child { margin-top: 0; }
+body:has(#showall:checked) details.section::details-content, body:has(#showall:checked) details.inner::details-content { content-visibility: visible; }
 body:has(#showall:checked) div.cell.clamped { display: block; overflow: visible; }
 body:has(#showall:checked) td > button.more, body:has(#showall:checked) [popover].popup:not(.tip):not(.lines) > h3, body:has(#showall:checked) [popover].popup:not(.tip):not(.lines) > button.close, body:has(#showall:checked) [popover].fromcell { display: none; }
 body:has(#showall:checked) [popover].popup:not(.fromcell):not(.tip):not(.lines) { display: block; position: static; inset: auto; width: auto; max-height: none; margin: 0.3rem 0 0; padding: 0; border: 0; overflow: visible; background: none; }
@@ -180,7 +186,7 @@ nav.contents a { color: inherit; }
   td.mark-good { color: #3fb950; }
   td.mark-fair { color: #d29922; }
   td.mark-bad { color: #f85149; }
-  details.section, button.more, button.help, [popover].popup, button.close { border-color: #30363d; }
+  details.section, details.inner, button.more, button.help, [popover].popup, button.close { border-color: #30363d; }
   [popover].popup { color: #e6edf3; background: #161b22; }
   button.more:hover, button.close:hover, button.help:hover { background: #21262d; }
 }
@@ -588,11 +594,52 @@ func openSection(text *document, numbered string, number int) {
 // closeSection ends the open section, if there is one.
 func closeSection(text *document) {
 	closeFacts(text)
+	closeInner(text)
 	closeList(text)
 	if text.inSection {
 		fmt.Fprintln(text, "</div>\n</details>")
 		text.inSection = false
 	}
+}
+
+// openInner starts a sub-section of a topic of the machine report: an accordion inside the
+// section's own. A section can have a hundred rows, so its sub-sections start closed, and the
+// reader sees their headings first. They have no name in common, so that a reader can have
+// several open and compare them. The headings inside one stay plain, as a third
+// level to open would hide too much.
+func openInner(text *document, title string) {
+	closeInner(text)
+	closeList(text)
+	fmt.Fprint(text, `<details class="inner"`)
+	text.innerSections++
+	if text.innerSections == 1 {
+		text.innerAt = text.Len()
+	}
+	fmt.Fprintf(text, ">\n<summary><h3>%s</h3></summary>\n<div class=\"inner-body\">\n", markExact(oneLine(title), html.EscapeString))
+	text.inInner = true
+}
+
+// closeInner ends the open sub-section, if there is one.
+func closeInner(text *document) {
+	if !text.inInner {
+		return
+	}
+	closeList(text)
+	fmt.Fprintln(text, "</div>\n</details>")
+	text.inInner = false
+}
+
+// endInner ends the sub-sections of a topic. If there was only one, it starts open: there
+// is nothing to choose from, and the reader has opened the section already.
+func endInner(text *document) {
+	closeInner(text)
+	if text.innerSections == 1 {
+		rest := slices.Clone(text.Bytes()[text.innerAt:])
+		text.Truncate(text.innerAt)
+		text.WriteString(" open")
+		text.Write(rest)
+	}
+	text.innerSections = 0
 }
 
 // htmlParagraph writes a paragraph. The class is "label" (bold: it

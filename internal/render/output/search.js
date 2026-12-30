@@ -9,7 +9,10 @@
 // with no verdict is shown by neither.
 //
 // A section's body is a flat run of headings, notes and tables, so it is
-// cut into blocks, each starting at a heading (<h3> or <h4>). A block is
+// cut into blocks, each starting at a heading (<h3> or <h4>). A sub-section
+// that folds away (details.inner, in a machine's report) is laid flat first:
+// its summary is a heading like the others, and it is shown and opened if any
+// of its blocks is shown. A block is
 // shown if its own words (heading and notes) match the search, in which case
 // all its rows that suit Show are shown, or if any of its rows match. A
 // heading of a higher level stays when a block under it is shown, to say where
@@ -21,7 +24,7 @@
   var message = document.getElementById("no-match");
   var count = document.querySelector(".toolbar .count");
   var sections = null;  // built on the first search: the page's sections and their blocks
-  var saved = null;     // each section's open state and name before a search
+  var saved = null;     // each section's open state and name before a search, and its sub-sections' open states
   var total = 0;        // how many rows the report has
 
   // wordsOf is the text of a node as a reader sees it, without the
@@ -49,13 +52,28 @@
     return row.verdictLevel;
   }
 
+  // contentsOf lists what is in a section's body, with what is inside its
+  // folded sub-sections in their place. Each has the sub-section it is in.
+  function contentsOf(body) {
+    var list = [];
+    Array.from(body.children).forEach(function (item) {
+      if (!item.matches("details.inner")) { list.push({ item: item, inner: null }); return; }
+      list.push({ item: item.querySelector(":scope > summary"), inner: item });
+      Array.from(item.querySelector(":scope > div.inner-body").children).forEach(function (part) {
+        list.push({ item: part, inner: item });
+      });
+    });
+    return list;
+  }
+
   function build() {
     sections = Array.from(document.querySelectorAll("details.section")).map(function (section) {
       var body = section.querySelector(":scope > div.section-body");
       var blocks = [], block = null;
-      Array.from(body.children).forEach(function (item) {
-        if (item.tagName === "H3" || item.tagName === "H4" || block === null) {
-          block = { level: item.tagName === "H3" ? 3 : item.tagName === "H4" ? 4 : 2, items: [], tables: [], notes: [], rows: [] };
+      contentsOf(body).forEach(function (part) {
+        var item = part.item, level = { SUMMARY: 3, H3: 3, H4: 4 }[item.tagName];
+        if (level || block === null) {
+          block = { level: level || 2, inner: part.inner, items: [], tables: [], notes: [], rows: [] };
           blocks.push(block);
         }
         block.items.push(item);
@@ -68,7 +86,7 @@
           block.notes.push(item);
         }
       });
-      return { element: section, title: section.querySelector("summary"), body: body, blocks: blocks };
+      return { element: section, title: section.querySelector("summary"), blocks: blocks, inners: Array.from(body.querySelectorAll(":scope > details.inner")) };
     });
   }
 
@@ -96,6 +114,10 @@
         block.items.forEach(function (item) { item.hidden = !block.shown; });
         block.tables.forEach(function (table) { table.hidden = !block.shown; });
       });
+      section.inners.forEach(function (inner) {
+        inner.hidden = !section.blocks.some(function (block) { return block.inner === inner && block.shown; });
+        if (!inner.hidden) { inner.open = true; }
+      });
       var shown = section.blocks.some(function (block) { return block.shown; }) || (wholeSection && level === "");
       section.element.hidden = !shown;
       if (shown) { section.element.open = true; }
@@ -112,6 +134,10 @@
         block.rows.forEach(function (row) { row.hidden = false; });
       });
       section.element.hidden = false;
+      section.inners.forEach(function (inner, j) {
+        inner.hidden = false;
+        if (saved) { inner.open = saved[i].inners[j]; }
+      });
       if (saved) {
         section.element.open = saved[i].open;
         if (saved[i].name !== null) { section.element.setAttribute("name", saved[i].name); }
@@ -126,7 +152,7 @@
     saved = sections.map(function (section) {
       var name = section.element.getAttribute("name");
       section.element.removeAttribute("name");
-      return { open: section.element.open, name: name };
+      return { open: section.element.open, name: name, inners: section.inners.map(function (inner) { return inner.open; }) };
     });
   }
 

@@ -98,6 +98,13 @@ type document struct {
 	sectionGroup    int
 	sectionsInGroup int
 
+	// For a web page: inInner says that a sub-section of a topic is open in the markup
+	// (openInner in html.go). innerSections counts those of the topic so far, and innerAt is
+	// where the first one's <details> tag ends, for a topic that turns out to have only one.
+	inInner       bool
+	innerSections int
+	innerAt       int
+
 	// For Markdown: the link target of each section in sections, and how
 	// often each link target has been used so far, as a repeated heading
 	// gets "-1", "-2" and so on added (see markdown.go).

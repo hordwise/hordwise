@@ -18,6 +18,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/judgement"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/netreport"
+	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/subject/list"
 )
 
@@ -57,6 +58,7 @@ var (
 		"mark-good": true, "mark-fair": true, "mark-bad": true,
 		"contents": true, "report": true, "boxes": true, "box": true, "what": true, "says": true, "why": true,
 		"meta": true, "facts": true, "facts guide": true, "whose": true, "policy": true, "toolbar": true, "count": true, "warning": true, "icon": true, "words": true, // the top of every report (frame.go)
+		"inner": true, "inner-body": true, // the sub-sections of a machine's report
 		"part": true, "part outcome": true, "reports": true, // the parts of a report, and the heading over the reports of a page
 		"band":    true, // a report of a combined page
 		"section": true, "section-body": true, "showall": true, "more": true, "popup": true, "close": true,
@@ -430,8 +432,42 @@ func TestSectionsFoldAway(t *testing.T) {
 	if err := WriteHostHTML(list.All(), &page, &machinereport.Report{DiskSearch: &machinereport.DiskSearch{}}); err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(page.String(), " open>") {
+	if strings.Contains(page.String(), `name="sections-1" open>`) {
 		t.Error("a page with a table of contents should start with every section closed")
+	}
+}
+
+// TestInnerSections: the sub-sections of a machine's topic fold away inside its section. They
+// start closed, except one that is alone, and share no name, so that several can be open.
+func TestInnerSections(t *testing.T) {
+	topic := func(titles ...string) string {
+		d := &document{html: true, allClosed: true}
+		beginTopic(d, subject.SectionPlatforms)
+		for _, title := range titles {
+			heading(d, title)
+			bullet(d, "in "+title)
+			subheading(d, "A part")
+			bullet(d, "in a part of "+title)
+		}
+		endTopic(d)
+		heading(d, "NOTES")
+		closeSection(d)
+		return d.String()
+	}
+	two := topic("SCHANNEL", "JAVA")
+	wantInOrder(t, two, "Platforms</h2></summary>", `<details class="inner">`, "<summary><h3>SChannel</h3></summary>", "in SCHANNEL", "<h4>A part</h4>", "in a part of SCHANNEL",
+		"</div>\n</details>\n<details class=\"inner\">", "<h3>Java</h3>", "in a part of JAVA", "</div>\n</details>\n</div>\n</details>", "Notes</h2>")
+	if strings.Contains(two, " open>") || strings.Count(two, `class="inner"`) != 2 {
+		t.Errorf("both should start closed:\n%s", two)
+	}
+	one := topic("JAVA")
+	if strings.Count(one, `<details class="inner" open>`) != 1 {
+		t.Errorf("a sub-section that is alone should start open:\n%s", one)
+	}
+	for _, page := range []string{one, two, topic()} {
+		if strings.Count(page, "<details") != strings.Count(page, "</details>") || strings.Count(page, "<div") != strings.Count(page, "</div>") {
+			t.Errorf("not everything is closed:\n%s", page)
+		}
 	}
 }
 
