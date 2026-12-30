@@ -111,16 +111,21 @@ const cellScript = `
 `
 
 // pageScript is the script, between its <script> tags exactly: the one that
-// shortens cells, then the overview's (overview.js) and the search of one
-// report (search.js), each of which only does anything on a page that has
-// its search box.
-var pageScript = cellScript + overviewScript + searchScript + warningScript()
+// shortens cells, then the one that sorts tables (sort.js), then the filters of
+// the overview (overview.js) and the search of one report (search.js), each of
+// which only does anything on a page that has its search box.
+var pageScript = cellScript + sortScript + overviewScript + searchScript + warningScript()
 
 // scriptHash is the page script's SHA-256 hash, as the policy writes it.
 var scriptHash = func() string {
 	sum := sha256.Sum256([]byte(pageScript))
 	return base64.StdEncoding.EncodeToString(sum[:])
 }()
+
+// sortScript sorts a table by the heading clicked (sort.js).
+//
+//go:embed sort.js
+var sortScript string
 
 // searchScript is the search of one report (search.js).
 //

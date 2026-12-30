@@ -244,25 +244,24 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 	})
 
 	drawVersions(s, v, d)
+	const preferred = "The list is in Windows' order of preference."
 	for _, list := range []struct {
 		title   string
 		from    string
 		part    string
-		ordered bool // whether Windows prefers the first
+		order   string // what the order of the list means
 		entries []windowsreport.SChannelEntry
 	}{
-		{"Cipher suites", s.CipherSuitesFrom, windowsreport.PartSChannelSuite, true, s.CipherSuites},
-		{"Key establishment", s.GroupsFrom, windowsreport.PartSChannelGroup, true, s.Groups},
-		{"Signature schemes", s.SignatureSchemesFrom, windowsreport.PartSChannelScheme, false, s.SignatureSchemes},
+		{"Cipher suites", s.CipherSuitesFrom, windowsreport.PartSChannelSuite, preferred + askedForLast(s.CipherSuites), s.CipherSuites},
+		{"Key establishment", s.GroupsFrom, windowsreport.PartSChannelGroup, preferred, s.Groups},
+		{"Signature schemes", s.SignatureSchemesFrom, windowsreport.PartSChannelScheme, "The list is in the order that Windows gives it.", s.SignatureSchemes},
 	} {
 		d.Subheading(list.title)
 		d.Table(4, [][]string{{"Source:", list.from}})
 		if len(list.entries) == 0 {
 			continue // the source says why
 		}
-		if list.ordered {
-			d.NoteAt(4, "The list is in Windows' order of preference.")
-		}
+		d.NoteAt(4, list.order)
 		names, rows := entryRows(list.part, list.entries, v, d)
 		d.NamedTable(4, names, rows)
 	}
@@ -285,6 +284,24 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 			d.Line(4, setting)
 		}
 	}
+}
+
+// askedForLast says, for the note above the cipher suites, that the suites used
+// only if an application asks for them come last. Windows' own list has them
+// there; a list set by group policy may not, and then it gives "".
+func askedForLast(suites []windowsreport.SChannelEntry) string {
+	asked := false
+	for _, suite := range suites {
+		if suite.Status == windowsreport.StatusOnRequest {
+			asked = true
+		} else if asked {
+			return ""
+		}
+	}
+	if !asked {
+		return ""
+	}
+	return " Those used only if an application asks for them come last."
 }
 
 // drawVersions shows the protocol versions, one row each with both sides, and what set

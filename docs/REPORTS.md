@@ -406,8 +406,7 @@ The text and Markdown reports list only a machine's first five certificates or S
 three Go programs.
 
 The readiness page (`report` with no `--name` or `--full`) also works without a
-server. It is the one page with a script, which sorts and filters its rows.
-Every row has a reference: S1 for the first service, M1 for a machine, I1 for an
+server. Every row has a reference: S1 for the first service, M1 for a machine, I1 for an
 image and C1 for a client. Lines under a row have their own, such as M1.r3
 (third reason) and M1.c2 (second certificate). They stay with their rows when
 you sort.

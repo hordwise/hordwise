@@ -72,6 +72,10 @@ h3 { font-size: 1rem; margin-top: 1.2rem; }
 table { border-collapse: collapse; margin: 0.5rem 0 1rem; font-size: 0.9rem; }
 th, td { text-align: left; vertical-align: top; padding: 0.25rem 0.8rem 0.25rem 0; border-bottom: 1px solid #e3e5e8; overflow-wrap: break-word; }
 thead th { border-bottom: 2px solid #c8ccd0; }
+/* The headings that sort a table (sort.js). */
+thead th button { font: inherit; font-weight: 600; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
+thead th[aria-sort=ascending] button::after { content: " ▲"; }
+thead th[aria-sort=descending] button::after { content: " ▼"; }
 table.details th { font-weight: 600; white-space: nowrap; }
 p.note, ul.note { color: #57606a; }
 li { margin: 0.15rem 0; overflow-wrap: break-word; }

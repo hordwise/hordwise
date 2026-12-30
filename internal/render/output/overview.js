@@ -75,27 +75,4 @@
   document.querySelectorAll(".overview .toolbar input, .overview .toolbar select").forEach(function (box) {
     box.addEventListener("input", filter);
   });
-
-  // Sorting: click a column heading; click again to reverse.
-  document.querySelectorAll(".overview th button").forEach(function (button) {
-    button.addEventListener("click", function () {
-      var heading = button.parentNode;
-      var table = heading.closest("table");
-      var column = heading.cellIndex;
-      var down = heading.getAttribute("aria-sort") === "ascending";
-      table.querySelectorAll("th").forEach(function (th) { th.removeAttribute("aria-sort"); });
-      heading.setAttribute("aria-sort", down ? "descending" : "ascending");
-      var body = table.tBodies[0];
-      // A cell that the page's other script has shortened keeps its text in
-      // a box; the rest is its button and popover.
-      var value = function (row) {
-        var cell = row.cells[column];
-        var box = cell.querySelector(":scope > div.cell");
-        return cell.dataset.sort || (box || cell).textContent.trim();
-      };
-      Array.from(body.rows)
-        .sort(function (a, b) { return value(a).localeCompare(value(b), undefined, { numeric: true }) * (down ? -1 : 1); })
-        .forEach(function (row) { body.appendChild(row); });
-    });
-  });
 })();

@@ -92,6 +92,7 @@ PLATFORMS
 
     Signature schemes
       Source:  Windows default
+      The list is in the order that Windows gives it.
       NAME                 STATUS   POLICY COMPLIANCE
       rsa_pss_rsae_sha256  enabled  not covered (PSS)
 

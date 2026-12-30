@@ -10,6 +10,7 @@
 package wincrypto
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/report/judgement"
@@ -58,8 +59,10 @@ func (Subject) Draw(report *machinereport.Report, _ *judgement.Report, _ *machin
 	d.Heading("WINDOWS CRYPTOGRAPHY")
 	d.Explain("CNG (Cryptography API: Next Generation) is Windows' own cryptography, which SChannel and many other programs use. This section lists its files and the public-key algorithms it offers.")
 	d.Subheading("System files")
+	files := slices.Clone(w.SystemFiles)
+	slices.SortFunc(files, func(a, b windowsreport.File) int { return strings.Compare(a.Name, b.Name) })
 	rows := [][]string{}
-	for _, f := range w.SystemFiles {
+	for _, f := range files {
 		rows = append(rows, []string{f.Name, d.NoneIfEmpty(f.Version), f.Role})
 	}
 	d.NamedTable(4, []string{"FILE", "VERSION", "ROLE"}, rows)

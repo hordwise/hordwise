@@ -86,6 +86,9 @@ and print results:
   button after it. Hover over it to read the explanation as a tooltip, or
   click it to read the explanation in a window. Text, Markdown and JSON
   reports give the short message alone.
+- You can sort a table that has five or more rows. Click a column heading to sort
+  by it, and again to reverse the order. **Policy compliance** puts what is
+  non-compliant first. Click **Ref** to go back to the first order.
 - A table cell that wraps to more than four lines is cut to four, with a
   **≡ more** button that opens the whole text. The button appears and goes
   as you resize the window or open a section.

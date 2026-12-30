@@ -723,6 +723,25 @@ func TestReportPageHasASearchBox(t *testing.T) {
 	}
 }
 
+// TestTablesCanBeSorted: the script that sorts tables is in the page, and the
+// headings it looks for are the ones written: Ref, by its class, and Policy
+// compliance, by its words.
+func TestTablesCanBeSorted(t *testing.T) {
+	if !strings.Contains(pageScript, sortScript) {
+		t.Error("the page script does not include the sorting")
+	}
+	text := &document{html: true}
+	htmlTable(text, [][]string{{"NAME", "POLICY COMPLIANCE"}, {"a", "compliant"}}, true)
+	for _, want := range []string{`<th scope="col" class="ref">Ref</th>`, `<th scope="col">Policy compliance</th>`} {
+		if !strings.Contains(text.String(), want) {
+			t.Errorf("the table lacks %s:\n%s", want, text.String())
+		}
+	}
+	if !strings.Contains(sortScript, `"Policy compliance"`) || !strings.Contains(sortScript, `contains("ref")`) {
+		t.Error("the sorting does not look for those headings")
+	}
+}
+
 // TestReportsHaveTheSameTop: every report page starts with its title, one
 // line that says what it is of, the other facts folded away, the answers in
 // boxes, and then a toolbar; the facts a report writes after its first
