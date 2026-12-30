@@ -349,13 +349,17 @@ func probeSites(service *collecting.ProbeTarget, names []string, already string,
 }
 
 // sameAnswer says whether two scans of one port found the same thing. The
-// name sent and the session features are not compared: the first is the
-// difference being tried, and the second is slow to read and not about the
-// site.
+// name sent, whether a certificate is issued for it, and the session features
+// are not compared: the first two follow from the difference being tried, and the
+// last is slow to read and not about the site.
 func sameAnswer(a, b *tlsreport.Report) bool {
 	plain := func(r *tlsreport.Report) string {
 		copied := *r
 		copied.ServerNameSent, copied.SessionFeatures = "", nil
+		copied.Certificates = slices.Clone(r.Certificates)
+		for i := range copied.Certificates {
+			copied.Certificates[i].NameNotCovered = ""
+		}
 		text, _ := json.Marshal(copied)
 		return string(text)
 	}
