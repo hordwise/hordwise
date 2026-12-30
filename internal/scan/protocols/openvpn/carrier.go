@@ -104,7 +104,7 @@ search:
 	// What follows is an ordinary TLS report.
 	report.Protocol = netreport.ProtocolTLS
 	report.Target.Transport = network // "udp" or "tcp"
-	report.ProtocolName = "OpenVPN over " + strings.ToUpper(network)
+	report.ProtocolName = netreport.OpenVPNName + " over " + strings.ToUpper(network)
 	if protect != nil {
 		report.ProtocolName += " with " + protect.Name
 	}
@@ -116,8 +116,14 @@ search:
 	s := &tlsscan.Scanner{Address: address, Host: target.Host, ServerName: target.ServerName,
 		Timeout: target.Timeout, Dial: dialer(network, protect, target.Timeout)}
 	report.TLS = s.Scan()
+	report.TLS.Notes = append([]string{dataChannelNote}, report.TLS.Notes...)
 	return false, nil
 }
+
+// dataChannelNote says what the TLS report leaves out. The cipher of the data channel is
+// agreed inside the TLS connection, once the client has proved who it is.
+const dataChannelNote = "This report covers OpenVPN's control channel, which agrees the keys. " +
+	"The cipher that encrypts the traffic is agreed after a client logs in, and Dernspur cannot see it."
 
 // triedAs names the ways that a key was tried.
 func triedAs(protections []*Protection) string {

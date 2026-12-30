@@ -202,6 +202,9 @@
     "CTR":    { "classification": "compliant-not-preferred", "reason": "no built-in integrity check" }
   },
   "uses": {
+    "key-establishment": {
+      "SHA-1":           { "classification": "non-compliant", "reason": "being phased out" }
+    },
     "strong-mac": {
       "CBC":             { "classification": "compliant" },
       "CTR":             { "classification": "compliant" }

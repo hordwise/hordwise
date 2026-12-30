@@ -35,6 +35,7 @@ import (
 	"github.com/dernspur/dernspur/internal/scan/protocols/starttls"
 	"github.com/dernspur/dernspur/internal/util/connect"
 	"github.com/dernspur/dernspur/internal/util/hostname"
+	"github.com/dernspur/dernspur/internal/util/wording"
 )
 
 // PlainHTTPProblem is the problem listed for a port that speaks plain HTTP.
@@ -367,14 +368,26 @@ func (s *Scanner) Scan() *tlsreport.Report {
 		s.addProblem(tlsreport.UnansweredPostQuantum + " (" + strings.Join(s.unanswered, ", ") +
 			"), although the server answered others. It may support more than this report shows")
 	}
-	for _, version := range s.unansweredVersions {
-		// (For TLS 1.2 the text starts with tlsreport.UnansweredTLS12.)
-		s.addProblem("no answer to the " + tlsreport.VersionName(version) + " offer, although the server answered others. " +
-			"It may still accept that version, or silence may be how it refuses")
+	if len(s.unansweredVersions) > 0 {
+		names := []string{}
+		for _, version := range s.unansweredVersions {
+			names = append(names, tlsreport.VersionName(version))
+		}
+		for i := range report.ProtocolVersions {
+			if slices.Contains(names, report.ProtocolVersions[i].Version) {
+				report.ProtocolVersions[i].Unanswered = true
+			}
+		}
+		offers, those := "offer", "that version"
+		if len(names) > 1 {
+			offers, those = "offers", "those versions"
+		}
+		s.addProblem("the server did not answer the " + wording.List(names) + " " + offers + ", although it answered others. " +
+			"It may still accept " + those + ", or silence may be how it refuses")
 		s.incomplete = coverage.Add(s.incomplete, coverage.NoAnswer)
 	}
 	if len(s.cutShort) > 0 {
-		s.addProblem("the server stopped answering during the test of " + strings.Join(s.cutShort, ", ") +
+		s.addProblem("the server stopped answering during the test of " + wording.List(s.cutShort) +
 			". It may accept more than this report lists, or silence may be how it refuses")
 		s.incomplete = coverage.Add(s.incomplete, coverage.NoAnswer)
 	}

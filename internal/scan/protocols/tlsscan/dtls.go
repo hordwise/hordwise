@@ -20,7 +20,7 @@ import (
 var dtlsNames = map[string]string{"TLS 1.1": "DTLS 1.0", "TLS 1.2": "DTLS 1.2", "TLS 1.3": "DTLS 1.3"}
 
 // dtlsOffers renames the versions in the problems about offers that got no answer
-// ("no answer to the TLS 1.2 offer") and about the signature schemes.
+// ("did not answer the TLS 1.2 and TLS 1.1 offers") and about the signature schemes.
 var dtlsOffers = strings.NewReplacer("the TLS 1.1 ", "the DTLS 1.0 ", "the TLS 1.2 ", "the DTLS 1.2 ", "the TLS 1.3 ", "the DTLS 1.3 ",
 	"the server's TLS 1.3 ", "the server's DTLS 1.3 ")
 

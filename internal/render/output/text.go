@@ -137,6 +137,9 @@ type document struct {
 	// Markdown report (explainBelow).
 	explained map[string]bool
 
+	// sectionTitle is the title of the section being written, in capitals (helpEntry.section).
+	sectionTitle string
+
 	// lastDetail, if set, writes one more section of details. The subject that draws
 	// a report ends it with its notes and problems, so this is called just before
 	// them, once (writeLastDetail).
@@ -430,6 +433,7 @@ func heading(text *document, title string) {
 // topLevelHeading starts a section of the report. Its title is in capitals.
 func topLevelHeading(text *document, title string) {
 	text.explained = nil // each section explains what its own tables say
+	text.sectionTitle = title
 	if text.html {
 		htmlHeading(text, 2, title) // in sentence case there
 		return

@@ -78,8 +78,6 @@ func (s *Scanner) Scan() *sshreport.Report {
 
 	report.KeyEstablishment, report.HostKeyAlgorithms, report.ExtensionMarkers = describeKexInit(kex)
 	report.Encryption, report.MAC, report.Compression = describeSymmetric(kex)
-	report.Notes = append(report.Notes,
-		"The algorithms are in the server's order, but in SSH the client's order of preference decides which one is used.")
 	// Group exchange is explained only when the server offers it.
 	for _, method := range report.KeyEstablishment {
 		if strings.HasPrefix(method.Name, "diffie-hellman-group-exchange") {

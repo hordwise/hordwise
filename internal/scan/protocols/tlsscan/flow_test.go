@@ -70,7 +70,7 @@ func TestListsCutShort(t *testing.T) {
 	server := oldServer(t)
 	server.quiet = func(o *clientOffer) bool { return len(o.suites) > 40 && !slices.Contains(o.suites, 0xC02C) }
 	server.change = quick
-	if report := server.scan(t); !hasProblem(report, "the TLS 1.0 cipher suites, the TLS 1.2 cipher suites. ") {
+	if report := server.scan(t); !hasProblem(report, "the TLS 1.0 cipher suites and the TLS 1.2 cipher suites. ") {
 		t.Errorf("problems %q", report.Problems)
 	}
 }
@@ -591,7 +591,7 @@ func TestLostOverDatagrams(t *testing.T) {
 		{"part of a list, once", curveTwice, false, ""}, // (an offer is made twice)
 		{"the end of a list", noCurve, false, ""},
 		{"the end of a list, but silence is a refusal", noCurve, true, ""},
-		{"a version", func(o *clientOffer) bool { return o.version == tlsreport.VersionTLS11 }, false, "no answer to the DTLS 1.0 offer"},
+		{"a version", func(o *clientOffer) bool { return o.version == tlsreport.VersionTLS11 }, false, "the server did not answer the DTLS 1.0 offer, although it answered others. It may still accept that version"},
 		{"the newest version, once", twice, false, ""}, // (an offer is made twice)
 		{"the newest version", offers13, false, tlsreport.UnansweredPostQuantum + " (the DTLS 1.3 offer"},
 	} {
@@ -618,6 +618,8 @@ func TestLostOverDatagrams(t *testing.T) {
 				if len(report.Problems) != 0 || c.name == "the newest version, once" != (len(report.KeyEstablishment.TLS13Groups) == 1) {
 					t.Errorf("problems %q, groups %v", report.Problems, report.KeyEstablishment.TLS13Groups)
 				}
+			} else if unanswered := slices.IndexFunc(report.ProtocolVersions, func(v tlsreport.VersionReport) bool { return v.Unanswered }); c.name == "a version" != (unanswered >= 0) {
+				t.Errorf("versions %+v", report.ProtocolVersions)
 			} else if !hasProblem(report, c.want) || !slices.Contains(report.Incomplete, coverage.NoAnswer) {
 				t.Errorf("problems %q, incomplete %v", report.Problems, report.Incomplete)
 			}

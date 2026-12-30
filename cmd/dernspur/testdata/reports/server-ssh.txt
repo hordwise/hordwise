@@ -32,7 +32,7 @@ NON-COMPLIANT FINDINGS
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
   * Key establishment: diffie-hellman-group14-sha1
-    - SHA-1: no longer safe for signatures
+    - SHA-1: being phased out
   * Host key algorithm: ssh-rsa
     - SHA-1: no longer safe for signatures
   * Encryption: 3des-cbc
@@ -48,13 +48,15 @@ KEY ESTABLISHMENT
   Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic
   recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
   later".
+  The tables are in the server's order, but in SSH the client's order of preference decides which
+  algorithm is used.
   NAME                         ALGORITHM  POLICY COMPLIANCE
   mlkem768x25519-sha256                   compliant
       Type:               Hybrid post-quantum (ML-KEM + elliptic curve)
-  diffie-hellman-group14-sha1             non-compliant (SHA-1: no longer safe for signatures)
+  diffie-hellman-group14-sha1             non-compliant (SHA-1: being phased out)
       Type:               Finite-field Diffie-Hellman
-  An attacker can create two different documents with the same SHA-1 hash, which means that a signature
-  on one is also valid for the other. SHA-1 is being phased out.
+  SHA-1 is no longer safe for signatures, and is being phased out for every use. The policy prefers a
+  method with SHA-256 or SHA-512.
 
 ENCRYPTION
 ----------
@@ -66,7 +68,7 @@ ENCRYPTION
                                                                     size; deprecated; CBC: can be used
                                                                     with a weak integrity algorithm)
   CTR and CBC modes do not detect tampering by themselves, and rely on a separate integrity algorithm
-  (MAC). At least one of those on offer is weak.
+  (MAC). At least one of the integrity algorithms on offer is weak.
 
 INTEGRITY (MAC)
 ---------------
@@ -149,7 +151,7 @@ NOTES
               "primitives": [
                 "SHA-1"
               ],
-              "text": "no longer safe for signatures"
+              "text": "being phased out"
             }
           ]
         },
@@ -258,7 +260,7 @@ NOTES
         "Host certificate authority key: Ed25519 SHA256:ca (compliant-not-preferred; classical, accepted for now)"
       ],
       "non_compliant": [
-        "Key establishment: diffie-hellman-group14-sha1 (SHA-1: no longer safe for signatures)",
+        "Key establishment: diffie-hellman-group14-sha1 (SHA-1: being phased out)",
         "Host key algorithm: ssh-rsa (SHA-1: no longer safe for signatures)",
         "Encryption: 3des-cbc (3DES: 64-bit block size; deprecated; CBC: can be used with a weak integrity algorithm)",
         "Integrity: hmac-md5 (HMAC-MD5: broken)",

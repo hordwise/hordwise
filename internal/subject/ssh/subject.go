@@ -209,6 +209,9 @@ func (Subject) Draw(report *netreport.Service, v *judgement.Report, _ subject.Ve
 	d.Findings(v, ssh.Problems)
 
 	d.Section("KEY ESTABLISHMENT", "")
+	if len(ssh.KeyEstablishment) > 0 {
+		d.Note("The tables are in the server's order, but in SSH the client's order of preference decides which algorithm is used.")
+	}
 	layout.SSHKeyEstablishment(d, ssh.KeyEstablishment, v)
 
 	layout.SSHSymmetric(d, ssh.Encryption, ssh.MAC, v, "")

@@ -596,6 +596,27 @@ func TestHelpButton(t *testing.T) {
 	}
 }
 
+// TestQuantumVulnerableHelp: "quantum-vulnerable" is explained in a table of key
+// establishment, and not in one of keys, where it is no fallback. "SHA-1: ..." is not
+// looked for in "HMAC-SHA-1: ...".
+func TestQuantumVulnerableHelp(t *testing.T) {
+	rows := [][]string{{"NAME", "POLICY COMPLIANCE"}, {"x25519", "non-compliant (quantum-vulnerable)"}}
+	for title, want := range map[string]bool{"KEY ESTABLISHMENT": true, "HOST KEYS": false} {
+		page := &document{html: true, sectionTitle: title}
+		htmlTable(page, rows, true)
+		text := &document{sectionTitle: title}
+		explainBelow(text, 2, rows)
+		for format, got := range map[string]string{"web page": page.String(), "text": text.String()} {
+			if strings.Contains(got, "only as a fallback") != want {
+				t.Errorf("%s, %s: explained is not %v: %s", title, format, want, got)
+			}
+		}
+	}
+	if phraseAt("HMAC-SHA-1: being phased out", "SHA-1: being phased out") >= 0 || phraseAt("(SHA-1: being phased out", "SHA-1: being phased out") != 1 {
+		t.Error("SHA-1 is not told from HMAC-SHA-1")
+	}
+}
+
 // TestPortsBesideTheirPrograms checks that, where the scan recorded which
 // program listens on which port, the web page gives each program its own
 // ports, and the short lists are written out without a button.

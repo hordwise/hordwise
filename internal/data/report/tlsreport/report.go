@@ -49,6 +49,9 @@ type Report struct {
 type VersionReport struct {
 	Version   string `json:"version"`
 	Supported bool   `json:"supported"`
+	// Unanswered says that the server did not answer the offer of this version,
+	// although it answered others: it may accept the version all the same.
+	Unanswered bool `json:"unanswered"`
 	// Primitives are the building blocks this is made of, which the
 	// security policy judges.
 	Primitives []string `json:"primitives"`
@@ -282,19 +285,26 @@ func SaysNoQUICConnection(problem string) bool {
 	return SaysNoQUICAnswer(problem)
 }
 
-// UnansweredTLS12 starts the problem the TLS scan reports when the server said
-// nothing to the TLS 1.2 offer, though it answered others. It may accept TLS
-// 1.2 all the same, so nobody can say that it accepts only post-quantum key
-// exchange.
-const UnansweredTLS12 = "no answer to the TLS 1.2 offer"
+// UnansweredTLS12 starts the problem that the VNC scan reports when the server said
+// nothing to an offer of TLS 1.2 and classical key exchange, though it answered others.
+// It may accept them all the same, so nobody can say that it accepts only post-quantum
+// key exchange. (A TLS scan has VersionReport.Unanswered for this.)
+const UnansweredTLS12 = "the server did not answer the TLS 1.2 offer"
 
 // UndecidedTLS12 starts the problem the TLS scan reports when the server refused the
 // TLS 1.2 offer for a reason that has nothing to do with the version, such as the
 // host name. It means the same as UnansweredTLS12 for the answers.
 const UndecidedTLS12 = "the scan could not tell whether the server accepts TLS 1.2"
 
-// UnansweredDTLS12 is UnansweredTLS12 in the report of a DTLS server.
-const UnansweredDTLS12 = "no answer to the DTLS 1.2 offer"
+// UnsureOfTLS12 says whether the scan could not tell if the server accepts version 1.2
+// (of TLS or DTLS).
+func (r *Report) UnsureOfTLS12() bool {
+	return slices.ContainsFunc(r.ProtocolVersions, func(v VersionReport) bool {
+		return v.Unanswered && (v.Version == "TLS 1.2" || v.Version == "DTLS 1.2")
+	}) || slices.ContainsFunc(r.Problems, func(problem string) bool {
+		return strings.HasPrefix(problem, UnansweredTLS12) || strings.HasPrefix(problem, UndecidedTLS12)
+	})
+}
 
 // UnansweredClassical starts the problem the QUIC scan reports when offers of
 // classical groups got no answer. The server may accept them all the same, so if no

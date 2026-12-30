@@ -8,6 +8,7 @@ package ike
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/dernspur/dernspur/internal/data/report/ikereport"
 	"github.com/dernspur/dernspur/internal/data/report/judgement"
@@ -49,7 +50,7 @@ func (Subject) Judge(report *netreport.Service, c subject.Classifier, f subject.
 	if ike.IKEv1Detected {
 		verdict := c.Classify(Name, "IKEv1", ikereport.IKEv1Primitives)
 		f.Judge(ikereport.PartIKEv1, ikereport.IKEv1Item, verdict)
-		f.Note("IKE version", "IKEv1", verdict)
+		f.Note("IKE version", "IKEv1", layout.WithoutOwnName(verdict, ikereport.IKEv1Primitives))
 	}
 
 	// The classical exchange is half of a hybrid only if one that is trusted
@@ -75,7 +76,7 @@ func (Subject) Judge(report *netreport.Service, c subject.Classifier, f subject.
 			a := &list.algorithms[i]
 			verdict := classifyAlgorithm(c, order, list.use, a)
 			f.Judge(list.part, a.Name, verdict)
-			f.Note(list.category, a.Name, verdict)
+			f.Note(list.category, a.Name, layout.WithoutOwnName(verdict, a.Primitives))
 		}
 	}
 }
@@ -229,7 +230,7 @@ func (Subject) Draw(report *netreport.Service, v *judgement.Report, _ subject.Ve
 	}
 	d.Table(2, [][]string{
 		{"IKEv2:", ikev2},
-		{"IKEv1:", ikev1Answer(ike) + d.VerdictSuffix(v.Of(ikereport.PartIKEv1, ikereport.IKEv1Item))},
+		{"IKEv1:", ikev1Answer(ike) + d.VerdictSuffix(layout.WithoutOwnName(v.Of(ikereport.PartIKEv1, ikereport.IKEv1Item), ikereport.IKEv1Primitives))},
 	})
 
 	// With nothing accepted over IKEv2 there is nothing to list, and "no" would claim
@@ -268,7 +269,7 @@ func drawIKEv2(ike *ikereport.Report, v *judgement.Report, d subject.Drawing) {
 	// The post-quantum exchange is listed first, as the best comes first
 	// in the other reports.
 	d.Section("KEY ESTABLISHMENT", "")
-	d.Note("IKEv2 agrees its first keys in one exchange, and can then add a post-quantum one.")
+	d.Note("IKEv2 agrees its first keys in one exchange. A second exchange can then add post-quantum key establishment.")
 	if ike.AcceptsMLKEM() {
 		d.Note(requiredSentence(ike.PostQuantumRequired))
 		if chosen := ike.PostQuantumPreferred; chosen != nil {
@@ -276,6 +277,7 @@ func drawIKEv2(ike *ikereport.Report, v *judgement.Report, d subject.Drawing) {
 		}
 		d.Note("These are the settings for a client that the server does not know. It may use different ones for the VPN's own users.")
 	}
+	d.Note("The tables are in Dernspur's own order, best first.")
 	d.Subheading("Additional key establishment (post-quantum)")
 	d.NamedTable(4, layout.AlgorithmColumns(d), layout.IKEAlgorithmRows(d, ike.PostQuantumKeyEstablishment, v, ikereport.PartPostQuantumKeyEstablishment))
 	d.Subheading("First key establishment")
@@ -294,7 +296,7 @@ func drawIKEv2(ike *ikereport.Report, v *judgement.Report, d subject.Drawing) {
 		}
 		d.Table(2, rows)
 		d.Subheading("Signature hash algorithms")
-		d.NamedTable(4, layout.AlgorithmColumns(d), layout.IKEAlgorithmRows(d, ike.SignatureHashes, v, ikereport.PartSignatureHash))
+		d.NamedTable(4, layout.AlgorithmColumns(d), layout.IKEAlgorithmRows(d, bestFirst(ike.SignatureHashes), v, ikereport.PartSignatureHash))
 	}
 
 	if ike.ServerChoice == nil {
@@ -320,6 +322,21 @@ func drawIKEv2(ike *ikereport.Report, v *judgement.Report, d subject.Drawing) {
 	for _, feature := range ike.Features {
 		d.Bullet(feature)
 	}
+}
+
+// bestFirst is a list in the order of the report's other tables. The scanner offers the
+// other algorithms best first, but a server names its signature hashes in any order.
+func bestFirst(algorithms []ikereport.AlgorithmReport) []ikereport.AlgorithmReport {
+	names := ikereport.BestFirst()
+	place := func(a ikereport.AlgorithmReport) int {
+		if at := slices.Index(names, a.Name); at >= 0 {
+			return at
+		}
+		return len(names) // one it does not know goes last
+	}
+	sorted := slices.Clone(algorithms)
+	slices.SortStableFunc(sorted, func(a, b ikereport.AlgorithmReport) int { return place(a) - place(b) })
+	return sorted
 }
 
 // requiredSentence says whether the server insists on ML-KEM, or nil for not known.

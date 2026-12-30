@@ -21,43 +21,45 @@ COMPLIANT FINDINGS
   * PRF: HMAC-SHA-256
   * Signature hash: SHA-256
   * Key establishment: ECP-384 (NIST P-384)
-    - P-384: classical fallback
+    - classical fallback
 
 NON-COMPLIANT FINDINGS
 ----------------------
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
   * IKE version: IKEv1
-    - IKEv1: deprecated by RFC 9395
+    - deprecated by RFC 9395
   * Key establishment: MODP-1024
-    - FFDH-1024: Diffie-Hellman group too small
+    - Diffie-Hellman group too small
   * Encryption: 3DES
     - 3DES: 64-bit block size; deprecated
     - CBC: can be used with a weak integrity algorithm
   * Encryption: AES-CBC, 256-bit key
     - CBC: can be used with a weak integrity algorithm
   * Integrity: HMAC-SHA-1
-    - HMAC-SHA-1: being phased out
+    - being phased out
   * Signature hash: SHA-1
-    - SHA-1: no longer safe for signatures
+    - no longer safe for signatures
 
 PROTOCOL VERSIONS
 -----------------
   This section lists the versions of IKE that the scan looked for. Only IKEv2 supports post-quantum key
   establishment.
   IKEv2:  yes
-  IKEv1:  yes [non-compliant] (IKEv1: deprecated by RFC 9395)
+  IKEv1:  yes [non-compliant] (deprecated by RFC 9395)
 
 KEY ESTABLISHMENT
 -----------------
   Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic
   recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
   later".
-  IKEv2 agrees its first keys in one exchange, and can then add a post-quantum one.
+  IKEv2 agrees its first keys in one exchange. A second exchange can then add post-quantum key
+  establishment.
   Clients can connect without ML-KEM.
   ML-KEM is chosen if the client prefers it.
   These are the settings for a client that the server does not know. It may use different ones for the
   VPN's own users.
+  The tables are in Dernspur's own order, best first.
   Additional key establishment (post-quantum)
     NAME        POLICY COMPLIANCE
     ML-KEM-768  compliant
@@ -78,7 +80,7 @@ ENCRYPTION
   3DES                  non-compliant (3DES: 64-bit block size; deprecated; CBC: can be used with a weak
                         integrity algorithm)
   CTR and CBC modes do not detect tampering by themselves, and rely on a separate integrity algorithm
-  (MAC). At least one of those on offer is weak.
+  (MAC). At least one of the integrity algorithms on offer is weak.
 
 KEY DERIVATION (PRF)
 --------------------
@@ -102,14 +104,15 @@ AUTHENTICATION
   Certificate authorities named:  2
   Signature hash algorithms
     NAME     POLICY COMPLIANCE
-    SHA-256  compliant
     SHA-1    non-compliant (no longer safe for signatures)
+    SHA-256  compliant
     An attacker can create two different documents with the same SHA-1 hash, which means that a signature
     on one is also valid for the other. SHA-1 is being phased out.
 
 SERVER'S CHOICE
 ---------------
-  The server picked these when offered everything, which makes them its own preference.
+  The server chose these when it was offered everything. Some servers go by their own order of
+  preference, and others by the client's.
   Encryption:         AES-CBC, 256-bit key
   PRF:                HMAC-SHA-256
   Integrity:          HMAC-SHA-1
@@ -262,15 +265,15 @@ NOTES
         "Post-quantum key establishment: ML-KEM-768 (compliant)",
         "PRF: HMAC-SHA-256 (compliant)",
         "Signature hash: SHA-256 (compliant)",
-        "Key establishment: ECP-384 (NIST P-384) (compliant-not-preferred; P-384: classical fallback)"
+        "Key establishment: ECP-384 (NIST P-384) (compliant-not-preferred; classical fallback)"
       ],
       "non_compliant": [
-        "IKE version: IKEv1 (IKEv1: deprecated by RFC 9395)",
-        "Key establishment: MODP-1024 (FFDH-1024: Diffie-Hellman group too small)",
+        "IKE version: IKEv1 (deprecated by RFC 9395)",
+        "Key establishment: MODP-1024 (Diffie-Hellman group too small)",
         "Encryption: 3DES (3DES: 64-bit block size; deprecated; CBC: can be used with a weak integrity algorithm)",
         "Encryption: AES-CBC, 256-bit key (CBC: can be used with a weak integrity algorithm)",
-        "Integrity: HMAC-SHA-1 (HMAC-SHA-1: being phased out)",
-        "Signature hash: SHA-1 (SHA-1: no longer safe for signatures)"
+        "Integrity: HMAC-SHA-1 (being phased out)",
+        "Signature hash: SHA-1 (no longer safe for signatures)"
       ],
       "not_covered": [],
       "not_judged": [],

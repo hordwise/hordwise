@@ -34,7 +34,7 @@ var sectionSentences = map[string]string{
 	"AUTHENTICATION":              "Authentication is how the two sides prove who they are.",
 	"PROPOSALS":                   "A proposal is a set of algorithms that the client offered. The server picks one.",
 	"IKEv1 TRANSFORMS":            "A transform is a set of algorithms that the client offered for IKEv1.",
-	"SERVER'S CHOICE":             "The server picked these when offered everything, which makes them its own preference.",
+	"SERVER'S CHOICE":             "The server chose these when it was offered everything. Some servers go by their own order of preference, and others by the client's.",
 	"FEATURES ANNOUNCED":          "This section lists the optional IKE features announced in the exchange.",
 	"VENDOR IDS":                  "This section lists the vendor IDs the client sent. They name its software or the features it supports.",
 	"SECURITY TYPES":              "This section lists the ways the server offers to log in and protect the session.",

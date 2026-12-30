@@ -258,7 +258,7 @@ SSH
       3des-cbc               cipher              non-compliant (3DES: 64-bit block size; deprecated; CBC:
                                                  can be used with a weak integrity algorithm)
       CTR and CBC modes do not detect tampering by themselves, and rely on a separate integrity algorithm
-      (MAC). At least one of those on offer is weak.
+      (MAC). At least one of the integrity algorithms on offer is weak.
 
     Host keys (/etc/ssh/sshd_config)
       Host keys prove to a client which server it has reached. RSA, ECDSA and Ed25519 keys are classical,

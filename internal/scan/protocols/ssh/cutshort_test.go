@@ -66,7 +66,7 @@ func TestOpenings(t *testing.T) {
 				t.Errorf("%s: list %d is %v", banner, i, list)
 			}
 		}
-		if len(report.Notes) != 1 { // nothing about group exchange, which it lacks
+		if len(report.Notes) != 0 { // nothing about group exchange, which it lacks
 			t.Errorf("%s: notes %q", banner, report.Notes)
 		}
 		if conn := server.Conns[0]; !conn.Closed || conn.Deadline.IsZero() || server.Timeouts[0] != 5*time.Second || conn.Sent.String() != clientBanner {

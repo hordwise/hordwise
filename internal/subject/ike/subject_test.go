@@ -60,3 +60,16 @@ func TestAnswersInSentences(t *testing.T) {
 		}
 	}
 }
+
+// TestBestFirst: the signature hashes are listed as the other tables are, one that is not
+// known last, and the report itself is not changed.
+func TestBestFirst(t *testing.T) {
+	sent := []ikereport.AlgorithmReport{{Name: "SHA-1"}, {Name: "unknown hash 9"}, {Name: "SHA2-256"}, {Name: "SHA2-512"}}
+	names := []string{}
+	for _, a := range bestFirst(sent) {
+		names = append(names, a.Name)
+	}
+	if got := strings.Join(names, ", "); got != "SHA2-512, SHA2-256, SHA-1, unknown hash 9" || sent[0].Name != "SHA-1" {
+		t.Errorf("got %s, sent %v", got, sent)
+	}
+}

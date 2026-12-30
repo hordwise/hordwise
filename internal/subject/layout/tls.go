@@ -72,6 +72,18 @@ func TLSIdentity(d subject.Drawing, report *tlsreport.Report, more [][]string) {
 // TLSDetails writes the detail sections of a TLS report, from
 // PROTOCOL VERSIONS to CERTIFICATES.
 func TLSDetails(d subject.Drawing, report *tlsreport.Report, v *judgement.Report) {
+	tlsDetails(d, report, v, "")
+}
+
+// OpenVPNDetails is TLSDetails for an OpenVPN server, whose certificate nearly always
+// comes from an authority made for that VPN alone.
+func OpenVPNDetails(d subject.Drawing, report *tlsreport.Report, v *judgement.Report) {
+	tlsDetails(d, report, v, "This is normal for OpenVPN, which usually has a private certificate authority.")
+}
+
+// tlsDetails is TLSDetails. unknownAuthority is a sentence to add where a certificate
+// comes from an authority that the scanning machine does not know, or "".
+func tlsDetails(d subject.Drawing, report *tlsreport.Report, v *judgement.Report, unknownAuthority string) {
 	// A DTLS report is a TLS one with the versions renamed, so its
 	// headings use the DTLS names too, and a DTLS 1.3 section the server
 	// has nothing for is left out (few servers offer DTLS 1.3).
@@ -89,7 +101,10 @@ func TLSDetails(d subject.Drawing, report *tlsreport.Report, v *judgement.Report
 	for i := len(report.ProtocolVersions) - 1; i >= 0; i-- {
 		version := report.ProtocolVersions[i]
 		accepted := d.YesNo(version.Supported)
-		if !version.Supported && report.WhyNoTLSYet() != "" {
+		switch {
+		case version.Unanswered:
+			accepted = "no answer" // PROBLEMS says what that may mean
+		case !version.Supported && report.WhyNoTLSYet() != "":
 			accepted = "not known" // TLS never started, so "no" would claim too much
 		}
 		rows = append(rows, []string{version.Version, accepted, d.VerdictCell(v.Of(tlsreport.PartVersion, version.Version))})
@@ -143,7 +158,7 @@ func TLSDetails(d subject.Drawing, report *tlsreport.Report, v *judgement.Report
 	d.Subheading(name + " 1.2")
 	d.NamedTable(4, []string{"NAME", "ID", d.VerdictColumn()}, schemeRows(d, family(report), report.SignatureSchemes.TLS12, v, tlsreport.PartTLS12SignatureScheme))
 
-	drawCertificates(d, report, v)
+	drawCertificates(d, report, v, unknownAuthority)
 }
 
 // QUICDetails is TLSDetails for a QUIC service, which always uses TLS 1.3: there are no
@@ -172,6 +187,9 @@ func QUICDetails(d subject.Drawing, report *tlsreport.Report, v *judgement.Repor
 
 	d.Section("KEY ESTABLISHMENT", "")
 	d.Subheading("TLS 1.3 groups")
+	if len(report.KeyEstablishment.TLS13Groups) > 1 && report.KeyEstablishment.TLS13GroupsPreference == tlsreport.PreferenceUnknownFirst {
+		d.Note("The server chose the first group when it was offered them all. The others are in Dernspur's own order, best first.")
+	}
 	GroupTable(d, report.KeyEstablishment.TLS13Groups, v, tlsreport.PartTLS13Group)
 	drawSuites(d, report, v)
 	d.Section("SIGNATURE SCHEMES", "")
@@ -179,7 +197,7 @@ func QUICDetails(d subject.Drawing, report *tlsreport.Report, v *judgement.Repor
 		d.Note(signatureNote(report.SignatureSchemes.TLS13))
 	}
 	d.Note("A QUIC scan does not test signature schemes.")
-	drawCertificates(d, report, v)
+	drawCertificates(d, report, v, "")
 }
 
 // drawSuites writes the cipher suites, one table per version.
@@ -212,13 +230,13 @@ func drawSuites(d subject.Drawing, report *tlsreport.Report, v *judgement.Report
 }
 
 // drawCertificates writes each certificate with its chain.
-func drawCertificates(d subject.Drawing, report *tlsreport.Report, v *judgement.Report) {
+func drawCertificates(d subject.Drawing, report *tlsreport.Report, v *judgement.Report, unknownAuthority string) {
 	d.Section("CERTIFICATES", "")
 	if len(report.Certificates) == 0 {
 		d.Note("None were found.")
 	}
 	for i, certificate := range report.Certificates {
-		writeCertificate(d, i+1, certificate, v)
+		writeCertificate(d, i+1, certificate, v, unknownAuthority)
 	}
 }
 
@@ -246,13 +264,14 @@ func SuiteAuthentication(suite tlsreport.CipherSuiteReport) string {
 	return suite.Authentication
 }
 
-// writeCertificate writes the details of one certificate and its chain.
-func writeCertificate(d subject.Drawing, number int, certificate tlsreport.CertificateReport, v *judgement.Report) {
+// writeCertificate writes the details of one certificate and its chain. unknownAuthority
+// is as in tlsDetails.
+func writeCertificate(d subject.Drawing, number int, certificate tlsreport.CertificateReport, v *judgement.Report, unknownAuthority string) {
 	d.Subheading(fmt.Sprintf("Certificate %d", number))
 
 	trusted := "yes"
 	if !certificate.TrustedBySystem {
-		trusted = notTrusted(certificate.VerificationError, certificate.NameNotCovered)
+		trusted = notTrusted(certificate.VerificationError, certificate.NameNotCovered, unknownAuthority)
 	}
 	d.Table(4, [][]string{
 		{"Subject:", d.NoneIfEmpty(certificate.Subject)},
@@ -310,8 +329,13 @@ func signatureDescription(d subject.Drawing, algorithm string, issuerKey *certin
 //
 // name is the name or address that the certificate is not issued for, "" if it is. Go
 // stops at the first fault, and looks at the name last, which is why it is given apart.
-func notTrusted(goError, name string) string {
+//
+// unknownAuthority is as in tlsDetails. It follows the reason that it is about.
+func notTrusted(goError, name, unknownAuthority string) string {
 	reason, notFor := untrustedReason(goError), ""
+	if unknownAuthority != "" && saysUnknownAuthority(goError) {
+		reason += ". " + strings.TrimSuffix(unknownAuthority, ".")
+	}
 	if name != "" {
 		notFor = "it is not issued for " + name
 	}
@@ -337,13 +361,19 @@ func aboutName(goError string) bool {
 		strings.HasPrefix(goError, "x509: certificate relies on legacy Common Name")
 }
 
+// saysUnknownAuthority says whether Go's error is that the certificate leads to no
+// authority that this machine trusts.
+func saysUnknownAuthority(goError string) bool {
+	return strings.Contains(goError, "signed by unknown authority")
+}
+
 // untrustedReason says in plain words why a certificate is not trusted.
 // The reason is Go's error message ("x509: certificate signed by unknown
 // authority"), which the JSON report keeps as it is; the common ones are
 // reworded here, and any other loses only its "x509: " prefix.
 func untrustedReason(goError string) string {
 	switch {
-	case strings.Contains(goError, "signed by unknown authority"):
+	case saysUnknownAuthority(goError):
 		return "it does not lead to a certificate authority that the scanning machine trusts"
 	case strings.Contains(goError, "has expired or is not yet valid"):
 		return "it has expired or is not yet valid"
@@ -362,9 +392,9 @@ func issuerFound(match string, selfSigned bool) string {
 	case match == "":
 		return "no. The server did not send it, and it is not in the scanning machine's trust store."
 	case match == tlsreport.IssuerMatchSignature:
-		return "yes, and its signature on this certificate was checked"
+		return "yes, and its signature on this certificate was validated"
 	case match == tlsreport.IssuerMatchName:
-		return "yes, by name and key identifier; its signature on this certificate was not checked"
+		return "yes, by name and key identifier; its signature on this certificate was not validated"
 	}
 	return "yes, " + match
 }

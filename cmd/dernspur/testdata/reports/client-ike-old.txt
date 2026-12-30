@@ -29,7 +29,7 @@ NON-COMPLIANT FINDINGS
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
   * IKE version: IKEv1 (aggressive)
-    - IKEv1: deprecated by RFC 9395
+    - deprecated by RFC 9395
 
 IKEv1 TRANSFORMS
 ----------------
@@ -71,7 +71,7 @@ PROBLEMS
       ],
       "compliant": [],
       "non_compliant": [
-        "IKE version: IKEv1 (aggressive) (IKEv1: deprecated by RFC 9395)"
+        "IKE version: IKEv1 (aggressive) (deprecated by RFC 9395)"
       ],
       "not_covered": [],
       "not_judged": [],

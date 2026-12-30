@@ -13,6 +13,7 @@ import (
 	"os"
 	"reflect"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -183,7 +184,7 @@ func TestServerFound(t *testing.T) {
 			if report.ProtocolName != c.service || report.ProtocolDetection != detection || report.Protocol != netreport.ProtocolTLS || report.Target.Transport != c.network {
 				t.Errorf("service %q, detection %q, protocol %q, transport %q", report.ProtocolName, report.ProtocolDetection, report.Protocol, report.Target.Transport)
 			}
-			if report.TLS == nil || len(report.TLS.Certificates) != 1 {
+			if report.TLS == nil || len(report.TLS.Certificates) != 1 || !report.IsOpenVPN() || !slices.Contains(report.TLS.Notes, dataChannelNote) {
 				t.Errorf("TLS report %+v", report.TLS)
 			}
 		})

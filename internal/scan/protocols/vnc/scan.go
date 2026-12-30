@@ -356,7 +356,7 @@ func (s *Scanner) secondHandshake(report *vncreport.Report, first *tlsreport.Rep
 	if len(groups) == 0 {
 		return single
 	}
-	kind, oldest, offer, doubt := "classical", uint16(tls.VersionTLS10), classicalGroups, tlsreport.UnansweredTLS12+", nor to classical key establishment alone"
+	kind, oldest, offer, doubt := "classical", uint16(tls.VersionTLS10), classicalGroups, tlsreport.UnansweredTLS12+", nor the offer of classical key establishment alone"
 	postQuantum := groups[0].IsPostQuantum()
 	if !postQuantum {
 		kind, oldest, offer, doubt = "post-quantum", tls.VersionTLS13, postQuantumGroups, tlsreport.UnansweredPostQuantum

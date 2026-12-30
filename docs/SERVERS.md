@@ -196,6 +196,7 @@ with, and what is not supported (such as WireGuard).
 Dernspur scans the whole TLS control channel, over UDP first and then TCP,
 with no login. Over UDP it takes about 25 seconds on a nearby server, because
 the answer to a refused offer is silence.
+It cannot see the cipher that encrypts the traffic.
 
 A server that uses `tls-auth` or `tls-crypt` ignores anyone without its shared
 key ("no OpenVPN reply"). Give the key file:

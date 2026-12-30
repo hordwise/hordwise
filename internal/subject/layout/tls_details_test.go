@@ -101,6 +101,9 @@ func TestDTLSNames(t *testing.T) {
 	}
 	check("TLS", draw("TLS 1.2", nil), []string{"part|TLS 1.3 groups", "part|TLS 1.3\n", "part|TLS 1.2 and older: ECDHE curves", "row|TLS 1.2|true|<>",
 		"versions of TLS that the scan looked for. Only TLS 1.3 supports", "row|RSA key transport|false|<>"}, []string{"DTLS"})
+	check("no answer", draw("TLS 1.1", func(r *tlsreport.Report) {
+		r.ProtocolVersions[0].Supported, r.ProtocolVersions[0].Unanswered = false, true
+	}), []string{"row|TLS 1.1|no answer|"}, nil)
 	check("DTLS 1.2", draw("DTLS 1.2", nil), []string{"part|DTLS 1.2 and older: ECDHE curves", "part|DTLS 1.2\n", "Only DTLS 1.3 supports"}, []string{"|DTLS 1.3", "part|TLS"})
 	full := draw("DTLS 1.3", func(r *tlsreport.Report) {
 		r.KeyEstablishment.TLS13Groups = []tlsreport.GroupReport{{Name: "x25519"}}
@@ -123,7 +126,7 @@ func TestNotTrusted(t *testing.T) {
 		{names, "b.test", "no. It is issued for a.test, not b.test."},
 		{"x509: cannot validate certificate for 192.0.2.1 because it doesn't contain any IP SANs", "192.0.2.1", "no. It is not issued for 192.0.2.1."},
 	} {
-		if got := notTrusted(c.goError, c.name); got != c.want {
+		if got := notTrusted(c.goError, c.name, ""); got != c.want {
 			t.Errorf("%q, %q: %q, want %q", c.goError, c.name, got, c.want)
 		}
 	}
@@ -141,13 +144,13 @@ func TestCertificateDetails(t *testing.T) {
 			{Subject: "CN=known", Issuer: "CN=root", IssuerFingerprint: "aa", PublicKey: key, NotAfter: date, IssuerMatch: tlsreport.IssuerMatchName},
 			{Subject: "CN=lost", Issuer: "CN=nowhere", PublicKey: key, NotAfter: date},
 			{Subject: "CN=root", Issuer: "CN=root", PublicKey: key, NotAfter: date, FromTrustStore: true, SHA256Fingerprint: "root"},
-		}}, v)
+		}}, v, "This is normal here.")
 	got := d.text.String()
 	for _, want := range []string{
-		"row|Trusted:|no. It does not lead to a certificate authority that the scanning machine trusts.\n",
-		"row|Issuer found:|yes, and its signature on this certificate was checked\n",
+		"row|Trusted:|no. It does not lead to a certificate authority that the scanning machine trusts. This is normal here.\n",
+		"row|Issuer found:|yes, and its signature on this certificate was validated\n",
 		"label|Certificate authority 1\nrow|Subject:|CN=known\nrow|Source:|sent by the server\nrow|Expires:|2026-12-23\nrow|Public key:|ECDSA P-256\n",
-		"row|Issuer found:|yes, by name and key identifier; its signature on this certificate was not checked\nlabel|Certificate authority 2\n",
+		"row|Issuer found:|yes, by name and key identifier; its signature on this certificate was not validated\nlabel|Certificate authority 2\n",
 		"row|Issuer found:|no. The server did not send it, and it is not in the scanning machine's trust store.\nlabel|Certificate authority 3 (not sent by the server)\n",
 		"row|Subject:|CN=root\nrow|Source:|the scanning machine's trust store\nrow|Expires:|2026-12-23\nrow|Public key:|ECDSA P-256 <bad>\n",
 		"row|Issuer found:|not applicable (self-signed)\n",
@@ -157,7 +160,7 @@ func TestCertificateDetails(t *testing.T) {
 		}
 	}
 	d = newLines()
-	writeCertificate(d, 1, tlsreport.CertificateReport{Subject: "CN=a", Issuer: "CN=a", TrustedBySystem: true}, nil)
+	writeCertificate(d, 1, tlsreport.CertificateReport{Subject: "CN=a", Issuer: "CN=a", TrustedBySystem: true}, nil, "")
 	got = d.text.String()
 	if !strings.Contains(got, "row|Trusted:|yes\n") || !strings.Contains(got, "row|Issuer found:|not applicable (self-signed)\n") ||
 		!strings.Contains(got, " <not assessed: self-signed, which does not show who issued the certificate>") || strings.Contains(got, "label|") {
@@ -177,8 +180,12 @@ func TestWhyNotTrusted(t *testing.T) {
 			t.Errorf("%q: %q, want %q", goError, got, want)
 		}
 	}
-	if got := notTrusted("x509: something new", ""); got != "no. Something new." || notTrusted("", "") != "no" {
-		t.Errorf("got %q and %q", got, notTrusted("", ""))
+	if got := notTrusted("x509: something new", "", "Normal."); got != "no. Something new." || notTrusted("", "", "") != "no" {
+		t.Errorf("got %q and %q", got, notTrusted("", "", ""))
+	}
+	// What is normal of the authority stands beside it, and not after what is said of the name.
+	if got := notTrusted("x509: certificate signed by unknown authority", "a.example", "This is normal here."); !strings.HasSuffix(got, "trusts. This is normal here. It is not issued for a.example.") {
+		t.Errorf("got %q", got)
 	}
 	for _, test := range []struct {
 		match string
@@ -243,7 +250,7 @@ func TestSentIn(t *testing.T) {
 
 func TestIssuerFoundByName(t *testing.T) {
 	for match, want := range map[string]string{
-		tlsreport.IssuerMatchName: "yes, by name and key identifier; its signature on this certificate was not checked",
+		tlsreport.IssuerMatchName: "yes, by name and key identifier; its signature on this certificate was not validated",
 		"":                        "no. The server did not send it, and it is not in the scanning machine's trust store.",
 	} {
 		if got := issuerFound(match, false); got != want {
@@ -267,6 +274,30 @@ func TestNoSignatureNoteWithoutACertificate(t *testing.T) {
 		TLSDetails(d, &c.report, nil)
 		if got := strings.Contains(d.text.String(), "certificate was presented"); got != c.said {
 			t.Errorf("%s: said is %v, want %v", c.name, got, c.said)
+		}
+	}
+}
+
+// TestQUICGroupOrder: the order of a QUIC server's groups is explained where the scan
+// knows which one it chose, and there are others.
+func TestQUICGroupOrder(t *testing.T) {
+	two := []tlsreport.GroupReport{{Name: "X25519MLKEM768"}, {Name: "x25519"}}
+	for name, c := range map[string]struct {
+		groups     []tlsreport.GroupReport
+		preference string
+		want       bool
+	}{
+		"chosen first": {two, tlsreport.PreferenceUnknownFirst, true},
+		"not known":    {two, "", false},
+		"only one":     {two[:1], tlsreport.PreferenceUnknownFirst, false},
+	} {
+		d := newLines()
+		QUICDetails(d, &tlsreport.Report{
+			ProtocolVersions: []tlsreport.VersionReport{{Version: "TLS 1.3", Supported: true}},
+			KeyEstablishment: tlsreport.KeyEstablishmentReport{TLS13Groups: c.groups, TLS13GroupsPreference: c.preference},
+		}, nil)
+		if got := strings.Contains(d.text.String(), "The server chose the first group"); got != c.want {
+			t.Errorf("%s: explained %v", name, got)
 		}
 	}
 }

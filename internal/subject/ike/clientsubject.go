@@ -39,13 +39,13 @@ func (ClientSubject) Judge(report *netreport.Client, c subject.Classifier, f sub
 	classify := func(use, category, part, item string, a *ikereport.AlgorithmReport) {
 		verdict := classifyAlgorithm(c, order, use, a)
 		f.Judge(part, item, verdict)
-		f.Note(category, a.Name, verdict)
+		f.Note(category, a.Name, layout.WithoutOwnName(verdict, a.Primitives))
 	}
 
 	if ike.Version == "IKEv1" {
 		verdict := c.Classify(Name, "IKEv1", ikereport.IKEv1Primitives)
 		f.Judge(ikereport.PartIKEv1, ikereport.IKEv1Item, verdict)
-		f.Note("IKE version", "IKEv1 ("+ike.IKEv1Mode+")", verdict)
+		f.Note("IKE version", "IKEv1 ("+ike.IKEv1Mode+")", layout.WithoutOwnName(verdict, ikereport.IKEv1Primitives))
 	}
 
 	for i := range ike.Proposals {

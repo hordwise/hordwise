@@ -74,8 +74,11 @@ func (Subject) Certificates(report *netreport.Service) []tlsreport.CertificateRe
 // problems.
 func (Subject) Draw(report *netreport.Service, v *judgement.Report, _ subject.Verdicts, d subject.Drawing) {
 	details := layout.TLSDetails
-	if report.Protocol == netreport.ProtocolQUIC {
+	switch {
+	case report.Protocol == netreport.ProtocolQUIC:
 		details = layout.QUICDetails
+	case report.IsOpenVPN():
+		details = layout.OpenVPNDetails
 	}
 	drawReport(d, report.TLS, v, Subject{}.Summary(report), details)
 }

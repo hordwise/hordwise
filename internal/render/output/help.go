@@ -41,6 +41,9 @@ type helpEntry struct {
 	// in a column of its own ("SHA-224", "being phased out"). It is not looked for inside
 	// a longer reason.
 	alone bool
+	// section, if not empty, is the only section of a report that the entry is for, by its
+	// title: what is said there would be wrong in another.
+	section string
 	// inText is the sentence that explains it under a table in text and
 	// Markdown (explainBelow), "" for a message that is clear enough there.
 	inText string
@@ -80,6 +83,13 @@ var helpEntries = []helpEntry{
 			"The policy prefers RSA-PSS, but PKCS1-v1.5 is still widely used, especially in certificates.",
 	},
 	{
+		// Of key establishment only: a certificate or key is quantum-vulnerable too, but is not a fallback.
+		shown:   "quantum-vulnerable", // policy.QuantumReason
+		section: "KEY ESTABLISHMENT",
+		help:    "A future quantum computer could break this. " + fallbackOnlyHelp,
+		inText:  "\u201cQuantum-vulnerable\u201d means that a future quantum computer could break it. " + fallbackOnlyHelp,
+	},
+	{
 		// The reason of key establishment without forward secrecy.
 		shown: judgement.RecordedTrafficReason,
 		help:  "Anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic.",
@@ -113,6 +123,12 @@ var helpEntries = []helpEntry{
 		shown:  "HMAC-SHA-1: being phased out",
 		help:   hmacSHA1Help,
 		inText: hmacSHA1Help,
+	},
+	{
+		// SHA-1 in an SSH key establishment method, where it signs nothing.
+		shown:  "SHA-1: being phased out",
+		help:   sha1ExchangeHelp,
+		inText: sha1ExchangeHelp,
 	},
 	{
 		shown:  "no longer safe for signatures", // SHA-1 alone has this reason, and DSA the next
@@ -305,12 +321,16 @@ const (
 	oldVersionHelp = " so that connections still work when the other side does not support %[1]s 1.3. " +
 		"%[1]s 1.2 has no post-quantum key establishment, which means that a future quantum computer could decrypt recorded traffic from those connections."
 
+	fallbackOnlyHelp = "The policy accepts classical key establishment only as a fallback, on a service or client that also supports post-quantum."
+
+	sha1ExchangeHelp = "SHA-1 is no longer safe for signatures, and is being phased out for every use. The policy prefers a method with SHA-256 or SHA-512."
+
 	key128Help = "A future quantum computer could weaken ciphers that have a 128-bit key, such as AES-128, which is why the policy prefers a 256-bit key."
 
 	aeadHelp = "GCM and ChaCha20-Poly1305 detect tampering by themselves. Other modes, such as CBC, rely on a separate integrity check."
 
 	weakMACHelp = "CTR and CBC modes do not detect tampering by themselves, and rely on a separate integrity algorithm (MAC). " +
-		"At least one of those on offer is weak."
+		"At least one of the integrity algorithms on offer is weak."
 
 	sha224Help = "SHA-224 is not known to be broken, but it is being phased out. The policy prefers SHA-256."
 
@@ -355,6 +375,9 @@ const (
 func addHelp(value string) string {
 	explainedAtEnd := false
 	for _, entry := range helpEntries {
+		if entry.section != "" {
+			continue // see addSectionHelp
+		}
 		if entry.atEnd {
 			if explainedAtEnd {
 				continue
@@ -384,7 +407,8 @@ func addHelp(value string) string {
 }
 
 // phraseAt is where a phrase is in a text, or -1. A phrase that is only the end of a
-// longer word there does not count: "TLS 1.2 fallback" is not in "DTLS 1.2 fallback".
+// longer word there does not count: "TLS 1.2 fallback" is not in "DTLS 1.2 fallback", nor
+// "SHA-1: being phased out" in "HMAC-SHA-1: being phased out".
 func phraseAt(text, phrase string) int {
 	first, _ := utf8.DecodeRuneInString(phrase)
 	for from := 0; ; {
@@ -394,7 +418,7 @@ func phraseAt(text, phrase string) int {
 		}
 		at += from
 		before, _ := utf8.DecodeLastRuneInString(text[:at])
-		if !unicode.IsLetter(first) || !unicode.IsLetter(before) {
+		if !unicode.IsLetter(first) || !(unicode.IsLetter(before) || before == '-') {
 			return at
 		}
 		from = at + len(phrase)
@@ -414,6 +438,17 @@ func replacePhrase(text, phrase, mark string) string {
 	}
 }
 
+// addSectionHelp marks, in a table cell of a web page, the messages that are explained
+// only in the section being written (helpEntry.section).
+func addSectionHelp(text *document, value string) string {
+	for _, entry := range helpEntries {
+		if entry.section != "" && entry.section == text.sectionTitle {
+			value = replacePhrase(value, entry.shown, helpStart+entry.shown+popupSplit+entry.help+helpEnd)
+		}
+	}
+	return value
+}
+
 // explainBelow writes, under a table in text or Markdown, the sentence of each message
 // in it that has one (inText). Each is written once in a section of the report, under
 // the first table that needs it, as a section can have many tables.
@@ -422,7 +457,7 @@ func explainBelow(text *document, indent int, rows [][]string) {
 		return // which has the "?" buttons
 	}
 	for _, entry := range helpEntries {
-		if entry.inText == "" || text.explained[entry.inText] {
+		if entry.inText == "" || text.explained[entry.inText] || (entry.section != "" && entry.section != text.sectionTitle) {
 			continue
 		}
 		looked := entry.shown

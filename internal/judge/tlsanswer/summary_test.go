@@ -74,10 +74,12 @@ func TestAnswers(t *testing.T) {
 		{"TLS 1.3, but its groups were not listed", accepting("TLS 1.3"), judgement.Unknown, unknown, "could not be listed"},
 		{"the scan stopped early", problem(coverage.StoppedEarly+"refused", accepting("TLS 1.3", classical)), judgement.Unknown, unknown, "stopped early"},
 		{"an offer unanswered", problem(tlsreport.UnansweredPostQuantum+" X", accepting("TLS 1.3", classical)), judgement.Unknown, unknown, "were not answered"},
-		{"nothing said about TLS 1.2", problem(tlsreport.UnansweredTLS12+" X", accepting("TLS 1.3", hybrid)), judgement.Unknown, yes, "X25519MLKEM768"},
+		{"nothing said about TLS 1.2", silentAbout("TLS 1.2", accepting("TLS 1.3", hybrid)), judgement.Unknown, yes, "X25519MLKEM768"},
 		{"TLS 1.2 refused for another reason", problem(tlsreport.UndecidedTLS12+", as X", accepting("TLS 1.3", hybrid)), judgement.Unknown, yes, "X25519MLKEM768"},
-		{"nothing said about DTLS 1.2", problem(tlsreport.UnansweredDTLS12+" X", accepting("DTLS 1.3", hybrid)), judgement.Unknown, yes, "X25519MLKEM768"},
-		{"nor about it, with a fallback anyway", problem(tlsreport.UnansweredTLS12+" X", preferring(tlsreport.PreferenceServer, accepting("TLS 1.3", hybrid, classical))), judgement.PQWithFallback, yes, ""},
+		{"nothing said about DTLS 1.2", silentAbout("DTLS 1.2", accepting("DTLS 1.3", hybrid)), judgement.Unknown, yes, "X25519MLKEM768"},
+		{"nothing said about TLS 1.0", silentAbout("TLS 1.0", accepting("TLS 1.3", hybrid)), judgement.PQOnly, yes, ""},
+		{"TLS 1.2 unanswered by a VNC server", problem(tlsreport.UnansweredTLS12+", nor", accepting("TLS 1.3", hybrid)), judgement.Unknown, yes, "X25519MLKEM768"},
+		{"nor about it, with a fallback anyway", silentAbout("TLS 1.2", preferring(tlsreport.PreferenceServer, accepting("TLS 1.3", hybrid, classical))), judgement.PQWithFallback, yes, ""},
 		{"nothing said about classical groups", problem(tlsreport.UnansweredClassical+" x25519, so", accepting("TLS 1.3", hybrid)), judgement.Unknown, yes, "X25519MLKEM768"},
 		{"nor about some, with a fallback anyway", problem(tlsreport.UnansweredClassical+" x25519, so", preferring(tlsreport.PreferenceServer, accepting("TLS 1.3", hybrid, classical))), judgement.PQWithFallback, yes, ""},
 		{"another problem changes nothing", problem("a certificate could not be read", accepting("TLS 1.3", classical)), judgement.NoPQ, no, ""},
@@ -90,6 +92,12 @@ func TestAnswers(t *testing.T) {
 			t.Errorf("%s: the answer is %q (%s), want %q (%s)", c.name, got.Answer, got.Why, c.answer, c.why)
 		}
 	}
+}
+
+// silentAbout is report with a version whose offer got no answer.
+func silentAbout(version string, report *tlsreport.Report) *tlsreport.Report {
+	report.ProtocolVersions = append(report.ProtocolVersions, tlsreport.VersionReport{Version: version, Unanswered: true})
+	return report
 }
 
 // TestOtherWaysIn: another way into the server is a fallback if it encrypts,

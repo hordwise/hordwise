@@ -768,7 +768,7 @@ func htmlTable(text *document, rows [][]string, headed bool) {
 	for _, row := range rows {
 		fmt.Fprintf(text, "<tr><td class=\"ref\">%s</td>", nextRef(text))
 		for column, cell := range row {
-			fmt.Fprintf(text, "%s%s</td>", cellStart(column), htmlCellIn(cell, column < len(codeColumn) && codeColumn[column]))
+			fmt.Fprintf(text, "%s%s</td>", cellStart(column), htmlCellIn(addSectionHelp(text, cell), column < len(codeColumn) && codeColumn[column]))
 		}
 		fmt.Fprintln(text, "</tr>")
 	}

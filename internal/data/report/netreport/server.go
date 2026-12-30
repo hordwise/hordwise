@@ -136,3 +136,10 @@ const (
 // StartTLSMSSQL is Service.StartTLS for Microsoft SQL Server, whose TLS is
 // wrapped in its own messages (the starttls package's MSSQL).
 const StartTLSMSSQL = "mssql"
+
+// OpenVPNName starts the ProtocolName of an OpenVPN server ("OpenVPN over UDP ..."), whose
+// Protocol is TLS, as that is what is inside.
+const OpenVPNName = "OpenVPN"
+
+// IsOpenVPN says whether the report is of an OpenVPN server.
+func (s *Service) IsOpenVPN() bool { return strings.HasPrefix(s.ProtocolName, OpenVPNName) }
