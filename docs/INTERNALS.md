@@ -141,9 +141,16 @@ In the code, every command works in the same three steps, kept apart:
 
 | Step | Package | What it does |
 |---|---|---|
-| Scan | `internal/scan` | gathers facts. It is not given a policy, and a test stops it from importing any judging code |
+| Scan | `internal/scan` | gathers facts. It is not given a policy |
 | Judge | `internal/judge` | works out the verdicts and the readiness, for a report just made or one read from a results file |
 | Draw | `internal/render` | writes the text, Markdown, web page, JSON or CBOM |
+
+The scanner is one part of the program, and judging and drawing are another. Each check
+has a package in both: one that reads, under `internal/scan`, and one that judges and draws
+what was read, under `internal/subject`. The two parts do not import each other. They
+share only the report types and other plain facts in `internal/data`, and the small
+helpers in `internal/util`. The command line in `cmd/dernspur` joins them, and tests there
+check that the parts stay apart and that every check has both of its halves.
 
 A verdict names what it judges by a *part* and an *item* (the
 `internal/data/report/judgement` package) and is kept beside the facts, never
