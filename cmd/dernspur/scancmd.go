@@ -94,7 +94,7 @@ func (o *scanOptions) run(command *cobra.Command, args []string) error {
 		return fmt.Errorf("--quic-check must be on or off, not %q", o.quicCheck)
 	}
 	if command.Flags().Changed("parallel") && o.targetsFile == "" {
-		return errors.New("--parallel works only with --targets")
+		return errors.New("--parallel needs --targets as well")
 	}
 	if err := o.printOptions.check("a scan", scanFormats); err != nil {
 		return err
@@ -198,7 +198,7 @@ func runScans(o *scanOptions, targets []target, parallel int, options scanner.Op
 	print := func(record results.Record, name string) {
 		w := newReportWriter(format, name)
 		if err := errors.Join(writeRecord(w, record, format, o.compact || asLines), w.Close()); err != nil {
-			fmt.Fprintln(stderr, "error:", asTyped(err))
+			complain("error", asTyped(err))
 			failures++
 		}
 	}
@@ -215,7 +215,7 @@ func runScans(o *scanOptions, targets []target, parallel int, options scanner.Op
 		}
 		if scanErr != nil {
 			failures++
-			fmt.Fprintf(stderr, "error: %s: %v\n", targetName(t), asTyped(scanErr))
+			complain("error", targetName(t)+": "+asTyped(scanErr))
 			parts[place] = output.Part{Name: targetName(t), Failure: scanErr.Error()}
 			record := results.NewErrorRecord(t.Host, t.Port, scanErr, origin, targetSite)
 			record.RunTargets = &count
@@ -262,7 +262,7 @@ func runScans(o *scanOptions, targets []target, parallel int, options scanner.Op
 
 	if combine {
 		if err := printCombined(parts, format, "servers"); err != nil {
-			fmt.Fprintln(stderr, "error:", asTyped(err))
+			complain("error", asTyped(err))
 			failures++
 		}
 	}

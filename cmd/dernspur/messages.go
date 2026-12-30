@@ -6,6 +6,7 @@ package main
 // scanned. messages_test.go fails if a file writes to os.Stderr itself.
 
 import (
+	"fmt"
 	"io"
 	"os"
 	"strings"
@@ -24,6 +25,21 @@ var (
 // asTyped gives an error's words for the terminal. A scan's errors are also kept in its report,
 // where an option is in backticks (see wording.Code); messages show it as it is typed.
 func asTyped(err error) string { return strings.ReplaceAll(err.Error(), "`", "") }
+
+// complain prints an error or a warning, which is made of full sentences and ends with a
+// full stop. The errors themselves have none, as Go's do not: they are often quoted
+// inside other sentences.
+func complain(kind, text string) { fmt.Fprintln(stderr, kind+":", withFullStop(text)) }
+
+// withFullStop ends a message with a full stop, unless it has one, or its last line is a
+// command to type (indented, on a line of its own), where a full stop would be typed too.
+func withFullStop(text string) string {
+	last := text[strings.LastIndex(text, "\n")+1:]
+	if strings.HasPrefix(last, "  ") || strings.HasSuffix(text, ".") {
+		return text
+	}
+	return text + "."
+}
 
 // watched says whether a person can see the messages as they appear: standard
 // error is a terminal. It is a variable so that tests can say that it is.

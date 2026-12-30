@@ -43,6 +43,10 @@ func TestWhyTLSNeverStarts(t *testing.T) {
 			!errors.Is(test.err, starttls.ErrNoTLS) && (report.WhyNoTLSYet() == "" || !strings.HasPrefix(test.want, report.WhyNoTLSYet())) {
 			t.Errorf("%v: %d calls, problems %q, incomplete %q", test.err, calls, report.Problems, report.Incomplete)
 		}
+		// Nothing was tested, and the notes about what a scan tests do not apply.
+		if len(report.Notes) != 0 {
+			t.Errorf("%v: notes %q, want none", test.err, report.Notes)
+		}
 	}
 }
 

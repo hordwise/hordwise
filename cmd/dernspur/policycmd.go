@@ -48,7 +48,7 @@ func policyWriteCommand() *cobra.Command {
 		Example: "  dernspur policy write > my-policy.json\n  dernspur policy write strict",
 		Args: func(_ *cobra.Command, args []string) error {
 			if len(args) > 1 || len(args) == 1 && !policy.IsBuiltIn(args[0]) {
-				return fmt.Errorf("\"policy write\" takes only the name of a built-in policy (%s). To write to a file, add > FILE", strings.Join(policy.BuiltInNames, " or "))
+				return fmt.Errorf("\"policy write\" takes only the name of a built-in policy (%s). To write to a file, add > and the name of the file", strings.Join(policy.BuiltInNames, " or "))
 			}
 			return nil
 		},
@@ -105,7 +105,7 @@ func policyCheckCommand() *cobra.Command {
 func checkPolicyUse(policyFile, path, site string, pol *policy.Policy) error {
 	records, warnings, err := results.Read(path)
 	for _, warning := range warnings {
-		fmt.Fprintln(stderr, "warning:", warning)
+		complain("warning", warning)
 	}
 	if err != nil {
 		return textfile.Unreadable(path, err)

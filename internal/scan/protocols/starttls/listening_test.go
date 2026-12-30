@@ -61,7 +61,7 @@ func TestConversations(t *testing.T) {
 			"server: * OK [CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED] dernspur ready", "client: 1 capability",
 			"server: * CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED", "server: 1 OK CAPABILITY completed", "client: 2 NOOP", "server: 2 OK NOOP completed",
 			"client: 3 SELECT inbox", "server: 3 BAD Use STARTTLS first", "client: 4 STARTTLS", "server: 4 OK Begin TLS negotiation now"}},
-		"IMAP leaving": {"imap", "1 LOGOUT\r\n", "said goodbye", []string{
+		"IMAP leaving": {"imap", "1 LOGOUT\r\n", "the IMAP client said goodbye without asking for TLS", []string{
 			"server: * OK [CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED] dernspur ready", "client: 1 LOGOUT", "server: * BYE dernspur logging out", "server: 1 OK LOGOUT completed"}},
 		"POP3": {"pop3", "CAPA\r\nNOOP\r\nPASS secret\r\nSTLS\r\n", "", []string{
 			"server: +OK dernspur ready", "client: CAPA", "server: +OK Capability list follows", "server: STLS", "server: .", "client: NOOP", "server: +OK",

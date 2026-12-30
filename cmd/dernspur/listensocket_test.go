@@ -53,7 +53,7 @@ func TestCannotListen(t *testing.T) {
 		{failed(syscall.EACCES), ":8443", "", "could not listen on port 8443 (bind: "},
 		{failed(syscall.EADDRINUSE), ":500", "UDP", "could not listen on UDP port 500, as another program is using it. Stop that program, or choose another port"},
 		{failed(windowsInUse), "10.0.0.5:22", "", "could not listen on 10.0.0.5 port 22, as another program is using it."},
-		{failed(windowsNotAvailable), "192.0.2.1:8443", "", "could not listen on 192.0.2.1, as this machine does not have that address. To listen on all its addresses, give only the port, such as :8443"},
+		{failed(windowsNotAvailable), "192.0.2.1:8443", "", "could not listen on 192.0.2.1, as this machine does not have that address. To listen on all its addresses, give only the port, as in \":8443\""},
 		{errors.New("other"), ":1", "", "could not listen on port 1 (other)"},
 	} {
 		if got := cannotListen(c.err, c.address, c.network).Error(); !strings.HasPrefix(got, c.want) {

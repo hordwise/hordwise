@@ -118,8 +118,9 @@ func readTargetsFrom(input io.Reader, name string) ([]target, error) {
 	start, _ := reader.Peek(64 * 1024) // less, if the input is shorter
 	start = bytes.TrimLeft(start, " \t\r\n")
 	if bytes.HasPrefix(start, []byte("<")) {
-		return nil, fmt.Errorf("%s looks like XML (nmap's output?), not a list of targets. To scan it, turn it into a list with \"dernspur nmap-to-list %s > targets.txt\", "+
-			"read the list, then scan it with \"dernspur scan --targets targets.txt\"", name, name)
+		return nil, fmt.Errorf("%s looks like XML (nmap's output?), not a list of targets. Turn it into a list with the first of these commands, read the list, and then scan it with the second:\n"+
+			"  dernspur nmap-to-list %s > targets.txt\n"+
+			"  dernspur scan --targets targets.txt", name, name)
 	}
 	return parseTargets(reader, name)
 }
@@ -163,7 +164,7 @@ func parseTargets(reader io.Reader, name string) ([]target, error) {
 				t.Site = value
 			case setting == "openvpn-key":
 				if value == "" {
-					return nil, fmt.Errorf("%s, line %d has no file name after openvpn-key=", name, number)
+					return nil, fmt.Errorf("%s, line %d has openvpn-key= without a file name", name, number)
 				}
 				t.OpenVPNKeyFile = value
 			case setting == "timeout":
@@ -187,12 +188,12 @@ func parseTargets(reader io.Reader, name string) ([]target, error) {
 					return nil, fmt.Errorf("%s, line %d has quic-check=%s. Use on or off", name, number, value)
 				}
 			default:
-				return nil, fmt.Errorf("%s, line %d has the unknown setting %q. The settings are protocol=, sni=, site=, openvpn-key=, timeout=, redirect-check= and quic-check=", name, number, setting)
+				return nil, fmt.Errorf("%s, line %d has the unknown setting %q. The settings protocol=, sni=, site=, openvpn-key=, timeout=, redirect-check= and quic-check= can follow a port", name, number, setting)
 			}
 		}
 		// A key does nothing for any other protocol: say so, as a typo.
 		if t.OpenVPNKeyFile != "" && t.Protocol != "" && t.Protocol != openvpn.Name {
-			return nil, fmt.Errorf("%s, line %d has openvpn-key=, which is for OpenVPN servers, but also protocol=%s", name, number, t.Protocol)
+			return nil, fmt.Errorf("%s, line %d has both openvpn-key=, which is for OpenVPN servers, and protocol=%s. Keep one of them", name, number, t.Protocol)
 		}
 		host, port, err := hostAndPort(address)
 		if err != nil {

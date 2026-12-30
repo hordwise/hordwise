@@ -55,7 +55,7 @@ func (p *printOptions) check(what string, allowed []string) error {
 	}
 	p.format = format
 	if p.full && format == formatCSV {
-		return errors.New("--full gives the full reports, which cannot be written as CSV. Use another --format")
+		return errors.New("--full gives the full reports, which cannot be written as CSV. Choose another format")
 	}
 	if p.compact && format != formatJSON && format != formatCBOM {
 		return errors.New("--compact works only with --format json or --format cbom. Add one of them")
@@ -168,14 +168,14 @@ func (s *saveOptions) destination(report, saveTyped bool) (destination, error) {
 	case s.path == "none":
 		// Almost certainly meant as "save nothing": a file called
 		// "none" holding the results would be a surprise.
-		return dest, errors.New("--save needs a file name. To save nothing, use --no-save. For a file called none, use --save ./none")
+		return dest, errors.New("--save needs a file name. To save nothing, use --no-save. For a file called none, write its name as \"./none\"")
 	case s.path == saveToStdout:
 		dest.stdout = true
 	default:
 		dest.path = s.path
 	}
 	if report && dest.stdout {
-		return dest, fmt.Errorf("--save - writes the results to standard output, and a report cannot be printed there too. Save to a file, or leave out --full and --format")
+		return dest, fmt.Errorf("--save - writes the results to standard output, and a report cannot be printed there too. Save to a file, or leave --full and --format out")
 	}
 	// Find a file that cannot be written now, not after a scan that may
 	// take minutes.

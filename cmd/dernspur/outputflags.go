@@ -6,6 +6,7 @@ package main
 // results file is the main output; the report is one way of reading it.
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -39,9 +40,25 @@ func (d destination) check() error {
 		return nil
 	}
 	if err := results.CheckWritable(d.path); err != nil {
-		return fmt.Errorf("could not write to %s (%v). Name another file with --save FILE, or use --no-save to save nothing", d.path, err)
+		return failure{errors.New(d.cannotAdd(err) + " with --save FILE, or use --no-save to save nothing")}
 	}
 	return nil
+}
+
+// cannotAdd says that results cannot be added to the results file, and why. It ends in
+// the middle of a sentence, for check to say how to name another file.
+func (d destination) cannotAdd(err error) string {
+	text := fmt.Sprintf("could not add the results to %s", d.name())
+	var unsuitable results.Unsuitable
+	if errors.As(err, &unsuitable) {
+		return text + ". " + unsuitable.Error() + ". Name it"
+	}
+	// The system's reason, without the path, which has just been said.
+	var system *os.PathError
+	if errors.As(err, &system) {
+		err = system.Err
+	}
+	return fmt.Sprintf("%s (%v). Name a different file", text, err)
 }
 
 // save adds a record to the results file, or writes it to standard output.
@@ -56,7 +73,7 @@ func (d destination) save(record results.Record) error {
 		err = results.Append(d.path, record)
 	}
 	if err != nil {
-		fmt.Fprintf(stderr, "error: could not save the results to %s (%v)\n", d.name(), err)
+		complain("error", fmt.Sprintf("could not save the results to %s (%v)", d.name(), err))
 	}
 	return err
 }

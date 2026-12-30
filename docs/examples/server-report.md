@@ -1,4 +1,4 @@
-> **Share with care.** This report describes weaknesses in the systems it covers, so think before sharing or saving.
+> **Share with care.** This report describes weaknesses in the systems it covers. Think before you share or save it.
 
 # Dernspur service report
 
@@ -45,11 +45,11 @@ This section lists everything that meets the policy. Where a reason is given, th
   - AES-128: a future quantum computer could weaken it; AES-256 is preferred
 - ⚠️ 2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384, TLS_DHE_RSA_WITH_AES_256_CBC_SHA256
   - fallback for clients that do not support TLS 1.3
-  - CBC: does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred
+  - CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself
 - ⚠️ 2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, TLS_DHE_RSA_WITH_AES_128_CBC_SHA256
   - fallback for clients that do not support TLS 1.3
   - AES-128: a future quantum computer could weaken it; AES-256 is preferred
-  - CBC: does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred
+  - CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself
 - ⚠️ Certificate key: RSA 2048 bits in certificate CN=server.example.com
   - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available
 
@@ -60,11 +60,11 @@ This section lists everything that the policy does not accept, with the reason. 
 - ❌ TLS 1.2 signature scheme: rsa_pkcs1_sha224
   - SHA-224: not known to be broken, but being phased out; SHA-256 is preferred
 - ❌ 4 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_128_GCM_SHA256, TLS_RSA_WITH_AES_256_CBC_SHA256, TLS_RSA_WITH_AES_128_CBC_SHA256
-  - RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic
+  - RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic
 - ❌ 4 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA, TLS_DHE_RSA_WITH_AES_256_CBC_SHA, TLS_DHE_RSA_WITH_AES_128_CBC_SHA
   - HMAC-SHA-1: not known to be broken, but being phased out
 - ❌ 2 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_CBC_SHA, TLS_RSA_WITH_AES_128_CBC_SHA
-  - RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic
+  - RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic
   - HMAC-SHA-1: not known to be broken, but being phased out
 
 ## Protocol versions
@@ -119,7 +119,7 @@ This server lets the client decide the priority. The list below is in Dernspur's
 
 | Name | Accepted | Policy compliance |
 |---|---|---|
-| RSA key transport | yes | ❌ **non-compliant** (anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic) |
+| RSA key transport | yes | ❌ **non-compliant** (anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic) |
 
 ## Cipher suites
 
@@ -147,20 +147,20 @@ This server lets the client decide the priority. The list below is in Dernspur's
 | TLS_DHE_RSA_WITH_AES_256_GCM_SHA384 | 0x009F | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3) |
 | TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256 | 0xCCAA | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3) |
 | TLS_DHE_RSA_WITH_AES_128_GCM_SHA256 | 0x009E | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3; AES-128: a future quantum computer could weaken it; AES-256 is preferred) |
-| TLS_RSA_WITH_AES_256_GCM_SHA384 | 0x009D | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic) |
-| TLS_RSA_WITH_AES_128_GCM_SHA256 | 0x009C | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic) |
-| TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384 | 0xC028 | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3; CBC: does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred) |
-| TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 | 0xC027 | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3; AES-128: a future quantum computer could weaken it; AES-256 is preferred; CBC: does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred) |
-| TLS_DHE_RSA_WITH_AES_256_CBC_SHA256 | 0x006B | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3; CBC: does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred) |
-| TLS_DHE_RSA_WITH_AES_128_CBC_SHA256 | 0x0067 | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3; AES-128: a future quantum computer could weaken it; AES-256 is preferred; CBC: does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred) |
-| TLS_RSA_WITH_AES_256_CBC_SHA256 | 0x003D | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic) |
-| TLS_RSA_WITH_AES_128_CBC_SHA256 | 0x003C | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic) |
+| TLS_RSA_WITH_AES_256_GCM_SHA384 | 0x009D | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic) |
+| TLS_RSA_WITH_AES_128_GCM_SHA256 | 0x009C | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic) |
+| TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384 | 0xC028 | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3; CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself) |
+| TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 | 0xC027 | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3; AES-128: a future quantum computer could weaken it; AES-256 is preferred; CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself) |
+| TLS_DHE_RSA_WITH_AES_256_CBC_SHA256 | 0x006B | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3; CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself) |
+| TLS_DHE_RSA_WITH_AES_128_CBC_SHA256 | 0x0067 | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3; AES-128: a future quantum computer could weaken it; AES-256 is preferred; CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself) |
+| TLS_RSA_WITH_AES_256_CBC_SHA256 | 0x003D | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic) |
+| TLS_RSA_WITH_AES_128_CBC_SHA256 | 0x003C | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic) |
 | TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA | 0xC014 | ECDHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: not known to be broken, but being phased out) |
 | TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA | 0xC013 | ECDHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: not known to be broken, but being phased out) |
 | TLS_DHE_RSA_WITH_AES_256_CBC_SHA | 0x0039 | DHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: not known to be broken, but being phased out) |
 | TLS_DHE_RSA_WITH_AES_128_CBC_SHA | 0x0033 | DHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: not known to be broken, but being phased out) |
-| TLS_RSA_WITH_AES_256_CBC_SHA | 0x0035 | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic; HMAC-SHA-1: not known to be broken, but being phased out) |
-| TLS_RSA_WITH_AES_128_CBC_SHA | 0x002F | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic; HMAC-SHA-1: not known to be broken, but being phased out) |
+| TLS_RSA_WITH_AES_256_CBC_SHA | 0x0035 | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic; HMAC-SHA-1: not known to be broken, but being phased out) |
+| TLS_RSA_WITH_AES_128_CBC_SHA | 0x002F | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic; HMAC-SHA-1: not known to be broken, but being phased out) |
 
 ## Signature schemes
 
@@ -190,7 +190,7 @@ No post-quantum certificate was presented. This is a future risk: it does not pu
 
 ## Certificates
 
-A certificate proves the server's identity. This section lists the certificates the server sent, and the certificate authorities above each one. A server does not usually send the root authority, so Dernspur looks for it in the scanning machine's trust store.
+A certificate proves the server's identity. This section lists the certificates the server sent, and the certificate authorities above each one. Dernspur looks for the root authority in the scanning machine's trust store, as a server does not usually send it.
 
 ### Certificate 1
 
@@ -212,6 +212,12 @@ Dernspur can ask a web server for its home page, to see whether it sends visitor
 
 - **Not made:** Port 14443 is not a common web port. To check it for a redirect, use `--redirect-check on`.
 
+## Problems
+
+This section lists anything the scan could not do, which may leave the report incomplete.
+
+None were found.
+
 ## Notes
 
 This section lists how the scan was done, what it does not cover, and anything else worth knowing.
@@ -219,9 +225,3 @@ This section lists how the scan was done, what it does not cover, and anything e
 - The TLS 1.3 signature schemes listed are those the server accepted when Dernspur offered them. TLS 1.3 encrypts the signature itself, so Dernspur did not check it.
 - Dernspur tests only the cipher suites, key establishment methods and signature schemes it knows about. The server may support others.
 - Dernspur does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show it.
-
-## Problems
-
-This section lists anything the scan could not do, which may leave the report incomplete.
-
-None were found.

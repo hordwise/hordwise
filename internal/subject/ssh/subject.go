@@ -234,8 +234,8 @@ func (Subject) Draw(report *netreport.Service, v *judgement.Report, _ subject.Ve
 	d.Section("PROTOCOL FEATURES SIGNALLED", "")
 	layout.SSHFeatures(d, ssh.ExtensionMarkers)
 
-	d.Notes(ssh.Notes, v)
 	d.Problems(ssh.Problems)
+	d.Notes(ssh.Notes, v)
 }
 
 // AddToCBOM adds one protocol component for SSH, with its key exchange

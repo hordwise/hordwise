@@ -133,7 +133,7 @@ func parseNmapXML(reader io.Reader, name string) ([]nmapEntry, error) {
 	}
 
 	if !sawXML { // plain text has no errors for the XML reader to report
-		return nil, fmt.Errorf("%s is not nmap's XML output. To make an XML file, run nmap with -oX FILE", name)
+		return nil, fmt.Errorf("%s is not nmap's XML output. To make an XML file, use nmap's -oX option", name)
 	}
 	if !sawNmap {
 		return nil, fmt.Errorf("%s is XML, but not nmap's output (it has no <nmaprun> element)", name)

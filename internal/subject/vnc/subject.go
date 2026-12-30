@@ -184,8 +184,8 @@ func (s Subject) Draw(report *netreport.Service, v *judgement.Report, all subjec
 	if tlsReport != nil {
 		layout.TLSDetails(d, tlsReport, tlsVerdicts)
 	}
-	d.Notes(notes, nil)
 	d.Problems(problems)
+	d.Notes(notes, nil)
 }
 
 // AddToCBOM adds a protocol component for VNC, which lists the security

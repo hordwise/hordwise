@@ -26,7 +26,7 @@ func TestWebReportHasParts(t *testing.T) {
 	wantInOrder(t, got,
 		"<section class=\"part outcome\">\n<p class=\"part\">Findings</p>\n<details", "1. Compliant findings", "2. Non-compliant findings", "3. Not covered by policy", "</section>",
 		"<section class=\"part\">\n<p class=\"part\">Details</p>\n<details", "4. Key establishment", "5. Certificates", "</section>",
-		"<section class=\"part outcome\">\n<p class=\"part\">Notes and problems</p>\n<details", "6. Notes", "7. Problems", "</section>",
+		"<section class=\"part outcome\">\n<p class=\"part\">Problems and notes</p>\n<details", "6. Notes", "7. Problems", "</section>",
 		"<h1>Another</h1>", "<p class=\"part\">Details</p>", "8. Key establishment", "</section>")
 	if opened, closed := strings.Count(got, "<section"), strings.Count(got, "</section>"); opened != 4 || closed != 4 {
 		t.Errorf("%d parts opened and %d closed, want 4 of each", opened, closed)
@@ -47,7 +47,7 @@ func TestMachineReportParts(t *testing.T) {
 	report := &machinereport.Report{DiskSearch: &machinereport.DiskSearch{}, Verdicts: &judgement.Report{NotCovered: []string{"Something new: x"}}}
 	page := written(t, func(out *strings.Builder) error { return WriteHostHTML(list.All(), out, report) })
 	checkHTMLIsSafe(t, page)
-	wantInOrder(t, page, `<p class="part">Details</p>`, "What was searched", `<p class="part">Notes and problems</p>`, "Not covered by policy", "Problems")
+	wantInOrder(t, page, `<p class="part">Details</p>`, "What was searched", `<p class="part">Problems and notes</p>`, "Not covered by policy", "Problems")
 	wantNone(t, page, `<p class="part">Findings</p>`)
 }
 
@@ -137,7 +137,7 @@ func TestWebRequestIsADetail(t *testing.T) {
 	report.HTTPSNote = "not a web port"
 	page := written(t, func(out *strings.Builder) error { return WriteHTML(list.All(), out, report) })
 	checkHTMLIsSafe(t, page)
-	wantInOrder(t, page, `<p class="part">Details</p>`, "Certificates</h2>", "HTTPS request</h2>", `<p class="part">Notes and problems</p>`, "Problems</h2>")
+	wantInOrder(t, page, `<p class="part">Details</p>`, "Certificates</h2>", "HTTPS request</h2>", `<p class="part">Problems and notes</p>`, "Problems</h2>")
 	if n := strings.Count(page, `<p class="part">Details</p>`); n != 1 {
 		t.Errorf("%d parts called Details, want 1", n)
 	}
@@ -155,7 +155,7 @@ func TestMachinePartsAreNotRepeated(t *testing.T) {
 		Verdicts:  &judgement.Report{NonCompliant: judgement.PlainFindings("Something new: x")}}
 	page := written(t, func(out *strings.Builder) error { return WriteHostHTML(list.All(), out, report) })
 	checkHTMLIsSafe(t, page)
-	wantInOrder(t, page, `<p class="part">Details</p>`, "Other cryptography libraries</h2>", `<p class="part">Notes and problems</p>`, "Other non-compliant findings</h2>", "Problems</h2>")
+	wantInOrder(t, page, `<p class="part">Details</p>`, "Other cryptography libraries</h2>", `<p class="part">Problems and notes</p>`, "Other non-compliant findings</h2>", "Problems</h2>")
 	if n := strings.Count(page, `<p class="part">`); n != 2 {
 		t.Errorf("%d parts, want 2", n)
 	}

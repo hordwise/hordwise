@@ -226,8 +226,8 @@ func (s ClientSubject) Draw(report *netreport.Client, v *judgement.Report, d sub
 	}
 
 	drawTranscript(d, report)
-	d.Notes(tls.Notes, v)
 	d.Problems(tls.Problems)
+	d.Notes(tls.Notes, v)
 }
 
 // orderNote says, under a list, that it is in the client's order. Clients

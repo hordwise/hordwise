@@ -136,9 +136,7 @@ func (s *Scanner) Scan() *ikereport.Report {
 		Integrity:                   []ikereport.AlgorithmReport{},
 		SignatureHashes:             []ikereport.AlgorithmReport{},
 		Features:                    []string{},
-		Notes: []string{
-			"Dernspur cannot see the server's certificate or its method of authentication (a certificate or a pre-shared key), as IKE encrypts them.",
-		},
+		Notes:                       []string{},
 	}
 
 	s.scanIKEv2(report)
@@ -149,6 +147,12 @@ func (s *Scanner) Scan() *ikereport.Report {
 	} else if description, enabled := s.checkIKEv1(); description != "" {
 		report.IKEv1 = description
 		report.IKEv1Detected = enabled
+	}
+
+	if report.IKEv2Supported || report.IKEv1Detected {
+		report.Notes = append([]string{
+			"Dernspur cannot see the server's certificate or its method of authentication (a certificate or a pre-shared key), as IKE encrypts them.",
+		}, report.Notes...)
 	}
 
 	report.Silent = !s.heard

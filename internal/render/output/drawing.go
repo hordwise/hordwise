@@ -69,10 +69,10 @@ func (d drawing) Findings(v *judgement.Report, problems []string) {
 	writeVerdictFindings(d.text, v, problems)
 }
 func (d drawing) Notes(notes []string, v *judgement.Report) {
-	writeLastDetail(d.text)
 	writeList(d.text, "NOTES", "", notesWith(scanSentences(readableNotes(notes)), v))
 }
 func (d drawing) Problems(problems []string) {
+	writeLastDetail(d.text) // PROBLEMS always follows the details, and NOTES may follow it
 	writeList(d.text, "PROBLEMS", "", scanSentences(problems))
 }
 

@@ -50,7 +50,7 @@ func (w *reportWriter) Write(p []byte) (int, error) {
 		file, err := createNew(w.name, w.extension)
 		if err != nil {
 			// The scan may have taken minutes: the report is not lost.
-			fmt.Fprintf(stderr, "warning: could not save the report to a file (%v). The report is shown here instead\n", err)
+			complain("warning", fmt.Sprintf("could not save the report to a file (%v). The report is shown here instead", err))
 			w.failed = true
 			return os.Stdout.Write(p)
 		}

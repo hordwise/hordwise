@@ -63,6 +63,8 @@ import (
 	"time"
 	"uuid"
 
+	"strconv"
+
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/netreport"
 	"github.com/dernspur/dernspur/internal/data/report/scalar"
@@ -70,7 +72,6 @@ import (
 	"github.com/dernspur/dernspur/internal/util/textfile"
 	"github.com/dernspur/dernspur/internal/util/version"
 	"github.com/dernspur/dernspur/internal/util/wording"
-	"strconv"
 )
 
 // The kinds of record.
@@ -259,10 +260,6 @@ func CheckWritable(path string) error {
 	}
 	return nil
 }
-
-// errUTF16 is for a results file that PowerShell wrote.
-var errUTF16 = errors.New("it is UTF-16 text, as Windows PowerShell writes with \">\", and Dernspur adds results as UTF-8. " +
-	"Dernspur can still read the file, but save new results to another one")
 
 // Append adds one record to the end of the file, creating the file if it
 // does not exist. The record is written with a single write, so two

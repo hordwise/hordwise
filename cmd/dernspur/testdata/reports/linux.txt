@@ -715,12 +715,12 @@ OTHER NON-COMPLIANT FINDINGS
   * Library: OpenSSL 3.2.2 (old copy, still running, /usr/lib64/libssl.so.3.2) (OpenSSL-3.0-to-3.4: no
     post-quantum key establishment)
 
-NOTES
------
-  This section lists how the scan was done, what it does not cover, and anything else worth knowing.
-  * A note.
-
 PROBLEMS
 --------
   This section lists anything the scan could not do, which may leave the report incomplete.
   * A problem.
+
+NOTES
+-----
+  This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+  * A note.

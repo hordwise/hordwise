@@ -381,3 +381,28 @@ func TestServeCarriesOnAfterAcceptError(t *testing.T) {
 		t.Errorf("error %v after %d calls", err, l.calls)
 	}
 }
+
+// A client that leaves at once is reported in plain words, not as "EOF".
+func TestClientThatSendsNothing(t *testing.T) {
+	socket, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer socket.Close()
+	go func() {
+		if conn, err := net.Dial("tcp", socket.Addr().String()); err == nil {
+			conn.Close()
+		}
+	}()
+	var report *netreport.Client
+	err = Serve(socket, Options{Count: 1, Timeout: 5 * time.Second}, func(client *netreport.Client) error {
+		report = client
+		return nil
+	})
+	if err != nil || report == nil {
+		t.Fatalf("no report (%v)", err)
+	}
+	if want := "the client left without sending anything"; len(report.Problems) != 1 || report.Problems[0] != want {
+		t.Errorf("got %q, want %q", report.Problems, want)
+	}
+}

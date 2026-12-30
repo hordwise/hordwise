@@ -48,6 +48,7 @@ import (
 	"github.com/dernspur/dernspur/internal/scan/protocols/tlsscan"
 	"github.com/dernspur/dernspur/internal/scan/protocols/vnc"
 	"github.com/dernspur/dernspur/internal/scan/scanner"
+	"github.com/dernspur/dernspur/internal/util/connect"
 	"github.com/dernspur/dernspur/internal/util/crash"
 )
 
@@ -358,6 +359,8 @@ func detectProtocol(conn net.Conn, reader *bufio.Reader, chosen string, listenin
 			}
 		}
 		return "", "not recognised", errors.New("the client sent nothing. If it was waiting for a greeting, choose its protocol with `--protocol NAME`")
+	case err != nil && connect.WhyFailed(err, "") != "":
+		return "", "client closed the connection before sending anything", errors.New("the client left without sending anything")
 	case err != nil:
 		return "", "client closed the connection before sending anything", fmt.Errorf("the client sent nothing: %v", err)
 	case first[0] == 22 || first[0]&0x80 != 0:

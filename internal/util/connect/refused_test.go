@@ -2,6 +2,8 @@ package connect
 
 import (
 	"errors"
+	"fmt"
+	"io"
 	"net"
 	"os"
 	"strings"
@@ -31,6 +33,25 @@ func TestRefusedAndNoRoute(t *testing.T) {
 	}
 	if Refused(nil) || NoRoute(nil) {
 		t.Error("no error is neither")
+	}
+}
+
+func TestWhyFailed(t *testing.T) {
+	read := func(err error) error { return &net.OpError{Op: "read", Err: err} }
+	for name, c := range map[string]struct {
+		err  error
+		want string
+	}{
+		"closed":          {io.EOF, "the server closed the connection"},
+		"closed half way": {fmt.Errorf("reading: %w", io.ErrUnexpectedEOF), "the server closed the connection"},
+		"reset":           {read(syscall.ECONNRESET), "the server closed the connection"},
+		"reset, Windows":  {read(windowsReset), "the server closed the connection"},
+		"silent":          {read(os.ErrDeadlineExceeded), "the server did not answer in time"},
+		"another":         {errors.New("odd"), ""},
+	} {
+		if got := WhyFailed(c.err, "the server"); got != c.want {
+			t.Errorf("%s: %q, want %q", name, got, c.want)
+		}
 	}
 }
 

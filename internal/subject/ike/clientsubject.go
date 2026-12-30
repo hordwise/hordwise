@@ -261,8 +261,8 @@ func (s ClientSubject) Draw(report *netreport.Client, v *judgement.Report, d sub
 		}
 	}
 	drawVendorIDs(d, ike.VendorIDs)
-	d.Notes(ike.Notes, v)
 	d.Problems(ike.Problems)
+	d.Notes(ike.Notes, v)
 }
 
 // drawVendorIDs writes the table of vendor IDs, if the client sent any.

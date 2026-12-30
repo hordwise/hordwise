@@ -25,6 +25,9 @@ import (
 	"io"
 	"net"
 	"strings"
+
+	"github.com/dernspur/dernspur/internal/data/report/netreport"
+	"github.com/dernspur/dernspur/internal/util/connect"
 )
 
 // serverName is the name dernspur gives itself in greetings.
@@ -87,13 +90,33 @@ func Accept(conn net.Conn, reader *bufio.Reader, protocol string) (*Accepted, er
 	}
 
 	if err := p.accept(conn, reader, accepted); err != nil {
-		return accepted, fmt.Errorf("%s STARTTLS: %w", protocol, err)
+		return accepted, clientError{netreport.ProtocolLabel(protocol), err}
 	}
 	if p.insidePackets {
 		wrapped := newTDSConnWithReader(conn, reader)
 		accepted.Reader, accepted.Writer = wrapped, wrapped
 	}
 	return accepted, nil
+}
+
+// clientError is why a client did not reach TLS, in words that name its protocol: "the
+// SMTP client said goodbye without asking for TLS".
+type clientError struct {
+	protocol string // as the reader knows it: "SMTP"
+	err      error
+}
+
+func (e clientError) Unwrap() error { return e.err }
+
+func (e clientError) Error() string {
+	client := "the " + e.protocol + " client"
+	switch why := connect.WhyFailed(e.err, client); {
+	case why != "":
+		return why + " before it asked for TLS"
+	case strings.Contains(e.err.Error(), "the client"):
+		return strings.Replace(e.err.Error(), "the client", client, 1)
+	}
+	return client + " did not ask for TLS: " + e.err.Error()
 }
 
 // errClientQuit means the client left without asking for TLS.

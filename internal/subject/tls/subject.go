@@ -94,8 +94,8 @@ func drawReport(d subject.Drawing, tls *tlsreport.Report, v *judgement.Report, s
 	d.Findings(v, tls.Problems)
 
 	details(d, tls, v)
-	d.Notes(tls.Notes, v)
 	d.Problems(tls.Problems)
+	d.Notes(tls.Notes, v)
 }
 
 // AddToCBOM adds the TLS report's components. VNC and SQL Server add their

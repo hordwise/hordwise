@@ -238,8 +238,8 @@ func (Subject) Draw(report *netreport.Service, v *judgement.Report, _ subject.Ve
 		drawIKEv2(ike, v, d)
 	}
 
-	d.Notes(ike.Notes, v)
 	d.Problems(ike.Problems)
+	d.Notes(ike.Notes, v)
 }
 
 // refusedAnswer is for a version of IKE that the server answered in without

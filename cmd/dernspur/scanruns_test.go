@@ -122,7 +122,7 @@ func TestOneServer(t *testing.T) {
 	if o.code != 1 {
 		t.Errorf("a failed scan: exit code %d", o.code)
 	}
-	wantAll(t, "a failed scan", o.message, "error: bad.example port 443: made-up failure\n")
+	wantAll(t, "a failed scan", o.message, "error: bad.example port 443: made-up failure.\n")
 }
 
 // JSON is indented unless --compact asks for one line; a list is always a

@@ -80,7 +80,7 @@ func cannotListen(err error, address, network string) error {
 	case is(syscall.EADDRINUSE, windowsInUse):
 		return fmt.Errorf("could not listen on %s, as another program is using it. Stop that program, or choose another port", place)
 	case is(syscall.EADDRNOTAVAIL, windowsNotAvailable):
-		return fmt.Errorf("could not listen on %s, as this machine does not have that address. To listen on all its addresses, give only the port, such as :%s", host, port)
+		return fmt.Errorf("could not listen on %s, as this machine does not have that address. To listen on all its addresses, give only the port, as in \":%s\"", host, port)
 	}
 	var operation *net.OpError
 	if errors.As(err, &operation) {

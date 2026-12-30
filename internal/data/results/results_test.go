@@ -193,7 +193,7 @@ func TestCheckWritableRefusesUTF16(t *testing.T) {
 	if err := os.WriteFile(path, saved, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := CheckWritable(path); err == nil || !strings.Contains(err.Error(), "UTF-16") {
+	if err := CheckWritable(path); err == nil || !errors.Is(err, errUTF16) {
 		t.Errorf("got %v, want an error about UTF-16", err)
 	}
 	if now, err := os.ReadFile(path); err != nil || !bytes.Equal(now, saved) {

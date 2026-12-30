@@ -370,7 +370,7 @@ func unknownPrimitives(file *Policy) []string {
 		}
 		warning := fmt.Sprintf("%q, %s, is not a name that Dernspur uses, which means that the rule has no effect", m.name, m.where)
 		if hint := preStandardHint(m.name); hint != "" {
-			warning += " (" + hint + ")"
+			warning += ". " + hint
 		}
 		warnings = append(warnings, warning)
 	}
@@ -533,7 +533,7 @@ func checkRule(rule Rule) error {
 	case Compliant, NotPreferred, NonCompliant:
 		return nil
 	}
-	return fmt.Errorf("has the classification %q, which is not one of %s, %s, %s", rule.Classification, Compliant, NotPreferred, NonCompliant)
+	return fmt.Errorf("has the classification %q, which is not %s, %s or %s", rule.Classification, Compliant, NotPreferred, NonCompliant)
 }
 
 // with returns a copy of p with the entries from changes applied on top.

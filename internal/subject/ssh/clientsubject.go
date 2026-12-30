@@ -90,8 +90,8 @@ func (s ClientSubject) Draw(report *netreport.Client, v *judgement.Report, d sub
 	d.Section("PROTOCOL FEATURES SIGNALLED", "")
 	layout.SSHFeatures(d, ssh.ExtensionMarkers)
 
-	d.Notes(ssh.Notes, v)
 	d.Problems(ssh.Problems)
+	d.Notes(ssh.Notes, v)
 }
 
 // orderNote says, under a list, that it is in the client's order, which decides what an

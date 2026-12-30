@@ -452,6 +452,11 @@ HTTPS REQUEST
   HTTP/3:          advertised on UDP port 443
   HTTP/3 scanned:  yes. See the QUIC report.
 
+PROBLEMS
+--------
+  This section lists anything the scan could not do, which may leave the report incomplete.
+  None were found.
+
 NOTES
 -----
   This section lists how the scan was done, what it does not cover, and anything else worth knowing.
@@ -461,11 +466,6 @@ NOTES
     about. The server may support others.
   * Dernspur does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show
     it.
-
-PROBLEMS
---------
-  This section lists anything the scan could not do, which may leave the report incomplete.
-  None were found.
 
 #############################################
 # QUIC (HTTP/3): 172.28.135.60 UDP PORT 443 #
@@ -648,6 +648,11 @@ PROTOCOL FEATURES SIGNALLED
   kex-strict-s-v00@openssh.com  The server supports strict key exchange, which protects against the
                                 Terrapin attack.
 
+PROBLEMS
+--------
+  This section lists anything the scan could not do, which may leave the report incomplete.
+  None were found.
+
 NOTES
 -----
   This section lists how the scan was done, what it does not cover, and anything else worth knowing.
@@ -655,11 +660,6 @@ NOTES
     one is used.
   * For diffie-hellman-group-exchange methods, the server chooses the group size during each connection.
     Dernspur does not measure it, so a small, weak group would not show in this report.
-
-PROBLEMS
---------
-  This section lists anything the scan could not do, which may leave the report incomplete.
-  None were found.
 
 DERNSPUR MACHINE REPORT
 =======================
@@ -1656,6 +1656,14 @@ OTHER CRYPTOGRAPHY LIBRARIES
   "(not from a package)" after a path means that the system's package manager did not install the file,
   which means that system updates will not change it.
 
+PROBLEMS
+--------
+  This section lists anything the scan could not do, which may leave the report incomplete.
+  * ProFTPD (/etc/proftpd/mod_tls.conf) names the certificate file /etc/pki/tls/certs/proftpd-chain.pem,
+    which could not be read: it does not exist.
+  * ProFTPD (/etc/proftpd/mod_tls.conf) names the certificate file /etc/pki/tls/certs/proftpd-cert.pem,
+    which could not be read: it does not exist.
+
 NOTES
 -----
   This section lists how the scan was done, what it does not cover, and anything else worth knowing.
@@ -1670,14 +1678,6 @@ NOTES
     it trust no certificate authority unless they name their own list.
   * Running containers found: 1. Their own certificates and the services' certificates in them are read
     as the container sees them (see Container); stopped containers and images are not.
-
-PROBLEMS
---------
-  This section lists anything the scan could not do, which may leave the report incomplete.
-  * ProFTPD (/etc/proftpd/mod_tls.conf) names the certificate file /etc/pki/tls/certs/proftpd-chain.pem,
-    which could not be read: it does not exist.
-  * ProFTPD (/etc/proftpd/mod_tls.conf) names the certificate file /etc/pki/tls/certs/proftpd-cert.pem,
-    which could not be read: it does not exist.
 
 DERNSPUR CLIENT REPORT
 ======================
@@ -1888,6 +1888,11 @@ EXTENSIONS SENT
   post_handshake_auth (49), signature_algorithms (13), supported_versions (43), psk_key_exchange_modes
   (45), key_share (51), compress_certificate (27)
 
+PROBLEMS
+--------
+  This section lists anything the scan could not do, which may leave the report incomplete.
+  None were found.
+
 NOTES
 -----
   This section lists how the scan was done, what it does not cover, and anything else worth knowing.
@@ -1896,8 +1901,3 @@ NOTES
   * Dernspur ended the connection after reading the client's first message, so the client will report a
     failed connection. Dernspur did not send a certificate, so this report cannot show how the client
     checks one.
-
-PROBLEMS
---------
-  This section lists anything the scan could not do, which may leave the report incomplete.
-  None were found.

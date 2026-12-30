@@ -32,7 +32,7 @@ func TestMistakesInAFile(t *testing.T) {
 		"a list":                 {`[]`, "A policy cannot be a list"},
 		"no name":                {`{}`, `needs a "name"`},
 		"a wrong rule for a use": {`{"name": "t", "uses": {"key-establishment": {"P-256": {"classification": "fine"}}}}`,
-			`"P-256", under "uses", "key-establishment", has the classification "fine", which is not one of`},
+			`"P-256", under "uses", "key-establishment", has the classification "fine", which is not compliant, compliant-not-preferred or non-compliant`},
 		"two names for a use": {`{"name": "t", "uses": {"key-establishment": {"P-256": ` + rule + `, "secp256r1": ` + rule + `}}}`,
 			`"uses", "key-establishment" names "P-256" and "secp256r1"`},
 	} {
@@ -92,7 +92,7 @@ func TestWarningsInOrder(t *testing.T) {
 		}
 	}
 	all := strings.Join(first, "\n")
-	for _, want := range []string{"Use ML-KEM-768 for the standard, or Kyber-draft for the draft)", "Use ML-DSA-65 for the standard)",
+	for _, want := range []string{"Use ML-KEM-768 for the standard, or Kyber-draft for the draft", "Use ML-DSA-65 for the standard",
 		`The nearest name is "x25519"`, `The nearest name is "mlkem768x25519-sha256"`} {
 		if !strings.Contains(all, want) {
 			t.Errorf("no %q in:\n%s", want, all)

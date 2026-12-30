@@ -33,7 +33,7 @@ and print results:
   comes first: 2.4.7.
 - A report on a service or client is in three parts. **Findings** says what
   follows the policy and what does not, **Details** holds everything behind
-  those findings, and **Notes and problems** says what else to know about the
+  those findings, and **Problems and notes** says what else to know about the
   scan. The first and last have a tinted background, so that the outcome stands out
   from the detail. A machine's report has no **Findings** part, because each
   finding is in the details, beside the software or key it is about.

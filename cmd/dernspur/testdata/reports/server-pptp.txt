@@ -37,15 +37,15 @@ PPTP VPN SERVER
   Security:           MS-CHAPv2 and RC4 [non-compliant] (its logins (MS-CHAPv2) and its encryption (RC4)
                       are both broken)
 
-NOTES
------
-  This section lists how the scan was done, what it does not cover, and anything else worth knowing.
-  * A note.
-
 PROBLEMS
 --------
   This section lists anything the scan could not do, which may leave the report incomplete.
   * A problem.
+
+NOTES
+-----
+  This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+  * A note.
 
 === VERDICTS ===
 {

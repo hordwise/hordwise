@@ -113,8 +113,8 @@ func writeHostReport(text *document, report *machinereport.Report) {
 	// parts of their own (partOf).
 	writeOtherLibraries(text, found.others)
 	writeOtherFindings(text, report, found.findings)
-	writeList(text, "NOTES", "", notesWith(scanSentences(readableNotes(report.Notes)), report.Verdicts))
 	writeList(text, "PROBLEMS", "", scanSentences(report.Problems))
+	writeList(text, "NOTES", "", notesWith(scanSentences(readableNotes(report.Notes)), report.Verdicts))
 }
 
 // machineIDSources says where a machine ID came from. The ID shown is a short

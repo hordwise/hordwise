@@ -19,11 +19,8 @@ import (
 // In the excerpt a line holding only "..." stands for lines left out. The
 // lines between two such marks must follow one another in the report.
 //
-// When this fails, change the excerpt in README.md to match the report, and
-// make docs/examples again from testdata/front-page-scan.jsonl:
-//
-//	dernspur report testdata/front-page-scan.jsonl --name 127.0.0.1 --format markdown
-//	dernspur report testdata/front-page-scan.jsonl --name 127.0.0.1 --format html
+// When this fails, change the excerpt in README.md to match the report.
+// TestExampleReports looks after docs/examples.
 func TestFrontPageExcerpt(t *testing.T) {
 	report := frontPageReport(t)
 
@@ -89,4 +86,27 @@ func frontPageBlocks(t *testing.T) [][]string {
 		blocks[len(blocks)-1] = append(blocks[len(blocks)-1], line)
 	}
 	return blocks
+}
+
+// TestExampleReports keeps docs/examples as Dernspur writes them today: a sentence that is
+// reworded, or a section that moves, must change there too. To write them again, run
+// "go test ./cmd/dernspur -run TestExampleReports -update".
+func TestExampleReports(t *testing.T) {
+	for format, path := range map[string]string{"markdown": "../../docs/examples/server-report.md", "html": "../../docs/examples/server-report.html"} {
+		got := runDernspur(t, "report", "testdata/front-page-scan.jsonl", "--name", "127.0.0.1", "--format", format, "--warning", "fixed")
+		if *update {
+			if err := os.WriteFile(path, []byte(got), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		want, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// (A checkout on Windows may have changed the line ends.)
+		if got != strings.ReplaceAll(string(want), "\r\n", "\n") {
+			t.Errorf("%s is out of date: run this test with -update", path)
+		}
+	}
 }

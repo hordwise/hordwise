@@ -117,10 +117,10 @@ www.example.com 443
 
 func TestParseOpenVPNKeyMistakes(t *testing.T) {
 	tests := map[string]string{
-		"vpn.example.com 1194 openvpn-key=":                      "has no file name after openvpn-key=",
+		"vpn.example.com 1194 openvpn-key=":                      "has openvpn-key= without a file name",
 		`vpn.example.com 1194 openvpn-key="/keys/unfinished.key`: "a double quote is not closed",
-		"vpn.example.com 1194 protocol=tls openvpn-key=/k":       "has openvpn-key=, which is for OpenVPN servers, but also protocol=tls",
-		"vpn.example.com 1194 openvpn-keyfile=/k":                "unknown setting \"openvpn-keyfile\". The settings are protocol=, sni=, site=, openvpn-key=, timeout=, redirect-check= and quic-check=",
+		"vpn.example.com 1194 protocol=tls openvpn-key=/k":       "has both openvpn-key=, which is for OpenVPN servers, and protocol=tls",
+		"vpn.example.com 1194 openvpn-keyfile=/k":                "unknown setting \"openvpn-keyfile\". The settings protocol=, sni=, site=, openvpn-key=, timeout=, redirect-check= and quic-check=",
 	}
 	for file, want := range tests {
 		_, err := parseTargets(strings.NewReader(file), "list.txt")

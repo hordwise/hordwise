@@ -93,17 +93,17 @@ CERTIFICATES
   machine's trust store, as a server does not usually send it.
   None were found.
 
-NOTES
------
-  This section lists how the scan was done, what it does not cover, and anything else worth knowing.
-  * A VNC note.
-  * A TLS note.
-
 PROBLEMS
 --------
   This section lists anything the scan could not do, which may leave the report incomplete.
   * A VNC problem.
   * A TLS problem.
+
+NOTES
+-----
+  This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+  * A VNC note.
+  * A TLS note.
 
 === VERDICTS ===
 {

@@ -71,7 +71,7 @@ func printCombined(parts []output.Part, format, name string) error {
 // out of the report. The scan goes ahead.
 func printPolicyWarnings(p *policy.Policy) {
 	for _, warning := range p.Warnings {
-		fmt.Fprintln(stderr, "warning:", warning)
+		complain("warning", warning)
 	}
 }
 
@@ -163,14 +163,14 @@ func hostAndPort(args []string) (string, string, error) {
 		host, port, err = net.SplitHostPort(args[0])
 		if err != nil {
 			if bare := args[0]; !strings.Contains(bare, ":") || strings.HasSuffix(bare, "]") || hostname.IsAddress(bare) {
-				return "", "", fmt.Errorf("%q has no port. Give a host and a port, such as example.com 443", bare)
+				return "", "", fmt.Errorf("%q has no port. Give both a host and a port, as in \"example.com 443\"", bare)
 			}
-			return "", "", fmt.Errorf("could not read %q as a host and a port. Write them as host:port, such as example.com:443", args[0])
+			return "", "", fmt.Errorf("could not read %q as a host and a port. Write them with a colon between, as in \"example.com:443\"", args[0])
 		}
 	case 2:
 		host, port = args[0], args[1]
 	default:
-		return "", "", fmt.Errorf("give a host and a port, such as example.com 443")
+		return "", "", fmt.Errorf("give a host and a port, as in \"example.com 443\"")
 	}
 	// An IPv6 address keeps its brackets when its port is a word of its own.
 	if inside, found := strings.CutPrefix(host, "["); found && strings.HasSuffix(inside, "]") {

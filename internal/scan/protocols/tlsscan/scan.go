@@ -344,10 +344,18 @@ func (s *Scanner) Scan() *tlsreport.Report {
 		report.Notes = append(report.Notes, turnedAwayNote)
 	}
 
-	// General notes about what this tool can and cannot see.
-	report.Notes = append(report.Notes,
-		"Dernspur tests only the cipher suites, key establishment methods and signature schemes it knows about. The server may support others.",
-		"Dernspur does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show it.")
+	// General notes about what this tool can and cannot see. Each is left out when it
+	// says nothing about this server: the first when there are no lists to add to, the
+	// second when the server never let a handshake begin (it is busy, or has no TLS).
+	accepted := len(report.CipherSuites) > 0
+	if accepted {
+		report.Notes = append(report.Notes,
+			"Dernspur tests only the cipher suites, key establishment methods and signature schemes it knows about. The server may support others.")
+	}
+	if accepted || s.blocked == nil {
+		report.Notes = append(report.Notes,
+			"Dernspur does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show it.")
+	}
 
 	if s.refusesInSilence() {
 		s.unanswered, s.unansweredVersions = nil, nil // those were refusals
@@ -496,7 +504,12 @@ func (s *Scanner) readCertificates(report *tlsreport.Report, certificates *certi
 			message += ", and the report has no certificate"
 			s.incomplete = coverage.Add(s.incomplete, coverage.CertificateNotRead)
 		}
-		s.addProblem(message + ": " + err.Error())
+		if why := connect.WhyFailed(err, "the server"); why != "" {
+			message += ", as " + why
+		} else {
+			message += ": " + err.Error()
+		}
+		s.addProblem(message)
 	}
 	return standard, standardWorked
 }

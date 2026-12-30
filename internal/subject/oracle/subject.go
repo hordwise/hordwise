@@ -87,8 +87,8 @@ func (Subject) Draw(report *netreport.Service, v *judgement.Report, _ subject.Ve
 	}
 	d.Table(2, rows)
 
-	d.Notes(oracle.Notes, v)
 	d.Problems(oracle.Problems)
+	d.Notes(oracle.Notes, v)
 }
 
 // AddToCBOM adds a protocol component for Oracle Net without TLS, if a

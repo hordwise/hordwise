@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-KVPGMIsKnIaihscuxG2BtTiemdFgRnqjoZ/zMZT4oeQ='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-6ZR+Ncfu048snJC1AB5yaDiebW6zE2D4e9ochm9y9hg='">
 <title>Dernspur service report</title>
 <style>
 body { font-family: system-ui, sans-serif; line-height: 1.4; max-width: 70rem; margin: 1.5rem auto; padding: 0 1rem; color: #1b1f24; background: #fff; }
@@ -191,7 +191,7 @@ nav.contents a { color: inherit; }
 </style>
 </head>
 <body>
-<div class="warning" data-random="yes"><span class="icon" aria-hidden="true">⚠</span> <span class="words"><strong>Share with care.</strong> This report describes weaknesses in the systems it covers, so think before sharing or saving.</span></div>
+<div class="warning"><span class="icon" aria-hidden="true">⚠</span> <span class="words"><strong>Share with care.</strong> This report describes weaknesses in the systems it covers. Think before you share or save it.</span></div>
 <h1>Dernspur service report</h1>
 <p class="meta">127.0.0.1 port 14443 · TLS · scanned 2026-12-19 19:32:06 UTC, took 0.1 seconds</p>
 <p class="policy"><strong>Policy:</strong> Dernspur standard policy, version 2026-12-29 (built-in)</p>
@@ -228,7 +228,7 @@ nav.contents a { color: inherit; }
 <tr><th scope="row"><span class="unknown">Unknown</span></th><td>could not be determined</td></tr>
 </table>
 <p class="label"><strong>PQ readiness</strong></p>
-<p>PQ readiness combines the two answers above, judged by the policy named at the top of the report. A scan cannot see everything that affects a risk, so each one should be considered in its own context. For example, the traffic may stay on a private link, or already be inside a post-quantum VPN.</p>
+<p>PQ readiness combines the two answers above, judged by the policy named at the top of the report. A scan cannot see everything that affects a risk, which is why each one should be considered in its own context. For example, the traffic may stay on a private link, or already be inside a post-quantum VPN.</p>
 <table>
 <tr><th scope="row"><span class="good">Ready</span></th><td>key establishment and authentication both meet the policy</td></tr>
 <tr><th scope="row"><span class="fair">Authentication not ready</span></th><td>key establishment meets the policy, but authentication is a future risk, as a quantum computer could forge a classical certificate or SSH key</td></tr>
@@ -263,8 +263,8 @@ nav.contents a { color: inherit; }
 <li><a href="#section-6">6. Signature schemes</a></li>
 <li><a href="#section-7">7. Certificates</a></li>
 <li><a href="#section-8">8. HTTPS request</a></li>
-<li><a href="#section-9">9. Notes</a></li>
-<li><a href="#section-10">10. Problems</a></li>
+<li><a href="#section-9">9. Problems</a></li>
+<li><a href="#section-10">10. Notes</a></li>
 </ul>
 </nav>
 <section class="part outcome">
@@ -288,8 +288,8 @@ nav.contents a { color: inherit; }
 <tr><td class="ref mark-fair">1.11</td><td>TLS 1.3 cipher suite: <span class="name">TLS_AES_128_GCM_SHA256</span><ul><li>AES-128: a future quantum computer could weaken it; AES-256 is preferred</li></ul></td></tr>
 <tr><td class="ref mark-fair">1.12</td><td>4 TLS 1.2 cipher suites: <span class="name">TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384</span>, <span class="name">TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256</span>, <span class="name">TLS_DHE_RSA_WITH_AES_256_GCM_SHA384</span>, <span class="name">TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256</span><ul><li>fallback for clients that do not support TLS 1.3</li></ul></td></tr>
 <tr><td class="ref mark-fair">1.13</td><td>2 TLS 1.2 cipher suites: <span class="name">TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256</span>, <span class="name">TLS_DHE_RSA_WITH_AES_128_GCM_SHA256</span><ul><li>fallback for clients that do not support TLS 1.3</li><li>AES-128: a future quantum computer could weaken it; AES-256 is preferred</li></ul></td></tr>
-<tr><td class="ref mark-fair">1.14</td><td>2 TLS 1.2 cipher suites: <span class="name">TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384</span>, <span class="name">TLS_DHE_RSA_WITH_AES_256_CBC_SHA256</span><ul><li>fallback for clients that do not support TLS 1.3</li><li>CBC: does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred</li></ul></td></tr>
-<tr><td class="ref mark-fair">1.15</td><td>2 TLS 1.2 cipher suites: <span class="name">TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256</span>, <span class="name">TLS_DHE_RSA_WITH_AES_128_CBC_SHA256</span><ul><li>fallback for clients that do not support TLS 1.3</li><li>AES-128: a future quantum computer could weaken it; AES-256 is preferred</li><li>CBC: does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred</li></ul></td></tr>
+<tr><td class="ref mark-fair">1.14</td><td>2 TLS 1.2 cipher suites: <span class="name">TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384</span>, <span class="name">TLS_DHE_RSA_WITH_AES_256_CBC_SHA256</span><ul><li>fallback for clients that do not support TLS 1.3</li><li>CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself</li></ul></td></tr>
+<tr><td class="ref mark-fair">1.15</td><td>2 TLS 1.2 cipher suites: <span class="name">TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256</span>, <span class="name">TLS_DHE_RSA_WITH_AES_128_CBC_SHA256</span><ul><li>fallback for clients that do not support TLS 1.3</li><li>AES-128: a future quantum computer could weaken it; AES-256 is preferred</li><li>CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself</li></ul></td></tr>
 <tr><td class="ref mark-fair">1.16</td><td>Certificate key: RSA 2048 bits in certificate CN=server.example.com<ul><li>classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available</li></ul></td></tr>
 </tbody>
 </table>
@@ -302,9 +302,9 @@ nav.contents a { color: inherit; }
 <table class="list">
 <tbody>
 <tr><td class="ref mark-bad">2.1</td><td>TLS 1.2 signature scheme: <span class="name">rsa_pkcs1_sha224</span><ul><li>SHA-224: not known to be broken, but being phased out; SHA-256 is preferred</li></ul></td></tr>
-<tr><td class="ref mark-bad">2.2</td><td>4 TLS 1.2 cipher suites: <span class="name">TLS_RSA_WITH_AES_256_GCM_SHA384</span>, <span class="name">TLS_RSA_WITH_AES_128_GCM_SHA256</span>, <span class="name">TLS_RSA_WITH_AES_256_CBC_SHA256</span>, <span class="name">TLS_RSA_WITH_AES_128_CBC_SHA256</span><ul><li>RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li></ul></td></tr>
+<tr><td class="ref mark-bad">2.2</td><td>4 TLS 1.2 cipher suites: <span class="name">TLS_RSA_WITH_AES_256_GCM_SHA384</span>, <span class="name">TLS_RSA_WITH_AES_128_GCM_SHA256</span>, <span class="name">TLS_RSA_WITH_AES_256_CBC_SHA256</span>, <span class="name">TLS_RSA_WITH_AES_128_CBC_SHA256</span><ul><li>RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li></ul></td></tr>
 <tr><td class="ref mark-bad">2.3</td><td>4 TLS 1.2 cipher suites: <span class="name">TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA</span>, <span class="name">TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA</span>, <span class="name">TLS_DHE_RSA_WITH_AES_256_CBC_SHA</span>, <span class="name">TLS_DHE_RSA_WITH_AES_128_CBC_SHA</span><ul><li>HMAC-SHA-1: not known to be broken, but being phased out</li></ul></td></tr>
-<tr><td class="ref mark-bad">2.4</td><td>2 TLS 1.2 cipher suites: <span class="name">TLS_RSA_WITH_AES_256_CBC_SHA</span>, <span class="name">TLS_RSA_WITH_AES_128_CBC_SHA</span><ul><li>RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li><li>HMAC-SHA-1: not known to be broken, but being phased out</li></ul></td></tr>
+<tr><td class="ref mark-bad">2.4</td><td>2 TLS 1.2 cipher suites: <span class="name">TLS_RSA_WITH_AES_256_CBC_SHA</span>, <span class="name">TLS_RSA_WITH_AES_128_CBC_SHA</span><ul><li>RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li><li>HMAC-SHA-1: not known to be broken, but being phased out</li></ul></td></tr>
 </tbody>
 </table>
 </div>
@@ -369,7 +369,7 @@ nav.contents a { color: inherit; }
 <table>
 <thead><tr><th scope="col" class="ref">Ref</th><th scope="col">Name</th><th scope="col">Accepted</th><th scope="col">Policy compliance</th></tr></thead>
 <tbody>
-<tr><td class="ref">4.15</td><td>RSA key transport</td><td>yes</td><td><span class="bad">non-compliant</span><ul><li>anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li></ul></td></tr>
+<tr><td class="ref">4.15</td><td>RSA key transport</td><td>yes</td><td><span class="bad">non-compliant</span><ul><li>anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li></ul></td></tr>
 </tbody>
 </table>
 </div>
@@ -399,20 +399,20 @@ nav.contents a { color: inherit; }
 <tr><td class="ref">5.7</td><td><span class="name">TLS_DHE_RSA_WITH_AES<wbr>_256_GCM_SHA384</span></td><td>0x009F</td><td>DHE</td><td>RSA</td><td><span class="fair">compliant</span><ul><li>DHE: fallback for clients that do not support TLS 1.3</li></ul></td></tr>
 <tr><td class="ref">5.8</td><td><span class="name">TLS_DHE_RSA_WITH_CHA<wbr>CHA20_POLY1305_SHA25<wbr>6</span></td><td>0xCCAA</td><td>DHE</td><td>RSA</td><td><span class="fair">compliant</span><ul><li>DHE: fallback for clients that do not support TLS 1.3</li></ul></td></tr>
 <tr><td class="ref">5.9</td><td><span class="name">TLS_DHE_RSA_WITH_AES<wbr>_128_GCM_SHA256</span></td><td>0x009E</td><td>DHE</td><td>RSA</td><td><span class="fair">compliant</span><ul><li>DHE: fallback for clients that do not support TLS 1.3</li><li>AES-128: a future quantum computer could weaken it; AES-256 is preferred</li></ul></td></tr>
-<tr><td class="ref">5.10</td><td><span class="name">TLS_RSA_WITH_AES_256<wbr>_GCM_SHA384</span></td><td>0x009D</td><td>RSA key transport</td><td>RSA</td><td><span class="bad">non-compliant</span><ul><li>RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li></ul></td></tr>
-<tr><td class="ref">5.11</td><td><span class="name">TLS_RSA_WITH_AES_128<wbr>_GCM_SHA256</span></td><td>0x009C</td><td>RSA key transport</td><td>RSA</td><td><span class="bad">non-compliant</span><ul><li>RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li></ul></td></tr>
-<tr><td class="ref">5.12</td><td><span class="name">TLS_ECDHE_RSA_WITH_A<wbr>ES_256_CBC_SHA384</span></td><td>0xC028</td><td>ECDHE</td><td>RSA</td><td><span class="fair">compliant</span><ul><li>ECDHE: fallback for clients that do not support TLS 1.3</li><li>CBC: does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred</li></ul></td></tr>
-<tr><td class="ref">5.13</td><td><span class="name">TLS_ECDHE_RSA_WITH_A<wbr>ES_128_CBC_SHA256</span></td><td>0xC027</td><td>ECDHE</td><td>RSA</td><td><span class="fair">compliant</span><ul><li>ECDHE: fallback for clients that do not support TLS 1.3</li><li>AES-128: a future quantum computer could weaken it; AES-256 is preferred</li><li>CBC: does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred</li></ul></td></tr>
-<tr><td class="ref">5.14</td><td><span class="name">TLS_DHE_RSA_WITH_AES<wbr>_256_CBC_SHA256</span></td><td>0x006B</td><td>DHE</td><td>RSA</td><td><span class="fair">compliant</span><ul><li>DHE: fallback for clients that do not support TLS 1.3</li><li>CBC: does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred</li></ul></td></tr>
-<tr><td class="ref">5.15</td><td><span class="name">TLS_DHE_RSA_WITH_AES<wbr>_128_CBC_SHA256</span></td><td>0x0067</td><td>DHE</td><td>RSA</td><td><span class="fair">compliant</span><ul><li>DHE: fallback for clients that do not support TLS 1.3</li><li>AES-128: a future quantum computer could weaken it; AES-256 is preferred</li><li>CBC: does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred</li></ul></td></tr>
-<tr><td class="ref">5.16</td><td><span class="name">TLS_RSA_WITH_AES_256<wbr>_CBC_SHA256</span></td><td>0x003D</td><td>RSA key transport</td><td>RSA</td><td><span class="bad">non-compliant</span><ul><li>RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li></ul></td></tr>
-<tr><td class="ref">5.17</td><td><span class="name">TLS_RSA_WITH_AES_128<wbr>_CBC_SHA256</span></td><td>0x003C</td><td>RSA key transport</td><td>RSA</td><td><span class="bad">non-compliant</span><ul><li>RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li></ul></td></tr>
+<tr><td class="ref">5.10</td><td><span class="name">TLS_RSA_WITH_AES_256<wbr>_GCM_SHA384</span></td><td>0x009D</td><td>RSA key transport</td><td>RSA</td><td><span class="bad">non-compliant</span><ul><li>RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li></ul></td></tr>
+<tr><td class="ref">5.11</td><td><span class="name">TLS_RSA_WITH_AES_128<wbr>_GCM_SHA256</span></td><td>0x009C</td><td>RSA key transport</td><td>RSA</td><td><span class="bad">non-compliant</span><ul><li>RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li></ul></td></tr>
+<tr><td class="ref">5.12</td><td><span class="name">TLS_ECDHE_RSA_WITH_A<wbr>ES_256_CBC_SHA384</span></td><td>0xC028</td><td>ECDHE</td><td>RSA</td><td><span class="fair">compliant</span><ul><li>ECDHE: fallback for clients that do not support TLS 1.3</li><li>CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself</li></ul></td></tr>
+<tr><td class="ref">5.13</td><td><span class="name">TLS_ECDHE_RSA_WITH_A<wbr>ES_128_CBC_SHA256</span></td><td>0xC027</td><td>ECDHE</td><td>RSA</td><td><span class="fair">compliant</span><ul><li>ECDHE: fallback for clients that do not support TLS 1.3</li><li>AES-128: a future quantum computer could weaken it; AES-256 is preferred</li><li>CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself</li></ul></td></tr>
+<tr><td class="ref">5.14</td><td><span class="name">TLS_DHE_RSA_WITH_AES<wbr>_256_CBC_SHA256</span></td><td>0x006B</td><td>DHE</td><td>RSA</td><td><span class="fair">compliant</span><ul><li>DHE: fallback for clients that do not support TLS 1.3</li><li>CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself</li></ul></td></tr>
+<tr><td class="ref">5.15</td><td><span class="name">TLS_DHE_RSA_WITH_AES<wbr>_128_CBC_SHA256</span></td><td>0x0067</td><td>DHE</td><td>RSA</td><td><span class="fair">compliant</span><ul><li>DHE: fallback for clients that do not support TLS 1.3</li><li>AES-128: a future quantum computer could weaken it; AES-256 is preferred</li><li>CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself</li></ul></td></tr>
+<tr><td class="ref">5.16</td><td><span class="name">TLS_RSA_WITH_AES_256<wbr>_CBC_SHA256</span></td><td>0x003D</td><td>RSA key transport</td><td>RSA</td><td><span class="bad">non-compliant</span><ul><li>RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li></ul></td></tr>
+<tr><td class="ref">5.17</td><td><span class="name">TLS_RSA_WITH_AES_128<wbr>_CBC_SHA256</span></td><td>0x003C</td><td>RSA key transport</td><td>RSA</td><td><span class="bad">non-compliant</span><ul><li>RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li></ul></td></tr>
 <tr><td class="ref">5.18</td><td><span class="name">TLS_ECDHE_RSA_WITH_A<wbr>ES_256_CBC_SHA</span></td><td>0xC014</td><td>ECDHE</td><td>RSA</td><td><span class="bad">non-compliant</span><ul><li>HMAC-SHA-1: not known to be broken, but being phased out</li></ul></td></tr>
 <tr><td class="ref">5.19</td><td><span class="name">TLS_ECDHE_RSA_WITH_A<wbr>ES_128_CBC_SHA</span></td><td>0xC013</td><td>ECDHE</td><td>RSA</td><td><span class="bad">non-compliant</span><ul><li>HMAC-SHA-1: not known to be broken, but being phased out</li></ul></td></tr>
 <tr><td class="ref">5.20</td><td><span class="name">TLS_DHE_RSA_WITH_AES<wbr>_256_CBC_SHA</span></td><td>0x0039</td><td>DHE</td><td>RSA</td><td><span class="bad">non-compliant</span><ul><li>HMAC-SHA-1: not known to be broken, but being phased out</li></ul></td></tr>
 <tr><td class="ref">5.21</td><td><span class="name">TLS_DHE_RSA_WITH_AES<wbr>_128_CBC_SHA</span></td><td>0x0033</td><td>DHE</td><td>RSA</td><td><span class="bad">non-compliant</span><ul><li>HMAC-SHA-1: not known to be broken, but being phased out</li></ul></td></tr>
-<tr><td class="ref">5.22</td><td><span class="name">TLS_RSA_WITH_AES_256<wbr>_CBC_SHA</span></td><td>0x0035</td><td>RSA key transport</td><td>RSA</td><td><span class="bad">non-compliant</span><ul><li>RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li><li>HMAC-SHA-1: not known to be broken, but being phased out</li></ul></td></tr>
-<tr><td class="ref">5.23</td><td><span class="name">TLS_RSA_WITH_AES_128<wbr>_CBC_SHA</span></td><td>0x002F</td><td>RSA key transport</td><td>RSA</td><td><span class="bad">non-compliant</span><ul><li>RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li><li>HMAC-SHA-1: not known to be broken, but being phased out</li></ul></td></tr>
+<tr><td class="ref">5.22</td><td><span class="name">TLS_RSA_WITH_AES_256<wbr>_CBC_SHA</span></td><td>0x0035</td><td>RSA key transport</td><td>RSA</td><td><span class="bad">non-compliant</span><ul><li>RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li><li>HMAC-SHA-1: not known to be broken, but being phased out</li></ul></td></tr>
+<tr><td class="ref">5.23</td><td><span class="name">TLS_RSA_WITH_AES_128<wbr>_CBC_SHA</span></td><td>0x002F</td><td>RSA key transport</td><td>RSA</td><td><span class="bad">non-compliant</span><ul><li>RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic</li><li>HMAC-SHA-1: not known to be broken, but being phased out</li></ul></td></tr>
 </tbody>
 </table>
 </div>
@@ -449,7 +449,7 @@ nav.contents a { color: inherit; }
 <details class="section" name="sections-1">
 <summary><h2>7. Certificates</h2></summary>
 <div class="section-body" id="section-7">
-<p class="note">A certificate proves the server&#39;s identity. This section lists the certificates the server sent, and the certificate authorities above each one. A server does not usually send the root authority, so Dernspur looks for it in the scanning machine&#39;s trust store.</p>
+<p class="note">A certificate proves the server&#39;s identity. This section lists the certificates the server sent, and the certificate authorities above each one. Dernspur looks for the root authority in the scanning machine&#39;s trust store, as a server does not usually send it.</p>
 <h3>Certificate 1</h3>
 <table class="details">
 <tr><th scope="row">Subject:</th><td>CN=server.example.com</td></tr>
@@ -477,25 +477,25 @@ nav.contents a { color: inherit; }
 </details>
 </section>
 <section class="part outcome">
-<p class="part">Notes and problems</p>
+<p class="part">Problems and notes</p>
 <details class="section" name="sections-1">
-<summary><h2>9. Notes</h2></summary>
+<summary><h2>9. Problems</h2></summary>
 <div class="section-body" id="section-9">
-<p class="note">This section lists how the scan was done, what it does not cover, and anything else worth knowing.</p>
-<table class="list">
-<tbody>
-<tr><td class="ref">9.1</td><td>The TLS 1.3 signature schemes listed are those the server accepted when Dernspur offered them. TLS 1.3 encrypts the signature itself, so Dernspur did not check it.</td></tr>
-<tr><td class="ref">9.2</td><td>Dernspur tests only the cipher suites, key establishment methods and signature schemes it knows about. The server may support others.</td></tr>
-<tr><td class="ref">9.3</td><td>Dernspur does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show it.</td></tr>
-</tbody>
-</table>
+<p class="note">This section lists anything the scan could not do, which may leave the report incomplete.</p>
+<p class="note">None were found.</p>
 </div>
 </details>
 <details class="section" name="sections-1">
-<summary><h2>10. Problems</h2></summary>
+<summary><h2>10. Notes</h2></summary>
 <div class="section-body" id="section-10">
-<p class="note">This section lists anything the scan could not do, which may leave the report incomplete.</p>
-<p class="note">None were found.</p>
+<p class="note">This section lists how the scan was done, what it does not cover, and anything else worth knowing.</p>
+<table class="list">
+<tbody>
+<tr><td class="ref">10.1</td><td>The TLS 1.3 signature schemes listed are those the server accepted when Dernspur offered them. TLS 1.3 encrypts the signature itself, so Dernspur did not check it.</td></tr>
+<tr><td class="ref">10.2</td><td>Dernspur tests only the cipher suites, key establishment methods and signature schemes it knows about. The server may support others.</td></tr>
+<tr><td class="ref">10.3</td><td>Dernspur does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show it.</td></tr>
+</tbody>
+</table>
 </div>
 </details>
 </section>
@@ -632,7 +632,7 @@ nav.contents a { color: inherit; }
 
   function filter() {
     var text = search.value.toLowerCase();
-    var keyExchange = document.getElementById("key-exchange").value;
+    var keyEstablishment = document.getElementById("key-establishment").value;
     var overall = document.getElementById("overall").value;
     var siteMenu = document.getElementById("site");
     var site = siteMenu ? siteMenu.value : "";
@@ -641,13 +641,13 @@ nav.contents a { color: inherit; }
     document.querySelectorAll(".overview .scroll > table > tbody > tr").forEach(function (row) {
       row.hidden = !row.textContent.toLowerCase().includes(text) ||
         (level !== "" && levelOf(row) !== level) ||
-        (keyExchange !== "" && row.dataset.keyExchange !== keyExchange) ||
+        (keyEstablishment !== "" && row.dataset.keyEstablishment !== keyEstablishment) ||
         (overall !== "" && row.dataset.overall !== overall) ||
         (site !== "" && row.dataset.site !== site);
       var link = row.querySelector('a[href^="#part-"]');
       if (link && !row.hidden) { shown[link.getAttribute("href").slice(6)] = true; }
     });
-    arrange(level !== "" || keyExchange !== "" || overall !== "" || site !== "", text);
+    arrange(level !== "" || keyEstablishment !== "" || overall !== "" || site !== "", text);
     // On a page with the reports after the overview, a report goes with its row.
     document.querySelectorAll("div.report").forEach(function (report) {
       report.hidden = !shown[report.dataset.part];
@@ -848,7 +848,7 @@ nav.contents a { color: inherit; }
 // writes the page. Text between ** ** is bold. Elements are built with
 // createElement and textContent, so nothing here can add markup to the page.
 (function () {
-  var phrases = ["**Share with care.** This report describes weaknesses in the systems it covers, so think before sharing or saving.","**Share with care.** This report is a map of where the doors are unlocked, so choose who gets a copy.","**Mind where this goes.** Everything here is as useful to an attacker as it is to you.","**Check the recipient twice.** A list of weak spots is a gift to the wrong reader.","**Not for the shared folder.** Please keep this out of email threads, chat channels and any screenshot you would not show a stranger.","**Share on purpose.** What you do with this page matters as much as what it says.","**Handle with care.** This report is only as private as the last place you put it.","In the right hands, a fix list. In the wrong hands, a way in. **Share with care.**","**This report knows where the cracks are.** Be picky about who else does."];
+  var phrases = ["**Share with care.** This report describes weaknesses in the systems it covers. Think before you share or save it.","**Share with care.** This report is a map of where the doors are unlocked. Choose who receives a copy.","**Mind where this goes.** Everything here is as useful to an attacker as it is to you.","**Check the recipient twice.** A list of weak spots is a gift to the wrong reader.","**Not for the shared folder.** Please keep this out of email threads, chat channels and any screenshot you would not show a stranger.","**Share on purpose.** What you do with this page matters as much as what it says.","**Handle with care.** This report is only as private as the last place you put it.","In the right hands, a fix list. In the wrong hands, a way in. **Share with care.**","**This report knows where the cracks are.** Be picky about who else does."];
   var boxes = document.querySelectorAll("div.warning[data-random] .words");
   for (var i = 0; i < boxes.length; i++) {
     var pieces = phrases[Math.floor(Math.random() * phrases.length)].split("**");

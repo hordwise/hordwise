@@ -48,10 +48,10 @@ func run(args []string) int {
 	case errors.Is(err, errReported):
 		return 1
 	case errors.As(err, &went):
-		fmt.Fprintln(stderr, "error:", asTyped(err))
+		complain("error", asTyped(err))
 		return 1
 	}
-	fmt.Fprintln(stderr, "error:", asTyped(err))
+	complain("error", asTyped(err))
 	fmt.Fprintf(stderr, "For help, run: %s --help\n", helpFor(command).CommandPath())
 	return 2
 }
@@ -92,7 +92,7 @@ func newRootCommand() *cobra.Command {
 		case len(args) == 0 && command.Flags().NFlag() == 0:
 			return command.Help()
 		case len(args) == 1 && !strings.Contains(args[0], ":"):
-			return fmt.Errorf("%q is not a command. To scan a service, give its host and port, such as example.com 443", args[0])
+			return fmt.Errorf("%q is not a command. To scan a service, give its host and port, as in \"example.com 443\"", args[0])
 		}
 		return scanOne(command, args)
 	}
@@ -126,22 +126,22 @@ func explainNoOption(command *cobra.Command, err error) error {
 		return explainValue(err)
 	}
 	if unknown.GetSpecifiedShortnames() == "" {
-		return fmt.Errorf("there is no option --%s", unknown.GetSpecifiedName())
+		return fmt.Errorf("the option --%s does not exist", unknown.GetSpecifiedName())
 	}
 	word, _, _ := strings.Cut(unknown.GetSpecifiedShortnames(), "=") // "-format=html"
 	// -h is a real option, so of "-host" the library has taken the "h" and
 	// gives "ost": try the word both ways.
 	for _, name := range []string{word, "h" + word} {
 		if len(name) > 1 && command.Flags().Lookup(name) != nil {
-			return fmt.Errorf("there is no option -%s. Write it with two dashes, as --%s", name, name)
+			return fmt.Errorf("the option -%s does not exist. Use --%s, with two dashes", name, name)
 		}
 		for _, other := range command.Root().Commands() {
 			if other.Name() == name {
-				return fmt.Errorf("there is no option -%s. %q is a command, and is written with no dash", name, name)
+				return fmt.Errorf("the option -%s does not exist. %q is a command, and is written with no dash", name, name)
 			}
 		}
 	}
-	return fmt.Errorf("there is no option -%s", word)
+	return fmt.Errorf("the option -%s does not exist", word)
 }
 
 // explainValue words the mistake of an option with no value, or one it cannot take.

@@ -497,7 +497,7 @@ func htmlHeading(text *document, level int, title string) {
 const (
 	partFindings = "Findings"
 	partDetails  = "Details"
-	partNotes    = "Notes and problems"
+	partNotes    = "Problems and notes"
 )
 
 // partOf is the part that the section with this title (in capitals) is in. A

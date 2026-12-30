@@ -300,7 +300,7 @@ func guessedByProbePort(options Options) bool {
 // failure.
 func scanWithoutGuess(report *netreport.Service, options Options, first error) error {
 	tried := carriers.OnProbePort(options.Port).Protocol()
-	const hint = "an OpenVPN server that uses tls-auth or tls-crypt answers only when given its key, with `--openvpn-key FILE`"
+	const hint = "an OpenVPN server that uses tls-auth or tls-crypt needs `--openvpn-key FILE`, as it answers only when given its key"
 
 	protocol, startTLS, how, err := detectAtAnyAddress(report, options)
 	if err != nil {
@@ -490,9 +490,9 @@ func classifyGreeting(buffer []byte, port string) (string, string, string, error
 	case known:
 		return ProtocolTLS, startTLS.Name, netreport.ProtocolLabel(startTLS.Name) + fromGreeting, nil
 	case strings.HasPrefix(greeting, "220"):
-		return "", "", "", fmt.Errorf("the server greeted with %q, which could be SMTP, LMTP or FTP. Choose with `--protocol smtp`, `--protocol lmtp` or `--protocol ftp`", firstLine)
+		return "", "", "", fmt.Errorf("the server greeted with %q, which could be SMTP, LMTP or FTP. To choose one, use `--protocol` with smtp, lmtp or ftp", firstLine)
 	}
-	return "", "", "", fmt.Errorf("Dernspur did not recognise the server's greeting, %q. Choose the protocol with `--protocol NAME`, such as `--protocol smtp`", firstLine)
+	return "", "", "", fmt.Errorf("Dernspur did not recognise the server's greeting, %q. Use `--protocol` to name the protocol, such as smtp", firstLine)
 }
 
 // mysqlDetection explains a MySQL/MariaDB detection, including the server

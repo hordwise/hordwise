@@ -70,7 +70,7 @@ func (o *reportOptions) run(command *cobra.Command, args []string) error {
 			return errors.New("--name needs the name of a service, client or machine")
 		}
 		if o.format == formatCSV {
-			return errors.New("--name gives one full report, which cannot be written as CSV. Use another --format")
+			return errors.New("--name gives one full report, which cannot be written as CSV. Choose another format")
 		}
 	}
 	securityPolicy, err := o.loadPolicy()
@@ -100,7 +100,7 @@ func (o *reportOptions) run(command *cobra.Command, args []string) error {
 func printFromResults(path, site, one string, full bool, format string, compact bool, securityPolicy *policy.Policy) error {
 	records, warnings, err := results.Read(path)
 	for _, warning := range warnings {
-		fmt.Fprintln(stderr, "warning:", warning)
+		complain("warning", warning)
 	}
 	if err != nil {
 		return textfile.Unreadable(path, err)
