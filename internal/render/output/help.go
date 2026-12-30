@@ -93,6 +93,21 @@ var helpEntries = []helpEntry{
 			"For that reason the answer here is the provider's, not OpenSSL's. " +
 			"Outside FIPS mode OpenSSL uses its default provider, and its own version decides.",
 	},
+	// The reasons of subject/goprog (fipsReason).
+	{
+		shown: "programs built with Red Hat's version of Go",
+		atEnd: true,
+		help: "Red Hat has its own version of Go, which is also used by AlmaLinux and similar systems. " +
+			"On a machine in FIPS mode, programs built with it use the system's OpenSSL instead of Go's own cryptography. " +
+			"Before Go 1.27, they do not support ML-KEM in that mode, even if OpenSSL does.",
+	},
+	{
+		shown: "programs built with Microsoft's version of Go",
+		atEnd: true,
+		help: "Microsoft has its own version of Go. " +
+			"On Linux, programs built with it use the system's OpenSSL instead of Go's own cryptography. " +
+			"Before Go 1.26, they do not support ML-KEM in FIPS mode, even if OpenSSL does.",
+	},
 	{
 		shown: "its `openssl.cnf` allows only the algorithms of its FIPS provider",
 		atEnd: true,

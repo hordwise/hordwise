@@ -125,19 +125,19 @@ func TestRunningFIPS(t *testing.T) {
 		ready   bool
 		why     string
 	}{
-		{nil, scalar.Yes, false, "while the machine is in FIPS mode"},
+		{nil, scalar.Yes, false, "this machine is in FIPS mode, in which programs built with Red Hat's version of Go"},
 		{nil, scalar.No, true, "by default"},
-		{[]string{"unset"}, scalar.Yes, false, "while the machine is in FIPS mode"},
+		{[]string{"unset"}, scalar.Yes, false, "this machine is in FIPS mode, in which programs built with Red Hat's version of Go"},
 		{[]string{"unset"}, scalar.No, true, "by default"},
-		{[]string{"1"}, scalar.No, false, "when run with GOLANG_FIPS=1"},
-		{[]string{"1"}, scalar.Yes, false, "when run with GOLANG_FIPS=1"},
+		{[]string{"1"}, scalar.No, false, "GOLANG_FIPS=1 puts a running copy in FIPS mode"},
+		{[]string{"1"}, scalar.Yes, false, "GOLANG_FIPS=1 puts a running copy in FIPS mode"},
 		{[]string{"0"}, scalar.Yes, true, "GOLANG_FIPS switches its FIPS mode off"},
 		{[]string{""}, scalar.Yes, true, "GOLANG_FIPS switches its FIPS mode off"},
 		{[]string{"true"}, scalar.Yes, true, "GOLANG_FIPS switches its FIPS mode off"},
 		{[]string{"0"}, scalar.No, true, "by default"},
-		{[]string{"0", "unset"}, scalar.Yes, false, "while the machine is in FIPS mode"},
+		{[]string{"0", "unset"}, scalar.Yes, false, "this machine is in FIPS mode, in which programs built with Red Hat's version of Go"},
 		{[]string{"0", "unset"}, scalar.No, true, "by default"},
-		{[]string{"0", "1", "1"}, scalar.No, false, "when run with GOLANG_FIPS=1"},
+		{[]string{"0", "1", "1"}, scalar.No, false, "GOLANG_FIPS=1 puts a running copy in FIPS mode"},
 	} {
 		processes := []processreport.Process{}
 		for _, value := range test.copies {
@@ -205,7 +205,7 @@ func TestContainers(t *testing.T) {
 		{"many", ordinary, "", []collecting.StartedContainer{container("e", "a", off), container("d", "a", off), container("c", "a", off), container("b", "a", off, off)}, false,
 			"ML-KEM switched off when run (GODEBUG tlsmlkem=0); seen in b, c, d and 1 more", ""},
 		{"Red Hat's", redHatGo, "", []collecting.StartedContainer{container("web", "a", process("/app", "GOLANG_FIPS", "on"))}, false,
-			"it was built with Red Hat's Go to use OpenSSL, and has no ML-KEM when run with GOLANG_FIPS=1; seen in web. To reduce this risk: use a version built with Red Hat's Go 1.27 or later", ""},
+			"GOLANG_FIPS=1 puts a running copy in FIPS mode, in which programs built with Red Hat's version of Go 1.26 or earlier do not support ML-KEM; seen in web. To reduce this risk: use a version built with Red Hat's Go 1.27 or later", ""},
 		{"another image's program of that name", ordinary, "", []collecting.StartedContainer{container("web", "b", off)}, true,
 			"offers X25519MLKEM768 by default (GODEBUG of running copies not checked: a copy in a container could not be looked at)", goreport.UncheckedContainer},
 		{"another program", ordinary, "", []collecting.StartedContainer{container("web", "a", process("/other", "GODEBUG", "tlsmlkem=0"))}, true,

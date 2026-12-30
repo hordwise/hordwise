@@ -6,13 +6,16 @@ import (
 	"testing"
 
 	"github.com/dernspur/dernspur/internal/data/report/certreport"
+	"github.com/dernspur/dernspur/internal/data/report/goreport"
 	"github.com/dernspur/dernspur/internal/data/report/javareport"
 	"github.com/dernspur/dernspur/internal/data/report/judgement"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/dernspur/dernspur/internal/data/report/scalar"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
 	"github.com/dernspur/dernspur/internal/data/report/signingreport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
 	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/subject/goprog"
 	"github.com/dernspur/dernspur/internal/subject/list"
 )
 
@@ -104,6 +107,27 @@ func TestHelpAtTheEndOfACell(t *testing.T) {
 		got := htmlCell(said)
 		if strings.Count(got, `class="help"`) != 1 || !strings.Contains(got, want) || !strings.HasPrefix(got, markNames(said, html.EscapeString)) {
 			t.Errorf("%q: want one button at the end explaining %q, got %s", said, want, got)
+		}
+	}
+}
+
+// TestGoFIPSReasonsAreExplained checks that a Go program that has no ML-KEM in
+// FIPS mode has the "?" that says whose version of Go built it. The reason
+// comes from the subject itself, so that the two cannot drift apart.
+func TestGoFIPSReasonsAreExplained(t *testing.T) {
+	for _, test := range []struct {
+		program goreport.Program
+		want    string
+	}{
+		{goreport.Program{GoVersion: "go1.26.3 (Red Hat 1.26.3-4.el10)", OpenSSL: true}, "Red Hat has its own version of Go"},
+		{goreport.Program{GoVersion: "go1.25.14", OpenSSL: true, Microsoft: true}, "Microsoft has its own version of Go"},
+	} {
+		test.program.Path, test.program.UsesTLS = "/usr/bin/tool", true
+		report := &machinereport.Report{FIPSMode: scalar.Yes, GoPrograms: []goreport.Program{test.program}}
+		goprog.Finder{}.AnswerEntries(report)
+		why := goprog.Finder{}.Stacks(report)[0].Why
+		if cell := htmlCell(capitalise(why)); !strings.Contains(cell, test.want) {
+			t.Errorf("%q is not explained: %s", why, cell)
 		}
 	}
 }

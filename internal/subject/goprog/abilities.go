@@ -168,11 +168,11 @@ func fipsReason(g *goreport.Program, fipsMode bool) (why, advice string) {
 		return microsoftReason(g, fipsMode)
 	}
 	if openSSLInFIPS(g, fipsMode) {
-		when := "while the machine is in FIPS mode"
+		mode := machineInFIPS
 		if slices.Contains(g.RunningFIPS, goreport.FIPSOn) {
-			when = "when run with GOLANG_FIPS=1"
+			mode = "GOLANG_FIPS=1 puts a running copy in FIPS mode"
 		}
-		return "it was built with Red Hat's Go to use OpenSSL, and has no ML-KEM " + when,
+		return mode + ", in which programs built with Red Hat's version of Go 1.26 or earlier do not support ML-KEM",
 			"use a version built with Red Hat's Go 1.27 or later"
 	}
 	for _, godebug := range waysRun(g) {
@@ -183,26 +183,29 @@ func fipsReason(g *goreport.Program, fipsMode bool) (why, advice string) {
 	return "", ""
 }
 
+// machineInFIPS is the start of the reason for a program in FIPS mode because the machine is.
+const machineInFIPS = "this machine is in FIPS mode"
+
 // microsoftReason is fipsReason for a program that Microsoft's Go built.
 func microsoftReason(g *goreport.Program, fipsMode bool) (why, advice string) {
-	when := ""
+	mode := "" // what puts the program in FIPS mode
 	for _, godebug := range waysRun(g) {
 		if microsoftInFIPS(g, godebug) {
-			when = "in FIPS mode (GODEBUG fips140=" + godebug["fips140"] + ")"
+			mode = "GODEBUG fips140=" + godebug["fips140"] + " puts it in FIPS mode"
 		}
 	}
 	switch {
 	case g.RequiresFIPS:
-		when = "in FIPS mode, which it was built always to run in"
-	case when != "":
+		mode = "it was built always to run in FIPS mode"
+	case mode != "":
 	case slices.Contains(g.RunningFIPS, goreport.FIPSOn):
-		when = "when run with GOFIPS=1 or GOLANG_FIPS=1"
+		mode = "GOFIPS=1 or GOLANG_FIPS=1 puts a running copy in FIPS mode"
 	case openSSLInFIPS(g, fipsMode):
-		when = "while the machine is in FIPS mode"
+		mode = machineInFIPS
 	default:
 		return "", ""
 	}
-	return "it was built with Microsoft's Go to use OpenSSL, and has no ML-KEM " + when, "use a version built with Go 1.26 or later"
+	return mode + ", in which programs built with Microsoft's version of Go 1.25 or earlier do not support ML-KEM", "use a version built with Go 1.26 or later"
 }
 
 // weakContainers names the containers whose own settings leave ML-KEM out of the
