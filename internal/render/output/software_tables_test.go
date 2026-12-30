@@ -97,7 +97,7 @@ func TestHelpAtTheEndOfACell(t *testing.T) {
 		"FIPS mode: its FIPS provider 3.0.7 has no ML-KEM (added in 3.5)": "FIPS provider module",
 		"supports ML-KEM": "post-quantum key establishment method ML-KEM",
 		"Supports ML-KEM, if its settings ask for it":                                                           "The Connections part shows",
-		"supports ML-KEM, but tries classical first":                                                            "ML-KEM is used only if the server insists on it",
+		"supports ML-KEM, but tries classical first":                                                            "ML-KEM is used only if the server does not accept the classical one",
 		"Offers X25519MLKEM768 by default":                                                                      "carries its own TLS",
 		"supports ML-KEM, and it does not follow the crypto policy":                                             "the library does not read it",
 		"No running program uses it, but installed software links to it: curl, wget":                            "built to load it",
@@ -318,7 +318,7 @@ func TestNotesComeBeforeTheirTables(t *testing.T) {
 	}
 	text := out.String()
 	for _, c := range []struct{ note, table string }{
-		{"LEFT OUT BECAUSE", "SUBJECT"},
+		{"Files left out", "SUBJECT"},
 	} {
 		note, table := strings.Index(text, c.note), strings.Index(text, c.table)
 		if note < 0 || table < 0 || note > table {

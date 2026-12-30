@@ -303,3 +303,14 @@ func TestContainerAnswers(t *testing.T) {
 		t.Errorf("got %+v", got)
 	}
 }
+
+// TestNotChecked: where the VPN settings are not read, the report must not say that there
+// is no VPN.
+func TestNotChecked(t *testing.T) {
+	for system, want := range map[string]int{"windows": 1, "darwin": 1, "linux": 0, "freebsd": 0} {
+		r := Assess(list.All(), &machinereport.Report{Machine: machinereport.Machine{OS: system}})
+		if len(r.NotChecked) != want {
+			t.Errorf("%s: %v", system, r.NotChecked)
+		}
+	}
+}

@@ -8,6 +8,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/trustreport"
 	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/util/wording"
 )
 
 // drawn is a Drawing that keeps what the section writes. Whatever it does not
@@ -70,7 +71,7 @@ func TestDraw(t *testing.T) {
 	if got := systemStoreName([]trustreport.Store{store, store}); got != "the system store" {
 		t.Errorf("two system stores: %q", got)
 	}
-	if got := upperFirst(""); got != "" {
+	if got := wording.UpperFirst(""); got != "" {
 		t.Errorf("nothing: %q", got)
 	}
 }

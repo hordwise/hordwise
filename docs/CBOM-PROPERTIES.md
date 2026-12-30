@@ -115,7 +115,7 @@ For a server the values are `yes` or `no`, and for a client `offered` or
 | `administrator` | whether the scan ran as root or administrator, and could see everything |
 | `disk-search` | the folders searched, how long that took and what could not be read |
 | `package-manager` | what installs software there, such as `rpm` |
-| `fips-mode` | whether the system allows only FIPS-approved cryptography; `none` on FreeBSD, which has no such mode |
+| `fips-mode` | whether the system allows only FIPS-approved cryptography; `none` on FreeBSD and macOS, which have no such mode |
 | `crypto-policy` | the system-wide cryptography policy (Red Hat family) |
 | `container-crypto-policy` | the policy of an image or a container, and whether OpenSSL follows it there |
 | `crypto-policy-in` | on a component of such a policy, each image or container that it is for |

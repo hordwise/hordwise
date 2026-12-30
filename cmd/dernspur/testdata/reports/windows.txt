@@ -175,9 +175,9 @@ CERTIFICATES AND KEYS
     each user.
 
     Certificates left out
-      CERTIFICATES  LEFT OUT BECAUSE
+      CERTIFICATES  REASON
       12            Windows' own
-      1             expired
+      1             Expired
 
     Certificates in these stores
       STORE                       FRIENDLY NAME  SUBJECT        TYPE              KEY

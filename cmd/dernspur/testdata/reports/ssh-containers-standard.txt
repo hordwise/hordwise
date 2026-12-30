@@ -29,7 +29,7 @@ SSH
     * Libraries inside container images always count. The PATH column names their image.
 
     Programs (1 of 4 ready)
-      NAME                                        FOR  POST-QUANTUM  POLICY COMPLIANCE  IN USE BY
+      NAME                                        FOR  POST-QUANTUM  POLICY COMPLIANCE
       OpenSSH client 9.9                          SSH  ready         compliant
       OpenSSH server 9.9                          SSH  unknown       not assessed
           Reason:             Its settings are not known: it is in a container's own files

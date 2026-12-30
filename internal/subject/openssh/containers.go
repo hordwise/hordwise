@@ -54,8 +54,10 @@ func containerAnswer(program opensshreport.InContainers, setting opensshreport.C
 		answer.PostQuantum, answer.Why = machinereport.ReadyUnknown, "its settings are not known: "+setting.NotRead
 		return answer
 	}
-	answer.PostQuantum, answer.Why, answer.RestsOn = kexAnswer(setting.KexSetting, program.Version)
-	if !program.Server {
+	if program.Server {
+		answer.PostQuantum, answer.Why, answer.RestsOn = kexAnswer(setting.KexSetting, program.Version)
+	} else {
+		answer.PostQuantum, answer.Why, answer.RestsOn = clientKexOrder(setting.KexSetting, program.Version)
 		answer.Why = strings.ReplaceAll(answer.Why, "sshd's", "ssh's")
 	}
 	if setting.KexSetIn != "" {

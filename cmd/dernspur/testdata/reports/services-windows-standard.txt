@@ -28,15 +28,15 @@ TLS
     policy. Certificates, which prove a party's identity, are judged separately in CERTIFICATES AND KEYS.
 
     Libraries (0 of 1 ready)
-      NAME                            FOR  POST-QUANTUM  POLICY COMPLIANCE  IN USE BY  PATH
+      NAME                            FOR  POST-QUANTUM  POLICY COMPLIANCE  PATH
       Windows SChannel (build 20348)  TLS  not ready     not assessed
           Reason:             SChannel's group list has no ML-KEM group
           Policy compliance:  (its settings are judged in Platforms)
 
     Runtimes (0 of 1 ready)
       Each runtime's own settings, trust store and security providers are in Platforms.
-      NAME         FOR  POST-QUANTUM  POLICY COMPLIANCE  IN USE BY  PATH
-      Java 17.0.1  TLS  not ready     non-compliant                 C:\jdk
+      NAME         FOR  POST-QUANTUM  POLICY COMPLIANCE  PATH
+      Java 17.0.1  TLS  not ready     non-compliant      C:\jdk
           Reason:             Java has X25519MLKEM768 from version 27. Dernspur judged this one by its
                               version, as it could not search its files
 

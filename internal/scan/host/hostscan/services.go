@@ -42,6 +42,9 @@ const probeTimeout = 3 * time.Second
 // names a web server answers to on each port.
 func probeServices(report *machinereport.Report, root string, processes *processreport.Result) {
 	if processes == nil {
+		if runtime.GOOS == "darwin" {
+			return // collectRunning has said so
+		}
 		report.Problems = append(report.Problems, "Dernspur did not check the listening services, as it could not read the running programs")
 		return
 	}

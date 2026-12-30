@@ -244,6 +244,10 @@ func (sw *software) write(text *document, report *machinereport.Report, section 
 			// A setting is not in use or classified by the policy, so its
 			// table leaves out those two columns.
 			columns, table = withoutColumns(names, 4, 5), withoutColumnsIn(table, 4, 5)
+		} else if report.Running == nil && !slices.ContainsFunc(table, func(cells []string) bool { return cells[5] != "" }) {
+			// The running programs could not be read, as the PROBLEMS section
+			// says: an empty column would look as if nothing were in use.
+			columns, table = withoutColumns(names, 5), withoutColumnsIn(table, 5)
 		}
 		if !any {
 			any = true

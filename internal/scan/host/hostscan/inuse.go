@@ -37,13 +37,17 @@ import (
 )
 
 // collectRunning reads the running programs. It returns nil if they could
-// not be read.
-func collectRunning(report *machinereport.Report) *running.Result {
+// not be read. probing says whether the scan was asked to check the listening
+// services too, which cannot be done without them.
+func collectRunning(report *machinereport.Report, probing bool) *running.Result {
 	result, err := running.Read(startSettings())
 	if err != nil {
 		what := problem.CouldNot("check which programs are running", err)
 		if errors.Is(err, running.ErrNotSupported) { // only macOS, of the systems Dernspur is built for
 			what = "Dernspur cannot yet check which programs are running on macOS"
+			if probing {
+				what += ", or the services that they provide"
+			}
 		}
 		report.Problems = append(report.Problems, what+". All the software found therefore counts towards the PQ readiness answer.")
 		return nil

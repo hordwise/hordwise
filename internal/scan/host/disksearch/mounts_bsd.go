@@ -13,8 +13,8 @@ func defaultStarts() []string { return []string{"/"} }
 var alwaysSkipped = map[string]string{
 	"/dev":            "holds no files on a disk",
 	"/proc":           "holds no files on a disk",
-	"/System/Volumes": "the same files again (macOS)",
-	"/Volumes":        "other disks and network shares (macOS)",
+	"/System/Volumes": "a second view of the same files",
+	"/Volumes":        "other disks and network shares",
 	"/net":            "network file systems",
 	"/afs":            "network file system",
 }

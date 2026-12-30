@@ -1463,11 +1463,11 @@ CERTIFICATES AND KEYS
     own. They may not be in use, which is why they do not change the Authentication answer.
 
     Files left out
-      FILES  LEFT OUT BECAUSE
+      FILES  REASON
       2      CA lists, read with the trust stores
       2      CA bundles (more than 20 certificates)
-      148    copies of certificates in the trust stores
-      10     the machine's own certificates, listed with them
+      148    Copies of certificates in the trust stores
+      10     The machine's own certificates, listed with them
 
     Certificates in files
       PATH                                   BELONGS TO  TYPE              KEY            VALID TO

@@ -131,6 +131,10 @@ type CertificateFile struct {
 	FriendlyName string `json:"friendly_name,omitempty"`
 	NotRead      string `json:"not_read,omitempty"`
 
+	// Copies are the other files with exactly the same contents. They are given only
+	// for a certificate that could not be read.
+	Copies []string `json:"copies,omitempty"`
+
 	// From says what put the certificate in a Windows store, if not the
 	// machine itself: "group policy", "Active Directory" or "service NAME".
 	// Thumbprint is Windows' name for one that could not be read.

@@ -21,25 +21,31 @@ import (
 // read. Red Hat's "TRUSTED CERTIFICATE" blocks are a certificate followed
 // by trust settings; the certificate is read and the settings ignored.
 func ParseCertificates(data []byte) (certificates []*x509.Certificate, bad int) {
+	certificates, failures := ParseEach(data)
+	return certificates, len(failures)
+}
+
+// ParseEach is ParseCertificates with the error of each block that could not be read.
+func ParseEach(data []byte) (certificates []*x509.Certificate, failures []error) {
 	if !bytes.Contains(data, []byte("-----BEGIN")) {
 		if certificate, err := ParseOne(data); err == nil {
-			return []*x509.Certificate{certificate}, 0
+			return []*x509.Certificate{certificate}, nil
 		}
-		return nil, 0 // not a certificate file at all
+		return nil, nil // not a certificate file at all
 	}
 	rest := data
 	for {
 		var block *pem.Block
 		block, rest = pem.Decode(rest)
 		if block == nil {
-			return certificates, bad
+			return certificates, failures
 		}
 		if block.Type != "CERTIFICATE" && block.Type != "TRUSTED CERTIFICATE" {
 			continue
 		}
 		certificate, err := ParseOne(block.Bytes)
 		if err != nil {
-			bad++
+			failures = append(failures, err)
 			continue
 		}
 		certificates = append(certificates, certificate)
@@ -77,6 +83,15 @@ func LooksLikeCertificate(der []byte) bool {
 		der = der[header:]
 	}
 	return len(der) > 0 && der[0] == 0xa0
+}
+
+// IsBadName says whether a certificate was refused for a character in the name of its
+// subject or issuer. Each kind of text in a certificate allows only some: "_" is common in
+// device names, but not allowed in a PrintableString. Go gives no error of its own kind
+// for this, only these words (a test makes such a certificate, to notice a change).
+func IsBadName(err error) bool {
+	text := err.Error()
+	return strings.Contains(text, "invalid RDNSequence") && strings.Contains(text, "String")
 }
 
 // Fingerprint is a certificate's SHA-256 fingerprint in lower-case hex,

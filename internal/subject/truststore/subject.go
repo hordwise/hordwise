@@ -215,7 +215,7 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 		}
 		d.HeadedTable(2, layout.WithoutEmptyColumns(rows))
 		for i, noteText := range notes {
-			d.Note(fmt.Sprintf("Note %d: %s.", i+1, upperFirst(noteText)))
+			d.Note(fmt.Sprintf("Note %d: %s.", i+1, wording.UpperFirst(noteText)))
 		}
 	}
 	drawContainers(all[len(stores):], d)
@@ -453,14 +453,6 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 
 // formatDate writes a date as the reports do: 2026-12-13.
 func formatDate(t time.Time) string { return t.UTC().Format("2006-01-02") }
-
-// upperFirst makes the first letter a capital.
-func upperFirst(words string) string {
-	if words == "" {
-		return words
-	}
-	return strings.ToUpper(words[:1]) + words[1:]
-}
 
 // TrustedRoots gives the roots in every trust store (subject.Rooting).
 func (Subject) TrustedRoots(report *machinereport.Report) []trustreport.Root {

@@ -129,3 +129,36 @@ func TestPrimitivesOf(t *testing.T) {
 		t.Errorf("without answers: %v", got)
 	}
 }
+
+// TestClientOrder: a server takes the first method on the client's list that it
+// supports, which means that a client with a classical one first does not count as ready.
+func TestClientOrder(t *testing.T) {
+	const mlkem, sntrup = "supports ML-KEM, but tries classical first", "supports post-quantum key establishment, but tries classical first"
+	for _, test := range []struct{ setting, version, want, why string }{
+		{"^ecdh-sha2-nistp256", "10.5", machinereport.ReadyUnknown, mlkem}, // macOS 26
+		{"^ecdh-sha2-nistp256", "9.0", machinereport.ReadyUnknown, sntrup},
+		{"^ecdh-sha2-nistp256", "8.9", machinereport.ReadyNo, ""},
+		{"^mlkem768x25519-sha256", "10.5", machinereport.ReadyYes, ""},
+		{"^mlkem*", "10.5", machinereport.ReadyYes, ""},
+		{"curve25519-sha256,mlkem768x25519-sha256", "10.5", machinereport.ReadyUnknown, mlkem},
+		{"mlkem768x25519-sha256,curve25519-sha256", "10.5", machinereport.ReadyYes, ""},
+		{"+ecdh-sha2-nistp256", "10.5", machinereport.ReadyYes, ""},
+		{"+sntrup761x25519-sha512@openssh.com", "8.5", machinereport.ReadyUnknown, sntrup},
+		{"-ecdh*", "10.5", machinereport.ReadyYes, ""},
+		{"", "10.5", machinereport.ReadyYes, ""},
+		{"curve25519-sha256", "10.5", machinereport.ReadyNo, ""},
+	} {
+		client := opensshreport.Client{Version: test.version}
+		answer, why, _ := clientKexAnswer(client, test.setting)
+		if answer != test.want || test.why != "" && why != test.why {
+			t.Errorf("%q with %s: %s (%s), want %s (%s)", test.setting, test.version, answer, why, test.want, test.why)
+		}
+		if test.why != "" && overrideAnswer(client, test.setting) != test.why {
+			t.Errorf("%q for some hosts: %s", test.setting, overrideAnswer(client, test.setting))
+		}
+	}
+	// The server's order does not decide.
+	if answer, why, _ := kexAnswer("^ecdh-sha2-nistp256", "10.5"); answer != machinereport.ReadyYes {
+		t.Errorf("a server: %s (%s)", answer, why)
+	}
+}

@@ -320,13 +320,14 @@ var helpEntries = []helpEntry{
 			"The Connections part shows which connections do.",
 	},
 	{
-		// Botan and wolfSSL (subject/libraries). Before the next entry, whose
-		// words it includes.
+		// Botan and wolfSSL (subject/libraries), and an SSH client whose settings put a
+		// classical method first (subject/openssh). Before the next entry, whose words
+		// it includes.
 		shown: "supports ML-KEM, but tries classical first",
 		atEnd: true,
-		help: "When this library connects to a server, its default settings try a classical key establishment method first. " +
-			"A server that accepts it, as OpenSSL does by default, then uses that method, not ML-KEM. " +
-			"ML-KEM is used only if the server insists on it, or if the program using the library asks for it. " +
+		help: "When this software connects to a server, its settings try a classical key establishment method first. " +
+			"A server that accepts it, as most do, then uses that method, not ML-KEM. " +
+			"ML-KEM is used only if the server does not accept the classical one, or if a program or user changes the settings. " +
 			"The scan cannot tell whether either applies, which is why the answer is \u201cunknown\u201d.",
 	},
 	{

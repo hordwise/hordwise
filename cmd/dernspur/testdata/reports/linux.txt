@@ -559,9 +559,9 @@ CERTIFICATES AND KEYS
     own. They may not be in use, which is why they do not change the Authentication answer.
 
     Files left out
-      FILES  LEFT OUT BECAUSE
-      140    in a trust store
-      1      in containers
+      FILES  REASON
+      140    In a trust store
+      1      In containers
 
     Certificates in files
       PATH              BELONGS TO  SUBJECT           TYPE              KEY            PRIVATE KEY

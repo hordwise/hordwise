@@ -2,7 +2,8 @@ package openssh
 
 // Whether each OpenSSH client offers a post-quantum key exchange, from its settings
 // and version. The client's default list is the server's: sntrup761x25519 from OpenSSH
-// 9.0 and mlkem768x25519 from 9.9 (first from 10.0).
+// 9.0 and mlkem768x25519 from 9.9 (first from 10.0). Its order matters as well, as the
+// server takes the first method that it supports (clientKexOrder).
 //
 // Other copies of ssh (found by the disk search) have their own configuration and are
 // judged by their version alone. JudgedByConfig tells the two apart.
@@ -19,21 +20,23 @@ import (
 // clientKexAnswer judges a KexAlgorithms value of a client's settings: the one
 // for every connection, or one for some hosts only.
 func clientKexAnswer(client opensshreport.Client, setting string) (answer, why string, restsOn []string) {
-	if client.WindowsBuild {
-		answer, why, restsOn = windowsKexAnswer(setting, client.Version)
-	} else {
-		answer, why, restsOn = kexAnswer(setting, client.Version)
+	if client.WindowsBuild && windowsBuildLacksPQ(client.Version) {
+		return machinereport.ReadyNo, windowsLacksPQ, nil
 	}
+	answer, why, restsOn = clientKexOrder(setting, client.Version)
 	return answer, strings.ReplaceAll(why, "sshd's", "ssh's"), restsOn
 }
 
 // overrideAnswer says in the report whether the hosts that a setting is for
 // get a post-quantum key exchange.
 func overrideAnswer(client opensshreport.Client, setting string) string {
-	switch answer, _, _ := clientKexAnswer(client, setting); answer {
-	case machinereport.ReadyYes:
+	answer, why, _ := clientKexAnswer(client, setting)
+	switch {
+	case strings.HasSuffix(why, triesClassical):
+		return why
+	case answer == machinereport.ReadyYes:
 		return "post-quantum key establishment offered"
-	case machinereport.ReadyNo:
+	case answer == machinereport.ReadyNo:
 		return "no post-quantum key establishment"
 	}
 	return "not known, as the version of ssh is not known"

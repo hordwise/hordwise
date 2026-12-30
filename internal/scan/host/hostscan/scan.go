@@ -127,6 +127,9 @@ func Scan(options Options) *machinereport.Report {
 	// The collectors of the other parts (the VPN settings need the FIPS
 	// mode and Libreswan's package, so they come after those).
 	collectAll(afterSearch)
+	if runtime.GOOS == "darwin" {
+		report.Notes = append(report.Notes, "On macOS, Dernspur does not yet read VPN settings, FileVault disk encryption, the keychains, or Homebrew and MacPorts packages.")
+	}
 	// The security chip, only on the real machine.
 	if options.root == "/" || options.root == "" {
 		step("reading the security chip", func() {
@@ -146,7 +149,7 @@ func Scan(options Options) *machinereport.Report {
 				report.Problems = append(report.Problems, problem.CouldNot("switch on the debug privilege", err))
 			}
 		}
-		step("reading the running programs", func() { processes = collectRunning(report) })
+		step("reading the running programs", func() { processes = collectRunning(report, options.ProbeServices) })
 	}
 	for _, reader := range readers.Parts { // whether what each found is in use (a certificate's service)
 		if marking, ok := reader.Collector.(collecting.AfterRunning); ok {

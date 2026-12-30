@@ -74,6 +74,49 @@ func kexAnswer(setting, version string) (answer, why string, restsOn []string) {
 	return machinereport.ReadyNo, "post-quantum key establishment on by default only from OpenSSH 9.0", nil
 }
 
+// clientKexOrder is kexAnswer for a client, whose order decides: a server takes the
+// first method on the client's list that it supports. A list that starts with a
+// classical method uses that one with nearly every server, although it also holds a
+// post-quantum one. Apple's settings do this ("KexAlgorithms ^ecdh-sha2-nistp256"): a
+// real connection from macOS 26 to its own sshd agreed ecdh-sha2-nistp256, December 2026.
+func clientKexOrder(setting, version string) (answer, why string, restsOn []string) {
+	answer, why, restsOn = kexAnswer(setting, version)
+	if answer != machinereport.ReadyYes || !triesClassicalFirst(setting, version) {
+		return answer, why, restsOn
+	}
+	supported := "post-quantum key establishment"
+	if slices.ContainsFunc(restsOn, func(name string) bool { return strings.HasPrefix(name, "ML-KEM") }) {
+		supported = "ML-KEM"
+	}
+	return machinereport.ReadyUnknown, "supports " + supported + triesClassical, restsOn
+}
+
+// triesClassical ends the reason of a client that puts a classical method first.
+const triesClassical = ", but tries classical first"
+
+// triesClassicalFirst says whether the first method on a client's list is a classical
+// one. The setting must allow a post-quantum one.
+func triesClassicalFirst(setting, version string) bool {
+	rest, added := strings.CutPrefix(setting, "+")
+	switch {
+	case setting == "" || strings.HasPrefix(setting, "-"):
+		return false // the default lists its post-quantum methods first
+	case added && !vercmp.Readable(version):
+		return false // not known: nothing is claimed
+	case added:
+		// The names come after the default, which starts with a post-quantum
+		// method if it has one. OpenSSH leaves out a name that is there already.
+		inDefault := slices.ContainsFunc(catalogue.OpenSSHKeyEstablishmentMethods, func(kex catalogue.KeyEstablishment) bool { return kex.In(version) })
+		return !inDefault && rest != ""
+	}
+	first, _, _ := strings.Cut(strings.TrimPrefix(setting, "^"), ",")
+	first = strings.TrimSpace(first)
+	wildcard := slices.ContainsFunc(catalogue.OpenSSHKeyEstablishmentMethods, func(kex catalogue.KeyEstablishment) bool {
+		return opensshrules.MatchesAny([]string{first}, kex.Name)
+	})
+	return !isPQKex(first) && !wildcard
+}
+
 // postQuantumOf gives the post-quantum algorithms in key exchanges, each once.
 func postQuantumOf(names []string) []string {
 	found := []string{}
@@ -95,8 +138,17 @@ func postQuantumOf(names []string) []string {
 // 10.0: both its 10.0 and 10.4 previews offer them by default (checked
 // with network scans).
 func windowsKexAnswer(setting, version string) (answer, why string, restsOn []string) {
-	if vercmp.Readable(version) && !catalogue.WindowsOpenSSHIsPQ(version) {
-		return machinereport.ReadyNo, "Microsoft's OpenSSH has post-quantum key establishment only from 10.0", nil
+	if windowsBuildLacksPQ(version) {
+		return machinereport.ReadyNo, windowsLacksPQ, nil
 	}
 	return kexAnswer(setting, version)
+}
+
+// windowsLacksPQ is the reason for a build of Microsoft's that windowsBuildLacksPQ finds.
+const windowsLacksPQ = "Microsoft's OpenSSH has post-quantum key establishment only from 10.0"
+
+// windowsBuildLacksPQ says whether a version of Microsoft's build is too old for
+// post-quantum key establishment, whatever its settings.
+func windowsBuildLacksPQ(version string) bool {
+	return vercmp.Readable(version) && !catalogue.WindowsOpenSSHIsPQ(version)
 }

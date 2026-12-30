@@ -96,6 +96,10 @@ system-wide list of what is allowed) is read too.
 The report shows each setting and its file. Nothing is listed for a list
 that only removes names from the default, as it does not say what is left.
 
+For the client, the order matters too, as a server takes the first method on the client's list
+that it supports. A client that lists a classical method first is "unknown", with the reason
+"supports ML-KEM, but tries classical first". macOS is set up this way.
+
 The server is judged by the policy rules `SSH-server-post-quantum` and
 `SSH-server-no-post-quantum`, even when no setting names anything.
 

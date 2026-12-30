@@ -1180,6 +1180,7 @@ friendly_name: The name Windows gives it.
 from: What put it in the Windows store, if not the machine itself, such as group policy.
 thumbprint: The name Windows gives a certificate that Dernspur could not read.
 not_read: A sentence saying why Dernspur could not read the file.
+copies: The other files with exactly the same contents, for a file that could not be read.
 ca: Whether it is an authority's certificate.
 private_key: Where its private key is, in words, if known.
 

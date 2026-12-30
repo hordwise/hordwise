@@ -1,7 +1,7 @@
 // Package truststore reads the machine's trust stores: the lists of
 // certificate authorities (CAs) its TLS libraries trust.
 //
-// This file covers the stores on Linux and FreeBSD, which are plain PEM
+// This file covers the stores on Linux, FreeBSD and macOS that are plain PEM
 // files and folders:
 //
 //   - the system's own store, one per distribution family (systemStores);
@@ -366,7 +366,7 @@ type systemStore struct {
 // certPemNotes say what /etc/ssl/cert.pem is, by the system that was scanned.
 var certPemNotes = map[string]string{
 	"freebsd": "this is the base system's store, which `certctl` makes",
-	"darwin":  "this is the list that macOS's curl and openssl use, not the keychain that Safari and most apps use",
+	"darwin":  "this is the list that macOS's curl and openssl use, not the one that Safari and most apps use",
 	"linux":   "this is usually a link to the system store",
 }
 
@@ -482,6 +482,7 @@ type Result struct {
 func Read(root string, openSSLDirs []string) *Result {
 	result := &Result{AddedLocally: map[string]string{}, RefusedCAs: map[string]string{}}
 
+	result.readMacOS(root) // macos.go
 	for _, system := range systemStores {
 		certificates, ok := result.readFile(root, system.path)
 		if ok {

@@ -21,6 +21,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
 	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/subject/layout"
+	"github.com/dernspur/dernspur/internal/util/wording"
 )
 
 // Name is the subject's name.
@@ -190,15 +191,23 @@ func drawCertificateFiles(report *machinereport.Report, v *judgement.Report, d s
 	drawLeftOut("Files left out", "FILES", left, d)
 
 	read := [][]string{append([]string{"PATH", "BELONGS TO"}, certificateColumns(d)...)}
-	unread := [][]string{{"PATH", "BELONGS TO", "PRIVATE KEY", "REASON", d.VerdictColumn()}}
+	unread := [][]string{{"PATH", "BELONGS TO", "IDENTICAL COPIES", "PRIVATE KEY", "REASON", d.VerdictColumn()}}
 	for _, c := range report.CertificateFiles {
 		if c.NotRead != "" {
-			unread = append(unread, []string{c.Path, c.Owner, c.PrivateKey, c.NotRead, d.NotAssessed("could not be read")})
+			unread = append(unread, []string{c.Path, c.Owner, copiesCell(c.Copies), c.PrivateKey, wording.UpperFirst(c.NotRead), d.NotAssessed("could not be read")})
 			continue
 		}
 		read = append(read, append([]string{c.Path, c.Owner}, certificateCells(c, v, d)...))
 	}
 	drawCertificates("Certificates in files", read, unread, d)
+}
+
+// copiesCell counts the files with the same contents. The JSON report names them.
+func copiesCell(copies []string) string {
+	if len(copies) == 0 {
+		return ""
+	}
+	return strconv.Itoa(len(copies))
 }
 
 // drawStoreCertificates lists the certificates in the machine's other
@@ -220,7 +229,7 @@ func drawStoreCertificates(report *machinereport.Report, v *judgement.Report, d 
 	unread := [][]string{{"STORE", "FROM", "THUMBPRINT", "REASON", d.VerdictColumn()}}
 	for _, c := range report.StoreCertificates {
 		if c.NotRead != "" {
-			unread = append(unread, []string{c.Store, c.From, c.Thumbprint, c.NotRead, d.NotAssessed("could not be read")})
+			unread = append(unread, []string{c.Store, c.From, c.Thumbprint, wording.UpperFirst(c.NotRead), d.NotAssessed("could not be read")})
 			continue
 		}
 		friendly := c.FriendlyName
@@ -239,7 +248,7 @@ func drawLeftOut(title, counted string, rows [][]string, d subject.Drawing) {
 		return
 	}
 	d.Subheading(title)
-	d.NamedTable(4, []string{counted, "LEFT OUT BECAUSE"}, rows)
+	d.NamedTable(4, []string{counted, "REASON"}, rows)
 }
 
 // drawCertificates draws a section's certificates, then those that could not be read. The

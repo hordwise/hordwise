@@ -221,6 +221,13 @@
           "description": "Whether it is an authority's certificate.",
           "type": "boolean"
         },
+        "copies": {
+          "description": "The other files with exactly the same contents, for a file that could not be read.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "expired": {
           "description": "Whether its end date had passed at the time of the scan.",
           "type": "boolean"

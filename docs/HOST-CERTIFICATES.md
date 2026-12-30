@@ -153,8 +153,10 @@ The report counts these above the list, with the reason:
 - lists of authorities (more than 20 certificates in a file);
 - copies of certificates shown elsewhere, including authorities you have
   refused;
-- on SUSE, root certificates that the system trusts for other uses than TLS,
-  such as e-mail.
+- on SUSE and macOS, certificates that came with the system for other uses than
+  TLS, such as e-mail.
+
+A certificate that could not be read is listed once, with the number of identical copies.
 
 ### Other Windows stores
 
@@ -170,7 +172,7 @@ machine often has several, and they can disagree.
 
 | Store | Where it comes from |
 | --- | --- |
-| The system's | the operating system, and any roots you added |
+| The system's | the operating system, and any roots you added. macOS has two: its own, and one for `curl` and `openssl` |
 | OpenSSL's | each OpenSSL's default list |
 | Java's | each Java's `cacerts` or `jssecacerts` |
 | Application lists | files such as Python's `certifi` |

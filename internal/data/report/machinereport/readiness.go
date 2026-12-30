@@ -51,7 +51,7 @@ type PQReadiness struct {
 	Parts   []PQPart `json:"parts"`
 
 	// NotChecked are the ids of the topics that this scan cannot look into on this
-	// system (AnswerVPN on Windows). Their answer is ReadyNone, which there does not
+	// system (AnswerVPN on Windows and macOS). Their answer is ReadyNone, which there does not
 	// mean that nothing is there.
 	NotChecked []string `json:"not_checked"`
 

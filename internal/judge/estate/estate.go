@@ -144,7 +144,7 @@ type Item struct {
 	Answers machinereport.Answers `json:"answers"`
 
 	// NotChecked are the topics that the machine's scan could not look into
-	// (PQReadiness.NotChecked): a VPN on Windows.
+	// (PQReadiness.NotChecked): a VPN on Windows and macOS.
 	NotChecked []string `json:"not_checked,omitempty"`
 
 	// AskedFor is the server name that a client asked for, "" if it gave none.

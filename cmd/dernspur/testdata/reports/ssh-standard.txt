@@ -28,7 +28,7 @@ SSH
     policy. Host keys, which prove the server's identity, are under SERVER SETTINGS.
 
     Programs (2 of 5 ready)
-      NAME                 FOR  POST-QUANTUM  POLICY COMPLIANCE  IN USE BY
+      NAME                 FOR  POST-QUANTUM  POLICY COMPLIANCE
       OpenSSH server 10.6  SSH  ready         compliant
       OpenSSH client 10.0  SSH  ready         compliant
       OpenSSH client       SSH  unknown       not assessed

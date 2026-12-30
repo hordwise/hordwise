@@ -5,6 +5,7 @@ import (
 	"encoding/pem"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -55,7 +56,7 @@ func TestUnreadIsSaid(t *testing.T) {
 	block, _ := pem.Decode(one)
 	block.Bytes[4] = 0x31
 	broken := pem.EncodeToMemory(block)
-	const damaged = "1 certificate in it (damaged, or in a form that is not allowed)"
+	const damaged = "The certificate is damaged, or in a form that is not allowed"
 
 	report := collect(t, &machinereport.Report{}, map[string][]byte{
 		"broken.crt":     broken,
@@ -70,7 +71,7 @@ func TestUnreadIsSaid(t *testing.T) {
 	})
 	type row struct{ path, notRead, subject, key string }
 	want := []row{
-		{"both.pem", damaged, "", ""},
+		{"both.pem", "1 certificate in it is damaged, or in a form that is not allowed", "", ""},
 		{"both.pem", "", "CN=one.example", ""},
 		{"broken.crt", damaged, "", ""},
 		{"encrypted.p12", "its certificates are encrypted with a password, which Dernspur does not guess", "", "in the keystore (2 keys)"},
@@ -125,5 +126,30 @@ func TestCertificateBeforeItsKey(t *testing.T) {
 	}
 	if len(report.KeyFiles) != 1 || report.KeyFiles[0].Path != "alone.key" {
 		t.Errorf("keys: %+v", report.KeyFiles)
+	}
+}
+
+// Files with the same unreadable certificate are one row, which names the copies. One with
+// another owner, or with a private key, keeps a row of its own.
+func TestUnreadCopiesAreOneRow(t *testing.T) {
+	_, one, key := testCertificate(t, "one.example")
+	block, _ := pem.Decode(one)
+	block.Bytes[4] = 0x31
+	broken := pem.EncodeToMemory(block)
+	withKey := append(append([]byte{}, key...), broken...)
+	report := collect(t, &machinereport.Report{}, map[string][]byte{
+		"a.crt": broken, "b.crt": broken, "c.crt": append([]byte("another\n"), broken...), "d.crt": broken,
+		"e.pem": withKey, "f.pem": withKey,
+	})
+	got := []string{}
+	for _, c := range report.CertificateFiles {
+		names := []string{c.Path}
+		for _, name := range c.Copies {
+			names = append(names, filepath.Base(name))
+		}
+		got = append(got, strings.Join(names, "+"))
+	}
+	if want := "a.crt+b.crt+d.crt c.crt e.pem f.pem"; strings.Join(got, " ") != want {
+		t.Errorf("got %v, want %s", got, want)
 	}
 }

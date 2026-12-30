@@ -28,7 +28,8 @@ func TestReadDiskFile(t *testing.T) {
 	broken[4] = 0x31 // the certificate's body is no longer a SEQUENCE
 	brokenPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: broken})
 	key := []byte("-----BEGIN PRIVATE KEY-----\nMIIsecret\n-----END PRIVATE KEY-----\n")
-	const damaged = "1 certificate in it (damaged, or in a form that is not allowed)"
+	const damaged = "The certificate is damaged, or in a form that is not allowed"
+	const oneDamaged = "1 certificate in it is damaged, or in a form that is not allowed"
 
 	twoList, err := os.ReadFile(filepath.Join("testdata", "two.p7b"))
 	if err != nil {
@@ -68,11 +69,11 @@ func TestReadDiskFile(t *testing.T) {
 		{name: "trusted", file: "a.crt", data: bytes.ReplaceAll(one, []byte(" CERTIFICATE"), []byte(" TRUSTED CERTIFICATE")), format: "PEM", certificates: 1},
 		{name: "20 certificates", file: "a.pem", data: bytes.Repeat(one, 20), format: "PEM", certificates: 20},
 		{name: "21 certificates", file: "a.pem", data: bytes.Repeat(one, 21), format: "PEM", bundle: true},
-		{name: "one of two broken", file: "a.pem", data: join(brokenPEM, one), format: "PEM", certificates: 1, unread: damaged},
+		{name: "one of two broken", file: "a.pem", data: join(brokenPEM, one), format: "PEM", certificates: 1, unread: oneDamaged},
 		{name: "no END line", file: "a.crt", data: one[:len(one)-30], format: "PEM", unread: damaged},
 		{name: "a broken one with a key", file: "a.pem", data: join(key, brokenPEM), format: "PEM", keys: 1, unread: damaged},
 		{name: "DER", file: "a.der", data: block.Bytes, format: "DER", certificates: 1},
-		{name: "broken DER", file: "a.cer", data: block.Bytes[:len(block.Bytes)-1], format: "DER", unread: "the certificate (damaged"},
+		{name: "broken DER", file: "a.cer", data: block.Bytes[:len(block.Bytes)-1], format: "DER", unread: damaged},
 		{name: "DER, not a certificate", file: "a.der", data: []byte{0x30, 3, 2, 1, 0}},
 		{name: "text that starts with 0", file: "a.pem", data: join([]byte("0 s:CN=one\n"), one), format: "PEM", certificates: 1},
 		{name: "a key alone", file: "a.pem", data: key},
@@ -93,7 +94,7 @@ func TestReadDiskFile(t *testing.T) {
 		{name: "PKCS #7 in a .cer", file: "a.cer", data: list(block.Bytes), format: "PKCS #7", certificates: 1},
 		{name: "PKCS #7 as text", file: "a.p7c", data: pem.EncodeToMemory(&pem.Block{Type: "PKCS7", Bytes: list(block.Bytes)}), format: "PKCS #7", certificates: 1},
 		{name: "a key and PKCS #7", file: "a.pem", data: join(key, pem.EncodeToMemory(&pem.Block{Type: "PKCS7", Bytes: list(block.Bytes)})), format: "PKCS #7", certificates: 1, keys: 1},
-		{name: "PKCS #7, one broken", file: "a.p7b", data: list(broken, block.Bytes), format: "PKCS #7", certificates: 1, unread: damaged},
+		{name: "PKCS #7, one broken", file: "a.p7b", data: list(broken, block.Bytes), format: "PKCS #7", certificates: 1, unread: oneDamaged},
 		{name: "PKCS #7, many", file: "a.p7b", data: list(slices.Repeat([][]byte{block.Bytes}, 21)...), format: "PKCS #7", bundle: true},
 		{name: "PKCS #7 with none", file: "a.p7b", data: list()},
 		{name: "PKCS #7 cut short inside", file: "a.p7b", data: shortList, format: "PKCS #7", unread: "expected at least 3"},
@@ -118,5 +119,31 @@ func TestReadDiskFile(t *testing.T) {
 	}
 	if _, err := ReadDiskFile(t.TempDir()); err == nil {
 		t.Error("a folder was read")
+	}
+}
+
+// A name with a character that its kind of text does not allow is said to be the reason.
+// Go has no error of its own for this, only words: this test notices if they change.
+func TestUnreadForItsName(t *testing.T) {
+	block, _ := pem.Decode(certPEM(t, "voice-model", false))
+	bad := bytes.ReplaceAll(block.Bytes, []byte("voice-model"), []byte("voice_model")) // "_" in a PrintableString
+	badPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: bad})
+	for _, test := range []struct {
+		file string
+		data []byte
+		want string
+	}{
+		{"a.der", bad, "Its name contains a character that the standard does not allow there"},
+		{"a.pem", badPEM, "Its name contains a character that the standard does not allow there"},
+		{"b.pem", append(append([]byte{}, badPEM...), certPEM(t, "good", false)...), "The name of 1 certificate in it contains a character that the standard does not allow there"},
+		{"c.pem", append(append([]byte{}, badPEM...), badPEM...), "2 certificates in it are damaged, or in a form that is not allowed"},
+	} {
+		path := filepath.Join(t.TempDir(), test.file)
+		if err := os.WriteFile(path, test.data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := ReadDiskFile(path); err != nil || got.Unread != test.want {
+			t.Errorf("%s: got %q (%v), want %q", test.file, got.Unread, err, test.want)
+		}
 	}
 }

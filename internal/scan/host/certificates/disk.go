@@ -140,7 +140,7 @@ func ReadDiskFile(path string) (DiskFile, error) {
 		case err == nil:
 			return DiskFile{Format: "DER", Certificates: []*x509.Certificate{certificate}}, nil
 		case certread.LooksLikeCertificate(data):
-			return DiskFile{Format: "DER", Unread: "the certificate" + damagedText}, nil
+			return DiskFile{Format: "DER", Unread: unreadInFile(1, 1, err)}, nil
 		}
 		// A request, a public key... or text that starts with "0", which is
 		// the same byte.
@@ -150,7 +150,7 @@ func ReadDiskFile(path string) (DiskFile, error) {
 
 // damagedText is said of a certificate Go's reader refuses: its bytes are
 // damaged, or it breaks a rule of the standard (a negative serial number, say).
-const damagedText = " (damaged, or in a form that is not allowed)"
+const damagedText = " damaged, or in a form that is not allowed"
 
 // plainReason words why a keystore could not be read in full. An error of
 // Go's DER reader ("asn1: syntax error: data truncated") says nothing to most
@@ -181,15 +181,27 @@ func readPKCS7(der []byte) (result DiskFile, is bool) {
 	default:
 		result.Certificates = found
 		if bad > 0 {
-			result.Unread = unreadInFile(bad)
+			result.Unread = unreadInFile(bad, len(found)+bad, nil)
 		}
 	}
 	return result, true
 }
 
-// unreadInFile says how many certificates in a file could not be read.
-func unreadInFile(count int) string {
-	return wording.Count(count, "certificate") + " in it" + damagedText
+// unreadInFile says how many of the certificates in a file could not be read, and why.
+// err is Go's reason for the first of them, nil if there is none.
+func unreadInFile(count, all int, err error) string {
+	badName := count == 1 && err != nil && certread.IsBadName(err)
+	switch {
+	case badName && all == 1:
+		return "Its name contains a character that the standard does not allow there"
+	case badName:
+		return "The name of 1 certificate in it contains a character that the standard does not allow there"
+	case all == 1:
+		return "The certificate is" + damagedText
+	case count == 1:
+		return "1 certificate in it is" + damagedText
+	}
+	return wording.Count(count, "certificate") + " in it are" + damagedText
 }
 
 // pkcs7Labels are the names a PKCS #7 list has in a PEM file.
@@ -240,12 +252,12 @@ func readPEMFile(reader *bufio.Reader) (DiskFile, error) {
 		}
 		return DiskFile{}, ErrNotCertificateFile
 	}
-	found, _ := certread.ParseCertificates(kept.Bytes())
+	found, failures := certread.ParseEach(kept.Bytes())
 	result.Certificates = found
 	// Counted from the BEGIN lines, as a block with broken base64 text or no
 	// END line is not a PEM block at all to the parser.
 	if unread := certificates - len(found); unread > 0 {
-		result.Unread = unreadInFile(unread)
+		result.Unread = unreadInFile(unread, certificates, errors.Join(failures...))
 	}
 	return result, nil
 }

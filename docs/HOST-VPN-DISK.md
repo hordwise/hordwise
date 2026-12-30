@@ -33,8 +33,8 @@ strongSwan connection cstest
 VPN checks work on Linux and FreeBSD. The answer covers two things: the
 **software** installed and the **settings** of each connection.
 
-On Windows, the report says "VPN not checked" and has a note, as Dernspur does not read VPN settings there.
-The note also says when Routing and Remote Access is running, which is Windows' own VPN server. To
+On Windows and macOS, the report says "VPN not checked" and has a note, as Dernspur does not read VPN settings there.
+On Windows, the note also says when Routing and Remote Access is running, which is Windows' own VPN server. To
 check a VPN server, such as SSTP or IKEv2, [scan it over the network](SERVERS.md).
 
 Dernspur judges only key establishment. The other algorithms in a connection's proposals,
@@ -163,7 +163,7 @@ It is for information only and changes no answer.
 
 ## Limits
 
-- **VPN on Windows** is not looked at.
+- **VPN on Windows and macOS** is not looked at.
 - **OpenVPN** is not in the VPN section, as it uses TLS: its settings are under
   [Services' TLS settings](HOST-SERVICES.md#services-tls-settings).
 - **Other mesh VPNs** (such as Nebula and ZeroTier) are not looked for on the machine.

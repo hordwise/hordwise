@@ -100,3 +100,12 @@ func leadingNumber(text string) (number, rest string) {
 	rest = strings.TrimLeft(text, "0123456789")
 	return text[:len(text)-len(rest)], rest
 }
+
+// UpperFirst gives a phrase a capital first letter, as a sentence has. It is for
+// Dernspur's own phrases, which start with a plain letter.
+func UpperFirst(words string) string {
+	if words == "" {
+		return words
+	}
+	return strings.ToUpper(words[:1]) + words[1:]
+}

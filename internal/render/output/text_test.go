@@ -617,6 +617,7 @@ func TestHostCryptographyFound(t *testing.T) {
 			Roots: []trustreport.Root{{Subject: "CN=Our Root", Source: trustreport.SourceAddedLocally, SHA256Fingerprint: "ours", AddedFrom: "/usr/local/share/ca-certificates",
 				PublicKey: certinfo.PublicKeyReport{Algorithm: "RSA", Bits: 4096}}}}},
 		DiskSearch: &machinereport.DiskSearch{},
+		Running:    &machinereport.RunningPrograms{Complete: true},
 		Problems:   []string{}}
 	compliant := func(part, item string) [4]string { return [4]string{part, item, "compliant"} }
 	report.Verdicts = judged(
@@ -985,7 +986,7 @@ func TestHostCertificateAndKeyFiles(t *testing.T) {
 		},
 		KeyFiles: []certreport.KeyFile{{Path: "/home/alice/.ssh/id_rsa", Owner: "user alice", Format: "OpenSSH", Algorithm: "RSA",
 			Bits: 3072, Encrypted: scalar.Yes}},
-		FilesLeftOut: []certreport.FilesLeftOut{{Reason: "they are in test and example folders", Files: 12}},
+		FilesLeftOut: []certreport.FilesLeftOut{{Reason: "In test and example folders", Files: 12}},
 		Verdicts: judgedWith([]string{"Certificate file /etc/app/server.crt (app.example): key RSA 2048 bits, signature RSA with SHA-256 (quantum-vulnerable)"},
 			[4]string{certreport.PartCertificateFileKey, "cert", "non-compliant", "RSA, RSA-2048: quantum-vulnerable"},
 			[4]string{certreport.PartCertificateFileSig, "cert", "non-compliant", "RSA, PKCS1-v1.5, SHA-256: quantum-vulnerable"},
@@ -998,7 +999,7 @@ func TestHostCertificateAndKeyFiles(t *testing.T) {
 	text := out.String()
 	for _, want := range []string{"CERTIFICATE FILES", "app.example", "/etc/app/server.key", "2030-01-01",
 		"PRIVATE KEY FILES", "/home/alice/.ssh/id_rsa", "user alice", "RSA 3072 bits",
-		"LEFT OUT BECAUSE", "they are in test and example folders", "not an authority"} {
+		"FILES  REASON", "In test and example folders", "not an authority"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("no %q in:\n%s", want, text)
 		}

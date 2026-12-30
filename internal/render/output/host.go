@@ -63,7 +63,7 @@ func writeHostReport(text *document, report *machinereport.Report) {
 	}
 	fips := report.FIPSText()
 	if fips == "none" {
-		fips += " (FreeBSD has no system-wide FIPS mode)"
+		fips += " (" + map[string]string{"freebsd": "FreeBSD", "darwin": "macOS"}[m.OS] + " has no system-wide FIPS mode)"
 	}
 	rows := [][]string{{"Machine:", m.HostName}}
 	if machineID != "" {

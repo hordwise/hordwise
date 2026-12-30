@@ -30,6 +30,7 @@ package certfiles
 //     about what the machine presents.
 
 import (
+	"crypto/sha256"
 	"crypto/x509"
 	"errors"
 	"os"
@@ -52,6 +53,7 @@ import (
 	"github.com/dernspur/dernspur/internal/scan/host/collectors/truststore"
 	"github.com/dernspur/dernspur/internal/scan/host/keyfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
+	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
 	"github.com/dernspur/dernspur/internal/util/crash"
 	"github.com/dernspur/dernspur/internal/util/wording"
 )
@@ -107,20 +109,20 @@ func inRoot(root, path string) string {
 	return filepath.Join(root, path)
 }
 
-// Why files are left out, in the order the report lists them: each ends the
-// sentence "left out because".
+// Why files are left out, in the order the report lists them. Each is a cell of
+// the REASON column.
 const (
-	leftTrustLists = "they are lists of authorities, which are under Trust stores"
-	leftBundles    = "they are bundles of more than 20 certificates"
-	leftTrusted    = "they are copies of certificates in the trust stores"
-	leftOtherUses  = "they are root certificates that the system trusts for other uses than TLS, such as e-mail"
-	leftMachine    = "they are under Machine certificates"
-	leftRefused    = "they are of authorities refused on purpose, which are counted under Trust stores"
-	leftDocs       = "they are in documentation folders"
-	leftTests      = "they are in test and example folders"
-	leftPackages   = "they are in the folders of language packages, such as node_modules"
-	leftContainers = "they are inside container images"
-	leftUnreadable = "they could not be read (run as root or administrator)"
+	leftTrustLists = "Lists of authorities, which are under Trust stores"
+	leftBundles    = "Bundles of more than 20 certificates"
+	leftTrusted    = "Copies of certificates in the trust stores"
+	leftOtherUses  = "Certificates that came with the system for other uses than TLS, such as e-mail"
+	leftMachine    = "Listed under Machine certificates"
+	leftRefused    = "Certificates of authorities refused on purpose, which are counted under Trust stores"
+	leftDocs       = "In documentation folders"
+	leftTests      = "In test and example folders"
+	leftPackages   = "In the folders of language packages, such as node_modules"
+	leftContainers = "Inside container images"
+	leftUnreadable = "Could not be read (run as root or administrator)"
 )
 
 var leftOutOrder = []string{leftTrustLists, leftBundles, leftTrusted, leftOtherUses, leftMachine, leftRefused, leftDocs, leftTests,
@@ -158,10 +160,12 @@ func leftOutByFolder(path string) string {
 	return ""
 }
 
-// systemFolders are SUSE's, where update-ca-certificates writes each root certificate that
+// systemFolders are SUSE's and macOS's. In SUSE's, update-ca-certificates writes each root certificate that
 // the system trusts to a file of its own. Those that are for TLS are in the trust store
 // too. A root that an administrator adds is in another folder first, and is listed there.
-var systemFolders = []string{"/var/lib/ca-certificates/openssl/", "/var/lib/ca-certificates/pem/"}
+//
+// macOS's folder holds those of its trust store, and others that Apple keeps for one use.
+var systemFolders = []string{"/var/lib/ca-certificates/openssl/", "/var/lib/ca-certificates/pem/", truststore.MacOSAnchors + "/"}
 
 // inSystemFolders says whether a file is in one of them.
 func inSystemFolders(path string) bool {
@@ -213,6 +217,7 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 	paths := append([]string{}, work.Notes(FileTopic)...)
 	sort.Strings(paths)
 	pairs := keyPairs(paths)
+	copies := unreadCopies{}
 
 	readEach(report, paths, func(path string) {
 		full := inRoot(root, path)
@@ -291,8 +296,12 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 		}
 		listed, reasons := 0, map[string]bool{}
 		if file.Unread != "" {
-			report.CertificateFiles = append(report.CertificateFiles, certreport.CertificateFile{
-				Path: path, Owner: owner, Format: file.Format, NotRead: file.Unread, PrivateKey: keyText})
+			unread := certreport.CertificateFile{Path: path, Owner: owner, Format: file.Format, NotRead: file.Unread, PrivateKey: keyText}
+			if key == nil && file.PrivateKeys == 0 && keyText == "" {
+				copies.add(report, full, unread)
+			} else {
+				report.CertificateFiles = append(report.CertificateFiles, unread)
+			}
 			listed++
 		}
 		for _, c := range file.Certificates {
@@ -327,6 +336,26 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 			report.FilesLeftOut = append(report.FilesLeftOut, certreport.FilesLeftOut{Reason: reason, Files: count})
 		}
 	}
+}
+
+// unreadCopies are the files with a certificate that could not be read, by owner and
+// contents: where each is in the report's list. macOS keeps one such file in many places.
+type unreadCopies map[string]int
+
+// add lists a file, or adds its path to the entry of one with the same contents. It is
+// for files without a private key, as their contents are read whole here.
+func (u unreadCopies) add(report *machinereport.Report, full string, file certreport.CertificateFile) {
+	if data, err := regularfile.Read(full); err == nil {
+		sum := sha256.Sum256(data)
+		same := file.Owner + "|" + string(sum[:])
+		if at, found := u[same]; found {
+			entry := &report.CertificateFiles[at]
+			entry.Copies = append(entry.Copies, file.Path)
+			return
+		}
+		u[same] = len(report.CertificateFiles)
+	}
+	report.CertificateFiles = append(report.CertificateFiles, file)
 }
 
 // readEach reads each file on its own: a fault in reading one (a panic)
