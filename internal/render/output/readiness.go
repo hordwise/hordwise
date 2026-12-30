@@ -69,15 +69,15 @@ func writeReadiness(text *document, report *estate.Report, overview string) {
 	rows = [][]string{{"SERVICE", "PROTOCOL", "KEY ESTABLISHMENT", strings.ToUpper(judgement.AuthenticationLabel), strings.ToUpper(judgement.StatusLabel), "REASON", "MACHINE"}}
 	for _, item := range report.Services {
 		keyEstablishment, proof, overall := itemAnswers(item)
-		rows = append(rows, []string{item.Name, item.ProtocolName, keyEstablishment, proof, overall, keyEstablishmentReason(item), machineText(item)})
+		rows = append(rows, []string{item.Name, item.ProtocolName, keyEstablishment, proof, overall, reasonCell(item), machineText(item)})
 	}
 	readinessTable(text, rows, "No scans of services in the results file.")
 
 	heading(text, "MACHINES")
-	explain(text, "This section lists every machine scanned with \"dernspur host\", with the answers of its own summary. "+worstFirst("Machines"))
+	explain(text, "This section lists every machine scanned with `dernspur host`, with the answers of its own summary. "+worstFirst("Machines"))
 	if len(report.Machines) == 0 {
 		note(text, "None were found.")
-		note(text, "Run \"dernspur host\" on each machine to see why its services are not ready.")
+		note(text, "Run `dernspur host` on each machine to see why its services are not ready.")
 	}
 	for _, item := range report.Machines {
 		writeReadinessMachine(text, item, report.Answers)
@@ -100,7 +100,7 @@ func writeReadiness(text *document, report *estate.Report, overview string) {
 		rows = [][]string{{"CLIENT", "PROTOCOL", "KEY ESTABLISHMENT", strings.ToUpper(judgement.AuthenticationLabel), strings.ToUpper(judgement.StatusLabel), "REASON", "MACHINE"}}
 		for _, item := range report.Clients {
 			keyEstablishment, proof, overall := itemAnswers(item)
-			rows = append(rows, []string{clientName(item), item.ProtocolName, keyEstablishment, proof, overall, keyEstablishmentReason(item), machineText(item)})
+			rows = append(rows, []string{clientName(item), item.ProtocolName, keyEstablishment, proof, overall, reasonCell(item), machineText(item)})
 		}
 		readinessTable(text, rows, "")
 	}
@@ -156,7 +156,33 @@ func writeReadinessCounts(text *document, report *estate.Report) {
 }
 
 // clientName is a client's name in a table of clients, which need not say that it is one.
-func clientName(item estate.Item) string { return strings.TrimPrefix(item.Name, "client ") }
+// The server name it asked for tells clients of one address apart.
+func clientName(item estate.Item) string {
+	name := strings.TrimPrefix(item.Name, "client ")
+	if item.AskedFor == "" {
+		return name
+	}
+	address, connected, found := strings.Cut(name, " (connected")
+	if found {
+		connected = " (connected" + connected
+	}
+	return address + ", asked for " + item.AskedFor + connected
+}
+
+// notCheckedWord is shown for a topic that a machine's scan could not look into.
+const notCheckedWord = "not checked"
+
+// ownWord is the word for a machine's answer on a topic, with the answer itself. The word is
+// "" if the machine has none.
+func ownWord(item estate.Item, topic string) (word, answer string) {
+	if slices.Contains(item.NotChecked, topic) {
+		return notCheckedWord, estate.Unknown
+	}
+	if answer = item.AnswerFor(topic); answer == "" {
+		return "", ""
+	}
+	return machinereport.TopicWord(answer), answer
+}
 
 // worstFirst says which order a section is in, by its title ("Services").
 func worstFirst(section string) string {
@@ -170,13 +196,18 @@ func itemAnswers(item estate.Item) (keyEstablishment, proof, overall string) {
 	return summaryValue(sum.KeyEstablishment), summaryValue(sum.Authentication), statusValue(sum)
 }
 
-// keyEstablishmentReason is the reason beside a key exchange answer: the one its
-// summary gives, or else the reasons for the key exchange answer.
-func keyEstablishmentReason(item estate.Item) string {
-	if item.KeyEstablishmentReason() != "" {
-		return item.KeyEstablishmentReason()
+// reasonCell is the reason beside a service's or client's answers, on one line.
+func reasonCell(item estate.Item) string {
+	return withAuthentication(strings.Join(item.ShortReasons(), "; "), item)
+}
+
+// withAuthentication adds why the authentication holds an item back, if it does.
+func withAuthentication(reasons string, item estate.Item) string {
+	why := item.AuthenticationReason()
+	if reasons == "" || why == "" {
+		return reasons + why
 	}
-	return onOneLine(item.Reasons)
+	return strings.TrimSuffix(reasons, ".") + ". " + why
 }
 
 // readinessTable writes a section's table, or "None were found." and a note
@@ -228,8 +259,8 @@ func writeReadinessMachine(text *document, item estate.Item, answers []subject.M
 		rows = append(rows, []string{"TLS:", topicText(item.AnswerFor(machinereport.AnswerTLS))}, []string{"SSH:", topicText(item.AnswerFor(machinereport.AnswerSSH))})
 	}
 	for _, own := range answers { // VPN, data at rest
-		if answer := item.AnswerFor(own.Protocol); answer != "" {
-			rows = append(rows, []string{own.Label + ":", topicText(answer)})
+		if word, answer := ownWord(item, own.Protocol); word != "" {
+			rows = append(rows, []string{own.Label + ":", markedAnswer(answer, word)})
 		}
 	}
 	if item.TPM != "" {
@@ -240,7 +271,11 @@ func writeReadinessMachine(text *document, item estate.Item, answers []subject.M
 	}
 	table(text, 4, rows)
 
-	if reasons := shortenedReasons(text.subjects, item.Reasons); len(reasons) > 0 {
+	reasons := shortenedReasons(text.subjects, item.Reasons)
+	if why := item.AuthenticationReason(); why != "" {
+		reasons = append([]estate.Line{{Text: why}}, reasons...)
+	}
+	if len(reasons) > 0 {
 		label(text, 4, "Why:")
 		for _, reason := range reasons {
 			readinessBullet(text, 6, reason)

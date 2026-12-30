@@ -1,6 +1,7 @@
 package estate
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
@@ -11,16 +12,16 @@ import (
 // certificates or SSH keys. A report that is read puts the path and the advice
 // on lines of their own, in the same way for both lists.
 type Line struct {
-	Text   string // what it is, what uses it and what was found
-	Path   string // the file, folder or store it is in; "" if there is none
-	Advice string // what can be done about it, without its label; "" if there is none
+	Text   string   // what it is, what uses it and what was found
+	Paths  []string // the files, folders or stores it is in; empty if there are none
+	Advice string   // what can be done about it, without its label; "" if there is none
 }
 
 // String is the whole of it on one line, for CSV, JSON and table cells.
 func (l Line) String() string {
 	line := l.Text
-	if l.Path != "" {
-		line += " (" + l.Path + ")"
+	if len(l.Paths) > 0 {
+		line += " (" + strings.Join(l.Paths, ", ") + ")"
 	}
 	if l.Advice != "" {
 		line += wording.Advice + l.Advice
@@ -60,7 +61,7 @@ func reasonLine(part machinereport.PartGroup, use string) Line {
 		}
 	}
 	why, advice, _ := strings.Cut(part.Why, wording.Advice)
-	return Line{Text: name + " (" + strings.Join(about, ", ") + "): " + why, Path: pathLine(part.PQPart, part.Copies()), Advice: advice}
+	return Line{Text: name + " (" + strings.Join(about, ", ") + "): " + why, Paths: pathLine(part.PQPart, part.Copies()), Advice: advice}
 }
 
 // bundled says that a library came with other software, "" if it did not.
@@ -72,8 +73,8 @@ func bundled(part machinereport.PQPart) string {
 }
 
 // pathLine is where a part is: "/lib/a (and 1 more copy) in a container".
-// copies is that of its group.
-func pathLine(part machinereport.PQPart, copies string) string {
+// copies is that of its group. There is no line for a part that is nowhere in particular.
+func pathLine(part machinereport.PQPart, copies string) []string {
 	path := part.Place()
 	if path != "" {
 		path += copies
@@ -81,5 +82,25 @@ func pathLine(part machinereport.PQPart, copies string) string {
 	if part.In != "" {
 		path += " in " + part.In
 	}
-	return strings.TrimSpace(path)
+	if path = strings.TrimSpace(path); path != "" {
+		return []string{path}
+	}
+	return nil
+}
+
+// joinSame puts lines that say the same about different places together, under the
+// first of them, so that a report says it once with all the paths below it.
+func joinSame(lines []Line) []Line {
+	joined := []Line{}
+	for _, line := range lines {
+		i := slices.IndexFunc(joined, func(earlier Line) bool {
+			return earlier.Text == line.Text && earlier.Advice == line.Advice && len(earlier.Paths) > 0 && len(line.Paths) > 0
+		})
+		if i < 0 {
+			joined = append(joined, line)
+			continue
+		}
+		joined[i].Paths = slices.Concat(joined[i].Paths, line.Paths)
+	}
+	return joined
 }

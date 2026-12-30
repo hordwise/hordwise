@@ -49,7 +49,7 @@ func TestBothWaysOfStartingTLS(t *testing.T) {
 			t.Errorf("%s: %q, want %q", c.name, got.Answer, c.want)
 		}
 		if both := c.usual != nil && c.strict != nil; both != (len(got.Reasons) == 2) ||
-			both && (!strings.HasPrefix(got.Reasons[0], "TDS 7 mode: ") || !strings.HasPrefix(got.Reasons[1], "TDS 8 strict mode: ")) {
+			both && (!strings.HasPrefix(got.Reasons[0], "usual encryption (TDS 7.x): ") || !strings.HasPrefix(got.Reasons[1], "strict encryption (TDS 8.0): ")) {
 			t.Errorf("%s: reasons %q", c.name, got.Reasons)
 		}
 		if line := (Subject{}).Summary(report).KeyEstablishment.String(); !strings.HasPrefix(line, c.summary) {

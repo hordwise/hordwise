@@ -1384,6 +1384,10 @@
           },
           "type": "array"
         },
+        "asked_for": {
+          "description": "The server name that a client asked for.",
+          "type": "string"
+        },
         "certificate_lines": {
           "description": "A sentence for each of a machine's own certificates, and for each SSH server's host keys and login keys.",
           "items": {
@@ -1403,6 +1407,13 @@
         "name": {
           "description": "The service, machine, client or image.",
           "type": "string"
+        },
+        "not_checked": {
+          "description": "The topics that a machine's scan could not look into, such as vpn on Windows.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "not_linked": {
           "description": "Why Dernspur could not tell which machine it runs on.",

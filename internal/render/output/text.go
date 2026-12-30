@@ -725,7 +725,7 @@ func placesBullet(text *document, finding judgement.Finding) {
 // readinessBullet is a bullet for a reason or a certificate, in plain text or
 // Markdown: its path and its advice have lines of their own.
 func readinessBullet(text *document, indent int, line estate.Line) {
-	bulletLines(text, indent, line.Text, line.Path, adviceLine(line))
+	bulletLines(text, indent, line.Text, append(slices.Clone(line.Paths), adviceLine(line))...)
 }
 
 // adviceLine is the advice of a line with its label, "" if it has none.

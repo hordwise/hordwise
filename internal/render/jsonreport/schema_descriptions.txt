@@ -156,6 +156,8 @@ answer: Whether it can use post-quantum key establishment. {yes|partly|no|unknow
 summary: The three lines at the top of its own report. An image has the first only.
 record_id: The record it comes from.
 answers: A machine's or image's answer on each topic.
+not_checked: The topics that a machine's scan could not look into, such as vpn on Windows.
+asked_for: The server name that a client asked for.
 reasons: Why the answer is what it is, in sentences for you to read.
 runs_on: The scanned machine that a server or client runs on.
 runs_on_answer: That machine's answer. {yes|partly|no|unknown|none}

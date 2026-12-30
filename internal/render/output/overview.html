@@ -63,14 +63,16 @@
 {{- /* The answers stand together, beside the reasons for them, in columns
    wide enough for "establishment" and "Authentication" to stay whole. */}}
 {{- if .Certificates}}
-<colgroup><col style="width:4%"><col style="width:14%"><col style="width:4%"><col style="width:9%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:15%"><col style="width:9%"><col style="width:9%"></colgroup>
+<colgroup><col style="width:4%"><col style="width:14%">{{if $.Sites}}<col style="width:4%">{{end}}<col style="width:9%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:{{if $.Sites}}15%{{else}}19%{{end}}"><col style="width:9%"><col style="width:9%"></colgroup>
 {{- else}}
-<colgroup><col style="width:4%"><col style="width:26%"><col style="width:5%"><col style="width:12%"><col style="width:12%"><col style="width:32%"><col style="width:9%"></colgroup>
+<colgroup><col style="width:4%"><col style="width:26%">{{if $.Sites}}<col style="width:5%">{{end}}<col style="width:12%"><col style="width:12%"><col style="width:{{if $.Sites}}32%{{else}}37%{{end}}"><col style="width:9%"></colgroup>
 {{- end}}
 <thead><tr>
   <th><button type="button">Ref</button></th>
   <th><button type="button">{{.NameHeading}}</button></th>
+  {{- if $.Sites}}
   <th><button type="button">Site</button></th>
+  {{- end}}
   <th><button type="button">{{.ServiceHeading}}</button></th>
   <th><button type="button">Key establishment</button></th>
   {{- if .Certificates}}
@@ -91,7 +93,9 @@
 <tr{{if eq $prefix "M"}} id="row-{{$ref}}"{{end}} data-key-establishment="{{.KeyEstablishment}}" data-overall="{{.Overall}}" data-site="{{.Site}}">
   <td class="ref">{{$ref}}</td>
   <td>{{with part $.Parts $prefix $i}}<a href="#part-{{.}}">{{name (clientName $item)}}</a>{{else}}{{name (clientName .)}}{{end}}</td>
+  {{- if $.Sites}}
   <td>{{.Site}}</td>
+  {{- end}}
   <td>{{if eq $prefix "I"}}{{with machine .}}<a href="#row-{{.}}">{{name $item.Machine}} ({{.}})</a>{{else}}{{name .Machine}}{{end}}{{else if eq $prefix "M"}}{{name .OperatingSystem}}{{else}}{{name .ProtocolName}}{{end}}</td>
   <td class="answer {{mark .KeyEstablishment}}" data-sort="{{keyEstablishmentRank .KeyEstablishment}}">{{.KeyEstablishment}}</td>
   {{- if $section.Certificates}}
@@ -100,15 +104,16 @@
   {{- end}}
   <td>
     {{- $tls := .AnswerFor "tls"}}{{$ssh := .AnswerFor "ssh"}}
-    {{- if $tls}}<div>TLS: <span class="{{class $tls}}">{{word $tls}}</span>, SSH: <span class="{{class $ssh}}">{{word $ssh}}</span>{{range own .}}, {{.Name}}: <span class="{{class .Answer}}">{{word .Answer}}</span>{{end}}</div>{{end}}
+    {{- if $tls}}<div>TLS: <span class="{{class $tls}}">{{word $tls}}</span>, SSH: <span class="{{class $ssh}}">{{word $ssh}}</span>{{range own .}}, {{.Name}}: <span class="{{.Class}}">{{.Word}}</span>{{end}}</div>{{end}}
     {{- if .TPM}}<div>{{.TPM}}</div>{{end}}
     {{- if .CertificateLines}}<div>{{popup "Certificates and SSH keys found" .Name (lines $ref "c" .CertificateLines)}}</div>{{end}}
     {{- /* A server's or client's one reason is said by its summary, in
            fewer words than the machine's TLS and SSH line need: it takes the
            place of the list, which is shown where it adds to it. */}}
-    {{- $summed := and .KeyEstablishmentReason (not $tls)}}
-    {{- if $summed}}<div>{{exact .KeyEstablishmentReason}}</div>{{end}}
-    {{- if and $summed (le (len .Reasons) 1)}}
+    {{- $short := and .Summary.KeyEstablishment.Reason (not $tls)}}
+    {{- if $short}}{{range .ShortReasons}}<div>{{exact .}}</div>{{end}}{{end}}
+    {{- with .AuthenticationReason}}<div>{{.}}</div>{{end}}
+    {{- if and $short (or (le (len .Reasons) 1) (eq .KeyEstablishment "No PQ"))}}
     {{- else if .Reasons}}<div>{{popup (reasonCount .Reasons) .Name (lines $ref "r" .Reasons)}}</div>{{end}}
   </td>
   {{- if $section.Links}}
@@ -124,7 +129,7 @@
 </tbody>
 </table></div>
 {{- else}}
-<p class="muted">{{.Empty}}</p>
+<p class="muted">{{code .Empty}}</p>
 {{- end}}
 </div>
 </details>

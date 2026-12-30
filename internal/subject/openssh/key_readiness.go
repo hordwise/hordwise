@@ -92,7 +92,7 @@ func hostKeysAnswer(trust judgement.Trust, server opensshreport.Server) (answer,
 	}
 	switch {
 	case unknown != "":
-		return machinereport.ReadyUnknown, "could not read " + unknown
+		return machinereport.ReadyUnknown, notRead(unknown, server)
 	case held != "":
 		return machinereport.ReadyNo, held
 	}
@@ -105,7 +105,22 @@ func loginKeysAnswer(trust judgement.Trust, server opensshreport.Server, version
 		return machinereport.ReadyNo, judgement.NotTrusted([]string{sshkey.MLDSA44Ed25519})
 	}
 	answer, why, _ = acceptsPostQuantum(version, server.WindowsBuild, server.Unreadable, server.SignatureSettings, pubkeyList)
+	if why == couldNotRead+server.Unreadable {
+		why = notRead(server.Unreadable, server)
+	}
 	return answer, why
+}
+
+// couldNotRead comes before the path of a file that could not be read.
+const couldNotRead = "could not read "
+
+// notRead says that a file could not be read. The path of the server's own settings file is
+// left out, as every report shows it beside the answer.
+func notRead(path string, server opensshreport.Server) string {
+	if path == server.Path {
+		return "its settings could not be read"
+	}
+	return couldNotRead + path
 }
 
 // acceptsPostQuantum says whether the settings named let post-quantum keys in, why
@@ -118,7 +133,7 @@ func acceptsPostQuantum(version string, windowsBuild bool, unreadable string, se
 	}
 	switch {
 	case unreadable != "":
-		return machinereport.ReadyUnknown, "could not read " + unreadable, nil
+		return machinereport.ReadyUnknown, couldNotRead + unreadable, nil
 	case settings == nil:
 		return machinereport.ReadyUnknown, "saved by a version of Dernspur that did not read the settings for it", nil
 	}

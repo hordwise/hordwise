@@ -31,7 +31,7 @@ func readinessReport() *estate.Report {
 			Answers: machinereport.NewAnswers(machinereport.AnswerTLS, estate.No, machinereport.AnswerSSH, estate.Yes, machinereport.AnswerCertificate, estate.No),
 			Summary: judgement.Summary{KeyEstablishment: judgement.Line{State: "PQ in some software"}, Authentication: judgement.Line{State: "Classical"}, Status: judgement.Line{State: "Key establishment not ready"}},
 			Reasons: []estate.Line{{Text: "TLS: OpenSSL 1.1.1 too old"}}, Serves: []string{"old.example:443"},
-			CertificateLines: []estate.Line{{Text: "web.example (used by nginx, running): RSA 2048", Path: "/etc/web.pem"}}}},
+			CertificateLines: []estate.Line{{Text: "web.example (used by nginx, running): RSA 2048", Paths: []string{"/etc/web.pem"}}}}},
 		NotScanned: []string{"gone.example port 443: refused"},
 	}
 }
@@ -52,7 +52,8 @@ func TestReadinessText(t *testing.T) {
 		"SERVICES\n--------",
 		"SERVICE            PROTOCOL  KEY ESTABLISHMENT  AUTHENTICATION  PQ READINESS",
 		"old.example:443    HTTPS     No PQ              Classical       Key establishment not ready",
-		"Key establishment not ready  no post-quantum key establishment  box\n",
+		// The summary's reason only repeats "No PQ".
+		"Key establishment not ready  no TLS 1.3 (newest accepted is TLS 1.2)  box\n",
 		// With no reason from the summary, the key exchange's own.
 		"Ready                        accepts X25519MLKEM768",
 		"  box (Debian 13)",
@@ -86,7 +87,7 @@ func TestReadinessEmpty(t *testing.T) {
 	var out strings.Builder
 	_ = WriteReadinessText(list.All(), &out, &estate.Report{Source: "empty.jsonl"})
 	text := out.String()
-	for _, want := range []string{"SERVICES\n--------\n  This section lists every service", "None were found.", "No scans of services in the results file.", "Run \"dernspur host\""} {
+	for _, want := range []string{"SERVICES\n--------\n  This section lists every service", "None were found.", "No scans of services in the results file.", "Run `dernspur host`"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("the text lacks %q:\n%s", want, text)
 		}
@@ -118,7 +119,7 @@ func TestReadinessHostileNames(t *testing.T) {
 	hostile := "evil\n# Heading\n[click](javascript:alert(1)) ![pic](http://e.example/x.png) <script>alert(1)</script> `code | cell \x1b[2J \r \u009b *bold* _it_ ~~gone~~ &amp; \\"
 	item := estate.Item{Name: hostile, ProtocolName: hostile, Answer: estate.No, Reasons: []estate.Line{{Text: hostile}}, RunsOn: hostile, Serves: []string{hostile},
 		Summary: judgement.Summary{KeyEstablishment: judgement.Line{Reason: hostile}},
-		TPM:     hostile, Answers: machinereport.NewAnswers(machinereport.AnswerCertificate, estate.No), CertificateLines: []estate.Line{{Text: hostile, Path: hostile}}}
+		TPM:     hostile, Answers: machinereport.NewAnswers(machinereport.AnswerCertificate, estate.No), CertificateLines: []estate.Line{{Text: hostile, Paths: []string{hostile}}}}
 	report := &estate.Report{Source: hostile, Services: []estate.Item{item}, Machines: []estate.Item{item},
 		Clients: []estate.Item{item}, Images: []estate.Item{item}, NotScanned: []string{hostile}}
 
@@ -222,7 +223,7 @@ func TestLinesPopup(t *testing.T) {
 // The path and the advice of a reason have lines of their own in every format
 // that is read, as a certificate's path has.
 func TestReasonHasLinesOfItsOwn(t *testing.T) {
-	reason := estate.Line{Text: "TLS 1.3 is off", Path: "/etc/web.conf", Advice: "allow TLSv1.3"}
+	reason := estate.Line{Text: "TLS 1.3 is off", Paths: []string{"/etc/web.conf"}, Advice: "allow TLSv1.3"}
 	page := string(linesPopup("1 reason", "web", refLines("M1", "r", []estate.Line{reason})))
 	wantInOrder(t, page, `TLS 1.3 is off<span class="fix"><span class="path">/etc/web.conf</span></span><span class="fix">To reduce this risk: allow`)
 	plain, markdown := &document{}, &document{markdown: true}

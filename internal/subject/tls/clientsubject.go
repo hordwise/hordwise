@@ -165,9 +165,6 @@ func (ClientSubject) Readiness(report *netreport.Client) subject.Answer {
 	default:
 		answer = subject.Answer{Answer: machinereport.ReadyNo, Why: groups.Without(whyNone(tls, "offers no ML-KEM group"))}
 	}
-	if name := tls.ServerNameRequested; name != "" {
-		answer.Why += " (asked for " + name + ")"
-	}
 	return answer
 }
 

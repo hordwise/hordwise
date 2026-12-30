@@ -178,3 +178,20 @@ func TestAuthenticationMethodsWithoutKeys(t *testing.T) {
 		}
 	}
 }
+
+// TestNotRead: the server's own settings file is not named, as reports show its path beside
+// the answer. Any other file is.
+func TestNotRead(t *testing.T) {
+	server := opensshreport.Server{Path: "/etc/ssh/sshd_config", Unreadable: "/etc/ssh/sshd_config", HostKeysUnreadable: "/etc/ssh/sshd_config"}
+	_, host := hostKeysAnswer(judgement.Trust{}, server)
+	_, login := loginKeysAnswer(judgement.Trust{}, server, "10.6")
+	if want := "its settings could not be read"; host != want || login != want {
+		t.Errorf("the settings: %q and %q", host, login)
+	}
+	server.Unreadable, server.HostKeysUnreadable = "/etc/ssh/more", "/etc/ssh/more"
+	_, host = hostKeysAnswer(judgement.Trust{}, server)
+	_, login = loginKeysAnswer(judgement.Trust{}, server, "10.6")
+	if want := "could not read /etc/ssh/more"; host != want || login != want {
+		t.Errorf("a file it includes: %q and %q", host, login)
+	}
+}

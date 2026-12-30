@@ -106,11 +106,11 @@ func TestMachineReasons(t *testing.T) {
 		PQReadiness: &machinereport.PQReadiness{Answers: machinereport.NewAnswers(machinereport.AnswerTLS, machinereport.ReadyNo),
 			Parts: []machinereport.PQPart{part("d", machinereport.UseNotSeen), inside, part("c", machinereport.UseLinked), part("b", machinereport.UseRunning), part("a", machinereport.UseListening), aside}}}}
 	want := []Line{
-		{Text: "a (TLS, used by prog): too old", Path: "/lib/a"},
-		{Text: "b (TLS, used by prog): too old", Path: "/lib/b"},
-		{Text: "c (TLS, no running program uses it, but prog links to it): too old", Path: "/lib/c"},
-		{Text: "e (TLS): too old", Path: "/lib/e in a container"},
-		{Text: "d (TLS, on disk, not running): too old", Path: "/lib/d"},
+		{Text: "a (TLS, used by prog): too old", Paths: []string{"/lib/a"}},
+		{Text: "b (TLS, used by prog): too old", Paths: []string{"/lib/b"}},
+		{Text: "c (TLS, no running program uses it, but prog links to it): too old", Paths: []string{"/lib/c"}},
+		{Text: "e (TLS): too old", Paths: []string{"/lib/e in a container"}},
+		{Text: "d (TLS, on disk, not running): too old", Paths: []string{"/lib/d"}},
 	}
 	if got := Build(list.All(), nil, nil, []results.Record{record}, nil, "r").Machines[0].Reasons; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %q", got)

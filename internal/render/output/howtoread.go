@@ -64,6 +64,16 @@ func guide(of guideFor) []guidePart {
 	if of.machines {
 		readiness = append(readiness, guideWord{levelUnknown, judgement.NoneFound, "the machine has no TLS, SSH or VPN software to judge"})
 	}
+	proof := []guideWord{
+		guideAnswer(judgement.ProofPostQuantum, "only post-quantum certificates or host keys are used"),
+		guideAnswer(judgement.ProofBoth, "both post-quantum and classical certificates or host keys are used"),
+		guideAnswer(judgement.ProofClassical, "only classical certificates or host keys are used, as is usual today. Whether this is acceptable depends on the policy"),
+		{levelUnknown, judgement.ProofNotChecked, "the scan cannot see the certificate, as with an IPsec VPN"},
+	}
+	if of.servers && of.machines { // the overview, which alone lists protocols that have no such answer
+		proof = append(proof, guideWord{levelUnknown, judgement.ProofNotUsed, "the protocol has no certificates or SSH keys"})
+	}
+	proof = append(proof, unknown)
 	return []guidePart{
 		{heading: "Key establishment",
 			text: "Key establishment is how two parties agree their encryption keys. " +
@@ -87,13 +97,7 @@ func guide(of guideFor) []guidePart {
 			text: "Authentication is how a party proves its identity, using a certificate or SSH key. A classical one could be forged by a future quantum computer. " +
 				"This is a future risk: it does not put today's traffic at risk of \"harvest now, decrypt later\" attacks.",
 			// The readiness report draws "Not checked" and "None found" in grey.
-			tables: of.tables([]guideWord{
-				guideAnswer(judgement.ProofPostQuantum, "only post-quantum certificates or host keys are used"),
-				guideAnswer(judgement.ProofBoth, "both post-quantum and classical certificates or host keys are used"),
-				guideAnswer(judgement.ProofClassical, "only classical certificates or host keys are used, as is usual today. Whether this is acceptable depends on the policy"),
-				{levelUnknown, judgement.ProofNotChecked, "the scan cannot see the certificate, as with an IPsec VPN"},
-				unknown,
-			}, "A machine, which may have many certificates and SSH servers", []guideWord{
+			tables: of.tables(proof, "A machine, which may have many certificates and SSH servers", []guideWord{
 				guideAnswer(judgement.ProofPostQuantum, "all the machine's own certificates are post-quantum, and every SSH server supports post-quantum host keys and login keys"),
 				guideAnswer(judgement.ProofSome, "some of the machine's own certificates and SSH keys are post-quantum, but not all"),
 				guideAnswer(judgement.ProofClassical, "none of the machine's own certificates and SSH keys are post-quantum. Whether this is acceptable depends on the policy"),

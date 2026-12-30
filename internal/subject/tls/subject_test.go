@@ -96,7 +96,7 @@ func TestClientTrust(t *testing.T) {
 		ProtocolVersions: []tlsreport.VersionReport{{Version: "TLS 1.3", Supported: true}},
 		Groups:           []tlsreport.GroupReport{{Name: "X25519MLKEM768", Primitives: []string{"X25519", "ML-KEM-768"}}}}}
 	got := ClientSubject{}.Readiness(report)
-	if got.Answer != machinereport.ReadyNo || !strings.Contains(got.Why, "trust") || !strings.HasSuffix(got.Why, " (asked for www.example)") {
+	if got.Answer != machinereport.ReadyNo || !strings.Contains(got.Why, "trust") {
 		t.Errorf("%+v", got)
 	}
 }

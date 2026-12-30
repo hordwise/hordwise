@@ -44,15 +44,15 @@ var overviewCSS string
 var overviewScript string
 
 // ownAnswer is one of a machine's answers beside TLS and SSH, as the page
-// writes it.
-type ownAnswer struct{ Name, Answer string }
+// writes it: its name, its word and the style for that (see overview.css).
+type ownAnswer struct{ Name, Word, Class string }
 
 // ownAnswers lists those the machine has.
 func ownAnswers(answers []subject.MachineAnswer, item estate.Item) []ownAnswer {
 	found := []ownAnswer{}
 	for _, own := range answers {
-		if answer := item.AnswerFor(own.Protocol); answer != "" {
-			found = append(found, ownAnswer{midSentence(own.Label), answer})
+		if word, answer := ownWord(item, own.Protocol); word != "" {
+			found = append(found, ownAnswer{midSentence(own.Label), word, answer})
 		}
 	}
 	return found
@@ -97,7 +97,11 @@ func pageSection(title, name, service, empty, prefix string, items []estate.Item
 		tallies := []tally{}
 		words = estate.WordsFor(items, words, word)
 		for i, n := range estate.CountWords(items, words, word) {
-			tallies = append(tallies, tally{n, words[i], pageClass(words[i])})
+			class := pageClass(words[i])
+			if n == 0 { // a colour would look like a finding
+				class = noneClass
+			}
+			tallies = append(tallies, tally{n, words[i], class})
 		}
 		return tallies
 	}
@@ -109,7 +113,9 @@ func pageSection(title, name, service, empty, prefix string, items []estate.Item
 		// "Key exchange not ready" is counted once, in the colour of the
 		// worst of them (see overallClass).
 		notReady := &made.Overall[slices.Index(estate.OverallWords, judgement.KeyEstablishmentNotReady)]
-		notReady.Class = levelClass(levelFair)
+		if notReady.Count > 0 {
+			notReady.Class = levelClass(levelFair)
+		}
 		if slices.ContainsFunc(items, func(item estate.Item) bool {
 			return statusLevel(item.Summary) == levelBad // only this answer can be
 		}) {
@@ -119,11 +125,14 @@ func pageSection(title, name, service, empty, prefix string, items []estate.Item
 	return made
 }
 
+// noneClass is the page's grey for an answer that is nothing to look into.
+const noneClass = "none"
+
 // pageClass is the page's colour for an answer's word: the same level as in
 // the other reports, under this page's names for them.
 func pageClass(word string) string {
 	if word == judgement.NoneFound { // grey, but nothing that needs attention (overview.js)
-		return "none"
+		return noneClass
 	}
 	return levelClass(summaryLevel(word))
 }
@@ -193,7 +202,7 @@ func linesPopup(label, name string, lines []refLine) template.HTML {
 	exact := func(piece string) string { return markExact(oneLine(piece), html.EscapeString) }
 	for _, line := range lines {
 		words := codeSpans(line.Text, exact)
-		for _, under := range []string{line.Path, adviceLine(line.Line)} {
+		for _, under := range append(slices.Clone(line.Paths), adviceLine(line.Line)) {
 			if under != "" {
 				words += `<span class="fix">` + codeSpans(under, exact) + `</span>`
 			}
@@ -222,6 +231,15 @@ func overviewData(report *estate.Report, parts map[string][]int) map[string]any 
 	sort.Strings(sites)
 	all := slices.Concat(report.Services, report.Machines, report.Clients, report.Images)
 
+	sections := []readinessSection{
+		pageSection("Services", "Service", "Protocol", "No scans of services in the results file.", "S", report.Services),
+		pageSection("Machines", "Machine", "Operating system", "No host scans in the results file. Run `dernspur host` on each machine to see why services are not ready.", "M", report.Machines),
+	}
+	if len(report.Images) > 0 { // most machines have none, which is nothing to report
+		sections = append(sections, pageSection("Container images", "Image", "Machine", "", "I", report.Images))
+	}
+	sections = append(sections, pageSection("Clients", "Client", "Protocol", "There are no clients in the results file. To record some, use `dernspur listen`.", "C", report.Clients))
+
 	return map[string]any{
 		"Report":           report,
 		"Made":             report.Made.Format("2006-01-02 15:04 UTC"),
@@ -231,12 +249,7 @@ func overviewData(report *estate.Report, parts map[string][]int) map[string]any 
 		"Parts":            parts,
 		// ReportCount is how many reports follow the overview, if any do.
 		"ReportCount": reportCount(parts),
-		"Sections": []readinessSection{
-			pageSection("Services", "Service", "Protocol", "No scans of services in the results file.", "S", report.Services),
-			pageSection("Machines", "Machine", "Operating system", "No host scans in the results file: run \"dernspur host\" on each machine to see why services are not ready.", "M", report.Machines),
-			pageSection("Container images", "Image", "Machine", "The machine scans found no container images.", "I", report.Images),
-			pageSection("Clients", "Client", "Protocol", "There are no clients in the results file. To record some, use `dernspur listen`.", "C", report.Clients),
-		},
+		"Sections":    sections,
 	}
 }
 
@@ -269,6 +282,7 @@ func overviewTemplate(report *estate.Report, page string) (*template.Template, e
 			}
 			return ""
 		},
+		"code":         func(text string) template.HTML { return template.HTML(codeSpans(text, html.EscapeString)) },
 		"serves":       func(i int) []refLine { return servesLines(report, i) },
 		"serviceCount": func(lines []refLine) string { return wording.Count(len(lines), "service") },
 		"clientName":   clientName,
@@ -280,7 +294,6 @@ func overviewTemplate(report *estate.Report, page string) (*template.Template, e
 		"overall":              overallClass,
 		"keyEstablishmentRank": func(word string) int { return slices.Index(estate.AllKeyEstablishmentWords, word) },
 		"overallRank":          func(word string) int { return slices.Index(estate.OverallWords, word) },
-		"reason":               keyEstablishmentReason,
 		"lines":                refLines,
 		"popup":                linesPopup,
 		"reasonCount":          func(reasons []estate.Line) string { return wording.Count(len(reasons), "reason") },

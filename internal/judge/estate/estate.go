@@ -84,6 +84,32 @@ func (item Item) Proof() string { return item.Summary.Proof() }
 // KeyEstablishmentReason is the reason the summary gives for KeyEstablishment.
 func (item Item) KeyEstablishmentReason() string { return item.Summary.KeyEstablishment.Reason }
 
+// ShortReasons are why a service or client has its answers, for a table of them. Where it
+// has no post-quantum key establishment, the summary's reason only repeats that, so
+// the reasons themselves are given ("TLS 1.3, but no ML-KEM group accepted").
+func (item Item) ShortReasons() []string {
+	if item.KeyEstablishmentReason() != "" && item.KeyEstablishment() != judgement.NoPQ {
+		return []string{item.KeyEstablishmentReason()}
+	}
+	reasons := make([]string, len(item.Reasons))
+	for i, reason := range item.Reasons {
+		reasons[i] = reason.String()
+	}
+	return reasons
+}
+
+// AuthenticationReason is why PQ readiness is held back by the authentication, or "" if
+// it is not. Only a policy that refuses classical certificates and keys has it so.
+func (item Item) AuthenticationReason() string {
+	switch {
+	case item.Overall() == judgement.CertificateNotReady:
+		return "The policy does not accept classical certificates and SSH keys."
+	case item.Overall() == judgement.Unknown && item.KeyEstablishment() != judgement.Unknown:
+		return "The certificate was not checked, and the policy requires post-quantum ones."
+	}
+	return ""
+}
+
 // AnswerFor is a machine's answer for a topic (machinereport.AnswerVPN), "" if it
 // has none.
 func (item Item) AnswerFor(id string) string { return item.Answers.Of(id) }
@@ -116,6 +142,13 @@ type Item struct {
 	// with HarvestNow make up Answer; the others (encrypted disks, the
 	// machine's certificates) are shown beside it.
 	Answers machinereport.Answers `json:"answers"`
+
+	// NotChecked are the topics that the machine's scan could not look into
+	// (PQReadiness.NotChecked): a VPN on Windows.
+	NotChecked []string `json:"not_checked,omitempty"`
+
+	// AskedFor is the server name that a client asked for, "" if it gave none.
+	AskedFor string `json:"asked_for,omitempty"`
 
 	// Reasons say why Answer is what it is. For a machine they are the
 	// parts that are not ready (or all of them, if it is ready).
@@ -454,6 +487,7 @@ func imageItems(record results.Record) []Item {
 				item.Reasons = append(item.Reasons, reasonLine(part, ""))
 			}
 		}
+		item.Reasons = joinSame(item.Reasons)
 		items = append(items, item)
 	}
 	return items
@@ -474,7 +508,7 @@ func machineItem(subjects subject.Set, answers []subject.MachineAnswer, record r
 	}
 	readiness := record.Machine.PQReadiness
 	item.Summary = hostanswer.Summarise(subjects, record.Machine.Trust, readiness)
-	item.Answers = readiness.Answers
+	item.Answers, item.NotChecked = readiness.Answers, readiness.NotChecked
 	counted := []string{}
 	for _, own := range subjects.HarvestNowAnswers() {
 		counted = append(counted, readiness.Answer(own.Protocol))
@@ -516,6 +550,7 @@ func machineItem(subjects subject.Set, answers []subject.MachineAnswer, record r
 			item.Reasons = append(item.Reasons, reasonLine(part, partUse(record.Machine.Running, part.PQPart)))
 		}
 	}
+	item.Reasons = joinSame(item.Reasons)
 	return item
 }
 
@@ -557,7 +592,7 @@ func certificateLine(running *machinereport.RunningPrograms, part machinereport.
 	if use != "" {
 		text += " (" + use + ")"
 	}
-	return Line{Text: text + ": " + certificateWord(part.PostQuantum) + " (" + part.Why + ")", Path: pathLine(part, "")}
+	return Line{Text: text + ": " + certificateWord(part.PostQuantum) + " (" + part.Why + ")", Paths: pathLine(part, "")}
 }
 
 // certificateUse says what uses a certificate: "used by Apache and nginx, which

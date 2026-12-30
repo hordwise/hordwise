@@ -69,7 +69,7 @@ func TestReadinessTextOfEverything(t *testing.T) {
 func TestReadinessTextOfNothing(t *testing.T) {
 	text := written(t, func(out *strings.Builder) error { return WriteReadinessText(list.All(), out, &estate.Report{}) })
 	wantInOrder(t, text, "SERVICES\n--------\n", "  None were found.\n  No scans of services in the results file.\n",
-		"MACHINES\n--------\n", "  None were found.\n  Run \"dernspur host\"")
+		"MACHINES\n--------\n", "  None were found.\n  Run `dernspur host`")
 	doc := &document{}
 	readinessTable(doc, [][]string{{"NAME"}}, "")
 	if doc.String() != "  None were found.\n" {
@@ -152,9 +152,9 @@ func TestReadinessPageOfEverything(t *testing.T) {
 	checkHTMLIsSafe(t, page)
 	wantInOrder(t, page,
 		`<b>Services: 2</b>`, `<div>Key establishment: <span class="no">1 No PQ</span>`, `<span class="yes">1 PQ only</span></div>`, `<span class="no">1 Key establishment not ready</span>`,
-		`<b>Machines: 2</b>`, `<div>Key establishment: <span class="no">0 No PQ</span> <span class="partly">1 PQ in some software</span>`, `<span class="partly">1 Key establishment not ready</span>`,
+		`<b>Machines: 2</b>`, `<div>Key establishment: <span class="none">0 No PQ</span> <span class="partly">1 PQ in some software</span>`, `<span class="partly">1 Key establishment not ready</span>`,
 		`<span class="none">1 None found</span>`, `1 with no TLS, SSH or VPN software found`,
-		`<b>Container images: 1</b>`, `<div>Key establishment: <span class="no">1 No PQ</span> <span class="partly">0 PQ in some software</span>`, `</div>`,
+		`<b>Container images: 1</b>`, `<div>Key establishment: <span class="no">1 No PQ</span> <span class="none">0 PQ in some software</span>`, `</div>`,
 		`<b>Clients: 1</b>`, `<option value="">All sites</option><option>london</option><option>paris</option>`)
 	// The answers are in the words of every readable report.
 	wantInOrder(t, page, `<div>TLS: <span class="no">not ready</span>, SSH: <span class="yes">ready</span>, VPN: <span class="partly">partly ready</span>, data at rest: <span class="unknown">unknown</span>, later check: <span class="yes">ready</span></div><div>TPM 2.0 (Intel)</div>`)
@@ -163,13 +163,17 @@ func TestReadinessPageOfEverything(t *testing.T) {
 	wantNone(t, page, "The reports (")
 
 	// With no sites there is no menu of them.
-	wantNone(t, written(t, func(out *strings.Builder) error { return WriteReadinessHTML(out, readinessReport()) }), "All sites")
+	wantNone(t, written(t, func(out *strings.Builder) error { return WriteReadinessHTML(out, readinessReport()) }), "All sites", ">Site<")
 }
 
 func TestOwnAnswers(t *testing.T) {
 	report := fullEstate()
-	if got := ownAnswers(report.Answers, report.Machines[0]); len(got) != 3 || got[0] != (ownAnswer{"VPN", "partly"}) || got[1].Name != "data at rest" {
+	if got := ownAnswers(report.Answers, report.Machines[0]); len(got) != 3 || got[0] != (ownAnswer{"VPN", "partly ready", "partly"}) || got[1].Name != "data at rest" {
 		t.Errorf("got %v", got)
+	}
+	windows := estate.Item{NotChecked: []string{machinereport.AnswerVPN}}
+	if got := ownAnswers(report.Answers, windows); len(got) != 1 || got[0] != (ownAnswer{"VPN", "not checked", "unknown"}) || vpnCell(windows) != "not checked" {
+		t.Errorf("a VPN that was not looked for: %v", got)
 	}
 	if got := ownAnswers(report.Answers, report.Machines[1]); len(got) != 0 {
 		t.Errorf("a machine with no answers has %v", got)
@@ -178,6 +182,31 @@ func TestOwnAnswers(t *testing.T) {
 		if got := midSentence(label); got != want {
 			t.Errorf("midSentence(%q) = %q, want %q", label, got, want)
 		}
+	}
+}
+
+// TestClientName: the server name that a client asked for goes with its address.
+func TestClientName(t *testing.T) {
+	for _, test := range []struct{ name, asked, want string }{
+		{"client ::1 (connected to dev, port 1)", "", "::1 (connected to dev, port 1)"},
+		{"client ::1 at london (connected to dev)", "web.example", "::1 at london, asked for web.example (connected to dev)"},
+		{"client ::1", "web.example", "::1, asked for web.example"},
+	} {
+		if got := clientName(estate.Item{Name: test.name, AskedFor: test.asked}); got != test.want {
+			t.Errorf("got %q, want %q", got, test.want)
+		}
+	}
+}
+
+// TestReasonCell: the reason for the authentication is a sentence of its own.
+func TestReasonCell(t *testing.T) {
+	item := estate.Item{Summary: judgement.Summary{KeyEstablishment: judgement.Line{State: judgement.PQWithFallback, Reason: "ML-KEM-768"}, Status: judgement.Line{State: judgement.CertificateNotReady}}}
+	if got := reasonCell(item); got != "ML-KEM-768. The policy does not accept classical certificates and SSH keys." {
+		t.Errorf("got %q", got)
+	}
+	item.Summary.Status.State = judgement.Ready
+	if got := reasonCell(item); got != "ML-KEM-768" {
+		t.Errorf("nothing held back: got %q", got)
 	}
 }
 

@@ -98,7 +98,7 @@ func (Subject) Readiness(report *netreport.Service) subject.Answer {
 				answer = machinereport.ReadyNo
 			}
 		}
-		return subject.Answer{Answer: answer, Reasons: []string{"TDS 7 mode: " + first.Why, "TDS 8 strict mode: " + second.Why}}
+		return subject.Answer{Answer: answer, Reasons: []string{"usual encryption (TDS 7.x): " + first.Why, "strict encryption (TDS 8.0): " + second.Why}}
 	case report.MSSQLStrict != nil:
 		return tlsanswer.Answer(report.Trust, report.MSSQLStrict)
 	}

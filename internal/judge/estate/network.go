@@ -25,5 +25,8 @@ func clientItem(subjects subject.Set, client *netreport.Client) Item {
 		}
 	}
 	item.Answer, item.Reasons = answer, plainLines(why)
+	if client.TLS != nil {
+		item.AskedFor = client.TLS.ServerNameRequested
+	}
 	return item
 }

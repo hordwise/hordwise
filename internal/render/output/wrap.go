@@ -282,7 +282,8 @@ func records(text *document, indent int, rows [][]string, headed bool, brief fun
 		labels = max(labels, width(allowsLabel))
 	}
 	// writeDetails writes the cells that are not on the main line: together
-	// on one line if they all fit, and otherwise each on its own.
+	// on one line if they all fit, and otherwise each on its own. In a table of
+	// answers (readinessTable) each always is, so that every row looks the same.
 	writeDetails := func(cells []int, values []string) {
 		margin := strings.Repeat(" ", indent+detailIndent)
 		together, alone := []string{}, []string{}
@@ -301,7 +302,7 @@ func records(text *document, indent int, rows [][]string, headed bool, brief fun
 			hang := strings.Repeat(" ", width(margin+label))
 			alone = append(alone, wrapFix(margin+label+values[n], hang)...)
 		}
-		if one := margin + strings.Join(together, "   "); len(cells) > 1 && width(one) <= lineWidth {
+		if one := margin + strings.Join(together, "   "); text.widestShort == 0 && len(cells) > 1 && width(one) <= lineWidth {
 			alone = []string{one}
 		}
 		for _, line := range alone {

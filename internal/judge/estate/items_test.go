@@ -1,6 +1,7 @@
 package estate
 
 import (
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -60,7 +61,7 @@ func TestReportIsNamedAfterTheServerScanned(t *testing.T) {
 func TestReasonWithoutAPath(t *testing.T) {
 	record := results.Record{Kind: results.KindMachine, Machine: &machinereport.Report{PQReadiness: &machinereport.PQReadiness{
 		Answers: machinereport.NewAnswers(machinereport.AnswerTLS, No), Parts: []machinereport.PQPart{{Protocol: machinereport.AnswerTLS, What: "Windows SChannel", PostQuantum: No, Why: "too old"}}}}}
-	if got := Build(list.All(), nil, nil, []results.Record{record}, nil, "r").Machines[0].Reasons; !slices.Equal(got, plainLines("Windows SChannel (TLS): too old")) {
+	if got := Build(list.All(), nil, nil, []results.Record{record}, nil, "r").Machines[0].Reasons; !reflect.DeepEqual(got, plainLines("Windows SChannel (TLS): too old")) {
 		t.Errorf("got %q", got)
 	}
 }
@@ -218,11 +219,11 @@ func TestClientService(t *testing.T) {
 // what can be done about it are kept apart.
 func TestReasonLine(t *testing.T) {
 	part := machinereport.PartGroup{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerTLS, What: "a", Why: "too old" + wording.Advice + "upgrade", Path: "/lib/a", In: "a container"}, Others: []string{"/lib/b"}}
-	want := Line{Text: "a (TLS, used by nginx): too old", Path: "/lib/a (and 1 more copy) in a container", Advice: "upgrade"}
-	if got := reasonLine(part, "used by nginx"); got != want {
+	want := Line{Text: "a (TLS, used by nginx): too old", Paths: []string{"/lib/a (and 1 more copy) in a container"}, Advice: "upgrade"}
+	if got := reasonLine(part, "used by nginx"); !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
-	if got := reasonLine(machinereport.PartGroup{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerTLS, What: "a", Why: "too old"}}, ""); got != (Line{Text: "a (TLS): too old"}) {
+	if got := reasonLine(machinereport.PartGroup{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerTLS, What: "a", Why: "too old"}}, ""); !reflect.DeepEqual(got, Line{Text: "a (TLS): too old"}) {
 		t.Errorf("nothing more is known: %+v", got)
 	}
 	for want, part := range map[string]machinereport.PQPart{
@@ -269,8 +270,8 @@ func TestSettingNamedByAService(t *testing.T) {
 		Use: machinereport.UseListening, Programs: []string{"nginx"}, Ports: []int{443}, PostQuantum: No, Why: "bad", Causes: []machinereport.Cause{{Item: "one", Where: "/f line 1"}}}
 	record := results.Record{Kind: results.KindMachine, Machine: &machinereport.Report{PQReadiness: &machinereport.PQReadiness{
 		Answers: machinereport.NewAnswers(machinereport.AnswerTLS, No), Parts: []machinereport.PQPart{setting("one", 1), setting("two", 2), service}}}}
-	want := []Line{{Text: "nginx on port 443 (TLS, running): bad", Path: "/f line 1"}, {Text: "nginx setting (TLS): `x` is bad", Path: "/f line 2"}}
-	if got := Build(list.All(), nil, nil, []results.Record{record}, nil, "r").Machines[0].Reasons; !slices.Equal(got, want) {
+	want := []Line{{Text: "nginx on port 443 (TLS, running): bad", Paths: []string{"/f line 1"}}, {Text: "nginx setting (TLS): `x` is bad", Paths: []string{"/f line 2"}}}
+	if got := Build(list.All(), nil, nil, []results.Record{record}, nil, "r").Machines[0].Reasons; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %q", got)
 	}
 }
@@ -287,6 +288,51 @@ func TestPartUse(t *testing.T) {
 	} {
 		if got := partUse(complete, part); got != want {
 			t.Errorf("got %q, want %q", got, want)
+		}
+	}
+}
+
+// TestJoinSame: what is said about several places is said once, with their paths below it.
+func TestJoinSame(t *testing.T) {
+	unread := func(path string) Line { return Line{Text: "VPN settings (VPN): not readable", Paths: []string{path}} }
+	nowhere := Line{Text: "unknown program (TLS): bad"}
+	other := Line{Text: "VPN settings (VPN): not readable", Paths: []string{"/d"}, Advice: "remove it"}
+	got := joinSame([]Line{unread("/a"), nowhere, unread("/b"), nowhere, other})
+	want := []Line{{Text: "VPN settings (VPN): not readable", Paths: []string{"/a", "/b"}}, nowhere, nowhere, other}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got  %+v\nwant %+v", got, want)
+	}
+	if got := want[0].String(); got != "VPN settings (VPN): not readable (/a, /b)" {
+		t.Errorf("on one line: %q", got)
+	}
+}
+
+// TestShortReasons: with no post-quantum key establishment, the reasons say more than the
+// summary does. Otherwise the summary's reason is enough.
+func TestShortReasons(t *testing.T) {
+	for _, test := range []struct{ state, summary, want string }{
+		{judgement.NoPQ, "none", "a|b"}, {judgement.PQWithFallback, "ML-KEM-768", "ML-KEM-768"}, {judgement.PQWithFallback, "", "a|b"},
+	} {
+		item := Item{Summary: judgement.Summary{KeyEstablishment: judgement.Line{State: test.state, Reason: test.summary}}, Reasons: plainLines("a", "b")}
+		if got := strings.Join(item.ShortReasons(), "|"); got != test.want {
+			t.Errorf("%+v: got %q", test, got)
+		}
+	}
+}
+
+// TestAuthenticationReason: it is given only where the authentication is what holds the
+// answer back.
+func TestAuthenticationReason(t *testing.T) {
+	for _, test := range []struct{ keys, overall, want string }{
+		{judgement.PQWithFallback, judgement.Ready, ""},
+		{judgement.NoPQ, judgement.KeyEstablishmentNotReady, ""},
+		{judgement.Unknown, judgement.Unknown, ""},
+		{judgement.PQWithFallback, judgement.Unknown, "The certificate was not checked, and the policy requires post-quantum ones."},
+		{judgement.PQWithFallback, judgement.CertificateNotReady, "The policy does not accept classical certificates and SSH keys."},
+	} {
+		item := Item{Summary: judgement.Summary{KeyEstablishment: judgement.Line{State: test.keys}, Status: judgement.Line{State: test.overall}}}
+		if got := item.AuthenticationReason(); got != test.want {
+			t.Errorf("%+v: got %q", test, got)
 		}
 	}
 }

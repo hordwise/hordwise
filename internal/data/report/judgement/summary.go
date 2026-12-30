@@ -28,6 +28,9 @@ const (
 	ProofNotChecked  = "Not checked"
 	ProofNoneFound   = "None found"
 
+	// ProofNotUsed is for a list of many reports: see Summary.Proof.
+	ProofNotUsed = "Not used"
+
 	// PQ readiness: the two together, under the policy.
 	KeyEstablishmentNotReady = "Key establishment not ready"
 	CertificateNotReady      = "Authentication not ready"
@@ -99,7 +102,7 @@ func (s Summary) Proof() string {
 	case s.KeyEstablishment.State == Unknown:
 		return Unknown
 	}
-	return "Not used"
+	return ProofNotUsed
 }
 
 // Summarise makes a summary from its first two lines. The third follows from

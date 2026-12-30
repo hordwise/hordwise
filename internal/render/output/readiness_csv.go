@@ -8,6 +8,7 @@ package output
 import (
 	"encoding/csv"
 	"io"
+	"slices"
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
@@ -30,7 +31,7 @@ func WriteReadinessCSV(w io.Writer, report *estate.Report) error {
 		}
 		out.Write(cells) // any error is returned by out.Error below
 	}
-	header := []string{"kind", "answer", "name", "site", "protocol_name", "operating_system", "machine", "tls", "ssh", "data_at_rest", "reasons", "runs_on", "runs_on_answer", "serves", "checked", "tpm", "certificates", "certificate_lines", "vpn", "key_establishment", "authentication", "pq_readiness"}
+	header := []string{"kind", "answer", "name", "site", "protocol_name", "operating_system", "machine", "tls", "ssh", "data_at_rest", "reasons", "runs_on", "runs_on_answer", "serves", "checked", "tpm", "certificates", "certificate_lines", "vpn", "key_establishment", "authentication", "pq_readiness", "asked_for"}
 	// A check added later gets a column of its own at the end, so that the
 	// columns programs already read stay where they are.
 	added := []string{}
@@ -50,10 +51,10 @@ func WriteReadinessCSV(w io.Writer, report *estate.Report) error {
 	rows := func(kind string, items []estate.Item) {
 		for _, item := range items {
 			cells := []string{kind, answerCell(item.Answer), item.Name, item.Site, item.ProtocolName, item.OperatingSystem, item.Machine, answerCell(item.AnswerFor(machinereport.AnswerTLS)), answerCell(item.AnswerFor(machinereport.AnswerSSH)), answerCell(item.AnswerFor(machinereport.AnswerDisk)),
-				onOneLine(item.Reasons), item.RunsOn, answerCell(item.RunsOnAnswer),
+				withAuthentication(onOneLine(item.Reasons), item), item.RunsOn, answerCell(item.RunsOnAnswer),
 				strings.Join(item.Serves, "; "), item.Checked.Format("2006-01-02T15:04:05Z07:00"), item.TPM,
-				answerCell(item.AnswerFor(machinereport.AnswerCertificate)), onOneLine(item.CertificateLines), answerCell(item.AnswerFor(machinereport.AnswerVPN)),
-				item.KeyEstablishment(), item.Proof(), item.Overall()}
+				answerCell(item.AnswerFor(machinereport.AnswerCertificate)), onOneLine(item.CertificateLines), vpnCell(item),
+				item.KeyEstablishment(), item.Proof(), item.Overall(), item.AskedFor}
 			for _, protocol := range added {
 				cells = append(cells, answerCell(item.AnswerFor(protocol)))
 			}
@@ -84,6 +85,14 @@ func answerCell(answer string) string {
 		return ""
 	}
 	return machinereport.AnswerWord(answer)
+}
+
+// vpnCell is a machine's answer about its VPN, or that the scan could not look for one.
+func vpnCell(item estate.Item) string {
+	if slices.Contains(item.NotChecked, machinereport.AnswerVPN) {
+		return notCheckedWord
+	}
+	return answerCell(item.AnswerFor(machinereport.AnswerVPN))
 }
 
 // safeCell stops a spreadsheet treating a cell as a formula. Much of the

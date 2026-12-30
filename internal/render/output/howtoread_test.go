@@ -17,13 +17,14 @@ func TestGuideCoversEveryAnswer(t *testing.T) {
 		{judgement.ProofPostQuantum, judgement.ProofBoth, judgement.ProofClassical, judgement.ProofNotChecked, judgement.Unknown}}
 	machine := [][]string{estate.MachineWords,
 		{judgement.ProofPostQuantum, judgement.ProofSome, judgement.ProofClassical, judgement.ProofNoneFound, judgement.Unknown}}
+	overview := [][]string{server[0], append(slices.Clone(server[1]), judgement.ProofNotUsed)}
 	for name, test := range map[string]struct {
 		of   guideFor
 		want [][][]string // for each table, the words of key exchange and of certificates
 	}{
 		"servers":  {guideFor{servers: true}, [][][]string{server}},
 		"machines": {guideFor{machines: true}, [][][]string{machine}},
-		"both":     {guideFor{servers: true, machines: true}, [][][]string{server, machine}},
+		"both":     {guideFor{servers: true, machines: true}, [][][]string{overview, machine}},
 	} {
 		parts := guide(test.of)
 		for i, part := range parts[:2] {

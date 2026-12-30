@@ -70,7 +70,7 @@ func TestListsEndBeforeOtherParts(t *testing.T) {
 func TestCSVColumns(t *testing.T) {
 	text := written(t, func(out *strings.Builder) error { return WriteReadinessCSV(out, fullEstate()) })
 	header, _, _ := strings.Cut(text, "\n")
-	if !strings.HasSuffix(header, ",vpn,key_establishment,authentication,pq_readiness,later_check") || strings.Count(header, "vpn") != 1 || strings.Count(header, "data_at_rest") != 1 {
+	if !strings.HasSuffix(header, ",vpn,key_establishment,authentication,pq_readiness,asked_for,later_check") || strings.Count(header, "vpn") != 1 || strings.Count(header, "data_at_rest") != 1 {
 		t.Errorf("the columns are %s", header)
 	}
 }

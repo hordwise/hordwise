@@ -44,7 +44,7 @@ SERVICES
 
 MACHINES
 --------
-  This section lists every machine scanned with "dernspur host", with the answers of its own summary. The
+  This section lists every machine scanned with `dernspur host`, with the answers of its own summary. The
   machines that most need attention are listed first.
   localhost.localdomain (AlmaLinux 10.0 (Purple Lion))
     Key establishment:  PQ in some software
@@ -182,6 +182,7 @@ HOW TO READ THIS REPORT
       Classical:         only classical certificates or host keys are used, as is usual today. Whether
                          this is acceptable depends on the policy
       Not checked:       the scan cannot see the certificate, as with an IPsec VPN
+      Not used:          the protocol has no certificates or SSH keys
       Unknown:           could not be determined
 
     A machine, which may have many certificates and SSH servers:
