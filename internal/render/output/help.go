@@ -156,6 +156,7 @@ var helpEntries = []helpEntry{
 		shown: "the system's own libraries",
 		help: "OpenSSL, GnuTLS, NSS, libssh, OpenSSH and Java follow the crypto policy if they came from the distribution's packages, as do the programs that use them. " +
 			"It does not cover programs with their own TLS (such as Go programs), or libraries and Java versions that were installed by hand or came with other software. " +
+			"Programs built with Red Hat's version of Go are not covered either. In FIPS mode they use OpenSSL's cryptography, but the TLS is still Go's own. " +
 			"Dernspur judges those separately, in the software tables.",
 	},
 }
