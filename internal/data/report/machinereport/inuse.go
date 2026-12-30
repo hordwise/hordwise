@@ -79,7 +79,7 @@ func (r *RunningPrograms) NoUser() string {
 const (
 	LinkedPhrase         = ", but installed software links to it: "
 	NoLinkedPhrase       = ", and no installed software was found that links to it"
-	PartlySearchedPhrase = ", and the disk was not fully searched, so installed software may link to it"
+	PartlySearchedPhrase = ", but installed software may link to it, as the disk was not fully searched"
 )
 
 // ReplacedLibrary is an updated library whose old copy is still loaded.

@@ -307,7 +307,7 @@ func scanWithoutGuess(report *netreport.Service, options Options, first error) e
 		return fmt.Errorf("%w. Nothing else was recognised either (%v). Note that %s", first, err, hint)
 	}
 	report.Protocol, report.StartTLS = protocol, startTLS
-	report.ProtocolDetection = how + "; " + tried + " was tried first, as usual on this port, and got no answer"
+	report.ProtocolDetection = how + "; " + tried + " was tried first, as usual on this port, but was not answered"
 	nameService(report, options.Port)
 	if err := runScan(report, options, scannedAddress(report, options)); err != nil {
 		return err

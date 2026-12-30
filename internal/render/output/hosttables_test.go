@@ -65,9 +65,9 @@ func TestUsedByUnusedLibrary(t *testing.T) {
 	}{
 		"linked":               {"/lib/a.so", machinereport.UseLinked, whole, "No running program uses it, but installed software links to it: curl"},
 		"not linked":           {"/lib/a.so", machinereport.UseNotSeen, whole, "No running program uses it, and no installed software was found that links to it"},
-		"part of the disk":     {"/lib/a.so", machinereport.UseNotSeen, &machinereport.DiskSearch{LinkFiles: 5}, "No running program uses it, and the disk was not fully searched, so installed software may link to it"},
-		"no programs searched": {"/lib/a.so", machinereport.UseNotSeen, &machinereport.DiskSearch{WholeDisk: true}, "No running program uses it, and the disk was not fully searched, so installed software may link to it"},
-		"no search":            {"/lib/a.so", machinereport.UseNotSeen, nil, "No running program uses it, and the disk was not fully searched, so installed software may link to it"},
+		"part of the disk":     {"/lib/a.so", machinereport.UseNotSeen, &machinereport.DiskSearch{LinkFiles: 5}, "No running program uses it, but installed software may link to it, as the disk was not fully searched"},
+		"no programs searched": {"/lib/a.so", machinereport.UseNotSeen, &machinereport.DiskSearch{WholeDisk: true}, "No running program uses it, but installed software may link to it, as the disk was not fully searched"},
+		"no search":            {"/lib/a.so", machinereport.UseNotSeen, nil, "No running program uses it, but installed software may link to it, as the disk was not fully searched"},
 		"a program":            {"/bin/a", machinereport.UseNotSeen, whole, "Not running"},
 	} {
 		part := machinereport.PQPart{Path: c.path, Use: c.use, Programs: []string{"curl"}}

@@ -135,7 +135,7 @@ func redirectTarget(location string, scannedName string, scannedPort string) (ho
 		port = "443"
 	}
 	if host == strings.ToLower(scannedName) && port == scannedPort {
-		return host, port, "not scanned: the redirect stays on the same server, so there is nothing more to scan"
+		return host, port, "not scanned: there is nothing more to scan, as the redirect stays on the same server"
 	}
 	return host, port, ""
 }

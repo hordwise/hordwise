@@ -280,7 +280,7 @@ func acceptMSSQL(conn net.Conn, reader *bufio.Reader, a *Accepted) error {
 	}
 	encryption, found := tdsOption(request, 0x01)
 	if !found || len(encryption) != 1 {
-		return errors.New("the client's pre-login message has no encryption setting, so it may not be a SQL Server client")
+		return errors.New("the client may not be a SQL Server client, as its pre-login message has no encryption setting")
 	}
 	description := tdsEncryptionNames[encryption[0]]
 	if description == "" {

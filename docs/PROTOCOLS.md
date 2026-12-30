@@ -41,7 +41,7 @@ see [when you need to](SERVERS.md#protocols).
 
 ## VPNs
 
-| VPN | What you get | Port | NAME |
+| VPN | What the report shows | Port | NAME |
 | --- | --- | --- | --- |
 | IKEv2 / IPsec | full scan, including ML-KEM. Tried with strongSwan, Windows, OPNsense, FortiGate | UDP 500, 4500 | `ike` |
 | IKEv1, L2TP over IPsec | detected, non-compliant; algorithms not listed | UDP 500, 4500 | `ike` |
@@ -51,7 +51,7 @@ see [when you need to](SERVERS.md#protocols).
 | PPTP | detected, non-compliant: no public-key cryptography | 1723 | `pptp` |
 | WireGuard | **not scanned** | UDP 51820 | |
 
-**WireGuard** always uses X25519, so there is nothing to list, and it ignores
+**WireGuard** always uses X25519, and there is nothing to list. It ignores
 anyone who does not know its public key. It is not quantum-safe without a
 pre-shared key, which cannot be seen from outside.
 
@@ -104,7 +104,7 @@ WatchGuard Mobile VPN with SSL, pfSense and OPNsense. Scan them as
 
 ## Should work, not tested
 
-These are ordinary TLS from the first byte, so they use the same code as the
+These are ordinary TLS from the first byte, and use the same code as the
 tested TLS scan.
 
 | Protocol | Usual port |

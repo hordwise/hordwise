@@ -1,5 +1,5 @@
-Share with care. This report describes weaknesses in the systems it covers, so think before sharing or
-saving.
+Share with care. This report describes weaknesses in the systems it covers. Think before you share or
+save it.
 
 DERNSPUR SERVICE REPORT
 =======================
@@ -33,7 +33,7 @@ NON-COMPLIANT FINDINGS
 
 NOT COVERED BY POLICY
 ---------------------
-  This section lists the items that the policy has no rule for, so they are neither compliant nor
+  This section lists the items that the policy has no rule for. They are neither compliant nor
   non-compliant.
   * Protocol version: TLS 1.0 (not covered by the policy: TLS 1.0)
 
@@ -89,8 +89,8 @@ SIGNATURE SCHEMES
 CERTIFICATES
 ------------
   A certificate proves the server's identity. This section lists the certificates the server sent, and
-  the certificate authorities above each one. A server does not usually send the root authority, so
-  Dernspur looks for it in the scanning machine's trust store.
+  the certificate authorities above each one. Dernspur looks for the root authority in the scanning
+  machine's trust store, as a server does not usually send it.
   None were found.
 
 NOTES

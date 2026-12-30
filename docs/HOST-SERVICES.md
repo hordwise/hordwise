@@ -95,12 +95,12 @@ then the other names it can find:
 | certificates | the names each service's certificate lists |
 | Windows | IIS and HTTP.sys bindings that use SNI (server name indication) |
 
-It tries up to ten names a port. A site that answers differently gets a
+It tries up to ten names a port. A site that answers differently has a
 row, marked "for *name*", and counts towards the answer. Wildcards, patterns,
 variables and IP addresses cannot be sent, and are listed as skipped.
 
-A chat (XMPP) server answers only for its own domains, so it can be checked only when
-a domain is found this way. Dernspur checks ports 5222, 5223 and 5269: a chat server
+A chat (XMPP) server can be checked only when a domain is found this way, as it answers
+only for its own domains. Dernspur checks ports 5222, 5223 and 5269: a chat server
 on another port is listed as not checked.
 
 ### Services in containers
@@ -109,7 +109,7 @@ On Linux, as root, Dernspur checks the services in running containers too,
 with their own settings files. They are marked "in *container*".
 
 Their [TLS settings](#services-tls-settings) are read as well, with or without
-`--probe-services`, so the report can name the line that holds a service back.
+`--probe-services`. The report can then name the line that holds a service back.
 
 In Kubernetes, Traefik's TLS options can also be `TLSOption` resources, which are
 kept in the cluster and not in files. Dernspur does not read them. If a Traefik
@@ -154,7 +154,7 @@ listed (see below).
 Every running Java program has a row in the **Programs** table, not only the
 servers above. A Java program has no TLS code of its own: it uses the Java it
 runs on. Its row shows that Java's answer and says so, and Dernspur does not
-count it again, so three programs on one old Java are one finding, not four.
+count it again. Three programs on one old Java are one finding, not four.
 The Java's own row, in **Runtimes**, names the programs in its IN USE BY
 column.
 

@@ -36,7 +36,7 @@ func reportCommand() *cobra.Command {
 		Short: "Report on saved results",
 		Long: "Report on results that you saved earlier, without scanning again. Dernspur uses\n" +
 			"the newest result for each service, client and machine.\n\n" +
-			"You get an overview of how ready they are for post-quantum cryptography. For the\n" +
+			"The report is an overview of how ready they are for post-quantum cryptography. For the\n" +
 			"full report of one of them, use --name. If you do not name a FILE, Dernspur\n" +
 			"reads dernspur.jsonl.",
 		Example: "  dernspur report\n" +

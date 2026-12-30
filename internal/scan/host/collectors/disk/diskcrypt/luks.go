@@ -305,7 +305,7 @@ func clevisMethods(protected string, depth int) []Method {
 			for i := range methods {
 				if methods[i].PublicKey {
 					methods[i].PublicKey = false
-					methods[i].Detail += fmt.Sprintf(": %d shares are needed, so breaking public keys is not enough", t)
+					methods[i].Detail += fmt.Sprintf(": breaking public keys is not enough, as %d shares are needed", t)
 				}
 			}
 		}

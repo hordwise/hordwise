@@ -110,7 +110,7 @@ func TestHangingUpIsARefusal(t *testing.T) {
 func TestHangingUpOnEverything(t *testing.T) {
 	shortWaits(t)
 	_, _, words := scanLocal(limitingServer(t, nil, func(int, time.Duration) bool { return true }))
-	if !strings.Contains(words, "so try again in a few minutes") || strings.Contains(words, "slowed down") {
+	if !strings.Contains(words, "Try again in a few minutes") || strings.Contains(words, "slowed down") {
 		t.Error(words)
 	}
 }

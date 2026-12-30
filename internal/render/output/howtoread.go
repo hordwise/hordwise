@@ -102,7 +102,7 @@ func guide(of guideFor) []guidePart {
 			})},
 		{heading: judgement.StatusLabel,
 			text: "PQ readiness combines the two answers above, judged by the policy named at the top of the report. " +
-				"A scan cannot see everything that affects a risk, so each one should be considered in its own context. For example, the traffic may stay on a private link, or already be inside a post-quantum VPN.",
+				"A scan cannot see everything that affects a risk, which is why each one should be considered in its own context. For example, the traffic may stay on a private link, or already be inside a post-quantum VPN.",
 			tables: []guideTable{{"", readiness}}},
 		{heading: "Policy",
 			text: "A policy is the set of rules that decides which cryptography is acceptable. " +

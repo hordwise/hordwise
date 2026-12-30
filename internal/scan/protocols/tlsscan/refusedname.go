@@ -26,7 +26,7 @@ import (
 
 // refusedNameNote is added to a report when the name had to be left out.
 func refusedNameNote(name string) string {
-	return fmt.Sprintf("The server refused every handshake that asked for the host name %q, so the scan sent no name. "+
+	return fmt.Sprintf("The scan sent no host name, as the server refused every handshake that asked for %q. "+
 		"Clients that use this name would be refused too. If the server has another name, give it with `--sni NAME`.", name)
 }
 
@@ -85,7 +85,7 @@ func (s *Scanner) noteStall(refusal *alertError) {
 	if s.ServerName != "" {
 		why = fmt.Sprintf("It may not know the host name %q", s.ServerName)
 	}
-	s.addProblem("the server chose a TLS 1.3 key establishment method and then refused to go on, so Dernspur could not read " +
+	s.addProblem("the server chose a TLS 1.3 key establishment method and then refused to go on. Dernspur could not read " +
 		"its certificate or signature schemes. " + why + ". Give one that it knows with `--sni NAME`")
 	if s.refusedTLS12 != nil && s.refusedTLS12.description == refusal.description {
 		s.addProblem(tlsreport.UndecidedTLS12 + ", as it refused that offer in the same way")

@@ -453,7 +453,7 @@ func refused(result *netreport.Service) string {
 		return text
 	}
 	seen := result.TLS.Problems[0]
-	if _, after, found := strings.Cut(seen, "so the results may be incomplete: "); found {
+	if _, after, found := strings.Cut(seen, "the results may be incomplete: "); found {
 		return text + ": " + after
 	}
 	if result.TLS.WhyNoTLSYet() != "" {

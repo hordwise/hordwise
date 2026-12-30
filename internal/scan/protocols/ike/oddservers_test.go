@@ -219,7 +219,7 @@ func TestMadeUpExchangeUnanswered(t *testing.T) {
 	report := scanPolicy(t, policy)
 	checkNames(t, "post-quantum", report.PostQuantumKeyEstablishment, nil)
 	wantProblem(t, report, ikereport.UnansweredPostQuantum+" (ML-KEM-")
-	if notes := strings.Join(report.Notes, "\n"); !strings.Contains(notes, "The check for that got no answer") {
+	if notes := strings.Join(report.Notes, "\n"); !strings.Contains(notes, "the check for that was not answered") {
 		t.Errorf("notes %q", report.Notes)
 	}
 	if got := (ikesubject.Subject{}).Readiness(&netreport.Service{IKE: report}); got.Answer != machinereport.ReadyUnknown {

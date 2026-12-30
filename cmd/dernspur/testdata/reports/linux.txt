@@ -1,5 +1,5 @@
-Share with care. This report describes weaknesses in the systems it covers, so think before sharing or
-saving.
+Share with care. This report describes weaknesses in the systems it covers. Think before you share or
+save it.
 
 DERNSPUR MACHINE REPORT
 =======================
@@ -43,13 +43,13 @@ TLS
           Reason:             No ML-KEM before OpenSSL 3.5
           Policy compliance:  (end of life upstream since September 2023, though RHEL 8 still receives
                               Red Hat fixes; no post-quantum algorithms)
-          In use by:          No running program uses it, and the disk was not fully searched, so
-                              installed software may link to it
+          In use by:          No running program uses it, but installed software may link to it, as the
+                              disk was not fully searched
           Path:               /opt/old/libssl.so.1.1
       OpenSSL 3.0.2   TLS  not ready     non-compliant
           Reason:             No ML-KEM before OpenSSL 3.5
-          In use by:          No running program uses it, and the disk was not fully searched, so
-                              installed software may link to it
+          In use by:          No running program uses it, but installed software may link to it, as the
+                              disk was not fully searched
           Path:               [Podman container web] /srv/web/usr/lib/libssl.so.3
 
     Services (1 of 3 ready)
@@ -149,8 +149,9 @@ TLS
       secp384r1  non-compliant (quantum-vulnerable)
 
   LISTENING SERVICES
-    This table shows what each service accepted when Dernspur connected to it from this machine. Other
-    machines may get a different result, as a firewall, gateway or load balancer can be in between.
+    This table shows what each service accepted when Dernspur connected to it from this machine. The
+    result may be different from another machine, as a firewall, gateway or load balancer can be in
+    between.
     Not tried as host names on port 443: *.example.
     There is no result for ports 3306 (mysqld) and 3307 (mysqld): the server is MySQL.
     There is no result for port 500 (charon): UDP.

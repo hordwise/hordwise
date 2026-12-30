@@ -127,7 +127,7 @@ func TestModernServerInFull(t *testing.T) {
 		t.Error("older key establishment reported for a TLS 1.3 server")
 	}
 	// Its certificate is encrypted, and its handshakes cannot be finished.
-	if !slices.Contains(report.Incomplete, coverage.CertificateNotRead) || !hasProblem(report, "so the report has no certificate") {
+	if !slices.Contains(report.Incomplete, coverage.CertificateNotRead) || !hasProblem(report, "and the report has no certificate") {
 		t.Errorf("problems %q, incomplete %v", report.Problems, report.Incomplete)
 	}
 }

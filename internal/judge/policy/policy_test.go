@@ -860,7 +860,7 @@ func TestFindingsWithOneReasonAreGrouped(t *testing.T) {
 	verdicts := judgeTLS(Default(list.All()), report)
 
 	want := []string{
-		"2 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_256_CCM (RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic)",
+		"2 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_256_CCM (RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic)",
 		"2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_DHE_RSA_WITH_AES_256_CBC_SHA (quantum-vulnerable; HMAC-SHA-1: not known to be broken, but being phased out)",
 	}
 	if !slices.Equal(verdicts.NonCompliant.Lines(), want) {
@@ -1056,7 +1056,7 @@ func TestClientFindingsAreBestFirst(t *testing.T) {
 		"Encryption: AES-CCM-16 (256-bit key) (compliant-not-preferred; CCM: sound, but slower and less widely used than GCM)",
 		"Encryption: AES-CCM-12 (256-bit key) (compliant-not-preferred; CCM-12: shorter integrity check than standard CCM)",
 		"Encryption: AES-CCM-8 (256-bit key) (compliant-not-preferred; CCM-8: short integrity check)",
-		"Encryption: AES-CBC (256-bit key) (compliant-not-preferred; CBC: does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred)",
+		"Encryption: AES-CBC (256-bit key) (compliant-not-preferred; CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself)",
 		"PRF: AES128-XCBC (compliant-not-preferred; AES-XCBC: sound, but rarely used: HMAC-SHA-2 or an AEAD cipher is preferred)",
 	}
 	if !slices.Equal(verdicts.Compliant.Lines(), want) {

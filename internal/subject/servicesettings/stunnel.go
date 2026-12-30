@@ -48,7 +48,7 @@ func stunnelRestriction(s servicereport.Setting, _ []servicereport.Setting) (why
 	case "curves", "curve":
 		why, fix = groupList(s.Value)
 		if why != "" && s.Default {
-			fix = "set `curves = X25519MLKEM768:X25519:P-256` (in FIPS mode, `SecP256r1MLKEM768:P-256`). Only do so " + needsNewSSL
+			fix = "set `curves = X25519MLKEM768:X25519:P-256` (in FIPS mode, `SecP256r1MLKEM768:P-256`). Only do this " + needsNewSSL
 		}
 		return why, fix
 	case "sslversion":

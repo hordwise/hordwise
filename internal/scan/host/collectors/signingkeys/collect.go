@@ -125,7 +125,7 @@ func signingKeysFrom(root string, keyrings []Keyring, now time.Time) []signingre
 			if err != nil {
 				why := "could not be read: " + err.Error()
 				if errors.Is(err, os.ErrNotExist) {
-					why = "the file is missing, so its repositories cannot be used"
+					why = "its repositories cannot be used, as the file is missing"
 				}
 				add(signingreport.Key{Manager: keyring.Manager, NotRead: why}, source)
 				continue

@@ -137,7 +137,7 @@ func (s *Scanner) Scan() *ikereport.Report {
 		SignatureHashes:             []ikereport.AlgorithmReport{},
 		Features:                    []string{},
 		Notes: []string{
-			"IKE encrypts the server's certificate and its method of authentication (a certificate or a pre-shared key), so Dernspur cannot see them.",
+			"Dernspur cannot see the server's certificate or its method of authentication (a certificate or a pre-shared key), as IKE encrypts them.",
 		},
 	}
 
@@ -167,14 +167,14 @@ func (s *Scanner) scanIKEv2(report *ikereport.Report) {
 	if err != nil {
 		s.incomplete = coverage.Add(s.incomplete, coverage.NoAnswer)
 		if errors.Is(err, errKeptAsking) {
-			s.addProblem(ikereport.OnlyCookies + " again and again, so nothing about it could be tested")
+			s.addProblem(ikereport.OnlyCookies + " again and again, and nothing about it could be tested")
 			return
 		}
 		s.addProblem(ikereport.NoIKEv2Answer + ". The port may be closed, a firewall may be blocking it, or the server may ignore clients it does not know (" + err.Error() + ")")
 		return
 	}
 	if response.MajorVersion != 2 {
-		s.addProblem("the server answered the IKEv2 request in IKE version 1, so it does not support IKEv2")
+		s.addProblem("the server answered the IKEv2 request in IKE version 1, which means it does not support IKEv2")
 		return
 	}
 	report.IKEv2Supported = true
@@ -217,7 +217,7 @@ func (s *Scanner) scanIKEv2(report *ikereport.Report) {
 			s.addUnanswered(unanswered)
 		}
 		if !s.cutOff { // which has been said, and explains it better
-			s.addProblem("the server accepted none of the key establishment groups offered, so Dernspur could not test its other algorithms")
+			s.addProblem("Dernspur could not test the server's other algorithms, as it accepted none of the key establishment groups offered")
 		}
 		return
 	}
@@ -273,7 +273,7 @@ func (s *Scanner) scanIKEv2(report *ikereport.Report) {
 		s.lost = false
 		if s.accepts(proposalsWith(supportedGroups, ikereport.PRFAlgorithms, ikereport.IntegrityAlgorithms, madeUp), supportedGroups) {
 			report.PostQuantumKeyEstablishment = []ikereport.AlgorithmReport{}
-			report.Notes = append(report.Notes, "The server accepted a made-up key establishment method, so it ignores the post-quantum part of an offer. This report does not count it as supporting post-quantum.")
+			report.Notes = append(report.Notes, "The server accepted a made-up key establishment method, which means it ignores the post-quantum part of an offer. This report does not count it as supporting post-quantum.")
 		} else if s.lost {
 			// Not known which kind of server this is. A lost packet must
 			// never make a server look protected.
@@ -283,7 +283,7 @@ func (s *Scanner) scanIKEv2(report *ikereport.Report) {
 				}
 			}
 			report.PostQuantumKeyEstablishment = []ikereport.AlgorithmReport{}
-			report.Notes = append(report.Notes, "The server accepted post-quantum key establishment, but some servers accept it without reading it. The check for that got no answer, so this report does not count it. Another scan may settle it.")
+			report.Notes = append(report.Notes, "The server accepted post-quantum key establishment, but some servers accept it without reading it. This report does not count it, as the check for that was not answered. Another scan may settle it.")
 		}
 	}
 	if len(unanswered) > 0 {
@@ -308,7 +308,7 @@ func (s *Scanner) scanIKEv2(report *ikereport.Report) {
 
 // addUnanswered notes the post-quantum exchanges whose offers got no answer.
 func (s *Scanner) addUnanswered(names []string) {
-	s.addProblem(ikereport.UnansweredPostQuantum + " (" + strings.Join(names, ", ") + "), so it may or may not support them")
+	s.addProblem(ikereport.UnansweredPostQuantum + " (" + strings.Join(names, ", ") + "), and may or may not support them")
 }
 
 // classicalFirst splits the accepted first exchanges, keeping their order,
@@ -344,7 +344,7 @@ func (s *Scanner) requiresMLKEM(supportedGroups []uint16) *bool {
 		}
 	}
 	s.incomplete = coverage.Add(s.incomplete, coverage.NoAnswer)
-	s.addProblem("Dernspur could not tell whether ML-KEM is required, as the offer without it got no clear answer")
+	s.addProblem("Dernspur could not tell whether ML-KEM is required, as the offer without it was not clearly answered")
 	return nil
 }
 
@@ -392,7 +392,7 @@ func (s *Scanner) realOffer(report *ikereport.Report, supportedGroups []uint16) 
 			if !s.cutOff { // which has been said
 				problem := "the server did not answer the full offer"
 				if !errors.Is(err, errNoAnswer) {
-					problem = "Dernspur got no usable answer to the full offer: " + err.Error()
+					problem = "the server gave no usable answer to the full offer: " + err.Error()
 				}
 				s.addProblem(problem)
 			}
@@ -407,12 +407,12 @@ func (s *Scanner) realOffer(report *ikereport.Report, supportedGroups []uint16) 
 
 	if tried == 0 {
 		s.incomplete = coverage.Add(s.incomplete, coverage.NotTested)
-		s.addProblem("Dernspur could not make a key for any group the server accepts, so it did not check the server's own choice or the features it announces")
+		s.addProblem("Dernspur did not check the server's own choice or the features it announces, as it could not make a key for any group the server accepts")
 		return
 	}
 	if response == nil {
 		s.incomplete = coverage.Add(s.incomplete, coverage.NotTested)
-		s.addProblem("the server did not accept the full offer, so Dernspur could not check its own choice or the features it announces")
+		s.addProblem("Dernspur could not check the server's own choice or the features it announces, as the server did not accept the full offer")
 		return
 	}
 	if len(refused) > 0 {
@@ -699,7 +699,7 @@ func (s *Scanner) acceptsAsGiven(proposals []proposal, offeredGroups []uint16) b
 	if err != nil {
 		s.lost = true
 		s.incomplete = coverage.Add(s.incomplete, coverage.NoAnswer)
-		s.addProblem("the server did not answer some IKEv2 offers, so the results may be incomplete")
+		s.addProblem("the server did not answer some IKEv2 offers, and the results may be incomplete")
 		return false
 	}
 	if _, found := response.findNotify(notifyInvalidKEPayload); found {

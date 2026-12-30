@@ -73,8 +73,8 @@ func ScanClient(reader *bufio.Reader, writer io.Writer) *sshreport.ClientReport 
 	report.KeyEstablishment, report.HostKeyAlgorithms, report.ExtensionMarkers = describeKexInit(kex)
 	report.Encryption, report.MAC, report.Compression = describeSymmetric(kex)
 	report.Notes = append(report.Notes,
-		"An SSH client often puts the types of host key that it already knows for a server first, so the order may be different for another server.",
-		"Dernspur ended the connection after reading the client's list of algorithms, so the client will report a failed connection.")
+		"The order may be different for another server, as an SSH client often puts the types of host key that it already knows for a server first.",
+		"The client will report a failed connection, as Dernspur ended it after reading the client's list of algorithms.")
 	return report
 }
 

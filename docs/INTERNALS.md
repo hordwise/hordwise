@@ -46,13 +46,13 @@ more pages explain each kind of scan:
   where a protocol allows.
 - **A problem goes into the report; it does not stop the scan.** A file
   that cannot be read, a server that stops answering or a missing right is
-  recorded as a problem or a note, and the rest of the scan carries on. So
-  is a fault in Dernspur itself while it reads one server, client, file or
+  recorded as a problem or a note, and the rest of the scan carries on. The
+  same is true of a fault in Dernspur itself while it reads one server, client, file or
   part of a machine, so that nobody can stop a scan by planting a file that
   trips it up. (A few faults, such as running out of memory, still stop the
   program.)
 - **One program file.** There is no database, no helper program and
-  nothing to install, so the same file can be carried from machine to
+  nothing to install. The same file can be carried from machine to
   machine.
 
 ---
@@ -65,8 +65,8 @@ Every report is built in three layers, kept apart on purpose:
    the X25519MLKEM768 group", "this is OpenSSL 3.0.7 in this file, from
    this package".
 2. **Policy.** A policy file (JSON) gives each fact a classification:
-   *compliant*, *compliant but not preferred* or *non-compliant*. Rules change
-   more often than code, so they live in a file you can edit
+   *compliant*, *compliant but not preferred* or *non-compliant*. Rules live in
+   a file that you can edit, as they change more often than code
    (`dernspur policy write` prints a built-in one).
 3. **Readiness.** The yes / partly / no answer to "is this ready for
    post-quantum cryptography?" is worked out from the **facts**, by
@@ -96,7 +96,7 @@ Each built-in policy answers one question:
 | `standard` | is this as good as a well-run public system can be today? |
 | `strict` | is this ready for the next step, which not everyone can take yet? |
 
-Both ask the same of key establishment: does a client that prefers post-quantum get
+Both ask the same of key establishment: is a client that prefers post-quantum given
 it? A server that keeps classical for the other clients has done its part. One
 that chooses classical first has not. TLS 1.2 can be such a fallback in `standard`, but not
 in `strict`, as it will never have post-quantum key establishment.
@@ -111,7 +111,7 @@ policy file, not in a third built-in policy.
 A policy can also make the answers stricter. If an algorithm turns out to be weak, name it in your
 policy file, and it
 [stops counting](POLICIES.md#stop-trusting-an-algorithm) at once. Every report
-made with such a policy says so near its top, so nobody mistakes its answers for
+made with such a policy says so near its top, so that nobody mistakes its answers for
 Dernspur's own.
 
 ### In the code
@@ -166,10 +166,10 @@ next time a report is made.
 - **Results file:** every scan adds each report as one JSON line to
   `dernspur.jsonl` (or the file `--save` names), and prints only a summary
   unless `--full` or `--format` asks for the full report. Network scans, client reports and host scans from many machines can
-  share one file, so it becomes a history of the environment.
+  share one file, which becomes a history of the environment.
 - **Machines and sites:** reports are told apart by machine and by
-  `--site`, so private addresses reused in different networks do not get
-  mixed up.
+  `--site`, so that private addresses reused in different networks are
+  not mixed up.
 - **Readiness report:** `dernspur report results.jsonl` takes the newest result for
   each service, client and machine, and lists what most needs changing first.
 - **CBOM:** a CycloneDX Cryptography Bill of Materials, for one report or
@@ -186,8 +186,8 @@ next time a report is made.
 ## What Dernspur does not do
 
 - It does not look for known vulnerabilities (CVEs). Tools such as Syft,
-  Trivy and Grype do that; packages are recorded with package URLs (purls)
-  so those tools can use them.
+  Trivy and Grype do that; packages are recorded with package URLs (purls),
+  so that those tools can use them.
 - It does not log in, guess passwords, or read private keys.
 - It does not run the programs it finds, or start or stop services.
 - It does not read users' own SSH settings, users' certificate stores on
@@ -201,7 +201,7 @@ next time a report is made.
 - **Tests:** `go test ./...` runs every test. The network tests start
   their own small servers and clients on the computer's own loopback
   address, and the host-scan tests build sample machines in temporary
-  folders, so no network, test machine or other outside service is
+  folders. No network, test machine or other outside service is
   needed. Real products are tried by hand; the results are in
   [TESTED.md](TESTED.md).
 - **The JSON schema** is made from the program's own types, and a test fails

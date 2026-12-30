@@ -410,7 +410,7 @@ func (s *Scanner) noHandshakeProblem() string {
 			"It also refused connections without a name. Give a name that it knows with `--sni NAME`", s.ServerName)
 	case s.unrecognizedName:
 		return "the server refused every handshake, as it needs a host name that it knows. " +
-			"A scan by IP address does not send one, so give it with `--sni NAME`"
+			"A scan by IP address does not send one. Give it with `--sni NAME`"
 	case plain:
 		return PlainHTTPProblem
 	case httpsOnly:
@@ -420,12 +420,12 @@ func (s *Scanner) noHandshakeProblem() string {
 		return fmt.Sprintf("the server answered with plain text, not TLS: %q. "+
 			"Choose the protocol it uses, such as `--protocol smtp`", s.plainStart)
 	case s.sawSilence:
-		return "the server did not accept any TLS handshake, and did not answer in time. It may be slow, " +
-			"so try a longer wait, such as `--timeout 30s`." + startsInPlainText + s.nameHint()
+		return "the server did not accept any TLS handshake, and did not answer in time. It may be slow. " +
+			"Try a longer wait, such as `--timeout 30s`." + startsInPlainText + s.nameHint()
 	}
 	hint := ""
 	if s.sawHangUp && !s.sawAlert {
-		hint = " It hung up without saying why. It may be blocking the scanning machine for connecting too often, so try again in a few minutes."
+		hint = " It hung up without saying why. It may be blocking the scanning machine for connecting too often. Try again in a few minutes."
 	}
 	return "the server did not accept any TLS handshake." + hint + startsInPlainText + s.nameHint()
 }
@@ -493,7 +493,7 @@ func (s *Scanner) readCertificates(report *tlsreport.Report, certificates *certi
 		// for example when the server demands one from the client.
 		message := "an ordinary TLS connection failed"
 		if len(report.Certificates) == 0 {
-			message += ", so the report has no certificate"
+			message += ", and the report has no certificate"
 			s.incomplete = coverage.Add(s.incomplete, coverage.CertificateNotRead)
 		}
 		s.addProblem(message + ": " + err.Error())
@@ -625,7 +625,7 @@ func (s *Scanner) trySlow() bool {
 		s.Timeout = usual
 		return false
 	}
-	s.slowNote = fmt.Sprintf("the server was slow to answer, so the scan waited up to %s for each reply instead of %s. To set this yourself, use `--timeout`, such as `--timeout 30s`", slow, usual)
+	s.slowNote = fmt.Sprintf("the scan waited up to %s for each reply instead of %s, as the server was slow to answer. To set this yourself, use `--timeout`, such as `--timeout 30s`", slow, usual)
 	return true
 }
 
@@ -983,7 +983,7 @@ func listGroups(known []tlsreport.GroupInfo, supported map[uint16]bool, picked [
 // signatureNote says how the TLS 1.3 signature schemes were found. A DTLS report
 // changes the name of the version in it (see dtls.go).
 const signatureNote = "The TLS 1.3 signature schemes listed are those the server accepted when Dernspur offered them. " +
-	"TLS 1.3 encrypts the signature itself, so Dernspur did not check it."
+	"Dernspur did not check the signature itself, as TLS 1.3 encrypts it."
 
 // curvesHiddenNote is for a server that prefers its certificate's curve and
 // refuses an offer without it, as OpenSSL's do.
@@ -1359,7 +1359,7 @@ func (s *Scanner) probeOnce(options clientHelloOptions) (*serverResponse, error)
 	if err != nil {
 		if s.blocked == nil { // a block has already been reported
 			s.incomplete = coverage.Add(s.incomplete, coverage.ConnectionFailed)
-			s.addProblem("the connection failed during the scan, so the results may be incomplete: " + err.Error())
+			s.addProblem("the connection failed during the scan, and the results may be incomplete: " + err.Error())
 		}
 		return nil, &transportError{err}
 	}
@@ -1376,7 +1376,7 @@ func (s *Scanner) probeOnce(options clientHelloOptions) (*serverResponse, error)
 		// The offer was not even sent: that says nothing about whether the
 		// server would have accepted it.
 		s.incomplete = coverage.Add(s.incomplete, coverage.ConnectionFailed)
-		s.addProblem("the connection failed during the scan, so the results may be incomplete: " + err.Error())
+		s.addProblem("the connection failed during the scan, and the results may be incomplete: " + err.Error())
 		return nil, &transportError{err}
 	}
 
@@ -1544,7 +1544,7 @@ func (s *Scanner) connect() (net.Conn, error) {
 // noTLSProblem is the one problem reported for a server that never let TLS start.
 func noTLSProblem(err error) string {
 	if errors.Is(err, starttls.ErrNoTLS) {
-		return tlsreport.NoTLS + " on this port, so TLS does not protect connections to it"
+		return tlsreport.NoTLS + " on this port, which means TLS does not protect connections to it"
 	}
 	// The reason comes first, without the protocol's name and step before it.
 	text := err.Error()

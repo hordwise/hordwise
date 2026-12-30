@@ -1,6 +1,6 @@
 # Host scan: certificates and keys
 
-Certificates and keys prove who a machine, person or publisher is. This page explains what `dernspur host` finds, how it judges it, and what it does not look at, so you know which findings need your attention.
+Certificates and keys prove who a machine, person or publisher is. This page explains what `dernspur host` finds, how it judges it, and what it does not look at. It should help you decide which findings need your attention.
 
 ## Contents
 
@@ -34,7 +34,7 @@ Authentication:     Classical
 
 That means the usual RSA and elliptic curve methods, called **classical**, which
 a future quantum computer could break. Certificates are classical almost
-everywhere today, so this answer says where things stand, not that something is wrong.
+everywhere today. This answer says where things stand, not that something is wrong.
 
 ## What is found
 
@@ -234,10 +234,10 @@ break, and only the CA can replace it.
 - **The standard policy** accepts these keys for now, as there are no
   post-quantum roots to move to yet.
 - **The strict policy** marks each one "non-compliant", with the reason that only
-  the CA can replace the key, so you can tell it from a key you can change.
+  the CA can replace the key. This tells it apart from a key that you can change.
 
-A machine trusts well over a hundred roots, so under the strict policy the
-findings count the ones that come with the system in a single line. A root that
+A machine trusts well over a hundred roots. Under the strict policy, the
+findings therefore count the ones that come with the system in a single line. A root that
 you or your organisation added has a line of its own, since that one you can
 replace. Root certificates found in files, or in Windows certificate stores, are
 counted in one finding each in the same way, and their tables list every one.
@@ -279,12 +279,12 @@ only the publisher can replace the key:
 Keys named by web address are not fetched, and signatures are not verified.
 Expired and revoked keys are listed and not assessed.
 
-Every other key is classical, so Dernspur marks it "non-compliant", with the
+Dernspur marks every other key "non-compliant", as it is classical, with the
 reason that only the publisher can replace the key. The findings count them in
 one line for each package manager, and the table lists each key.
 
-FreeBSD's own repositories keep only a fingerprint of their key, so its kind
-cannot be told.
+The kind of key of FreeBSD's own repositories cannot be told, as they keep
+only its fingerprint.
 
 Repositories whose packages are **accepted without a signature** are listed below the
 keys. Anyone who can change such a repository could have the machine install altered
@@ -324,8 +324,8 @@ On Linux, the report says whether drivers must be signed to load:
 | checked, but a module without one can still load | an unsigned driver loads, and the kernel is marked "tainted" |
 | not checked | no check is made |
 
-As root, you also see the keys the kernel trusts, each once with its keyrings. It does not give the size of
-an RSA key, so such a key is judged as RSA alone.
+As root, you also see the keys the kernel trusts, each once with its keyrings. An RSA key is judged as RSA
+alone, as its size is not given.
 
 ## Limits
 
@@ -345,7 +345,7 @@ an RSA key, so such a key is judged as RSA alone.
   A part for a module (`<IfModule mod_ssl.c>`) is left out if the server does not have that
   module: no `LoadModule` line before the part loads it, and it is not built into the
   program. On SUSE, the modules are those in `/etc/sysconfig/apache2`. If Dernspur could not read all the settings or the program, the part counts.
-- **A few very old Windows certificates** cannot be read, and are listed so.
+- **A few very old Windows certificates** cannot be read, and are listed as such.
 
 ## Reference
 
@@ -354,7 +354,7 @@ an RSA key, so such a key is judged as RSA alone.
 Dernspur reads the settings of nginx, Apache, Postfix, Dovecot, HAProxy, OpenVPN,
 PostgreSQL, MariaDB, MySQL, Exim, OpenLDAP, Prosody, ejabberd, Cockpit, coturn, Mosquitto,
 vsftpd, ProFTPD, Samba, Squid, stunnel, lighttpd, Redis, Valkey, MongoDB,
-RabbitMQ, Caddy, Traefik and Envoy. For Caddy, that includes the certificates it gets by itself. A short name in the settings
+RabbitMQ, Caddy, Traefik and Envoy. For Caddy, that includes the certificates that it requests by itself. A short name in the settings
 of Caddy, Traefik or Envoy starts from the folder the program was started in, and is followed
 only while the program runs. On Windows, it reads
 those of Remote Desktop, IIS and other users of HTTP.sys.

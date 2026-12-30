@@ -457,7 +457,7 @@ func (f InstallationFinder) extraRows(report *machinereport.Report) []subject.Ex
 		} else {
 			row.Name = "Java program " + program.Name
 			row.Ready = machinereport.ReadyUnknown
-			row.Reason = "The Java installation it runs on was not found, so its answer is not known. " + nameSource(program)
+			row.Reason = "Its answer is not known, as the Java installation it runs on was not found. " + nameSource(program)
 		}
 		if row.Path == "" {
 			row.Path = program.Installation

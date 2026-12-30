@@ -56,7 +56,7 @@ func TestUnreadableKeyring(t *testing.T) {
 	root := t.TempDir()
 	write(t, root, "folder/file", "") // a folder in the keyring's place
 	keys := signingKeysFrom(root, []Keyring{{Manager: "apt", Path: "/folder"}, {Manager: "apt", Path: "/gone"}}, time.Now())
-	if len(keys) != 2 || !strings.HasPrefix(keys[0].NotRead, "could not be read: ") || !strings.HasPrefix(keys[1].NotRead, "the file is missing") {
+	if len(keys) != 2 || !strings.HasPrefix(keys[0].NotRead, "could not be read: ") || !strings.HasSuffix(keys[1].NotRead, "the file is missing") {
 		t.Errorf("%+v", keys)
 	}
 }

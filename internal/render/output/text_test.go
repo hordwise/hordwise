@@ -92,7 +92,7 @@ func TestWriteTextTLS(t *testing.T) {
 		"2048 bits  Finite-field Diffie-Hellman  compliant (not preferred)",
 		"Policy:     Test policy, version 1 (built-in)",
 		"NON-COMPLIANT FINDINGS\n----------------------\n  This section lists everything that the policy does not accept, with the reason. Each is a security risk that should be assessed.\n  * Certificate key: ECDSA P-256",
-		"NOT COVERED BY POLICY\n---------------------\n  This section lists the items that the policy has no rule for, so they are neither compliant nor non-compliant.\n  * Cipher suite: TLS_MYSTERY",
+		"NOT COVERED BY POLICY\n---------------------\n  This section lists the items that the policy has no rule for. They are neither compliant nor non-compliant.\n  * Cipher suite: TLS_MYSTERY",
 		"ECDSA P-256 [non-compliant] (P-256: moving away from P-256)",
 		"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256  0xC02F  ECDHE",
 		"ECDSA P-256",

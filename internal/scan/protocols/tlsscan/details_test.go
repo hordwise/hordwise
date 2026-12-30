@@ -46,7 +46,7 @@ func TestClientNotUnderstood(t *testing.T) {
 // TestClientNotes: every report says that it shows one connection, and that no
 // certificate was sent. An old client's version is described as that version.
 func TestClientNotes(t *testing.T) {
-	const oneConnection, noCertificate = "in one connection", "did not send a certificate"
+	const oneConnection, noCertificate = "in one connection", "how the client checks a certificate"
 	notes := func(r *tlsreport.ClientReport) string { return strings.Join(r.Notes, "\n") }
 
 	report, _ := clientReport(buildClientHello(clientHelloOptions{Version: tlsreport.VersionTLS13, KeyShares: standardKeyShares()}))

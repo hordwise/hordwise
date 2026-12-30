@@ -199,7 +199,7 @@ func TestTokenMethods(t *testing.T) {
 	}
 	const share, unread = ` (one share of a combined "sss" unlock)`, "other/Clevis, settings not understood/unknown"
 	const tangShare, chipShare = "network unlock (Clevis and Tang)/elliptic curve P-521" + share, "TPM/through Clevis" + share
-	const tooFew = ": 2 shares are needed, so breaking public keys is not enough"
+	const tooFew = ": breaking public keys is not enough, as 2 shares are needed"
 	for name, test := range map[string]struct {
 		token token
 		want  string

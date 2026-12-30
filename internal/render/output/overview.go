@@ -3,7 +3,7 @@ package output
 // This file works out the summary lines at the top of a TLS, SSH, IKE
 // or host report, and of a client report (listening mode).
 //
-//   - "Key exchange" says whether a client that prefers post-quantum gets it.
+//   - "Key exchange" says whether a client that prefers post-quantum is given it.
 //     Traffic an attacker records today can be decrypted by a future quantum
 //     computer unless it is ("harvest now, decrypt later").
 //   - "Authentication" is how the far end proves who it is, with a certificate
@@ -19,7 +19,7 @@ import (
 	"github.com/dernspur/dernspur/internal/subject"
 )
 
-// A client report gets the same lines as a server's, from what the
+// A client report has the same lines as a server's, from what the
 // client offered. The server picks from that offer, so:
 //
 //   - "Key exchange" is "PQ only" when the client offers nothing classical,

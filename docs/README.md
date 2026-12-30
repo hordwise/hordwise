@@ -2,7 +2,7 @@
 
 Dernspur reports the cryptography of services, clients and machines, to find
 what will not be ready for post-quantum cryptography (encryption that a quantum
-computer cannot break). Welcome. This page helps you get Dernspur running, and
+computer cannot break). Welcome. This page helps you to start using Dernspur, and
 points you to the rest of the guide.
 
 ## Contents
@@ -23,7 +23,7 @@ New here? Start with [Getting started](GETTING-STARTED.md).
 | scan services, one or many | [Scanning services](SERVERS.md) |
 | check what your clients offer | [Listening mode](LISTENING.md) |
 | scan the machine you are on | [Scanning this machine](HOST.md), which lists its own five pages |
-| get reports, and keep results | [Reports and results](REPORTS.md) |
+| make reports, and keep results | [Reports and results](REPORTS.md) |
 | read a report as a web page or Markdown | [Web pages and Markdown reports](WEB-REPORTS.md) |
 | search and check results from a script | [JSON reports in scripts](SCRIPTS.md) |
 | make an inventory (CBOM, a Cryptography Bill of Materials) | [The CBOM](CBOM.md) |
@@ -87,7 +87,7 @@ chmod +x dernspur
 
 ### Windows and macOS warnings
 
-The programs carry no Microsoft or Apple signature, so these systems warn you.
+These systems warn you, as the programs carry no Microsoft or Apple signature.
 Check your download first, then:
 
 - **Windows:** at "Windows protected your PC", choose **More info**, then
@@ -113,7 +113,7 @@ CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -o dernspur-mac ./cmd/dernspur
 ```
 
 `CGO_ENABLED=0` stops a Linux build depending on the C library of the machine
-that built it, so it runs on any distribution. Such a build does not find names
+that built it, so that it runs on any distribution. Such a build does not find names
 known only through LDAP/SSSD or mDNS (`.local`): scan those by IP address, with
 `--sni NAME`.
 
@@ -169,7 +169,7 @@ Before you rely on something being absent:
 
 There are two more limits: TLS 1.3 signature schemes are inferred, as the signature is
 encrypted, and certificates are checked against **this** machine's trusted
-authorities, so another machine may see a different result. A server of a kind
+authorities. Another machine may see a different result. A server of a kind
 [not yet tried](TESTED.md) may behave in a new way; reports of such servers are
 welcome.
 
@@ -233,7 +233,7 @@ The pages on [listening](LISTENING.md#reference) and on
 
 A command refuses an option it does not have. An option that would do nothing
 is also a mistake, such as `--compact` without `json` or `cbom`, `--warning` with `json`, `cbom` or `csv`, or
-`--parallel` without `--targets`. So is a results file that cannot be written.
+`--parallel` without `--targets`. A results file that cannot be written is one too.
 
 ### Tab completion
 

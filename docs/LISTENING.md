@@ -48,7 +48,7 @@ dernspur listen :8443 --count 3   # three clients, then stop
 dernspur listen :8443 --count 0   # every client, until Ctrl-C
 ```
 
-Here each client gets one line, so that the list stays easy to scan:
+Here each client has one line, so that the list stays easy to scan:
 
 ```text
 192.0.2.10 port 49792, TLS: key establishment "PQ with fallback", PQ readiness "Ready"
@@ -78,7 +78,7 @@ Dernspur usually works out what a client speaks. Some clients need a hint:
 
 **Some clients wait for the server to speak first,** such as mail, news, FTP
 and MySQL clients. Dernspur recognises them by the usual port. On any other port
-it assumes SSH, so say what the client is, for example `--protocol smtp`.
+it assumes SSH. Say what the client is, for example `--protocol smtp`.
 
 ```sh
 dernspur listen :2525 --protocol smtp   # a mail client on an unusual port
@@ -103,11 +103,11 @@ dernspur report --name 192.0.2.10
 ```
 
 If several clients came from that address, such as a browser and an SSH
-client, you get each one's report.
+client, Dernspur shows each one's report.
 
 Leave out `--name` for a readiness report: a table of every service, machine
 and client in the file. Add `--full` to have every full report after it. If the
-file holds only one result, you get its full report.
+file holds only one result, Dernspur shows its full report.
 
 To label the clients with the network they are on, add `--site london`. They
 then appear beside your services in the environment CBOM (a Cryptography Bill
@@ -115,7 +115,7 @@ of Materials: a standard list of the cryptography you use).
 
 ## Reading the results
 
-Each client gets the same three answers as a service. "PQ" is short for
+Each client has the same three answers as a service. "PQ" is short for
 post-quantum: safe from a future quantum computer. "Classical" is everything
 older.
 
@@ -149,8 +149,8 @@ An IKE client is judged by its first proposal, which is the one it prefers. It i
 *PQ only* if every proposal requires post-quantum key establishment.
 
 A key establishment method marked "(pre-standard number)" comes from early ML-KEM
-software. A server that knows only the standard numbers will not choose it, so
-upgrade that client.
+software. Upgrade that client, as a server that knows only the standard numbers
+will not choose it.
 
 ## Limits
 

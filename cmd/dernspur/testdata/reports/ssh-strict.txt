@@ -1,5 +1,5 @@
-Share with care. This report describes weaknesses in the systems it covers, so think before sharing or
-saving.
+Share with care. This report describes weaknesses in the systems it covers. Think before you share or
+save it.
 
 DERNSPUR MACHINE REPORT
 =======================
@@ -78,9 +78,9 @@ SSH
       rsa-sha2-512       login key algorithm         non-compliant (RSA: quantum-vulnerable)
       ssh-ed25519        host-based login algorithm  non-compliant (Ed25519: quantum-vulnerable)
       aes128-cbc         cipher                      compliant (AES-128: a future quantum computer could
-                                                     weaken it; AES-256 is preferred; CBC: does not
-                                                     detect tampering by itself, so GCM or
-                                                     ChaCha20-Poly1305 is preferred)
+                                                     weaken it; AES-256 is preferred; CBC: GCM or
+                                                     ChaCha20-Poly1305 is preferred, as this does not
+                                                     detect tampering by itself)
 
     Host keys (/etc/ssh/sshd_config)
       Host keys prove to a client which server it has reached. RSA, ECDSA and Ed25519 keys are classical,
@@ -338,7 +338,7 @@ PROBLEMS
           "primitives": [
             "CBC"
           ],
-          "text": "does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred"
+          "text": "GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself"
         }
       ]
     },

@@ -1,5 +1,5 @@
-Share with care. This report describes weaknesses in the systems it covers, so think before sharing or
-saving.
+Share with care. This report describes weaknesses in the systems it covers. Think before you share or
+save it.
 
 DERNSPUR MACHINE REPORT
 =======================
@@ -24,8 +24,9 @@ TLS
   that limits which algorithms the software may use.
 
   LISTENING SERVICES
-    This table shows what each service accepted when Dernspur connected to it from this machine. Other
-    machines may get a different result, as a firewall, gateway or load balancer can be in between.
+    This table shows what each service accepted when Dernspur connected to it from this machine. The
+    result may be different from another machine, as a firewall, gateway or load balancer can be in
+    between.
     There is no result for port 80 (nginx): no TLS.
     (no service answered with TLS)
 

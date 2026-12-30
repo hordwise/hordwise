@@ -5,7 +5,7 @@ machine: the software that makes encrypted connections, its settings, its
 certificates and its disks. It tells you what is ready for post-quantum
 cryptography (encryption that a quantum computer cannot break) and what is not.
 
-It runs on Linux, Windows and FreeBSD, and partly on [macOS](#limits). It only reads: apart from writing its results file, it changes nothing on the machine, so you can run it on a live server. It makes no network connections unless
+It runs on Linux, Windows and FreeBSD, and partly on [macOS](#limits). You can run it on a live server, as it only reads: apart from writing its results file, it changes nothing on the machine. It makes no network connections unless
 you ask for them with [`--probe-services`](HOST-SERVICES.md).
 
 ## Contents
@@ -78,7 +78,7 @@ Scanning this machine. This can take several minutes.
   Searching the disks... 376624 files, 1m10s
 ```
 
-These lines go to the error output, so `>` and `|` still receive only your
+These lines go to the error output, and `>` and `|` still receive only your
 results. Where the error output is not a screen, as in most scripts and
 scheduled jobs, Dernspur leaves them out.
 
@@ -88,14 +88,14 @@ If you can, run it as root or administrator: the answers are more complete. On L
 front; on Windows, use an administrator prompt. Without those rights the scan
 still works, but it sees less:
 
-| Without administrator rights | What you get |
+| Without administrator rights | What the report shows |
 | --- | --- |
 | Not every running program is seen | everything found counts, used or not |
 | Some settings and users' files cannot be read | the report says which |
 | Linux cannot list closed encrypted disks | the disk answer is "unknown" |
 | VPN settings are usually closed to you | the VPN answer is "unknown" |
 
-If `sudo` or `doas` creates the results file, it belongs to you, so you can read
+If `sudo` or `doas` creates the results file, it belongs to you, and you can read
 it without them. Only you and root can.
 
 ## Scan many machines
@@ -154,7 +154,7 @@ These are left out without being asked:
 ## Containers
 
 Docker, Podman, containerd (used by Kubernetes) and Incus files are searched
-and labelled with their image or container. Each image also gets its own
+and labelled with their image or container. Each image also has its own
 answer. Storage moved by a setting, a link or `dockerd --data-root` is found too. "None found" means that no TLS or SSH software was recognised.
 
 An image is judged by the files a container made from it would see. A copy that
@@ -162,8 +162,8 @@ a later step of the image's build deleted or replaced does not count. Its `opens
 too, if it leaves every connection without ML-KEM or TLS 1.3.
 
 An image of the Red Hat family also has a crypto policy of its own, whatever the
-machine's is. RHEL 9's and AlmaLinux 9's images have an OpenSSL that knows ML-KEM and
-a policy that does not allow it, so they are not ready. Images that share a library
+machine's is. RHEL 9's and AlmaLinux 9's images are not ready, as their OpenSSL knows
+ML-KEM but their policy does not allow it. Images that share a library
 can have different policies. Each image's answer goes by its own, and in the machine's
 table a policy that rules ML-KEM out has its own row.
 
@@ -183,7 +183,7 @@ On Linux it also reads the
 [settings](#settings-given-to-running-programs) that Go and Java programs, Traefik
 and programs that use OpenSSL were given in running containers. A file that a setting
 names is the container's own. Several containers can run one image with different
-settings. A Go program or a Java then gets the weaker answer, and the report names the
+settings. A Go program or a Java is then given the weaker answer, and the report names the
 containers that cause it.
 
 | Incus, by state and storage | What happens |
@@ -207,8 +207,8 @@ is everything older.
 
 **Key establishment** is how two parties agree their encryption keys. Without
 post-quantum, someone could record this machine's traffic today and decrypt it
-later. A machine has many programs, so the answer
-counts them:
+later. The answer counts a machine's programs, as
+there are many:
 
 | Answer | Meaning |
 | --- | --- |
@@ -255,7 +255,7 @@ other machines:
 | program names | running programs are using it |
 | no running program uses it, but installed software links to it: ... | nothing is using it now, but the software named is built to load it |
 | no running program uses it, and no installed software was found that links to it | nothing found uses it |
-| no running program uses it, and the disk was not fully searched, so installed software may link to it | the search was limited to some folders |
+| no running program uses it, but installed software may link to it, as the disk was not fully searched | the search was limited to some folders |
 | no running program was seen using it; ... | the same, but the scan could not see every program (it was not run as root) |
 | Not running, but set to start; or not set to start | the same, for [an SSH server](HOST-SSH.md#is-the-server-in-use). It still counts |
 | Not running, or not seen running | the same, for a program or a setting rather than a library |

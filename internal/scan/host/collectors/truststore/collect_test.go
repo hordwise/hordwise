@@ -226,7 +226,7 @@ func TestSwitchedOffRoot(t *testing.T) {
 		limits     string
 	}{
 		"no list":    {map[int][]byte{}, "", ""},
-		"empty list": {map[int][]byte{propEnhancedKeyUsage: empty}, "", "every purpose is switched off, so it is trusted for nothing"},
+		"empty list": {map[int][]byte{propEnhancedKeyUsage: empty}, "", "it is trusted for nothing, as every purpose is switched off"},
 		"two uses":   {map[int][]byte{propEnhancedKeyUsage: server}, "server authentication, 1.2.3", ""},
 		"damaged":    {map[int][]byte{propEnhancedKeyUsage: {1, 2, 3}}, "", ""},
 		"no date":    {map[int][]byte{propDisallowedTime: {1}}, "", ""},

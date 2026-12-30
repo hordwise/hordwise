@@ -188,9 +188,9 @@ func TestTurnedAwayIsNotNo(t *testing.T) {
 		{"once", []int{firstGroup}, all, ""},
 		// The opening offer was answered with this one, which settles it.
 		{"twice, the group in use", []int{firstGroup, firstGroup + 1}, all, ""},
-		{"twice", []int{firstGroup + 1, firstGroup + 2}, []string{"X25519MLKEM768", "secp256r1 (P-256)"}, tlsreport.UnansweredPostQuantum + " (SecP256r1MLKEM768), so"},
+		{"twice", []int{firstGroup + 1, firstGroup + 2}, []string{"X25519MLKEM768", "secp256r1 (P-256)"}, tlsreport.UnansweredPostQuantum + " (SecP256r1MLKEM768), and"},
 		// The four groups before P-256 are refused or accepted at once.
-		{"a classical group", []int{firstGroup + 4, firstGroup + 5}, []string{"X25519MLKEM768", "SecP256r1MLKEM768"}, tlsreport.UnansweredClassical + " secp256r1 (P-256), so"},
+		{"a classical group", []int{firstGroup + 4, firstGroup + 5}, []string{"X25519MLKEM768", "SecP256r1MLKEM768"}, tlsreport.UnansweredClassical + " secp256r1 (P-256), and"},
 		// The server has no such service, says Windows in this way.
 		{"a service", []int{2, 3}, all, ""},
 	} {

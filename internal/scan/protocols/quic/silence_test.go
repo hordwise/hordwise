@@ -105,7 +105,7 @@ func TestSilenceIsNotNo(t *testing.T) {
 	if report.KeyEstablishment.TLS13GroupsPreference != "" {
 		t.Error("a choice is claimed, though the post-quantum groups were not offered")
 	}
-	want := tlsreport.UnansweredPostQuantum + " (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024), so"
+	want := tlsreport.UnansweredPostQuantum + " (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024), and"
 	if len(report.Problems) != 1 || !strings.HasPrefix(report.Problems[0], want) || !slices.Equal(report.Incomplete, []string{coverage.NoAnswer}) {
 		t.Errorf("problems %q, incomplete %v", report.Problems, report.Incomplete)
 	}

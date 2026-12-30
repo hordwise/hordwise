@@ -46,7 +46,7 @@ func TestQUICFallsBackToDTLS(t *testing.T) {
 	if report.Protocol != ProtocolDTLS {
 		t.Fatalf("protocol = %q, want dtls", report.Protocol)
 	}
-	if !strings.Contains(report.ProtocolDetection, ", but only DTLS answered") {
+	if !strings.Contains(report.ProtocolDetection, ", but Dernspur scanned DTLS, as only that answered") {
 		t.Errorf("detection = %q", report.ProtocolDetection)
 	}
 	if !strings.HasPrefix(report.ProtocolName, "DTLS") {

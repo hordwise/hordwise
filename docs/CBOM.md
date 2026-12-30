@@ -2,7 +2,7 @@
 
 A CBOM (Cryptography Bill of Materials) is a list of the cryptography you use,
 in a standard format called CycloneDX. Inventory and compliance tools can read
-it. This page shows what Dernspur puts in one, so you know what your inventory tool will receive.
+it. This page shows what Dernspur puts in one, and what your inventory tool will receive.
 
 ## Contents
 
@@ -60,7 +60,7 @@ stay in the file as history.
 | Servers and clients | each is a component |
 | Algorithms and certificates | listed once, however many use them |
 | Dependencies | link each server to its protocols and algorithms, and each certificate to its issuer |
-| Failed scans | targets whose latest scan failed are listed, so you see the gaps |
+| Failed scans | targets whose latest scan failed are listed, to show the gaps |
 | Which machine a service runs on | a `dernspur:runs-on` property, [where it can be told](REPORTS.md#which-machine-a-service-runs-on) |
 | Counts | the file's metadata says how many servers were linked to a machine, such as `2 of 5` |
 | Software on several machines | listed once if it is the same everywhere. A copy that differs, such as OpenSSL built without ML-KEM, is a component of its own, named after its machine |
@@ -89,7 +89,7 @@ that it connects to it.
 Each protocol version a server accepts is a protocol component. It points at
 the algorithms it uses.
 
-A TLS cipher suite also points at its parts, so you can ask "which servers
+A TLS cipher suite also points at its parts. You can then ask "which servers
 still use 3DES?":
 
 | Part | Example |
@@ -112,11 +112,11 @@ listening mode, they say what it asked for: `offered` or `not offered`.
 ## Machines
 
 A machine from `dernspur host` is a component of type `operating-system`. It
-is kept once, by its machine ID and site, so a new scan replaces the old one.
+is kept once, by its machine ID and site, and a new scan replaces the old one.
 
 | Found on the machine | In the CBOM |
 | --- | --- |
-| Library | `library`, with its package URL (`purl`, a standard package name), so one package on many machines is one component |
+| Library | `library`, with its package URL (`purl`, a standard package name). One package on many machines is one component |
 | Crypto policy (Linux's system-wide setting) | TLS and SSH protocol components |
 | Crypto policy of a container image or container | TLS protocol components for what OpenSSL may use there, shared by images with the same policy; a machine property for each image |
 | Java installation | `framework`, with its settings and checks as properties |
@@ -137,7 +137,7 @@ offer.
 | --- | --- |
 | A service whose [settings](HOST-SERVICES.md#services-tls-settings) were read | `application`, such as `nginx`, with a `dernspur:tls-setting` property for each setting, its file and line |
 | What a service accepted, with [`--probe-services`](HOST-SERVICES.md#connect-to-the-services) | TLS protocol components, named by program and port: `TLS 1.3 (nginx on port 443)` |
-| A port that was not checked | `dernspur:listening-port-not-checked`, with the reason, so it is not mistaken for an empty port |
+| A port that was not checked | `dernspur:listening-port-not-checked`, with the reason, so that it is not mistaken for an empty port |
 
 ### SSH keys that can log in
 
@@ -190,7 +190,7 @@ to a machine's CBOM; an environment CBOM lists each root once.
 | `fingerprint` | SHA-256 of the certificate without its signature, as CycloneDX 1.7 defines it |
 | `hashes` | the usual fingerprint, of the whole certificate |
 | `certificateExtensions` | in the certificate's order, written as OpenSSL does, such as `CA:TRUE, pathlen:0`, with `critical;` first if critical. One CycloneDX does not name has its name and number only |
-| `dernspur:certificate-der-base64` | the whole certificate, so nothing is lost |
+| `dernspur:certificate-der-base64` | the whole certificate, so that nothing is lost |
 | `dernspur:issued-by` | the certificate that issued it, also in `dependencies` |
 
 ## Reading the results
@@ -221,14 +221,14 @@ Dernspur leaves a field out rather than guess:
 
 - **Facts only.** A CBOM has no verdicts from your
   [security policy](POLICIES.md) and no post-quantum readiness answers. Those
-  are opinions, so they are in the other [reports](REPORTS.md). Your own tools
+  are opinions, and are in the other [reports](REPORTS.md). Your own tools
   can apply their own policy, and a CBOM made from scans run with different
   policies never mixes their verdicts.
 - **CycloneDX 1.6 tools may refuse it.** Version 1.7 renamed the links between
   components (`relatedCryptographicAssets`) and the curve field
   (`ellipticCurve`).
 - **Some details are plain name and value pairs.** CycloneDX has no field for
-  things such as settings, so other tools show them as they are or ignore them.
+  things such as settings. Other tools show them as they are or ignore them.
   [CBOM property names](CBOM-PROPERTIES.md) lists them all.
 - **DTLS has no CycloneDX type.** Its protocol type is "other", and the
   component is named "DTLS 1.2" and so on.

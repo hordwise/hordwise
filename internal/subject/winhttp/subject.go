@@ -48,7 +48,7 @@ func (Subject) Stacks(report *machinereport.Report) []subject.StackPart {
 	for _, s := range report.WinHTTP {
 		if !s.AllowsTLS13 {
 			parts = append(parts, machinereport.PQPart{Protocol: machinereport.AnswerTLS, Name: "WinHTTP", What: "WinHTTP (" + s.Programs + " programs)", PostQuantum: machinereport.ReadyNo, BySettings: true,
-				Why: "DefaultSecureProtocols allows only " + strings.Join(s.Protocols, ", ") + ", so they do not use TLS 1.3"})
+				Why: "they do not use TLS 1.3, as DefaultSecureProtocols allows only " + strings.Join(s.Protocols, ", ")})
 		}
 	}
 	return subject.Settings(parts)

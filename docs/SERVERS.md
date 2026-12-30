@@ -54,7 +54,7 @@ seconds and 50 to 80 connections.
 | `--sni NAME` | TLS only: the server name to ask for, such as `--sni www.example.com` when you scan an IP address |
 | `--timeout TIME` | how long to wait for each reply (default `5s`), such as `--timeout 10s` |
 
-The command `scan` in `dernspur scan example.com 443` is the default, so you
+The command `scan` in `dernspur scan example.com 443` is the default, and you
 can leave it out. You need it only for a machine with the name of a command, such
 as `dernspur scan host 443`. (`dernspur host` [scans this
 machine](HOST.md).)
@@ -120,13 +120,13 @@ SSH, a host key: *PQ*, *Classical*, *PQ with fallback* for both, *Unknown*, or
 | Key establishment not ready | a security risk today: key establishment is one of the last three above |
 | Unknown | one of the two lines above is not known, and it matters |
 
-Post-quantum certificates and host keys are rare, so the standard policy
-accepts classical ones. `--policy strict` does not.
+The standard policy accepts classical certificates and host keys, as
+post-quantum ones are rare. `--policy strict` does not.
 
 ### Signatures
 
-A server can only sign with the key in its certificate, so the signature
-schemes it accepts depend on that certificate.
+The signature schemes that a server accepts depend on its certificate, as
+it can only sign with the key in it.
 
 ### Order of preference
 
@@ -139,11 +139,11 @@ chooses:
 | follows the client's order | the order Dernspur offered, best first. It says nothing about the server |
 
 Watch for a server that ranks a classical group (such as x25519) above a
-post-quantum one. A client that offers both gets the classical one, so the
-post-quantum group protects nothing. The summary then says *Classical
+post-quantum one. A client that offers both is given the classical one, and
+the post-quantum group protects nothing. The summary then says *Classical
 preferred*. Changing the order in the server's settings is usually enough.
 
-In SSH the client's list always decides, so the report shows no preference.
+The report shows no preference for SSH, as the client's list always decides.
 
 ### IKE (IPsec VPNs)
 
@@ -193,8 +193,8 @@ with, and what is not supported (such as WireGuard).
 ### OpenVPN
 
 Dernspur scans the whole TLS control channel, over UDP first and then TCP,
-with no login. Over UDP it takes about 25 seconds on a nearby server, because a
-refused offer gets silence.
+with no login. Over UDP it takes about 25 seconds on a nearby server, because
+the answer to a refused offer is silence.
 
 A server that uses `tls-auth` or `tls-crypt` ignores anyone without its shared
 key ("no OpenVPN reply"). Give the key file:
@@ -216,15 +216,15 @@ schemes.
 
 If nothing answers as QUIC, Dernspur tries DTLS on the same port, because
 UDP 443 serves both. An SSL VPN's DTLS channel (Cisco AnyConnect, ocserv,
-Fortinet) answers only logged-in clients, so scan the VPN's TCP port instead.
+Fortinet) answers only logged-in clients. Scan the VPN's TCP port instead.
 
-If ML-KEM offers get no answer, readiness is "unknown": a server or firewall
+If ML-KEM offers are not answered, readiness is "unknown": a server or firewall
 may mishandle the larger first message. For nginx, check that `listen ...
 quic` has `reuseport`.
 
 ### DTLS
 
-| DTLS version | What you get |
+| DTLS version | What the report shows |
 | --- | --- |
 | 1.0 and 1.2 | cipher suites, curves, signature schemes and certificate |
 | 1.3 | the same |
@@ -238,16 +238,16 @@ network that loses many packets, it can miss results.
 
 ### Other notes
 
-- **VNC:** each security type is reported, and no password is sent. TLS gets two
-  handshakes at most, as VNC servers block addresses that keep connecting without
+- **VNC:** each security type is reported, and no password is sent. Dernspur makes
+  two TLS handshakes at most, as VNC servers block addresses that keep connecting without
   logging in (TigerVNC after 5 times). Anonymous TLS counts as classical.
 - **IKEv1** is non-compliant only if the server accepts an IKEv1 offer. Its
   algorithms are not listed.
 - **SQL Server** is scanned in both TLS modes (the usual one and TDS 8.0), each
-  in its own section, so it takes about twice the connections. See
+  in its own section, which takes about twice the connections. See
   [SQL Server and TLS 1.3](#sql-server-and-tls-13).
-- **Oracle Net and PPTP** have no modern public-key cryptography to list, so
-  each is non-compliant as a whole.
+- **Oracle Net and PPTP** are each non-compliant as a whole, as they have no
+  modern public-key cryptography to list.
 
 ### SQL Server and TLS 1.3
 
@@ -275,7 +275,7 @@ A server that refuses strict mode logs error 17821 about five times.
 connections (`max_connect_errors`) they refuse the address, and anything else
 behind it, until an administrator runs `FLUSH HOSTS` or
 `mariadb-admin flush-hosts`. A scan makes about 50 to 80, and the count carries
-over, so **a second scan can be blocked**. Before scanning again, raise the
+over: **a second scan can be blocked**. Before scanning again, raise the
 limit (to 1000, say). Servers with `skip-name-resolve` never block.
 
 ## HTTPS redirects
@@ -297,7 +297,7 @@ are not scanned. An address that JavaScript builds from pieces is missed.
 `vpn.example.com` may lead to `gw2.example.com`, but not to another company's
 server. Each destination's report appears below the first.
 
-"Same domain" follows the [Public Suffix List](https://publicsuffix.org), so
+"Same domain" follows the [Public Suffix List](https://publicsuffix.org):
 `one.herokuapp.com` to `two.herokuapp.com` is not followed. For a shared hosting provider missing from that list, those redirects would be followed too.
 
 ### When the request is made
@@ -318,9 +318,9 @@ MQTT, AMQPS, KMIP, Redis, MongoDB, SNMP).
 
 ## HTTP/3
 
-A web server says it also speaks HTTP/3 with an `Alt-Svc` header. HTTP/3 runs
-over QUIC, which has its own handshake and can offer different key establishment methods,
-so Dernspur scans it too.
+A web server says it also speaks HTTP/3 with an `Alt-Svc` header. HTTP/3
+runs over QUIC, which has its own handshake and can offer different key establishment methods.
+Dernspur scans it too.
 
 | Where | What you see |
 | --- | --- |
@@ -329,8 +329,8 @@ so Dernspur scans it too.
 | [Readiness report](REPORTS.md#post-quantum-readiness-report) | a line for each |
 | [CBOM](CBOM.md) | both, with QUIC named `TLS 1.3 (QUIC on www.example.com UDP port 443)` |
 
-If you also scanned the QUIC service on its own, the newest scan of it gets the
-line.
+If you also scanned the QUIC service on its own, the line shows the newest scan
+of it.
 
 The header is seen only when [the web request](#when-the-request-is-made) is
 made. If it names another server, that is treated like a redirect. To leave
@@ -418,7 +418,7 @@ port can disturb printers and industrial or medical equipment. The list also kee
 | In the list | Details |
 | --- | --- |
 | Ports | every open TCP port, plus UDP 443 (QUIC), 500 and 4500 (IKE) and 1194 (OpenVPN) if you ran a UDP scan (`nmap -sU`) |
-| Names | the host names you gave nmap, so certificates match; otherwise IP addresses |
+| Names | the host names you gave nmap, so that certificates match; otherwise IP addresses |
 | nmap's guess | with `nmap -sV`, the service name as a comment. Dernspur does not rely on it |
 
 **Risky ports are commented out**, with a warning:
@@ -452,7 +452,7 @@ scan.
   answer differently elsewhere.
 - **Some servers block repeated connections**, especially VNC.
 - **Some VPN servers answer DTLS only after a login** over TCP (ocserv, tried),
-  so a scan finds nothing.
+  and a scan finds nothing.
 
 ## Next
 

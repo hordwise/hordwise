@@ -72,7 +72,7 @@ func acceptTLS(in io.Reader, out io.Writer) (said []string, err error) {
 	}
 	said = append(said, fmt.Sprintf("client: RFB %03d.%03d", major, minor))
 	if major < 3 || major == 3 && minor < 7 {
-		return said, errors.New("the client speaks a VNC version from before security types could be chosen (3.7), so it cannot use TLS")
+		return said, errors.New("the client cannot use TLS, as it speaks a VNC version from before security types could be chosen (3.7)")
 	}
 
 	if _, err := out.Write([]byte{1, vncreport.TypeVeNCrypt}); err != nil {
@@ -110,7 +110,7 @@ func acceptTLS(in io.Reader, out io.Writer) (said []string, err error) {
 	said = append(said, "server: "+strings.Join(names, ", "))
 	subtype, err := readUint32(in)
 	if err != nil {
-		return said, errors.New("the client left when it was offered VeNCrypt's kinds of TLS, so it accepts none of them")
+		return said, errors.New("the client left when it was offered VeNCrypt's kinds of TLS, which means it accepts none of them")
 	}
 	if !slices.Contains(offeredSubtypes, subtype) {
 		_, _ = out.Write([]byte{0})

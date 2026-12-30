@@ -256,7 +256,7 @@ func TestCauseWithSettings(t *testing.T) {
 		"a program with its own": {[]machinereport.PQPart{part("Go program web", yes, machinereport.KindProgram)}, one, "The cause is its setting `a`. Go program web supports ML-KEM"},
 		"a program and a library": {[]machinereport.PQPart{part("Go program web", yes, machinereport.KindProgram), part("X 1", yes, "")}, one,
 			"The cause is its setting `a`. Go program web and X 1 support ML-KEM"},
-		"no library known":  {nil, one, "Its setting `a` allows no ML-KEM. Its TLS library was not identified, so that may be a cause too"},
+		"no library known":  {nil, one, "Its setting `a` allows no ML-KEM. Its TLS library may be a cause too, as Dernspur did not identify it"},
 		"a library without": {[]machinereport.PQPart{part("X 1", no, "")}, two, "The cause is the library (X 1 cannot do ML-KEM here). Its settings `a` and `b` (which may be for another of its ports) allow no ML-KEM"},
 	} {
 		files := []machinereport.FileUse{}

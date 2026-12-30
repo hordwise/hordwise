@@ -105,7 +105,7 @@ func writeReadiness(text *document, report *estate.Report, overview string) {
 		readinessTable(text, rows, "")
 	}
 
-	writeList(text, "NOT SCANNED", "This section lists the targets whose latest scan failed, so they have no answer.", report.NotScanned)
+	writeList(text, "NOT SCANNED", "This section lists the targets that have no answer, as their latest scan failed.", report.NotScanned)
 	writePlainHowToRead(text, guideFor{servers: true, machines: true})
 }
 

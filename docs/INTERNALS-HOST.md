@@ -53,8 +53,8 @@ Software often brings its own cryptography, and a machine whose system
 libraries are ready can still run a bundled copy that is not. That is why all local
 disks are searched, always. Caches are left out unless
 `--include-caches` is given, as they hold downloads rather than installed
-software. Snapshots, pseudo, network and removable file systems are left out, and so
-is anything `--skip-path` names. Symbolic links are not followed. The search
+software. Snapshots, pseudo, network and removable file systems are left out, as is
+anything that `--skip-path` names. Symbolic links are not followed. The search
 finds:
 
 - **bundled copies** of the libraries above, under any system's file names;
@@ -73,7 +73,7 @@ finds:
 - **SSH libraries** for Python (Paramiko, AsyncSSH), Node.js (ssh2), Ruby (Net::SSH), PHP
   (phpseclib), .NET (SSH.NET) and Java (JSch, SSHJ, Apache MINA SSHD), by a file of their own. Python's take ML-KEM from the
   package `cryptography`, whose version and OpenSSL are read too. ssh2 and Net::SSH take it
-  from what runs them, so new versions are *Unknown*;
+  from what runs them, and new versions are *Unknown*;
 - **Go programs**, from the build information every Go program carries: the
   Go version, whether it uses TLS, and any settings that undo Go's
   post-quantum defaults, and the `GODEBUG` setting in the
@@ -101,8 +101,8 @@ finds:
   `--providers.file.directory` and `--providers.file.filename` or their variables,
   say where its TLS options are. The names of settings files are read from the command
   lines of nginx, HAProxy, Envoy, Caddy, Redis and Valkey; in a container, such a file
-  takes the place of the usual one. Caddy's `--resume` uses its saved JSON. Redis and Valkey write over their command line, so
-  theirs comes from the systemd unit or container. All are read in
+  takes the place of the usual one. Caddy's `--resume` uses its saved JSON. For Redis and Valkey the name comes from the systemd
+  unit or container, as they write over their command line. All are read in
   containers too, where a file's name, and any link it leads to, is the container's;
 - **Java installations** and **cryptography libraries inside Java archives**
   (Bouncy Castle and others, including archives inside archives, with a limit
@@ -122,7 +122,7 @@ in ways the files do not record.
 
 **Libraries whose TLS nothing uses.** After the linking analysis, a copy of
 Botan that programs need is checked for what they take from it: a symbol in
-the namespace `Botan::TLS`. Mbed TLS keeps TLS in a second library, so the
+the namespace `Botan::TLS`. Mbed TLS keeps TLS in a second library. The
 check is whether anything needs `libmbedtls`. A copy shown to be unused for
 TLS is marked `tls_unused` and takes no part in the answers. Nothing is shown
 where the search was partial, no program was found, or a program's symbols
@@ -142,7 +142,7 @@ used. Only pacman's records (Arch Linux) are read directly. Both versions are ke
 backport fixes without changing the upstream version, and security
 advisories and FIPS validations refer to package builds.
 
-A host scan often runs as root, so the program is run only from `/usr/bin`,
+A host scan often runs as root. The program is run only from `/usr/bin`,
 `/bin`, `/usr/sbin` or `/sbin`, never from `/usr/local`, where an ordinary
 account can write on some systems. FreeBSD's `pkg`, which is installed there,
 is run by its one fixed path. None is run on macOS.
@@ -183,8 +183,8 @@ Settings often say more than versions do.
   Linux and FreeBSD. A VPN that only connects out is invisible to a network
   scan. The software is judged by its version (ML-KEM from strongSwan 6.0 and
   Libreswan 5.4). For IPsec, "ready" means the first proposal asks for ML-KEM. WireGuard
-  always uses X25519, so it is ready only when every peer has a preshared
-  key.
+  is ready only when every peer has a preshared key, as it always uses
+  X25519.
 
 ---
 
@@ -195,7 +195,7 @@ Settings often say more than versions do.
   `certifi`, Node.js, Chromium, some Go programs). Roots added locally or
   refused are marked. The text report lists only the roots that need
   attention or were not supplied with the system; the JSON report and the
-  CBOM have every root, so when a certificate authority is distrusted they
+  CBOM have every root. When a certificate authority is distrusted, they
   show which machines still trust it. A private certificate authority is
   known only to the machines that trust it, and its roots let the
   environment CBOM complete server chains.
@@ -242,7 +242,7 @@ services' certificates are read through the container's own view of its
 files. Nothing in a container is run.
 
 Each OpenSSL says where its `openssl.cnf` is. For an image, that name is looked up
-through all its layers, so the file read is the one a container would get. For a
+through all its layers, so that the file read is the one a container would see. For a
 running container it is looked up in the container's own view, which also finds a
 file mounted over the image's. The files it includes are read in the same view. The
 report names the file that has the setting, as an image can add one to a folder that the
@@ -261,20 +261,20 @@ distribution's own OpenSSL, GnuTLS, NSS and libssh there: to OpenSSL only if its
 policies all say the same, that is the library's answer. If they differ, each image's
 answer goes by its own policy; for the machine as a whole the library stays ready, and
 the policy that rules ML-KEM out counts by itself. In FIPS mode Podman mounts the FIPS settings over a
-container's own, but leaves the file that names the policy, so the name is then
+container's own, but leaves the file that names the policy. The name is then
 taken from the file that says which policy was asked for.
 
 **GnuTLS's settings file** (`/etc/gnutls/config`) is read in each image, and in each container
-that changed it or has another mounted over it. GnuTLS offers ML-KEM only when asked, so an
-image without the file is not ready. Where images that share a copy differ, the copy counts as
+that changed it or has another mounted over it. An image without the file is not ready, as
+GnuTLS offers ML-KEM only when asked. Where images that share a copy differ, the copy counts as
 not ready for the machine, and each image has its own answer. A container whose file takes away
 what its image's asks for counts by itself. One that deleted its image's file is not
 noticed.
 
 **Trust stores** are the system's list in each image, and in each container that changed it
 or has another mounted over it. In a container, a root that neither an image nor the
-machine has from its distribution was added there. In an image it may be a later
-version's, so only the folder for added roots counts.
+machine has from its distribution was added there. In an image such a root may
+be a later version's, and only the folder for added roots counts.
 
 **OpenSSH** in an image is found by the disk search, as the programs `sshd` and `ssh`.
 Its key establishment, ciphers and MACs are read from the files that a container made from the image would
@@ -298,8 +298,8 @@ its settings were not checked.
   and a TPM 1.2 do use it. Passphrases, recovery keys, FIDO2 and TPM 2.0
   sealing do not. The data itself is encrypted with a symmetric cipher.
 - **The TPM** (security chip) is named, with its version and maker, by one
-  fixed read-only question to the chip. No current chip has post-quantum
-  algorithms, so this is for information only.
+  fixed read-only question to the chip. This is for information only, as
+  no current chip has post-quantum algorithms.
 
 ---
 

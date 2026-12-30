@@ -105,7 +105,7 @@ func (Finder) Stacks(report *machinereport.Report) []subject.StackPart {
 			// 5.8.4 (built with ML-KEM) negotiated x25519 or P-256 with its
 			// default groups, and X25519MLKEM768 or SecP256r1MLKEM768 with
 			// one that allowed only ML-KEM.
-			part.NotKnown("has ML-KEM and lists it, but sends a classical key share first, so a server that accepts it (OpenSSL's default does) agrees no ML-KEM; it is used only with a server that insists, or a program that asks")
+			part.NotKnown("has ML-KEM and lists it, but sends a classical key share first. A server that accepts it (OpenSSL's default does) agrees no ML-KEM; it is used only with a server that insists, or a program that asks")
 		default:
 			part.Ready("supports ML-KEM")
 			switch {
@@ -205,7 +205,7 @@ func erlangStacks(report *machinereport.Report) []subject.StackPart {
 		case seen.Undecided(catalogue.MLKEM):
 			part.NotKnown("depends on the OpenSSL that Erlang was built with, which could not be told")
 		case catalogue.Of(seen).PrefersClassical():
-			part.NotKnown("has ML-KEM, but puts the classical groups first until Erlang 29, so most connections agree a classical one unless the program using it changes the order")
+			part.NotKnown("has ML-KEM, but puts the classical groups first until Erlang 29. Most connections agree a classical one unless the program using it changes the order")
 		case slices.Contains(library.Capabilities, catalogue.MLKEM):
 			part.Ready("offers X25519MLKEM768 first by default")
 		case vercmp.AtLeast(library.UpstreamVersion, 11, 5):

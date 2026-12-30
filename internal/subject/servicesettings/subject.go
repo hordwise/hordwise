@@ -89,7 +89,7 @@ func (Subject) extraRows(report *machinereport.Report) []subject.ExtraRow {
 		case s.Unused != "":
 			reason = settingText(s) + " has no effect: " + whyUnused(s)
 		case restricted:
-			reason = settingText(s) + " " + r.Why + " (local connections only, so not counted)"
+			reason = settingText(s) + " " + r.Why + " (not counted, as it is for local connections only)"
 		case remark != "":
 			reason = settingText(s) + " " + remark
 		}
@@ -342,7 +342,7 @@ func settingFact(s servicereport.Setting, version string) string {
 	case isBuiltIn(s):
 		text = "built-in " + builtInGroups(s) + " " + s.Value + " (" + servicerules.Where(s)
 	case s.Default:
-		text = s.Name + " not set, so " + s.Value + " (" + servicerules.Where(s)
+		text = s.Name + " not set, which means " + s.Value + " (" + servicerules.Where(s)
 	}
 	if s.Version != "" && s.Version != version {
 		text += ", version " + s.Version

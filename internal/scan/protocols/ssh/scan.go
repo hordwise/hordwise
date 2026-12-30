@@ -84,7 +84,7 @@ func (s *Scanner) Scan() *sshreport.Report {
 	for _, method := range report.KeyEstablishment {
 		if strings.HasPrefix(method.Name, "diffie-hellman-group-exchange") {
 			report.Notes = append(report.Notes,
-				"For diffie-hellman-group-exchange methods, the server chooses the group size during each connection. Dernspur does not measure it, so a small, weak group would not show in this report.")
+				"For diffie-hellman-group-exchange methods, the server chooses the group size during each connection. Dernspur does not measure it, and a small, weak group would not show in this report.")
 			break
 		}
 	}
@@ -183,14 +183,14 @@ func (s *Scanner) collectHostKeys(algorithms []string) []sshreport.HostKeyReport
 	}
 	if len(notTried) > 0 {
 		s.incomplete = coverage.Add(s.incomplete, coverage.Blocked, coverage.HostKeyNotFetched)
-		s.addProblem("the server stopped answering, so Dernspur did not ask for the host key for " + strings.Join(notTried, ", ") +
+		s.addProblem("the server stopped answering, and Dernspur did not ask for the host key for " + strings.Join(notTried, ", ") +
 			". The lists of algorithms are complete. " +
 			"The server, or a firewall in front of it, may be blocking the scanning machine for connecting too often. Try again in a few minutes.")
 	}
 	if len(cutOff) > 0 {
 		s.incomplete = coverage.Add(s.incomplete, coverage.HostKeyNotFetched)
 		s.addProblem("the server dropped the connections that asked for the host key for " + strings.Join(cutOff, ", ") +
-			", so this report may not list every host key. The lists of algorithms are complete. " + sshreport.RefusalAdvice)
+			", and this report may not list every host key. The lists of algorithms are complete. " + sshreport.RefusalAdvice)
 	}
 	return keys
 }

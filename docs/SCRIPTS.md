@@ -32,7 +32,7 @@ yes	192.0.2.10:443 (www.example.com)
 
 ## Choose the JSON
 
-| You want | Get it with | What it is |
+| You want | Use | What it is |
 | --- | --- | --- |
 | what is ready and what is not | `report results.jsonl --format json` | one document, newest results only |
 | everything about one service | `example.com 443 --format json` | one document |
@@ -40,7 +40,7 @@ yes	192.0.2.10:443 (www.example.com)
 | everything about everything | `report results.jsonl --full --format json` | one document on each line, the overview first |
 | every scan you have made | the results file | one record on each line, facts only |
 
-You can also get a service's or machine's document later, without scanning again:
+You can also make a service's or machine's document later, without scanning again:
 add `--name NAME` to `report results.jsonl --format json`.
 
 Each document has what the scan saw in `service_report`, `client_report` or
@@ -120,7 +120,7 @@ $all | Where-Object { $_.answer -ne 'yes' } | ForEach-Object {
 ```
 
 **Fail a job if any service is not ready.** `dernspur` exits with `0` when the
-scan ran, whatever it found, so test the answer yourself:
+scan ran, whatever it found. Test the answer yourself:
 
 ```sh
 jq -e '[.readiness_report.services[] | select(.answer == "no")] | length == 0' ready.json
@@ -131,7 +131,7 @@ if (@($report.services | Where-Object { $_.answer -eq 'no' }).Count -gt 0) { exi
 ```
 
 A service that could not be scanned is in `not_scanned`, not in `services`. Check
-that list too, so a service that is down does not pass.
+that list too, so that a service that is down does not pass.
 
 ## What is in use on a machine
 
@@ -192,8 +192,8 @@ $machine.machine_report.certificates | Sort-Object not_after |
 
 ## Across every service you scanned
 
-These read the results file itself. It keeps every scan, so a service you scanned
-twice appears twice.
+These read the results file itself. A service you scanned twice appears twice, as
+the file keeps every scan.
 
 **Server certificates, soonest to expire first:**
 
@@ -241,8 +241,8 @@ $records | Where-Object { $_.record -eq 'service' } | ForEach-Object {
 }
 ```
 
-**What your policy refuses on one service.** The results file holds no verdicts,
-so ask for the service's report:
+**What your policy refuses on one service.** Ask for the service's report, as the
+results file holds no verdicts:
 
 ```sh
 dernspur report results.jsonl --name example.com:443 --format json |

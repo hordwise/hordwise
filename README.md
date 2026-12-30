@@ -51,12 +51,12 @@ NON-COMPLIANT FINDINGS
   ...
   * 4 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_128_GCM_SHA256,
     TLS_RSA_WITH_AES_256_CBC_SHA256, TLS_RSA_WITH_AES_128_CBC_SHA256
-    - RSA key transport: anyone who gets the private key, by theft or with a future quantum computer, can
-      decrypt recorded traffic
+    - RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer,
+      can decrypt recorded traffic
 ```
 
 "Key establishment" says whether a client that prefers post-quantum cryptography
-gets it. If not, traffic recorded today can be decrypted by a future quantum
+is given it. If not, traffic recorded today can be decrypted by a future quantum
 computer. "Authentication" is how the server proves who it is, and "PQ readiness" takes
 both into account.
 
@@ -70,7 +70,7 @@ own:
 | **strict** | Is this ready for the next step, which not everyone can take yet? |
 
 Today they differ in one thing. Post-quantum certificates are not yet widely
-available, so the standard policy allows classical ones, and the strict policy
+available. The standard policy allows classical ones, and the strict policy
 does not.
 
 You can also read a complete [example report](docs/examples/server-report.md),

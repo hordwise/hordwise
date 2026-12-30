@@ -29,7 +29,7 @@ notes: Sentences for you to read that help explain the results.
 problems: Sentences for you to read about anything that went wrong during the scan.
 capabilities: Notable things it can do, such as "ML-KEM".
 package: The installed package it came from, where a package manager knows.
-not_from_package: True when Dernspur could list packages and none owns this, so system updates do not reach it.
+not_from_package: True when Dernspur could list packages and none owns this, which means system updates do not reach it.
 checks: For each known weakness, whether the settings refuse it.
 
 == jsonreport.Document: One record, as saved or as printed.
@@ -56,14 +56,14 @@ readiness_report: The overview of a results file (record "readiness", which only
 dernspur_version: The version of Dernspur whose rules these are, which can be newer than the one that scanned.
 policy: The security policy that gave the verdicts. It can make the summary and the readiness stricter, never looser (see do_not_trust).
 summary: The three lines at the top of a readable report.
-software: What each library, Java, Go program and so on of a machine can do, worked out from what the report says was seen of it.
+software: What each library, Java, Go program and similar of a machine can do, worked out from what the report says was seen of it.
 verdicts: The policy's verdicts, under the name of the protocol or topic they are about.
 readiness: Whether each piece of the machine's software can use post-quantum cryptography.
 redirect_scan: The same for the redirect scan inside the report.
 quic_scan: The same for the QUIC scan inside the report.
 
 == judgement.Summary: The three lines at the top of a readable report.
-key_establishment: Whether a client that prefers post-quantum key establishment gets it. If not, traffic recorded today can be decrypted once there is a quantum computer. A machine has words of its own, about its software. {No PQ|Classical preferred|PQ with fallback|PQ only|PQ in some software|PQ in all software|None found|Unknown}
+key_establishment: Whether a client that prefers post-quantum key establishment is given it. If not, traffic recorded today can be decrypted once there is a quantum computer. A machine has words of its own, about its software. {No PQ|Classical preferred|PQ with fallback|PQ only|PQ in some software|PQ in all software|None found|Unknown}
 authentication: Whether the certificate or host key is post-quantum. Its state is empty for a protocol with neither.
 pq_readiness: The two together, under the policy, which says whether a classical certificate is allowed. {Key establishment not ready|Authentication not ready|Ready|None found|Unknown}
 
@@ -602,7 +602,7 @@ hidden: Files in these layers that a container cannot see, or that nothing there
 seen: Programs seen.
 hidden: Programs that could not be read.
 protected: Windows protected processes.
-debug_privilege_off: True if Windows was scanned as administrator without the debug privilege switched on, so many processes could not be read. See the host option --debug-privilege.
+debug_privilege_off: True if Windows was scanned as administrator without the debug privilege switched on, which means many processes could not be read. See the host option --debug-privilege.
 containers: Programs in containers, which Dernspur leaves out.
 complete: Whether Dernspur could see every program, so that "not seen" means something.
 replaced: Libraries replaced on disk whose old copy programs still run.
@@ -747,18 +747,18 @@ macs_setting: MACs as written; empty if not set.
 macs_set_in: The file MACs is set in.
 macs: The message authentication codes the setting allows or adds.
 pubkey_authentication: Whether people may log in with keys (PubkeyAuthentication) as written; absent if it is not set, which means yes, or if a file could not be read.
-pubkey_authentication_set_in: The file that says so.
+pubkey_authentication_set_in: The file that says this.
 pubkey_authentication_for_some: Whether a Match block allows it for some connections, or may.
 authentication_methods: How people must prove who they are (AuthenticationMethods) as written; absent if it is not set, which means any way, or if a file could not be read.
-authentication_methods_set_in: The file that says so.
+authentication_methods_set_in: The file that says this.
 authentication_methods_for_some: Whether a Match block lets some connections use a login key, or may.
 signature_settings: The other settings that list signature algorithms.
 host_keys: The server's own host keys.
 user_ca_keys: Certificate authority keys whose user certificates let people log in.
 host_certificates: The OpenSSH host certificates configured.
 authorized_keys: A summary of users' keys that can log in; null if not looked at.
-host_keys_unreadable: A file that could not be read, so host_keys may be incomplete.
-unreadable: A file that could not be read, so the setting is not known.
+host_keys_unreadable: A file that could not be read, which means host_keys may be incomplete.
+unreadable: A file that could not be read, which means the setting is not known.
 
 == opensshreport.InContainers: An OpenSSH server or client in images or a container.
 path: The program: its place on the machine for one in images, and in the container for one that `container` names.
@@ -797,7 +797,7 @@ signature_settings: The settings that list signature algorithms.
 host_authorities: Certificate authorities whose host certificates the client accepts.
 overrides: KexAlgorithms settings for particular hosts or conditions.
 user_includes: Include lines naming users' own files, which are not read.
-unreadable: A file that could not be read, so the setting is not known.
+unreadable: A file that could not be read, which means the setting is not known.
 
 == opensshreport.SignatureSetting: A setting that says which keys OpenSSH accepts, most often a list of signature algorithms.
 name: The setting: HostKeyAlgorithms (a client's, for servers' keys), PubkeyAcceptedAlgorithms (for logging in), CASignatureAlgorithms (for certificate authorities), HostbasedAcceptedAlgorithms (for machines that log in with their host key), HostbasedAuthentication (there only if it is on) or RequiredRSASize (the fewest bits of an RSA key).
@@ -825,7 +825,7 @@ path: The private key file named in the settings.
 type: The SSH key type.
 kind: The key's family, such as "RSA".
 algorithm: The key type as a network scan names it.
-not_offered: Whether no configured algorithm uses this key, so it is not presented.
+not_offered: Whether no configured algorithm uses this key, which means it is not presented.
 note: A sentence saying why Dernspur could not describe the key.
 
 == opensshreport.HostCertificate: A server's OpenSSH host certificate.
@@ -847,7 +847,7 @@ authority_sha256_fingerprint: The fingerprint of the authority's key.
 
 == opensshreport.AuthorizedKeys: A summary of users' SSH keys that can log in.
 files: The AuthorizedKeysFile setting in force.
-command: An AuthorizedKeysCommand, which Dernspur never runs, so it cannot list its keys.
+command: An AuthorizedKeysCommand. Dernspur cannot list its keys, as it never runs one.
 users: Users with at least one key.
 keys: The number of keys.
 kinds: The keys counted by kind.
@@ -1087,7 +1087,7 @@ line: The line number; 0 for a default.
 name: The setting's name, in lower case.
 value: Its value.
 version: The service's version, where the meaning depends on it.
-default: Whether the setting is not in the file, so value is the service's default.
+default: Whether the setting is not in the file, which means value is the service's default.
 local_only: Whether the setting is for connections within this machine only.
 cipher_lists: For Postfix, the lists of cipher suites for TLS 1.2 and older that this setting makes with others, in OpenSSL's form, with an empty one if it could not be worked out; none for other settings.
 ports: The ports the setting is used on, worked out for nginx, Apache, HAProxy, Caddy and lighttpd; empty if not known, or if unused is there.
@@ -1226,7 +1226,7 @@ variable: The list it is in. {PK|KEK|db|MokListRT}
 owner: What added the entry, by name where known, otherwise by GUID.
 kind: A certificate, or a bare key. {X.509|RSA-2048}
 not_read: A sentence saying why Dernspur could not read it.
-past_not_after: Whether its end date has passed. Firmware ignores dates, so the key still works.
+past_not_after: Whether its end date has passed. The key still works, as firmware ignores dates.
 
 == signingreport.KernelKeys: The kernel's module checks and keys.
 kernel: The kernel version.
@@ -1335,7 +1335,7 @@ uses_crypto_policy: Whether it brings in the system's crypto policy.
 settings: The TLS settings written in the file, or in one it includes.
 default_settings: Those of the settings that OpenSSL applies to every TLS connection.
 included_settings: Which of the settings are in a file that this one includes, and in which.
-fips_only: The FIPS provider whose algorithms are all that the file leaves to these programs; absent if it does not limit them so.
+fips_only: The FIPS provider whose algorithms are all that the file leaves to these programs; absent if it does not limit them.
 
 == opensslreport.FIPSProvider: The FIPS provider that a program's OpenSSL loads.
 file: The provider's file, in a container its place there; empty if it was not found.

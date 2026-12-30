@@ -69,7 +69,7 @@ connection it depends on **ML-KEM**, a new way of agreeing encryption keys.
 | not ready | it cannot |
 | unknown | it depends on something the scan cannot see; the reason says what |
 
-The machine gets one answer for TLS and one for SSH: **ready** (all can),
+The machine has one answer for TLS and one for SSH: **ready** (all can),
 **partly** (some can), **not ready** (none can) or **none found**. The JSON
 report uses `yes`, `partly`, `no`, `unknown` and `none`.
 
@@ -104,7 +104,7 @@ containers too. With no list set, nothing is shown.
 
 | Shown | Meaning |
 | --- | --- |
-| `(bundled copy)` | it came with other software, so system updates do not update it |
+| `(bundled copy)` | it came with other software, and system updates do not update it |
 | `in chrome` | the library is built into that program's file |
 | `(not from a package)` | installed by hand or by other software; system updates miss it |
 | `(and 148 more names)` | one file with several names (hard links), listed once |
@@ -129,7 +129,7 @@ Dernspur lists a copy here only when it can show that:
 | Botan | programs need it, and none takes a TLS function from it (Linux and FreeBSD) |
 | Mbed TLS | programs need it, and nothing needs its TLS library, `libmbedtls` |
 
-This needs a search of the whole disk, so `--search-path` turns it off.
+This needs a search of the whole disk, and `--search-path` turns it off.
 
 **Other non-compliant findings** appear only for a finding that no section
 shows.
@@ -227,14 +227,14 @@ follows the crypto policy.
 Java 24 to 26 have ML-KEM and ML-DSA only for programs to call, not in TLS.
 
 **The version is not the whole story.** Vendors are adding ML-KEM to older
-versions, such as 25.0.5, so Dernspur reads Java's own TLS code:
+versions, such as 25.0.5. Dernspur therefore reads Java's own TLS code:
 
 | ML-KEM group | Answer |
 | --- | --- |
 | not there | not ready, whatever the version |
 | on by default | ready |
 | there, but off by default | not ready: programs must ask for it with `jdk.tls.namedGroups` |
-| there, but the default cannot be read | unknown, so non-compliant: scan a server that runs on it |
+| there, but the default cannot be read | unknown, and non-compliant: scan a server that runs on it |
 | code cannot be read | decided by the version |
 
 Two settings can remove ML-KEM. In Red Hat's FIPS mode, Java cannot use it.
@@ -255,7 +255,7 @@ fully disabled.
 ### Bouncy Castle
 
 Bouncy Castle is a Java library. Its **TLS part** (`bctls`) can replace Java's
-own TLS, so it has its own row and counts in the TLS answer:
+own TLS. It has its own row, and counts in the TLS answer:
 
 | Version | Answer | Policy rule (verdict) |
 | --- | --- | --- |
@@ -263,7 +263,7 @@ own TLS, so it has its own row and counts in the TLS answer:
 | 1.81 to 1.86 | ready | `Bouncy-Castle-TLS-ML-KEM-after-classical` (compliant, but not preferred) |
 | 1.80 and older, or the FIPS edition | not ready | `Bouncy-Castle-TLS-without-ML-KEM` (non-compliant) |
 
-With 1.81 to 1.86, a client gets ML-KEM only from a server that prefers it,
+With 1.81 to 1.86, a client agrees ML-KEM only with a server that prefers it,
 such as OpenSSL 3.5. As a server, every version from 1.81 gives ML-KEM to a
 client that asks for it first.
 
@@ -358,8 +358,8 @@ with Go 1.24 had ML-KEM switched off and TLS 1.0 allowed;
 nothing classical. Run as root, Dernspur reads only
 [Go's own settings](HOST.md#settings-given-to-running-programs) from a running Go program's environment. A Go program is compliant if it offers ML-KEM.
 
-The search for code built into programs reads every program over 1 MB,
-so it is slow.
+The search for code built into programs is slow, as it reads every
+program over 1 MB.
 
 ## Limits
 

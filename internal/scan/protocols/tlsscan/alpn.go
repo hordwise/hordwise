@@ -19,4 +19,4 @@ var commonApplications = []string{
 }
 
 // alpnNote is added to a report when the names had to be sent.
-const alpnNote = "The server refused every handshake that did not say which application protocol it was for (ALPN), so the scan offered common ones, such as HTTP."
+const alpnNote = "The scan offered common application protocols, such as HTTP, as the server refused every handshake that did not say which one it was for (ALPN)."

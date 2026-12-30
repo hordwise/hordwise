@@ -23,8 +23,8 @@ Both mark each verdict, and keep the word beside the mark:
 
 *Key establishment not ready* is amber if some post-quantum is there, and red if not.
 
-The **report page** (`--format html`) is a single file with no links elsewhere, so it opens without a
-server or an internet connection. It has one small script, which only shortens long table cells (see below), and
+The **report page** (`--format html`) opens without a server or an internet connection, as it is a
+single file with no links elsewhere. It has one small script, which only shortens long table cells (see below), and
 the page lets the browser run no other. It also helps you talk about
 and print results:
 
@@ -34,19 +34,19 @@ and print results:
 - A report on a service or client is in three parts. **Findings** says what
   follows the policy and what does not, **Details** holds everything behind
   those findings, and **Notes and problems** says what else to know about the
-  scan. The first and last have a tinted background, so the outcome stands out
+  scan. The first and last have a tinted background, so that the outcome stands out
   from the detail. A machine's report has no **Findings** part, because each
   finding is in the details, beside the software or key it is about.
 - It prints landscape, in colour, with column names repeated on each page.
-- Long paths wrap at their folders, so tables fit the window. Paths, files and
+- Long paths wrap at their folders, so that tables fit the window. Paths, files and
   settings are in a monospace font, as are the commands, settings and files that
-  Dernspur names in its own messages, so they stand out from the words
+  Dernspur names in its own messages, so that they stand out from the words
   around them.
 - The exact name of an algorithm, as you would type it in a settings file
   (`aes256-gcm@openssh.com`, `X25519MLKEM768`), is in that font too. A general
   name, such as AES-256, is in the ordinary font.
-- Every section folds away, and opening one closes the others, so you read a
-  section at a time. A report starts with its first section open (the host
+- Every section folds away, and opening one closes the others, so that you
+  read a section at a time. A report starts with its first section open (the host
   report starts with all of them closed, and the contents links open the section
   they point to). Tick **Expand all
   sections and lists** to open every section, show every cut cell in full and
@@ -88,7 +88,7 @@ and print results:
 - A table cell that wraps to more than four lines is cut to four, with a
   **≡ more** button that opens the whole text. The button appears and goes
   as you resize the window or open a section.
-- Printing, and copying, give what is on screen, so tick **Expand all sections
+- Printing, and copying, give what is on screen. Tick **Expand all sections
   and lists** first to print or copy everything. Without it, a long list or
   cut cell prints as it appears, with its button. The lists of reasons and
   certificates in the readiness table always stay behind their buttons: use
@@ -101,12 +101,12 @@ which is longer but complete. With scripts turned off, long cells show in full. 
 Headings and column names are in sentence case on the web page and in Markdown.
 Plain text has them in capitals, as it has no other way to mark a heading.
 
-In **Markdown**, everything taken from a server is escaped, so it cannot add
+In **Markdown**, everything taken from a server is escaped, and cannot add
 links, images or HTML. Commands, settings and files that Dernspur names are
 in code spans, as on the web page.
 
 The machine report starts with a table of contents in both. With several targets
-(`scan --targets`) or clients (`listen --count 0`), you get one document: an overview
+(`scan --targets`) or clients (`listen --count 0`), Dernspur makes one document: an overview
 first, then each report. See
 [Scanning many services](SERVERS.md#scanning-many-services).
 

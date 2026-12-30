@@ -1,5 +1,5 @@
-Share with care. This report describes weaknesses in the systems it covers, so think before sharing or
-saving.
+Share with care. This report describes weaknesses in the systems it covers. Think before you share or
+save it.
 
 DERNSPUR SERVICE REPORT
 =======================

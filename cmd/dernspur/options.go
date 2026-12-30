@@ -175,7 +175,7 @@ func (s *saveOptions) destination(report, saveTyped bool) (destination, error) {
 		dest.path = s.path
 	}
 	if report && dest.stdout {
-		return dest, fmt.Errorf("--save - writes the results to standard output, so a report cannot be printed there too. Save to a file, or leave out --full and --format")
+		return dest, fmt.Errorf("--save - writes the results to standard output, and a report cannot be printed there too. Save to a file, or leave out --full and --format")
 	}
 	// Find a file that cannot be written now, not after a scan that may
 	// take minutes.

@@ -182,7 +182,7 @@ func scanAtAnyAddress(report *netreport.Service, options Options) error {
 		err := runScan(report, options, scannedAddress(report, options))
 		if err == nil && !isSilent(report) {
 			if len(silent) > 0 {
-				addNote(report, fmt.Sprintf("Nothing answered at %s, so the server at %s was scanned: the name leads to both.", strings.Join(silent, " or "), ip))
+				addNote(report, fmt.Sprintf("Nothing answered at %s. Dernspur scanned the server at %s instead, as the name leads to both.", strings.Join(silent, " or "), ip))
 			}
 			return nil
 		}

@@ -55,7 +55,7 @@ func (s *Scanner) readOtherCertificates(report *tlsreport.Report, certificates *
 			// It went on with the handshake, and then found that it has no such
 			// certificate.
 		case err != nil && s.blocked == nil:
-			s.addProblem("Dernspur could not read the server's " + kind + " certificate, so this report leaves it out: " + err.Error())
+			s.addProblem("Dernspur could not read the server's " + kind + " certificate, and this report leaves it out: " + err.Error())
 			s.incomplete = coverage.Add(s.incomplete, coverage.CertificateNotRead)
 		case err == nil:
 			name := "TLS"

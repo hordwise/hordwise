@@ -64,21 +64,21 @@ The reasons:
   certificate puts no recorded traffic at risk: it could be forged only once
   there is such a computer.
 - **A fallback** is what a server keeps for clients without post-quantum key
-  establishment, or without TLS 1.3. A client that prefers post-quantum gets it. If the
-  server chooses classical first, even that client gets classical, which is no fallback.
+  establishment, or without TLS 1.3. A client that prefers post-quantum is given it. If the
+  server chooses classical first, even that client is given classical, which is no fallback.
   Nor is a connection with no encryption.
-- **TLS 1.2** will never have post-quantum key establishment, so its clients need TLS 1.3
+- **TLS 1.2** will never have post-quantum key establishment. Its clients need TLS 1.3
   first.
 - **A hybrid** pairs a classical exchange with ML-KEM (or sntrup761, a
   post-quantum key establishment method that SSH uses), and stays safe if either half holds.
   A weak classical half (such as P-224) still fails.
 - **AES-128** is rated lower because a quantum computer could weaken it (Grover's
-  algorithm). TLS 1.3 requires AES-128 suites, so they are compliant.
+  algorithm). AES-128 suites are compliant, as TLS 1.3 requires them.
 
 ### Symmetric ciphers and MACs
 
 A MAC checks that data has not been changed. In SSH and IKE it is chosen
-separately from the cipher, so CBC and CTR ciphers depend on it:
+separately from the cipher, and CBC and CTR ciphers depend on it:
 
 | MACs on offer | CBC and CTR |
 | --- | --- |
@@ -120,7 +120,7 @@ or GnuTLS, and judges each. The built-in policies fail two groups that common li
 
 | Suites | Why | To leave them out, add |
 | --- | --- | --- |
-| `AES128-SHA`, `AES256-GCM-SHA384` and others with no `ECDHE` or `DHE` in the name | whoever gets the private key can decrypt recorded traffic | `:!kRSA` |
+| `AES128-SHA`, `AES256-GCM-SHA384` and others with no `ECDHE` or `DHE` in the name | whoever obtains the private key can decrypt recorded traffic | `:!kRSA` |
 | those that end in `-SHA` | SHA-1 is being phased out | `:!SHA1` |
 
 This list has neither: `ECDHE+AESGCM:ECDHE+CHACHA20`.
@@ -141,14 +141,14 @@ containers as well. A list that changes nothing about the suites, such as `NORMA
 - **"if its TLS library still has it"** is said of RC4, 3DES, IDEA and SEED, which most
   builds of OpenSSL now leave out. They are listed only if the setting names them, or
   has `MEDIUM`.
-- No list can add post-quantum key establishment, so a finding here does not change the
-  machine's readiness answer.
+- A finding here does not change the machine's readiness answer, as no list can add
+  post-quantum key establishment.
 - Suites that need a shared secret or a DSA certificate are left out.
 
 ## Reading the results
 
 Every algorithm is broken into its building blocks ("primitives"). For example,
-`ecdsa_secp256r1_sha256` is ECDSA, P-256 and SHA-256. An algorithm gets the
+`ecdsa_secp256r1_sha256` is ECDSA, P-256 and SHA-256. An algorithm is given the
 **worst** verdict of its parts.
 
 | Verdict | Meaning |
@@ -172,7 +172,7 @@ The lists at the top of a full report group findings with the same reasons:
 The full report, JSON and CBOM keep a verdict for every item.
 
 The non-compliant list starts with what is weak today, before what only a quantum
-computer could break. The order is fixed, so you can compare two reports line by line.
+computer could break. The order is fixed, to help you compare reports line by line.
 
 ### The policy and the summary
 
@@ -265,7 +265,7 @@ A `uses` section judges a primitive differently for one way of using it:
 | `certificate-authority` | all authorities, and the schemes a client accepts in certificates |
 | `certificate-authority-root` | keys in root certificates, and OpenSSH authority keys |
 | `certificate-authority-intermediate` | keys and signatures of intermediate certificates, including cross-signed roots a server sends |
-| `classical-fallback` | classical key establishment, where a client that prefers post-quantum gets it |
+| `classical-fallback` | classical key establishment, where a client that prefers post-quantum is given it |
 | `tls-1.2-fallback` | the same for TLS 1.2, its curves and cipher suites |
 | `windows-dtls` | DTLS 1.2 in Windows' own TLS, which has no DTLS 1.3 |
 | `hybrid-classical` | the classical half of a hybrid with ML-KEM or sntrup761 |

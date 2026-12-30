@@ -13,7 +13,7 @@ import (
 
 // AuthenticationLaterNote is a note on every IKEv2 client. An IKEv1 client's transforms
 // show how it authenticates.
-const AuthenticationLaterNote = "The client says how it authenticates (a certificate, a pre-shared key or EAP) later and encrypted, so Dernspur cannot see it."
+const AuthenticationLaterNote = "Dernspur cannot see how the client authenticates (a certificate, a pre-shared key or EAP), as the client says it later and encrypted."
 
 // ClientReport is the result of reading one IKE client's first message.
 type ClientReport struct {

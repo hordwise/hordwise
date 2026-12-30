@@ -37,7 +37,7 @@ func TestConvertToDTLS(t *testing.T) {
 			{Version: "other"},
 		},
 		Notes: []string{"The DTLS 1.3 signature schemes listed are those the server accepted when Dernspur offered them. " +
-			"DTLS 1.3 encrypts the signature itself, so Dernspur did not check it.", "other"},
+			"Dernspur did not check the signature itself, as DTLS 1.3 encrypts it.", "other"},
 		Problems: []string{"the server's DTLS 1.3 signature schemes", "other"},
 	}
 	if !reflect.DeepEqual(report, want) {

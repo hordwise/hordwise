@@ -27,7 +27,7 @@ func TestWhyTLSNeverStarts(t *testing.T) {
 		want       string
 		incomplete []string
 	}{
-		{fmt.Errorf("smtp STARTTLS: %w", starttls.ErrNoTLS), "the server does not offer TLS on this port, so TLS does not protect connections to it", nil},
+		{fmt.Errorf("smtp STARTTLS: %w", starttls.ErrNoTLS), "the server does not offer TLS on this port, which means TLS does not protect connections to it", nil},
 		{fmt.Errorf("smtp STARTTLS: greeting: %w: \"421 later\"", starttls.ErrServerBusy), "the server is busy, and asked Dernspur to try again later: \"421 later\"", []string{coverage.NoHandshake}},
 		{fmt.Errorf("rdp STARTTLS: %w", starttls.ErrNoCertificate), "the server has no certificate for TLS", []string{coverage.NoHandshake}},
 		{fmt.Errorf("mysql STARTTLS: %w (error 1130): Host 'a'", starttls.ErrNotAllowed), "the server does not allow connections from the scanning machine (error 1130): Host 'a'", []string{coverage.NoHandshake}},

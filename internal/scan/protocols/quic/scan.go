@@ -221,16 +221,16 @@ func (s *Scanner) Scan() *tlsreport.Report {
 	if len(unansweredPostQuantum) > 0 {
 		report.Incomplete = coverage.Add(report.Incomplete, coverage.NoAnswer)
 		report.Problems = append(report.Problems, tlsreport.UnansweredPostQuantum+" ("+strings.Join(unansweredPostQuantum, ", ")+
-			"), so it may or may not support them"+why)
+			"), and may or may not support them"+why)
 	}
 	if len(unanswered) > 0 {
 		report.Incomplete = coverage.Add(report.Incomplete, coverage.NoAnswer)
-		report.Problems = append(report.Problems, tlsreport.UnansweredClassical+" "+strings.Join(unanswered, ", ")+", so it may or may not support them")
+		report.Problems = append(report.Problems, tlsreport.UnansweredClassical+" "+strings.Join(unanswered, ", ")+", and may or may not support them")
 	}
 
 	if len(unansweredServices) > 0 {
 		report.Incomplete = coverage.Add(report.Incomplete, coverage.NoAnswer)
-		report.Problems = append(report.Problems, "the server did not answer when asked for "+strings.Join(unansweredServices, ", ")+", so it may or may not offer it")
+		report.Problems = append(report.Problems, "the server did not answer when asked for "+strings.Join(unansweredServices, ", ")+", and may or may not offer it")
 	}
 	if s.cutOff {
 		report.Incomplete = coverage.Add(report.Incomplete, coverage.Blocked)

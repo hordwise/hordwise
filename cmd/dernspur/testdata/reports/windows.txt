@@ -1,5 +1,5 @@
-Share with care. This report describes weaknesses in the systems it covers, so think before sharing or
-saving.
+Share with care. This report describes weaknesses in the systems it covers. Think before you share or
+save it.
 
 DERNSPUR MACHINE REPORT
 =======================
@@ -38,7 +38,7 @@ TLS
       Windows SChannel (build 26100)  TLS  ready         not assessed       Not seen running
           Policy compliance:  (its settings are judged in Platforms)
       WinHTTP (32-bit programs)       TLS  not ready     not assessed
-          Reason:             DefaultSecureProtocols allows only TLS 1.0, so they do not use TLS 1.3
+          Reason:             They do not use TLS 1.3, as DefaultSecureProtocols allows only TLS 1.0
 
 PLATFORMS
 ---------

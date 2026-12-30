@@ -179,7 +179,7 @@ func TestScanClientOldClient(t *testing.T) {
 	if len(report.ProtocolVersions) != 1 || report.ProtocolVersions[0].Version != "TLS 1.2" {
 		t.Errorf("versions = %+v", report.ProtocolVersions)
 	}
-	if !strings.Contains(strings.Join(report.Notes, " "), "only its newest version is known") {
+	if !strings.Contains(strings.Join(report.Notes, " "), "Only the client's newest version is known") {
 		t.Errorf("notes = %v", report.Notes)
 	}
 

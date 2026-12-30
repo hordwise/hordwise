@@ -22,13 +22,13 @@ listening mode reads what a client offers. It is part of
 
 ## Choosing the protocol
 
-The name is looked up once, so every probe reaches the same address. If the name
+The name is looked up once, so that every probe reaches the same address. If the name
 has several, Dernspur scans the first that accepts a TCP connection, trying up
 to four. Over UDP the scan moves on only when
 an address says nothing at all, and the report names it.
 
-Many services speak first (SSH, SMTP, IMAP, POP3, FTP, MySQL), so Dernspur
-waits two seconds for a greeting and recognises it. A silent service is
+Many services speak first (SSH, SMTP, IMAP, POP3, FTP, MySQL). Dernspur
+waits two seconds for a greeting, and recognises it. A silent service is
 judged by its port number, and otherwise treated as TLS. Labels such as
 "LDAPS" that come only from the port number are guesses, and the report
 says so. `--protocol` overrides all of this.
@@ -37,8 +37,8 @@ says so. `--protocol` overrides all of this.
 
 ## TLS
 
-TLS is where most post-quantum work is happening, so it gets the most
-thorough scan.
+TLS has the most thorough scan, as it is where most post-quantum work
+is happening.
 
 - **How:** Dernspur writes its own TLS opening messages (ClientHellos)
   rather than using Go's TLS library, which cannot offer only chosen
@@ -51,14 +51,14 @@ thorough scan.
   others hang up on an address that connects too quickly. When a server hangs up,
   Dernspur waits a second and asks again. If it hangs up again, an offer it
   has already answered shows which of the two it is.
-- **TLS 1.3 groups, including ML-KEM:** Dernspur sends no key, so the
+- **TLS 1.3 groups, including ML-KEM:** Dernspur sends no key, and the
   server has to name the group it wants. This means no post-quantum keys
   have to be made to find out whether ML-KEM is accepted. Erlang 28.3 and 28.4
   fail when they should name a post-quantum group, though they accept one from
   a client that sends its key at once. A server that refuses for an odd reason is
   therefore asked once more, with keys.
-- **TLS 1.3 signature schemes** are encrypted in the server's reply, so
-  they are found by offering one family at a time. These results are
+- **TLS 1.3 signature schemes** are found by offering one family at a
+  time, as they are encrypted in the server's reply. These results are
   inferred, and the report marks them as such.
 - **Older TLS curves** are tested in groups rather than one at a time,
   because some servers would then also change the certificate they send. A
@@ -67,13 +67,13 @@ thorough scan.
 - **Preference:** each list is offered a second time in reverse order. If
   the server still picks the same first item, it enforces its own order,
   and the report shows that order. A server that ranks a classical group
-  above a post-quantum one gets a finding.
+  above a post-quantum one has a finding in the report.
 - **Every certificate:** a server can hold one for each kind of key, such as
-  RSA and ML-DSA. TLS 1.3 encrypts them, so Dernspur follows one more
-  handshake for each kind that the server accepts and has not shown yet. A
+  RSA and ML-DSA. Dernspur follows one more handshake for each kind
+  that the server accepts and has not shown yet, as TLS 1.3 encrypts them. A
   QUIC scan reads only the one that the server sends first.
 - **Certificates** are checked against the system's trusted roots, with the
-  name checked separately so the root is known even when the name does not
+  name checked separately, so that the root is known even when the name does not
   match.
 - **Cut off:** when connections could be made and then no longer can, Dernspur tries
   again: once after a timeout, twice after a refusal. Then it stops, as each
@@ -97,8 +97,8 @@ thorough scan.
 
 ## SSH
 
-The server's first message lists every algorithm it supports, so one
-connection gives the key establishment methods (including `mlkem768x25519-sha256` and
+One connection is enough, as the server's first message lists every
+algorithm it supports. It gives the key establishment methods (including `mlkem768x25519-sha256` and
 `sntrup761x25519-sha512`), ciphers and MACs. One part-finished handshake
 for each host key type fetches the host keys.
 
@@ -112,20 +112,20 @@ key" means the algorithm is accepted, and "no proposal chosen" means it is
 not. No real keys are made and the server keeps no state. ML-KEM is
 tested the same way, as the first exchange and as an additional one. If it is accepted, one more
 offer of the groups without it shows whether it is required: only an
-explicit refusal counts, so a lost reply never makes a server look
+explicit refusal counts, so that a lost reply never makes a server look
 better than it is. In the same way, a server that never answers an offer of
 ML-KEM is "unknown", not without it.
 
-A UDP packet can be lost, so each offer is sent again until the timeout: soon at first,
+A UDP packet can be lost. Each offer is therefore sent again until the timeout: soon at first,
 going by how quickly the server has answered before, and then further and further apart.
 
-When an offer gets no answer, Dernspur repeats the one that every scan starts with,
-which this server has answered before. If that gets no answer either, the server has
+When an offer is not answered, Dernspur repeats the one that every scan starts with,
+which this server has answered before. If that is not answered either, the server has
 stopped answering altogether, and the scan ends there.
 
 If ML-KEM is accepted but not required, Dernspur also makes an offer with two
 proposals: one with ML-KEM, then one without it. The answer says which the server
-chose, and that is what a client that prefers ML-KEM would get. strongSwan goes by
+chose, and that is what a client that prefers ML-KEM would be given. strongSwan goes by
 its own order, and FortiOS by the client's.
 
 ---
@@ -134,7 +134,7 @@ its own order, and FortiOS by the client's.
 
 These are TLS carried over UDP.
 
-- **QUIC** is encrypted from its first packet, so Dernspur completes
+- **QUIC** is encrypted from its first packet. Dernspur completes
   real handshakes with Go's QUIC and TLS code, one for each group. It can
   only test the groups Go knows, and no signature schemes.
 - **DTLS** is scanned with the same code as TLS. A translating layer turns
@@ -143,10 +143,10 @@ These are TLS carried over UDP.
   small offer of classical key establishment. No answer to that either ends the scan. A
   server is "PQ only" if it refused classical key establishment, never if it said nothing.
   A DTLS server that goes silent is sent the first offer it answered, twice.
-- **Silence:** over UDP a refusal is often silence, so the wait follows the
+- **Silence:** over UDP a refusal is often silence. The wait follows the
   measured round trip time. A silent probe is asked again once, so that a
   lost packet is not taken for a refusal. A DTLS server that sends alerts refuses in
-  words, so its silence is asked about four times. If the offer of a version is still
+  words, and its silence is asked about four times. If the offer of a version is still
   unanswered, the report says that the answer is not known.
 
 ---
@@ -156,14 +156,14 @@ These are TLS carried over UDP.
 - **OpenVPN:** TLS inside OpenVPN's control channel, scanned with the TLS
   code. With `tls-auth` or `tls-crypt` the server's key file is needed. The
   key is never reported.
-- **VNC:** the security types are listed before any login. VNC servers
-  block repeated connections, so at most three connections are made. The TLS
+- **VNC:** the security types are listed before any login. At most three
+  connections are made, as VNC servers block repeated ones. The TLS
   part is one handshake, which shows only what the server chose. Where that
   leaves the answer open, a second offers only the other kind of key establishment:
   classical if the server chose ML-KEM, and ML-KEM if it chose classical.
 - **RDP:** TLS after RDP's own short opening exchange.
-- **Oracle Net and PPTP** are only recognised. Neither has public-key
-  cryptography to list, so each is classified as a whole.
+- **Oracle Net and PPTP** are only recognised. Each is classified as
+  a whole, as neither has public-key cryptography to list.
 
 ---
 

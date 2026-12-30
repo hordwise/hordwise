@@ -49,7 +49,7 @@ Your own scan prints the same three lines, with your server's name in place of
 
 Every scan is saved to a file called `dernspur.jsonl` in the folder you are
 in, and Dernspur prints a short summary. The file is the real result: each
-scan adds a line to it, so it becomes a history you can report on later.
+scan adds a line to it, and it becomes a history that you can report on later.
 Use `--save results.jsonl` to choose another file, or `--no-save` to keep
 nothing.
 
@@ -94,8 +94,8 @@ recorded traffic at risk.
 | Authentication not ready | key establishment meets the policy, but authentication is a future risk, as a classical certificate or host key could be forged |
 | Key establishment not ready | start here: key establishment is a security risk today, as it is *Classical preferred*, *Encryption optional* or *No PQ* |
 
-Post-quantum certificates are still rare (as of December 2026), so the standard
-policy accepts classical ones. To see what is left for later, add
+Post-quantum certificates are still rare (as of December 2026), which is why the
+standard policy accepts classical ones. To see what is left for later, add
 `--policy strict`.
 
 For the reasons behind them, print the full report by adding `--full`:
@@ -134,7 +134,7 @@ It reads libraries, settings, certificates and installed programs, and
 changes nothing. It searches the local disks, which can take a few minutes.
 See [Scanning this machine](HOST.md).
 
-## Scan many, and get one report
+## Scan many, and make one report
 
 List the services in a text file, one `name port` on each line:
 
@@ -144,8 +144,8 @@ mail.example.com 25
 192.0.2.10 22
 ```
 
-Scan them. Each result is added to `dernspur.jsonl`, and you get one line
-for each service:
+Scan them. Each result is added to `dernspur.jsonl`, and Dernspur prints
+one line for each service:
 
 ```sh
 ./dernspur scan --targets services.txt

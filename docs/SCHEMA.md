@@ -106,7 +106,7 @@ treats these as the same thing, and keeps the newest as the current state
 ### Who says what
 
 Dernspur makes `record_id` and `run_id` itself, when it writes the record,
-so it needs no server to ask. They tell records apart but prove nothing, as
+and needs no server to ask. They tell records apart but prove nothing, as
 anyone who can write a record can choose them.
 
 `saved_at` is the scanning machine's claim about the time, and that machine's
@@ -140,9 +140,9 @@ certificate can be ready. What it does not trust counts in neither `summary` nor
 list (`tls13_group`, `library`) and `item` the entry in it: an algorithm's name, a
 certificate's SHA-256 fingerprint or a file's path. `software` uses the same two.
 
-**How many documents you get** depends on what you asked for:
+**The number of documents** depends on what you asked for:
 
-| You asked for | You get |
+| You asked for | What Dernspur writes |
 | --- | --- |
 | one service, client or machine | one document, indented (one line with `--compact`) |
 | several targets, clients or results | JSON Lines: one document on each line. A target that could not be scanned is an `error` record |
@@ -254,7 +254,7 @@ does this every time it reads a results file.
 If a value follows from other facts in the record, it is not stored beside
 them; it is worked out when the record is read. A certificate's key algorithm
 and signature are facts. Whether that certificate is "ready for post-quantum
-cryptography" is a conclusion drawn from them, so it is not in the record.
+cryptography" is a conclusion drawn from them, and is not in the record.
 
 The same goes for software. A record has a library's version, and the names
 that were looked for and found in its file. That this version has ML-KEM is
@@ -298,8 +298,8 @@ reads the results before the machines that write them.
 
 - **Fields are only added.** A field is not removed, renamed or given a new
   meaning in the same format. A reader ignores a field it does not know.
-- **The format number goes up** only when an older reader would get a record
-  wrong.
+- **The format number goes up** only when an older reader would misread a
+  record.
 - **One file can hold several formats,** as records already in it are never
   rewritten. Check `format` on each line.
 - **A field Dernspur does not know** gives a warning, once, and the rest of

@@ -40,7 +40,7 @@ and connection tables. Command lines (`procstat -ac` on FreeBSD) are read for Ja
 processes even from an administrator: the files they have loaded are not
 known, but their names and ports are. A scan without root still lists every
 listening port. FreeBSD names the program of each; Linux does not say which
-process another user's port belongs to, so it is shown as "unknown program"
+process another user's port belongs to. Such a port is shown as "unknown program"
 and is connected to only if its number is well known.
 
 ### The link check
@@ -49,7 +49,7 @@ Each program and library found by the disk search is read for the list of
 libraries it is built to load: an ELF file's `NEEDED` entries on Linux and
 FreeBSD, and a Windows file's import and delay-load import tables. Each
 name is then looked for the way the system's loader would look for it, so
-the right copy is found. `ldd` is never used, because it can run the
+that the right copy is found. `ldd` is never used, because it can run the
 program.
 
 ### Why both checks are made
@@ -60,11 +60,11 @@ in for the other.
 
 1. **Many programs load their crypto library in a way the link check cannot
    see.** The link check reads the list of libraries named in a program's
-   file. Some programs instead load a library by name while they run, so it
+   file. Some programs instead load a library by name while they run, and it
    never appears in that list. For example, .NET on Linux loads `libssl`
    this way, NSS loads its own cryptographic parts this way, OpenSSL loads
-   its providers and engines this way, and so does Python's `ctypes`. A
-   running process shows what was actually loaded, however it got there.
+   its providers and engines this way, as does Python's `ctypes`. A
+   running process shows what was actually loaded, whatever loaded it.
 
 2. **A library replaced on disk can still be running.** After an update, a
    program started before it keeps the old copy in memory until it is
@@ -73,14 +73,14 @@ in for the other.
    own: it may lack ML-KEM while the file on disk has it.
 
 3. **The link check does not cover everything.** It reads only what the disk
-   search reached, so folders left out with `--skip-path`, outside
+   search reached. Folders left out with `--skip-path`, outside
    `--search-path`, or in caches are not read. Snap and Flatpak packages are
    skipped on purpose, as they carry their own libraries. A running program
    is seen wherever it came from.
 
 4. **"Listening" is the most important answer, and only the running check
    can give it.** A library inside a program that accepts network
-   connections is what an outsider can reach, so it is the first to fix.
+   connections is the first to look at, as an outsider can reach it.
    Links say nothing about the network.
 
 5. **Cryptography built into a program has no links to follow.** BoringSSL
@@ -108,7 +108,7 @@ installed program **counts as in use**.
 - "no installed software was found that links to it" is shown only after a search of
   the whole disk, as a partial search could have missed the program.
 - Parts that are settings rather than files (the SSH server's settings,
-  .NET Framework) are always counted, and so are libraries in containers, as
+  .NET Framework) are always counted. Libraries in containers are too, as
   programs inside containers are not looked at.
 
 The link check does not see programs that load a library by name, programs
@@ -162,7 +162,7 @@ used, and never kept), or a PEM certificate, which needs none.
 
 A running container's services are connected to from inside its own network,
 with its names read from its own files. The addresses in that network are the
-container's to choose, so a connection made from the machine, to an address the
+container's to choose. A connection made from the machine, to an address the
 container shows, could be sent to any other machine. Every scanner therefore
 opens its connections through one small package, `internal/util/connect`, by
 the way it is given: the ordinary way, or from inside a network namespace. For
@@ -192,10 +192,10 @@ Traefik, Envoy, Prosody, ejabberd, Samba and CUPS from their configuration files
 known to be switched off (`<IfDefine>`, or `<IfModule>` for a module that is neither loaded nor in the program) is left out. Exim's file is read line by line as Exim does, with its macros and `.ifdef` parts. Only what rules post-quantum key
 establishment out changes an answer. For most of them that takes a setting, as
 their default is to use the TLS library's lists. PostgreSQL and MySQL have
-defaults of their own that rule it out, so for them the server's version is
-read too, from the data folder. The same goes for Postfix before 3.11: its version and its own
+defaults of their own that rule it out. For them the server's version is read
+too, from the data folder. The same goes for Postfix before 3.11: its version and its own
 lists are strings in its libraries, and are read from there. Its `master.cf` can change a
-setting for one port, so each program listed there is judged with the settings it gets, and its tables of TLS rules for single destinations are read. stunnel's
+setting for one port. Each program listed there is judged with the settings it is given, and its tables of TLS rules for single destinations are read. stunnel's
 default list is a string in its program, and is read from there. Files that Envoy's settings name
 by full path, for listeners, clusters and certificates, are read as well. Envoy's list has
 ML-KEM from version 1.40, which its program shows by the name of the switch that came
@@ -215,13 +215,13 @@ the reason, and does not count. One in a place that is not understood does count
 
 A list of cipher suites is worked out by OpenSSL's rules, from a table of the suites of
 OpenSSL 1.1.1 to 3.5, and the policy is asked about each as a fallback beside TLS 1.3. The
-security level counts (`@SECLEVEL`, or 1 if the list has none), so suites with no
+security level counts (`@SECLEVEL`, or 1 if the list has none): suites with no
 authentication or no encryption are named only at level 0. GnuTLS's priority strings are worked
 out by rules checked against GnuTLS 3.6 to 3.8. One that changes only groups or versions
 leaves GnuTLS its own suites, and is not judged.
 
-The settings are saved as written and judged when a report is made, so better
-rules reach saved results. Connecting and reading complete each other: the
+The settings are saved as written and judged when a report is made, so that
+better rules reach saved results. Connecting and reading complete each other: the
 first shows what a running service does, the second names the line to change
 and covers a service that is stopped.
 

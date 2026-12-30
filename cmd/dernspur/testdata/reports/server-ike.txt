@@ -1,5 +1,5 @@
-Share with care. This report describes weaknesses in the systems it covers, so think before sharing or
-saving.
+Share with care. This report describes weaknesses in the systems it covers. Think before you share or
+save it.
 
 DERNSPUR SERVICE REPORT
 =======================
@@ -100,7 +100,7 @@ AUTHENTICATION
 
 SERVER'S CHOICE
 ---------------
-  The server picked these when offered everything, so they are its own preference.
+  The server picked these when offered everything, which makes them its own preference.
   Encryption:         AES-CBC, 256-bit key
   PRF:                HMAC-SHA-256
   Integrity:          HMAC-SHA-1

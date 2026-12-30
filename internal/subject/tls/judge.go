@@ -259,7 +259,7 @@ func notePreferredClassicalGroup(f subject.ServerFindings, name string, kex tlsr
 	}
 	for _, group := range groups[1:] {
 		if group.IsPostQuantum() && !failed[group.Name] {
-			line := fmt.Sprintf("%s 1.3 key establishment preference: %s is preferred to %s (the server enforces its own order, so a post-quantum client is likely to be given the classical group)", name, groups[0].Name, group.Name)
+			line := fmt.Sprintf("%s 1.3 key establishment preference: %s is preferred to %s (a post-quantum client is likely to be given the classical group, as the server enforces its own order)", name, groups[0].Name, group.Name)
 			f.NoteLine(name+" 1.3 key establishment preference", groups[0].Name, line)
 			return
 		}

@@ -2304,7 +2304,7 @@
           "type": "string"
         },
         "not_from_package": {
-          "description": "True when Dernspur could list packages and none owns this, so system updates do not reach it.",
+          "description": "True when Dernspur could list packages and none owns this, which means system updates do not reach it.",
           "type": "boolean"
         },
         "nss_fips_only": {
@@ -2602,7 +2602,7 @@
           "description": "The same for the redirect scan inside the report."
         },
         "software": {
-          "description": "What each library, Java, Go program and so on of a machine can do, worked out from what the report says was seen of it.",
+          "description": "What each library, Java, Go program and similar of a machine can do, worked out from what the report says was seen of it.",
           "items": {
             "$ref": "#/$defs/machinereport.Ability"
           },
@@ -2794,7 +2794,7 @@
         },
         "key_establishment": {
           "$ref": "#/$defs/judgement.Line",
-          "description": "Whether a client that prefers post-quantum key establishment gets it. If not, traffic recorded today can be decrypted once there is a quantum computer. A machine has words of its own, about its software.",
+          "description": "Whether a client that prefers post-quantum key establishment is given it. If not, traffic recorded today can be decrypted once there is a quantum computer. A machine has words of its own, about its software.",
           "examples": [
             "No PQ",
             "Classical preferred",
@@ -4010,7 +4010,7 @@
           "type": "integer"
         },
         "debug_privilege_off": {
-          "description": "True if Windows was scanned as administrator without the debug privilege switched on, so many processes could not be read. See the host option --debug-privilege.",
+          "description": "True if Windows was scanned as administrator without the debug privilege switched on, which means many processes could not be read. See the host option --debug-privilege.",
           "type": "boolean"
         },
         "hidden": {
@@ -4668,7 +4668,7 @@
           "type": "array"
         },
         "command": {
-          "description": "An AuthorizedKeysCommand, which Dernspur never runs, so it cannot list its keys.",
+          "description": "An AuthorizedKeysCommand. Dernspur cannot list its keys, as it never runs one.",
           "type": "string"
         },
         "files": {
@@ -4805,7 +4805,7 @@
           "type": "string"
         },
         "unreadable": {
-          "description": "A file that could not be read, so the setting is not known.",
+          "description": "A file that could not be read, which means the setting is not known.",
           "type": "string"
         },
         "user_includes": {
@@ -5025,7 +5025,7 @@
           "type": "string"
         },
         "not_offered": {
-          "description": "Whether no configured algorithm uses this key, so it is not presented.",
+          "description": "Whether no configured algorithm uses this key, which means it is not presented.",
           "type": "boolean"
         },
         "note": {
@@ -5100,7 +5100,7 @@
           "type": "boolean"
         },
         "authentication_methods_set_in": {
-          "description": "The file that says so.",
+          "description": "The file that says this.",
           "type": "string"
         },
         "authorized_keys": {
@@ -5166,7 +5166,7 @@
           "type": "array"
         },
         "host_keys_unreadable": {
-          "description": "A file that could not be read, so host_keys may be incomplete.",
+          "description": "A file that could not be read, which means host_keys may be incomplete.",
           "type": "string"
         },
         "kex_algorithms_setting": {
@@ -5219,7 +5219,7 @@
           "type": "boolean"
         },
         "pubkey_authentication_set_in": {
-          "description": "The file that says so.",
+          "description": "The file that says this.",
           "type": "string"
         },
         "set_in": {
@@ -5249,7 +5249,7 @@
           "type": "string"
         },
         "unreadable": {
-          "description": "A file that could not be read, so the setting is not known.",
+          "description": "A file that could not be read, which means the setting is not known.",
           "type": "string"
         },
         "user_ca_keys": {
@@ -5639,7 +5639,7 @@
         },
         "fips_only": {
           "$ref": "#/$defs/opensslreport.FIPSProvider",
-          "description": "The FIPS provider whose algorithms are all that the file leaves to these programs; absent if it does not limit them so."
+          "description": "The FIPS provider whose algorithms are all that the file leaves to these programs; absent if it does not limit them."
         },
         "included_settings": {
           "description": "Which of the settings are in a file that this one includes, and in which.",
@@ -5997,7 +5997,7 @@
           "type": "string"
         },
         "default": {
-          "description": "Whether the setting is not in the file, so value is the service's default.",
+          "description": "Whether the setting is not in the file, which means value is the service's default.",
           "type": "boolean"
         },
         "file": {
@@ -6444,7 +6444,7 @@
           "type": "string"
         },
         "past_not_after": {
-          "description": "Whether its end date has passed. Firmware ignores dates, so the key still works.",
+          "description": "Whether its end date has passed. The key still works, as firmware ignores dates.",
           "type": "boolean"
         },
         "public_key": {
@@ -6554,7 +6554,7 @@
           "type": "boolean"
         },
         "not_from_package": {
-          "description": "True when Dernspur could list packages and none owns this, so system updates do not reach it.",
+          "description": "True when Dernspur could list packages and none owns this, which means system updates do not reach it.",
           "type": "boolean"
         },
         "other_paths": {

@@ -162,7 +162,7 @@ func fipsReason(g *goreport.Program, fipsMode bool) (why, advice string) {
 	}
 	if g.FIPSOnly {
 		// Tried in December 2026 with 1.24.13, 1.25.14, 1.26.12 and 1.27.5: P-256, P-384 and P-521 only.
-		return "built with BoringCrypto and the package `crypto/tls/fipsonly`, which leaves ML-KEM out in every version of Go so far", ""
+		return "built with BoringCrypto and the package `crypto/tls/fipsonly`, which leaves ML-KEM out in every version of Go released until now", ""
 	}
 	if microsoftLosesMLKEM(g) {
 		return microsoftReason(g, fipsMode)

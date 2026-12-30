@@ -92,7 +92,7 @@ func negotiateMSSQL(conn net.Conn, reader *bufio.Reader) error {
 
 	encryption, found := tdsOption(reply, 0x01)
 	if !found || len(encryption) != 1 {
-		return errors.New("the server's pre-login answer has no encryption setting, so it may not be SQL Server")
+		return errors.New("the server may not be SQL Server, as its pre-login answer has no encryption setting")
 	}
 	switch encryption[0] {
 	case tdsEncryptOff, tdsEncryptOn, tdsEncryptRequired:

@@ -82,7 +82,7 @@ func (s *Scanner) Scan() *pptpreport.Report {
 	report.Primitives = append([]string{}, pptpreport.PPTPPrimitives...)
 	report.Notes = append(report.Notes,
 		// (MS-CHAPv2 comes down to a single DES key.)
-		"PPTP has no public-key cryptography, so it cannot be made post-quantum. "+
+		"PPTP cannot be made post-quantum, as it has no public-key cryptography. "+
 			"Its logins use MS-CHAPv2, which has been broken since 2012. Its encryption (MPPE) uses RC4, which is broken too.",
 		"To reduce this risk: consider moving to IKEv2/IPsec or a TLS-based VPN.",
 		"Dernspur only opened PPTP's control connection and closed it again. It did not try to log in.")

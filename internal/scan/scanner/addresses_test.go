@@ -173,7 +173,7 @@ func TestRedirectLooksUpItsOwnName(t *testing.T) {
 func TestNextAddressTriedOverUDP(t *testing.T) {
 	t.Parallel()
 	const host = "two.dernspur.test" // nothing listens at ::1
-	const note = "Nothing answered at ::1, so the server at 127.0.0.1 was scanned: the name leads to both."
+	const note = "Nothing answered at ::1. Dernspur scanned the server at 127.0.0.1 instead, as the name leads to both."
 	for name, test := range map[string]struct {
 		protocol, port string
 		accepted       bool

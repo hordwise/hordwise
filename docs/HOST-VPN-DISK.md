@@ -57,7 +57,7 @@ An older one is **not ready** even before a connection is set up. Copies that no
 
 ### IPsec connections (strongSwan, Libreswan)
 
-A connection is ready if the other side gets ML-KEM when it supports it: the **first**
+A connection is ready if it agrees ML-KEM whenever the other side supports it: the **first**
 proposal must ask for ML-KEM, ahead of any choice without it. Examples are
 strongSwan's `ecp256-ke1_mlkem768` and Libreswan's `;addke1=ml_kem_768`.
 
@@ -66,7 +66,7 @@ the ML-KEM choice, or a classical proposal after the first. The reason says so.
 
 | These are not ready | Why |
 | --- | --- |
-| a classical choice first (`ke1_none-ke1_mlkem768`, or a classical proposal before the one with ML-KEM) | the other side gets classical, even if it supports both |
+| a classical choice first (`ke1_none-ke1_mlkem768`, or a classical proposal before the one with ML-KEM) | the connection is classical, even if the other side supports both |
 | no proposals of its own | neither program's defaults include ML-KEM |
 | IKEv1 only | IKEv1 has no post-quantum exchange |
 | Libreswan in FIPS mode | it will not load the connection |
@@ -82,8 +82,8 @@ files cannot show whether that key was shared safely. A key of all zeros counts
 as none, as WireGuard ignores it.
 
 **Check some tunnels by hand.** Rosenpass and Mullvad add a fresh pre-shared
-key while the tunnel runs. It is never written to a file, so such a tunnel
-shows as not ready although it is safe. The same applies to a key added by
+key while the tunnel runs. Such a tunnel shows as not ready although it is
+safe, as the key is never written to a file. The same applies to a key added by
 `wg set` or a `PostUp` command.
 
 ### What is read
@@ -127,8 +127,8 @@ could someone with a copy of the disk open it one day with a quantum computer?
 **One "yes" method exposes a volume**, even if it also has a passphrase. A
 method that must be combined with another does not count. A BitLocker volume with protection suspended is not ready: its key is on the disk.
 
-A TPM 1.2 never stores its public key on the disk, so it is at less risk than
-network unlock. It still relies on RSA.
+A TPM 1.2 is at less risk than network unlock, as it never stores its public
+key on the disk. It still relies on RSA.
 
 LUKS can keep a volume's header in a file or on another disk. Dernspur finds the
 header if `/etc/crypttab` names it (`header=`). For any other such volume, the
@@ -137,7 +137,7 @@ closed one looks like random data and is not found.
 
 On FreeBSD, any user sees the GELI volumes that are open. Closed ones, and whether a volume
 opens with a passphrase, need root. GELI does not record that a key file is needed
-*besides* the passphrase, so the report cannot say so. A volume with the cipher `NULL` is
+*besides* the passphrase, which the report cannot say. A volume with the cipher `NULL` is
 not ready, as nothing in it is encrypted.
 
 ZFS encrypts each dataset (a file system or a volume) with a key of its own, or that of a

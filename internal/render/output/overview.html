@@ -55,7 +55,7 @@
 <summary><h2>{{.Title}} ({{len .Items}})</h2></summary>
 <div class="section-body" id="overview-{{.Prefix}}">
 {{- if eq .Prefix "I"}}
-<p class="note">Each container image is judged only on the key establishment of its own software. Its authentication is not judged, so it has no PQ readiness answer.</p>
+<p class="note">Each container image is judged only on the key establishment of its own software. It has no PQ readiness answer, as its authentication is not judged.</p>
 {{- end}}
 {{- if .Items}}
 <p class="note">{{worstFirst .Title}}</p>
@@ -133,7 +133,7 @@
 <details class="section" name="overview">
 <summary><h2>Not scanned ({{len .Report.NotScanned}})</h2></summary>
 <div class="section-body" id="overview-N">
-<p class="note">This section lists the targets whose latest scan failed, so they have no answer.</p>
+<p class="note">This section lists the targets that have no answer, as their latest scan failed.</p>
 <ul>{{range .Report.NotScanned}}<li>{{.}}</li>{{end}}</ul>
 </div>
 </details>

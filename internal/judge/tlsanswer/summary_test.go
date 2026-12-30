@@ -73,7 +73,7 @@ func TestAnswers(t *testing.T) {
 		{"it may have none", problem(tlsreport.MaybeNoTLSCertificate+". It", accepting("")), judgement.Unknown, unknown, tlsreport.MaybeNoTLSCertificate},
 		{"TLS 1.3, but its groups were not listed", accepting("TLS 1.3"), judgement.Unknown, unknown, "could not be listed"},
 		{"the scan stopped early", problem(coverage.StoppedEarly+"refused", accepting("TLS 1.3", classical)), judgement.Unknown, unknown, "stopped early"},
-		{"an offer unanswered", problem(tlsreport.UnansweredPostQuantum+" X", accepting("TLS 1.3", classical)), judgement.Unknown, unknown, "no answer"},
+		{"an offer unanswered", problem(tlsreport.UnansweredPostQuantum+" X", accepting("TLS 1.3", classical)), judgement.Unknown, unknown, "were not answered"},
 		{"nothing said about TLS 1.2", problem(tlsreport.UnansweredTLS12+" X", accepting("TLS 1.3", hybrid)), judgement.Unknown, yes, "X25519MLKEM768"},
 		{"TLS 1.2 refused for another reason", problem(tlsreport.UndecidedTLS12+", as X", accepting("TLS 1.3", hybrid)), judgement.Unknown, yes, "X25519MLKEM768"},
 		{"nothing said about DTLS 1.2", problem(tlsreport.UnansweredDTLS12+" X", accepting("DTLS 1.3", hybrid)), judgement.Unknown, yes, "X25519MLKEM768"},

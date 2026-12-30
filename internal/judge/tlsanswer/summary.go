@@ -116,7 +116,7 @@ func keyEstablishment(groups *subject.Tally, order subject.Fallback, report *tls
 			return judgement.Line{State: judgement.Unknown, Reason: "the scan stopped early"}
 		}
 		if tlsreport.SaysUnansweredPostQuantum(problem) {
-			return judgement.Line{State: judgement.Unknown, Reason: "some offers got no answer"}
+			return judgement.Line{State: judgement.Unknown, Reason: "some offers were not answered"}
 		}
 	}
 	if !anyVersionAccepted(report.ProtocolVersions) {
@@ -199,12 +199,12 @@ func Answer(trust judgement.Trust, report *tlsreport.Report) subject.Answer {
 	}
 	for _, problem := range report.Problems {
 		if coverage.SaysStoppedEarly(problem) {
-			return subject.Answer{Answer: machinereport.ReadyUnknown, Why: "the scan stopped early, so the results are incomplete"}
+			return subject.Answer{Answer: machinereport.ReadyUnknown, Why: "the scan stopped early, and the results are incomplete"}
 		}
 	}
 	for _, problem := range report.Problems {
 		if tlsreport.SaysUnansweredPostQuantum(problem) {
-			return subject.Answer{Answer: machinereport.ReadyUnknown, Why: "some offers got no answer, so the result is incomplete"}
+			return subject.Answer{Answer: machinereport.ReadyUnknown, Why: "the result is incomplete, as some offers were not answered"}
 		}
 	}
 	switch {

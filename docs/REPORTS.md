@@ -37,15 +37,15 @@ or, as a web page:
   dernspur report --name example.com:443 --format html
 ```
 
-You can make every report from the results file later, so you never need to scan again for another format.
-With `scan --targets` or `listen`, you get one line for each service or client.
+You never need to scan again for another format, as you can make every report from the results file later.
+With `scan --targets` or `listen`, Dernspur prints one line for each service or client.
 
 ## Choosing the output
 
 To also print the full report, add `--full`. For another format than text, add
 `--format`, which prints the full report on its own:
 
-| Option | You get | Good for |
+| Option | What it makes | Good for |
 | --- | --- | --- |
 | `--full` | a readable report | the terminal |
 | `--format markdown` | the same report as Markdown | a ticket, wiki or pull request |
@@ -77,7 +77,7 @@ certificate that has one. The JSON keeps the name as it was found.
 ### Web pages and Markdown
 
 Both mark each verdict with a colour or a symbol, and a web page folds its
-sections away so a long report is easy to read. See
+sections away, so that a long report is easy to read. See
 [Web pages and Markdown reports](WEB-REPORTS.md).
 
 ### The JSON report
@@ -125,13 +125,11 @@ dernspur example.com 443 --format json | jq -r '.judged.verdicts.tls.non_complia
   `user_keys`. Weak ones have a verdict with the part `weak_authorized_key`.
 
 [The results file and the JSON report](SCHEMA.md) describes every field.
-Version 0.7.1 and earlier had another layout, so a program that reads it needs
-changing.
 
 ### Certificate details
 
-The JSON report and the CBOM keep everything a certificate says, so you can
-look later without scanning again. The readable reports leave these out.
+The JSON report and the CBOM keep everything a certificate says. You can look
+later without scanning again. The readable reports leave these out.
 
 In JSON, each certificate has a `details` object:
 
@@ -149,7 +147,7 @@ Certificates in a chain also have their serial number and start date. To read
 
 A host scan keeps the same for the machine's certificates, their chains, and
 trusted roots that are not in the system's own list (such as a private
-authority). Listed roots are public, so their details are left out.
+authority). The details of listed roots are left out, as they are public.
 
 ### Connection features
 
@@ -177,7 +175,7 @@ stapling.
 ## The results file
 
 Every scan adds its result to `dernspur.jsonl` in the current folder. Nothing
-already in the file changes, so it keeps your whole history.
+already in the file changes, and it keeps your whole history.
 
 | To | Use |
 | --- | --- |
@@ -204,7 +202,7 @@ such as redirected reports.
 ### Running as root or administrator
 
 In a folder other people can write to, someone could set a trap under the
-results file's name before you scan. So when you run Dernspur with `sudo`, as
+results file's name before you scan. When you run Dernspur with `sudo`, as
 root, or as an elevated administrator, it does not add to a file that:
 
 | The file | Why it is refused |
@@ -221,8 +219,8 @@ with `--save FILE`, or change the file's owner.
 
 ### What is in it
 
-The file is "JSON Lines": one complete JSON record on each line, so jq,
-PowerShell's `ConvertFrom-Json` or a text editor can read it. Each record
+The file is "JSON Lines": one complete JSON record on each line. You can
+read it with jq, PowerShell's `ConvertFrom-Json` or a text editor. Each record
 holds:
 
 - the full facts, without the `judged` block;
@@ -301,8 +299,8 @@ dernspur report results.jsonl --name web01 --format html > web01.html
 The name is a service's host or `host:port`, a client's IP address, or a
 machine's name or ID. Capitals do not matter, and any format but `csv` works.
 
-If the name fits several results, such as one host on two ports, you get every
-report:
+If the name fits several results, such as one host on two ports, Dernspur shows
+every report:
 
 | Format | Several reports become |
 | --- | --- |
@@ -327,7 +325,7 @@ dernspur report results.jsonl --format csv > readiness.csv     # for a spreadshe
 A file with a single result gives that result's full report instead (except as
 `json` or `csv`). `markdown` and `json` work too.
 
-The CSV starts with a byte order mark, so Excel reads names that are not plain
+The CSV starts with a byte order mark, so that Excel reads names that are not plain
 ASCII correctly. A program that reads the file may need to skip it.
 
 The report starts by counting the answers:
@@ -353,7 +351,7 @@ its answers and the reason, and any target whose latest scan failed.
 
 ### The answers
 
-Each line has the three answers that head that result's own report, so the two
+Each line has the three answers that head that result's own report, and the two
 always agree. [Getting started](GETTING-STARTED.md#reading-the-results) explains
 them.
 
@@ -379,9 +377,8 @@ sntrup761:
 A machine also lists its certificates, with the service that uses each, and its SSH
 servers' keys.
 
-A machine's answers are worked out when the file is read, so an improved rule in
-a newer Dernspur reaches old scans. Only answers from version 0.4.0 or earlier
-stay as they were saved.
+A machine's answers are worked out when the file is read. An improved rule in a
+newer Dernspur therefore reaches old scans.
 
 ### Every report at once
 
@@ -394,7 +391,7 @@ dernspur report results.jsonl --full --format html > everything.html
 The overview's rows link to their reports. On the web page it is the same
 overview as the readiness page, with its boxes of totals, a search box, menus
 that filter by answer and site, and headings that sort a table. A report goes
-when its row does, so only what you filter for stays on the page. `--full` works
+when its row does, so that only what you filter for stays on the page. `--full` works
 with every format but `csv`.
 
 ### Finding your way around

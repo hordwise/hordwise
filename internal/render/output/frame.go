@@ -180,8 +180,8 @@ func SetCustomWarning(text string) {
 // Each is plain text, with no markup, as the script writes it into the page
 // with textContent (see warning.js; TestWarningPhrasesAreText checks them).
 var warningPhrases = []string{
-	"**Share with care.** This report describes weaknesses in the systems it covers, so think before sharing or saving.",
-	"**Share with care.** This report is a map of where the doors are unlocked, so choose who gets a copy.",
+	"**Share with care.** This report describes weaknesses in the systems it covers. Think before you share or save it.",
+	"**Share with care.** This report is a map of where the doors are unlocked. Choose who receives a copy.",
 	"**Mind where this goes.** Everything here is as useful to an attacker as it is to you.",
 	"**Check the recipient twice.** A list of weak spots is a gift to the wrong reader.",
 	"**Not for the shared folder.** Please keep this out of email threads, chat channels and any screenshot you would not show a stranger.",

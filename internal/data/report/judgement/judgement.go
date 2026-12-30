@@ -93,7 +93,7 @@ func IsFallback(reason string) bool {
 // RecordedTrafficReason is the reason the standard policy gives for key
 // establishment that has no forward secrecy. It covers what a quantum computer
 // does too, so quantumVulnerable is not said beside it (Verdict.Told).
-const RecordedTrafficReason = "anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic"
+const RecordedTrafficReason = "anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic"
 
 // quantumVulnerable is the built-in policy's reason for classical public-key
 // cryptography (policy.QuantumReason).

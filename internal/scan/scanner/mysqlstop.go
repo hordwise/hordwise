@@ -22,7 +22,7 @@ import (
 
 // ErrMySQLLeftAlone is returned, instead of a scan, when Options.StopAtMySQL
 // is set and the server greeted as MySQL or MariaDB.
-var ErrMySQLLeftAlone = errors.New("the server is MySQL or MariaDB, which block an address after unfinished connections, so Dernspur stopped there")
+var ErrMySQLLeftAlone = errors.New("Dernspur stopped there, as the server is MySQL or MariaDB, which block an address after unfinished connections")
 
 // greetingWait is how long to wait for a server's greeting: they arrive
 // almost at once, so the full timeout is not needed. A server that greets

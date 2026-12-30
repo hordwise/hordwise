@@ -288,7 +288,7 @@ func (s *Scanner) Scan() (*vncreport.Report, *tlsreport.Report) {
 	}
 
 	if throughTLS != nil {
-		report.Notes = append(report.Notes, "The TLS results come from "+s.secondHandshake(report, throughTLS, usedSubtype)+", so they show only what the server chose. VNC servers block repeated connections, so Dernspur does not test everything.")
+		report.Notes = append(report.Notes, "The TLS results come from "+s.secondHandshake(report, throughTLS, usedSubtype)+", and show only what the server chose. Dernspur does not test everything, as VNC servers block repeated connections.")
 	}
 	return report, throughTLS
 }

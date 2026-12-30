@@ -71,7 +71,7 @@ var windowsStores = []windowsStore{
 	{key: systemCertificates + `\ROOT`,
 		note: "the machine's own trusted roots (Windows' built-in ones, and any that an administrator or program added)"},
 	{key: systemCertificates + `\AuthRoot`, source: SourceDistribution,
-		note: "Microsoft's root program (Third-Party Root Certification Authorities); Windows fetches each root from Windows Update the first time it is needed, so this holds only those used so far"},
+		note: "Microsoft's root program (Third-Party Root Certification Authorities); Windows fetches each root from Windows Update the first time it is needed, and this holds only those used until now"},
 	{key: `SOFTWARE\Policies\Microsoft\SystemCertificates\Root`, source: SourceGroupPolicy,
 		note: "roots set by group policy"},
 	{key: `SOFTWARE\Microsoft\EnterpriseCertificates\Root`, source: SourceActiveDirectory,
@@ -80,7 +80,7 @@ var windowsStores = []windowsStore{
 
 // windowsRefused are the stores of certificates refused on purpose.
 var windowsRefused = []windowsStore{
-	{key: systemCertificates + `\Disallowed`, note: "Microsoft's distrusted certificates fetched so far, and any an administrator added"},
+	{key: systemCertificates + `\Disallowed`, note: "Microsoft's distrusted certificates fetched until now, and any an administrator added"},
 	{key: `SOFTWARE\Policies\Microsoft\SystemCertificates\Disallowed`, note: "set by group policy"},
 	{key: `SOFTWARE\Microsoft\EnterpriseCertificates\Disallowed`, note: "published in Active Directory"},
 }
@@ -208,7 +208,7 @@ func describeProperties(properties map[int][]byte) WindowsDetails {
 	details.FriendlyName = certread.FriendlyName(properties)
 	details.Limits = describeLimits(properties)
 	if allowsNoUse(properties[propEnhancedKeyUsage]) {
-		details.Limits = append(details.Limits, "every purpose is switched off, so it is trusted for nothing")
+		details.Limits = append(details.Limits, "it is trusted for nothing, as every purpose is switched off")
 	}
 	return details
 }

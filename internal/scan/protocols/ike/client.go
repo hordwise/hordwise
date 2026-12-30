@@ -126,7 +126,7 @@ func ScanClient(datagram []byte) (*ikereport.ClientReport, []byte) {
 	}
 
 	report.Notes = append(report.Notes,
-		"Dernspur answered \"no proposal chosen\", so the client will report that the server refused its proposals.")
+		"The client will report that the server refused its proposals, as Dernspur answered \"no proposal chosen\".")
 	// An IKEv1 client names its method in each transform.
 	if report.Version == "IKEv2" {
 		report.Notes = append(report.Notes, ikereport.AuthenticationLaterNote)

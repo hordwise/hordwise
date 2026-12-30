@@ -40,7 +40,7 @@ their encryption keys. It decides whether SSH is ready.
 | not ready | it is not |
 
 With OpenSSH 9.0 or later the default list is post-quantum. Microsoft's build
-for Windows has it only from 10.0, so the 9.5 in Windows Server 2025 does not.
+for Windows has it only from 10.0. The 9.5 in Windows Server 2025 does not have it.
 
 ### Settings on SUSE
 
@@ -74,7 +74,7 @@ Keys never change the key establishment answer. They have their own, in the summ
 | Host keys | the server has a post-quantum one and offers it. Classical ones may be there too |
 | Login keys | the server accepts post-quantum ones. The keys that people have in `authorized_keys` do not count, as each person chooses their own. A server that [refuses every login key](#servers-that-refuse-every-login-key) has no such line |
 
-The `standard` [policy](POLICIES.md) allows classical keys, so they do not stop a
+The `standard` [policy](POLICIES.md) allows classical keys, and they do not stop a
 machine being *Ready*. With `--policy strict` it is *Authentication not ready* until both
 are post-quantum, which needs OpenSSH 10.6 or later. The row **Post-quantum authentication**
 says whether yours accepts them.
@@ -93,8 +93,8 @@ They are read as `sshd` reads them: included files, the first value wins, and
 `+`, `-` and `^` change the default list. On RHEL 8 the crypto policy (the
 system-wide list of what is allowed) is read too.
 
-The report shows each setting and its file. A list that only removes names
-from the default does not say what is left, so nothing is listed for it.
+The report shows each setting and its file. Nothing is listed for a list
+that only removes names from the default, as it does not say what is left.
 
 The server is judged by the policy rules `SSH-server-post-quantum` and
 `SSH-server-no-post-quantum`, even when no setting names anything.
@@ -129,7 +129,7 @@ Its host keys, such as `/etc/dropbear/dropbear_rsa_host_key`, are listed under
 
 ### Which kinds of key are accepted
 
-Four settings list the signature algorithms that OpenSSH accepts, and so the kinds of key:
+Four settings list the signature algorithms that OpenSSH accepts, and with them the kinds of key:
 
 | Setting | Decides |
 | --- | --- |
@@ -195,8 +195,8 @@ A key that `HostKeyAlgorithms` cannot use is marked "not offered".
 
 OpenSSH's post-quantum key type, `ssh-mldsa44-ed25519`, is read in host
 keys, certificates, `authorized_keys` and the settings above. It pairs
-ML-DSA-44 with Ed25519, and the ML-DSA half decides the answer, so the policy
-calls it compliant, with a note that ML-DSA-44 is the smallest of the three
+ML-DSA-44 with Ed25519, and the ML-DSA half decides the answer. The policy
+therefore calls it compliant, with a note that ML-DSA-44 is the smallest of the three
 ML-DSA sizes. Authority
 keys are judged like root certificates: whoever holds one can sign a
 certificate that lets someone in.
@@ -255,7 +255,7 @@ no post-quantum key establishment, and the answer is "not ready".
 
 - **Images can share a program and set it up differently.** The program is then as
   ready as the worst of them, and the reason says "in 1 of the 2 images that have it".
-  Each image still gets its own answer.
+  Each image still has its own answer.
 - **A container that sets OpenSSH up differently from its image** is listed by name,
   whether it is running or stopped.
 - **A running container's `sshd` is read as the container sees it** (Linux, as root),

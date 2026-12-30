@@ -111,9 +111,9 @@
 
     "ECDHE":             { "classification": "non-compliant", "reason": "quantum-vulnerable" },
     "DHE":               { "classification": "non-compliant", "reason": "quantum-vulnerable" },
-    "RSA-key-transport": { "classification": "non-compliant", "reason": "anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic" },
+    "RSA-key-transport": { "classification": "non-compliant", "reason": "anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic" },
     "PSK":               { "classification": "compliant-not-preferred",    "reason": "pre-shared key, no forward secrecy unless ECDHE or DHE is used too" },
-    "ECDH-static":       { "classification": "non-compliant", "reason": "anyone who gets the private key, by theft or with a future quantum computer, can decrypt recorded traffic" },
+    "ECDH-static":       { "classification": "non-compliant", "reason": "anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic" },
     "EXPORT":            { "classification": "non-compliant", "reason": "deliberately weakened export cryptography" },
     "anonymous":         { "classification": "non-compliant", "reason": "no server authentication" },
 
@@ -198,8 +198,8 @@
     "CCM":    { "classification": "compliant-not-preferred", "reason": "sound, but slower and less widely used than GCM" },
     "CCM-12": { "classification": "compliant-not-preferred", "reason": "shorter integrity check than standard CCM" },
     "CCM-8":  { "classification": "compliant-not-preferred", "reason": "short integrity check" },
-    "CBC":    { "classification": "compliant-not-preferred", "reason": "does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred" },
-    "CTR":    { "classification": "compliant-not-preferred", "reason": "does not detect tampering by itself, so GCM or ChaCha20-Poly1305 is preferred" }
+    "CBC":    { "classification": "compliant-not-preferred", "reason": "GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself" },
+    "CTR":    { "classification": "compliant-not-preferred", "reason": "GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself" }
   },
   "uses": {
     "strong-mac": {

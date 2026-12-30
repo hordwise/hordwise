@@ -172,7 +172,7 @@ func writeOtherFindings(text *document, report *machinereport.Report, tabled []s
 	verdicts := orNotJudged(report.Verdicts)
 	writeList(text, "OTHER NON-COMPLIANT FINDINGS", "This section lists the non-compliant items that are not shown in the sections above.", other(verdicts.NonCompliant.Lines()))
 	writeList(text, "COULD NOT BE JUDGED", "This section lists the items whose verdict depends on something the scan could not find out.", other(verdicts.NotJudged))
-	writeList(text, "NOT COVERED BY POLICY", "This section lists the items that the policy has no rule for, so they are neither compliant nor non-compliant.", other(verdicts.NotCovered))
+	writeList(text, "NOT COVERED BY POLICY", "This section lists the items that the policy has no rule for. They are neither compliant nor non-compliant.", other(verdicts.NotCovered))
 }
 
 // shownInItsSection says whether a finding is shown, with its verdict, in

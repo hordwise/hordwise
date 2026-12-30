@@ -205,7 +205,7 @@ func cause(report *machinereport.Report, s servicereport.Service, parts []machin
 	list, set := strings.Join(names, ", "), len(ruling.causes) > 0
 	switch {
 	case len(used) == 0 && set:
-		return ruling.allowNone() + ". Its TLS library was not identified, so that may be a cause too"
+		return ruling.allowNone() + ". Its TLS library may be a cause too, as Dernspur did not identify it"
 	case ready == len(used) && set:
 		return ruling.isCause() + ". " + supports(used, names)
 	case set:
@@ -543,7 +543,7 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 	}
 	d.Heading("LISTENING SERVICES")
 	d.Explain("This table shows what each service accepted when Dernspur connected to it from this machine. " +
-		"Other machines may get a different result, as a firewall, gateway or load balancer can be in between.")
+		"The result may be different from another machine, as a firewall, gateway or load balancer can be in between.")
 	rows := [][]string{{"PORT", "PROGRAM", "PROTOCOL", "TLS VERSIONS", "TLS 1.3 KEY ESTABLISHMENT", "POST-QUANTUM"}}
 	reasons, skipped := []string{}, map[string][]string{}
 	for _, s := range entries(check) {

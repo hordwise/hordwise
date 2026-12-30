@@ -37,14 +37,14 @@ type helpEntry struct {
 var helpEntries = []helpEntry{
 	{
 		shown: "FIPS mode, Java cannot use ML-KEM, ML-DSA, EdDSA or X25519",
-		help: "This machine is in FIPS mode, where Java gets its cryptography from the system's NSS library through a link called `SunPKCS11`. " +
+		help: "This machine is in FIPS mode, where Java takes its cryptography from the system's NSS library through a link called `SunPKCS11`. " +
 			"That link could not use ML-KEM, ML-DSA, EdDSA or X25519 in the versions tested (Java 21 and 25 with NSS 3.124), even if NSS itself supports them. " +
 			"Dernspur assumes the same of other versions.",
 	},
 	{
 		shown: ", but installed software links to it",
 		atEnd: true,
-		help: "No running program had loaded this library when the scan ran, but programs installed on this machine are built to load it (they \u201clink\u201d to it) and will do so whenever they start. " +
+		help: "No running program had loaded this library when the scan ran, but programs installed on this machine are built to load it (they \u201clink\u201d to it) and will load it whenever they start. " +
 			"A library like that still counts towards the PQ readiness answer at the top of the report, because those programs can start at any time.",
 	},
 	{
@@ -53,7 +53,7 @@ var helpEntries = []helpEntry{
 		shown: "seen using it, and no installed software was found that links to it",
 		atEnd: true,
 		help: "No running program was seen to have loaded this library, and the scan found no installed program built to load it at runtime. " +
-			"Dernspur was not run as root or administrator, however, so a program it could not look into may be using the library. " +
+			"However, a program that Dernspur could not look into may be using the library, as Dernspur was not run as root or administrator. " +
 			"To be safe, the library counts towards the PQ readiness answer at the top of the report.",
 	},
 	{
@@ -64,9 +64,9 @@ var helpEntries = []helpEntry{
 			"If nothing on the machine is using any such software, Dernspur counts everything it found instead.",
 	},
 	{
-		shown: ", and the disk was not fully searched, so installed software may link to it",
+		shown: ", but installed software may link to it, as the disk was not fully searched",
 		atEnd: true,
-		help: "Only some of the disk was searched (a folder was left out with `--skip-path` or the search was limited with `--search-path`), so the scan cannot say whether installed software is built to load this library. " +
+		help: "The scan cannot say whether installed software is built to load this library, as only some of the disk was searched (a folder was left out with `--skip-path` or the search was limited with `--search-path`). " +
 			"Search the whole disk to find out.",
 	},
 	{
@@ -81,7 +81,7 @@ var helpEntries = []helpEntry{
 	},
 	{
 		shown: notFromPackageMark,
-		help: "The package manager (`rpm`, `dpkg` and so on) did not install this file, so system updates will not replace it. " +
+		help: "The package manager (`rpm`, `dpkg` and so on) did not install this file, which means that system updates will not replace it. " +
 			"It may have come with another program, been put there by another installer such as `pip` or a vendor's setup program, or been installed by hand. " +
 			"Whoever installed it has to update it.",
 	},
@@ -91,7 +91,7 @@ var helpEntries = []helpEntry{
 		help: "In FIPS mode OpenSSL does its cryptography in a separate FIPS provider module, and can use only the algorithms that module has. " +
 			"The module has a version of its own, which can be older than OpenSSL: RHEL 9's FIPS provider is 3.0.7, which has no ML-KEM (it came with 3.5), whatever the version of the OpenSSL beside it. " +
 			"For that reason the answer here is the provider's, not OpenSSL's. " +
-			"Outside FIPS mode OpenSSL uses its default provider, so its own version decides.",
+			"Outside FIPS mode OpenSSL uses its default provider, and its own version decides.",
 	},
 	{
 		shown: "its `openssl.cnf` allows only the algorithms of its FIPS provider",
@@ -109,7 +109,7 @@ var helpEntries = []helpEntry{
 	{
 		shown: ", and it does not follow the crypto policy",
 		atEnd: true,
-		help: "This library does not read the crypto policy, so the policy neither allows nor blocks ML-KEM for it. " +
+		help: "The crypto policy neither allows nor blocks ML-KEM for this library, as the library does not read it. " +
 			"This is usual for a copy that came with another program or was built by hand. " +
 			"Dernspur judges it by what the library supports, but the settings of the program that uses it may allow less. " + cryptoPolicyHelp,
 	},
@@ -122,14 +122,14 @@ var helpEntries = []helpEntry{
 		shown: "offers X25519MLKEM768",
 		atEnd: true,
 		help: "A program that carries its own TLS (a Go program, a Java installation) is judged on what its connections do. " +
-			"\u201cOffers X25519MLKEM768\u201d means that in an ordinary connection, with no special settings, the program includes the hybrid key establishment method X25519MLKEM768 (X25519 combined with ML-KEM-768) among the choices it gives the server, so a server that supports it can agree to it. " +
+			"\u201cOffers X25519MLKEM768\u201d means that in an ordinary connection, with no special settings, the program includes the hybrid key establishment method X25519MLKEM768 (X25519 combined with ML-KEM-768) among the choices it gives the server. A server that supports it can then agree to it. " +
 			"A library, by contrast, is judged on what its code supports, because what it offers depends on the program using it.",
 	},
 	{
 		// The sentence at the top of the TLS part of the CRYPTO POLICY
 		// section (subject/cryptopolicy).
 		shown: "the system's own libraries",
-		help: "OpenSSL, GnuTLS, NSS, libssh, OpenSSH and Java follow the crypto policy if they came from the distribution's packages, and so do the programs that use them. " +
+		help: "OpenSSL, GnuTLS, NSS, libssh, OpenSSH and Java follow the crypto policy if they came from the distribution's packages, as do the programs that use them. " +
 			"It does not cover programs with their own TLS (such as Go programs), or libraries and Java versions that were installed by hand or came with other software. " +
 			"Dernspur judges those separately, in the software tables.",
 	},
@@ -143,13 +143,13 @@ const (
 	cryptoPolicyHelp = "A crypto policy is a system-wide list of the algorithms that TLS and SSH libraries may use. " +
 		"It is found on the Red Hat family of Linux systems (RHEL, AlmaLinux, Rocky Linux and Fedora), and is set with `update-crypto-policies`."
 
-	notSeenHelp = "Dernspur was not run as root or administrator, so it could look into only some of the running programs. " +
-		"A program it could not look into may be using this, so \u201cnot seen\u201d does not mean \u201cnot used\u201d. " +
+	notSeenHelp = "Dernspur could look into only some of the running programs, as it was not run as root or administrator. " +
+		"A program it could not look into may be using this, which is why \u201cnot seen\u201d does not mean \u201cnot used\u201d. " +
 		"To be safe, everything listed then counts towards the PQ readiness answer at the top of the report. Scan as root or administrator to see every process."
 
 	supportsHelp = "\u201cSupports ML-KEM\u201d says that the library's code can do the post-quantum key establishment method ML-KEM. " +
 		"It does not say that every connection uses it: whether a handshake offers ML-KEM also depends on the library's default settings, the crypto policy, and the program using the library. " +
-		"Where a library supports ML-KEM but would not offer it unless asked (GnuTLS without a policy or settings file that lists it, Botan before 3.7, wolfSSL), the Reason says so. " +
+		"Where a library supports ML-KEM but would not offer it unless asked (GnuTLS without a policy or settings file that lists it, Botan before 3.7, wolfSSL), the reason says this. " +
 		"A program that carries its own TLS is judged differently, on what its connections do: see \u201coffers X25519MLKEM768\u201d."
 )
 

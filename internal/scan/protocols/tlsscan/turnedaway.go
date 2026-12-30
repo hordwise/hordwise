@@ -60,7 +60,7 @@ const gentlePace = 150 * time.Millisecond
 var turnedAwayWaits = []time.Duration{1 * time.Second, 2 * time.Second, 4 * time.Second}
 
 // turnedAwayNote is added to a report when the scan had to slow down.
-const turnedAwayNote = "The server, or a firewall in front of it, hung up on connections made quickly one after another, so the scan slowed down."
+const turnedAwayNote = "The scan slowed down, as the server, or a firewall in front of it, hung up on connections made quickly one after another."
 
 // mayBeTurnedAway says whether a failed probe could mean that: the server hung
 // up, has answered another offer, and is not known to refuse in this way.

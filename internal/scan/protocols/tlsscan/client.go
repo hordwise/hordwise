@@ -112,8 +112,8 @@ func ScanClient(reader io.Reader, writer io.Writer) *tlsreport.ClientReport {
 	report.Notes = append(report.Notes,
 		"This report shows what the client offered in one connection. It may offer something different to other servers, "+
 			"or try again with older settings if a connection fails.",
-		"Dernspur ended the connection after reading the client's first message, so the client will report a failed connection. "+
-			"Dernspur did not send a certificate, so this report cannot show how the client checks one.")
+		"The client will report a failed connection, as Dernspur ended it after reading the client's first message. "+
+			"This report cannot show how the client checks a certificate, as Dernspur did not send one.")
 	return report
 }
 
@@ -296,7 +296,7 @@ func parseClientHello(body []byte, report *tlsreport.ClientReport) error {
 	} else {
 		report.ProtocolVersions = append(report.ProtocolVersions, describeOfferedVersion(legacyVersion))
 		report.Notes = append(report.Notes,
-			"The client did not send a list of versions (supported_versions), so only its newest version is known. "+
+			"Only the client's newest version is known, as it did not send a list of versions (supported_versions). "+
 				"It may also accept older versions.")
 	}
 

@@ -26,7 +26,7 @@ const (
 
 // StoppedEarly starts the problem a scan reports when the server went silent, or
 // began to refuse it, before the scan was finished.
-const StoppedEarly = "the scan stopped early, so the results are incomplete: "
+const StoppedEarly = "the scan stopped early, and the results are incomplete: "
 
 // SaysStoppedEarly is true for a problem that StoppedEarly starts. A label may come
 // before it.

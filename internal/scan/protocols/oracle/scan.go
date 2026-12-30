@@ -86,7 +86,7 @@ func (s *Scanner) Scan() *oraclereport.Report {
 			"and a future quantum computer could decrypt recorded traffic. Oracle has no post-quantum option for NNE.",
 		"To reduce this risk: consider using TLS, which Oracle offers on a separate TCPS port, often 2484. "+
 			"Oracle 26ai supports post-quantum key establishment (ML-KEM) there. Scan that port too.",
-		"Dernspur asked for a made-up service name, so the listener's log shows one refused connection.")
+		"The listener's log shows one refused connection, as Dernspur asked for a made-up service name.")
 	return report
 }
 
