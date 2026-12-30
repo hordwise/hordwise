@@ -222,7 +222,7 @@ PROBLEMS
           "type": "application",
           "name": "dernspur",
           "version": "dev",
-          "description": "scans a server, or reads what a client offers, and reports the cryptographic capabilities"
+          "description": "Reports the cryptography of services, clients and machines"
         }
       ]
     },
@@ -257,7 +257,7 @@ PROBLEMS
         },
         {
           "name": "dernspur:trust-store",
-          "value": "LocalMachine\\Root (system): 3 roots, 2 added locally, 0 expired and 0 not self-signed left out"
+          "value": "LocalMachine\\Root (system): 3 roots, 2 added locally"
         },
         {
           "name": "dernspur:trusted-root",
@@ -269,7 +269,7 @@ PROBLEMS
         },
         {
           "name": "dernspur:trust-store",
-          "value": "C:\\jdk\\cacerts (java): 1 roots, 0 added locally, 0 expired and 0 not self-signed left out"
+          "value": "C:\\jdk\\cacerts (java): 1 root"
         },
         {
           "name": "dernspur:certificate-file",
@@ -337,8 +337,8 @@ PROBLEMS
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "algorithm:SHA256-RSA by RSA 4096 bits",
-      "name": "SHA256-RSA by RSA 4096 bits",
+      "bom-ref": "algorithm:RSA with SHA-256 (RSA 4096 bits)",
+      "name": "RSA with SHA-256 (RSA 4096 bits)",
       "cryptoProperties": {
         "assetType": "algorithm",
         "oid": "1.2.840.113549.1.1.11",
@@ -386,7 +386,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA by RSA 4096 bits"
+              "ref": "algorithm:RSA with SHA-256 (RSA 4096 bits)"
             }
           ]
         }
@@ -437,7 +437,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA by RSA 4096 bits"
+              "ref": "algorithm:RSA with SHA-256 (RSA 4096 bits)"
             }
           ]
         }
@@ -487,8 +487,8 @@ PROBLEMS
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "algorithm:SHA256-RSA by ECDSA P-256",
-      "name": "SHA256-RSA by ECDSA P-256",
+      "bom-ref": "algorithm:RSA with SHA-256 (ECDSA P-256)",
+      "name": "RSA with SHA-256 (ECDSA P-256)",
       "cryptoProperties": {
         "assetType": "algorithm",
         "oid": "1.2.840.10045.4.3.2",
@@ -537,7 +537,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA by ECDSA P-256"
+              "ref": "algorithm:RSA with SHA-256 (ECDSA P-256)"
             }
           ]
         }
@@ -565,8 +565,8 @@ PROBLEMS
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "algorithm:SHA256-RSA",
-      "name": "SHA256-RSA",
+      "bom-ref": "algorithm:RSA with SHA-256",
+      "name": "RSA with SHA-256",
       "cryptoProperties": {
         "assetType": "algorithm",
         "oid": "1.2.840.113549.1.1.11",
@@ -613,7 +613,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA"
+              "ref": "algorithm:RSA with SHA-256"
             }
           ]
         }
@@ -664,7 +664,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA"
+              "ref": "algorithm:RSA with SHA-256"
             }
           ]
         }
@@ -715,7 +715,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA"
+              "ref": "algorithm:RSA with SHA-256"
             }
           ]
         }
@@ -763,8 +763,8 @@ PROBLEMS
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "algorithm:SHA1-RSA",
-      "name": "SHA1-RSA",
+      "bom-ref": "algorithm:RSA with SHA-1",
+      "name": "RSA with SHA-1",
       "cryptoProperties": {
         "assetType": "algorithm",
         "oid": "1.2.840.113549.1.1.5",
@@ -811,7 +811,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA1-RSA"
+              "ref": "algorithm:RSA with SHA-1"
             }
           ]
         }

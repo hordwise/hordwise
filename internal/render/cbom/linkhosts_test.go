@@ -88,6 +88,15 @@ func TestLinkClients(t *testing.T) {
 	}
 }
 
+// TestNoServicesToLink: with machines but no services, the count is left out, as
+// "0 of 0" says nothing.
+func TestNoServicesToLink(t *testing.T) {
+	bom := BuildEnvironment(list.All(), nil, nil, []results.Record{machineRecord("web1", machinereport.Report{})}, nil, "r.jsonl")
+	if hasProperty(bom.Metadata.Properties, "dernspur:services-linked-to-machines") {
+		t.Errorf("properties = %v", bom.Metadata.Properties)
+	}
+}
+
 // TestLocalByNameOrAddress: a server scanned as "localhost", or by a loopback
 // address under another name, runs on the machine that scanned it.
 func TestLocalByNameOrAddress(t *testing.T) {

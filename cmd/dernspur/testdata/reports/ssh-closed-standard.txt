@@ -124,7 +124,7 @@ PROBLEMS
           "type": "application",
           "name": "dernspur",
           "version": "dev",
-          "description": "scans a server, or reads what a client offers, and reports the cryptographic capabilities"
+          "description": "Reports the cryptography of services, clients and machines"
         }
       ]
     },
@@ -155,11 +155,11 @@ PROBLEMS
         },
         {
           "name": "dernspur:ssh-server-config",
-          "value": "/etc/ssh/sshd_config: not known, could not read /etc/ssh/sshd_config; OpenSSH 10.2; HostKeyAlgorithms ssh-ed25519 (set in /etc/ssh/sshd_config.d/1.conf)"
+          "value": "/etc/ssh/sshd_config: could not be read; OpenSSH 10.2; HostKeyAlgorithms ssh-ed25519 (set in /etc/ssh/sshd_config.d/1.conf)"
         },
         {
           "name": "dernspur:ssh-client-config",
-          "value": "/etc/ssh/ssh_config: not known, could not read /etc/ssh/ssh_config; OpenSSH 10.2"
+          "value": "/etc/ssh/ssh_config: could not be read; OpenSSH 10.2"
         }
       ]
     }
@@ -209,10 +209,6 @@ PROBLEMS
         }
       },
       "properties": [
-        {
-          "name": "dernspur:source",
-          "value": ""
-        },
         {
           "name": "dernspur:ssh-authorized-keys",
           "value": "0 keys for 0 users; the files of 2 users not read"

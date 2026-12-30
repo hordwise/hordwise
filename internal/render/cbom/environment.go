@@ -116,7 +116,11 @@ func (b *builder) addPart(part *BOM, ref string, label string, record results.Re
 		}
 		if renamed, found := own[partRef]; found {
 			component.BOMRef = renamed
-			component.Name += " (" + label + ")"
+			if strings.HasPrefix(partRef, "protocol:") {
+				component.Name = protocolNameOn(component.Name, label)
+			} else {
+				component.Name += " (" + label + ")"
+			}
 		}
 		parts = append(parts, component)
 	}
@@ -164,6 +168,19 @@ func (b *builder) addPart(part *BOM, ref string, label string, record results.Re
 		}
 	}
 }
+
+// protocolNameOn adds whose it is to a protocol's name: "TLS 1.2 on 10.0.0.5:443
+// (scanned from web1)", or "TLS 1.2 offered by client 10.0.0.7" for a client's.
+func protocolNameOn(name, label string) string {
+	if version, isClient := strings.CutSuffix(name, offeredByClient); isClient {
+		return version + " offered by " + label
+	}
+	return name + " on " + label
+}
+
+// offeredByClient ends the name of a client's protocol component, in a CBOM of
+// that client alone.
+const offeredByClient = " (offered by the client)"
 
 // linkedBy is the property that says what needs a library. It is about the
 // machine, not the library, so in an environment CBOM a shared library has one

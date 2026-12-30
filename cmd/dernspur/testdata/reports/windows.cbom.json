@@ -11,7 +11,7 @@
           "type": "application",
           "name": "dernspur",
           "version": "dev",
-          "description": "scans a server, or reads what a client offers, and reports the cryptographic capabilities"
+          "description": "Reports the cryptography of services, clients and machines"
         }
       ]
     },
@@ -96,6 +96,7 @@
             "encrypt",
             "decrypt"
           ],
+          "nistQuantumSecurityLevel": 1,
           "classicalSecurityLevel": 128
         }
       },
@@ -136,7 +137,8 @@
     {
       "type": "cryptographic-asset",
       "bom-ref": "algorithm:secp256r1 (P-256)",
-      "name": "secp256r1 (P-256)",
+      "name": "secp256r1",
+      "description": "P-256",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -323,6 +325,7 @@
             "encrypt",
             "decrypt"
           ],
+          "nistQuantumSecurityLevel": 5,
           "classicalSecurityLevel": 256
         }
       },
@@ -425,6 +428,7 @@
             "encrypt",
             "decrypt"
           ],
+          "nistQuantumSecurityLevel": 5,
           "classicalSecurityLevel": 256
         }
       },
@@ -524,6 +528,7 @@
             "encrypt",
             "decrypt"
           ],
+          "nistQuantumSecurityLevel": 1,
           "classicalSecurityLevel": 128
         }
       },
@@ -600,8 +605,8 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "algorithm:SHA256-RSA",
-      "name": "SHA256-RSA",
+      "bom-ref": "algorithm:RSA with SHA-256",
+      "name": "RSA with SHA-256",
       "cryptoProperties": {
         "assetType": "algorithm",
         "oid": "1.2.840.113549.1.1.11",
@@ -648,7 +653,7 @@
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA"
+              "ref": "algorithm:RSA with SHA-256"
             }
           ]
         }
@@ -676,8 +681,8 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "algorithm:SHA1-RSA",
-      "name": "SHA1-RSA",
+      "bom-ref": "algorithm:RSA with SHA-1",
+      "name": "RSA with SHA-1",
       "cryptoProperties": {
         "assetType": "algorithm",
         "oid": "1.2.840.113549.1.1.5",
@@ -724,7 +729,7 @@
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA1-RSA"
+              "ref": "algorithm:RSA with SHA-1"
             }
           ]
         }

@@ -1,7 +1,8 @@
 package cbom
 
-// This file fills in two of CycloneDX's algorithm fields from the
-// primitives: algorithmFamily and classicalSecurityLevel. Like the OIDs
+// This file fills in CycloneDX's algorithm fields algorithmFamily and
+// classicalSecurityLevel from the primitives, and nistQuantumSecurityLevel
+// for ciphers (describe.go has it for public-key algorithms). Like the OIDs
 // (oids.go), each is given only when it is clear, and left out otherwise.
 //
 // algorithmFamily must be one of CycloneDX's own list of families
@@ -82,6 +83,25 @@ func init() {
 			}
 		}
 	}
+}
+
+// aesQuantumLevels are the NIST post-quantum categories of AES, by key size.
+// They are true by definition: NIST's categories 1, 3 and 5 mean "at least as
+// hard to break as AES with a key of 128, 192 and 256 bits". NIST has not rated
+// other ciphers, and none is given for them.
+var aesQuantumLevels = map[int]int{128: 1, 192: 3, 256: 5}
+
+// cipherQuantumLevel gives a cipher's NIST post-quantum category, or nil if it
+// has none.
+func cipherQuantumLevel(primitives []string) *int {
+	for _, primitive := range primitives {
+		if family, bits := cipherOf(primitive); family == "AES" {
+			if level, found := aesQuantumLevels[bits]; found {
+				return &level
+			}
+		}
+	}
+	return nil
 }
 
 // hashLevels are the hashes' strength against collisions.

@@ -264,12 +264,12 @@ func TestTLS(t *testing.T) {
 	// The signature on the server certificate is named with the key that
 	// made it, and includes its curve; the root's signature on itself
 	// has no issuer key, so it stays a separate component.
-	signed := byRef["algorithm:ECDSA-SHA384 by ECDSA P-384"]
-	if relatedOfType(cert.CryptoProperties.CertificateProperties.RelatedCryptographicAssets, "algorithm") != "algorithm:ECDSA-SHA384 by ECDSA P-384" ||
+	signed := byRef["algorithm:ECDSA with SHA-384 (ECDSA P-384)"]
+	if relatedOfType(cert.CryptoProperties.CertificateProperties.RelatedCryptographicAssets, "algorithm") != "algorithm:ECDSA with SHA-384 (ECDSA P-384)" ||
 		property(signed, "dernspur:primitives") != "ECDSA, SHA-384, P-384" {
 		t.Errorf("signature algorithm = %+v", signed)
 	}
-	if _, found := byRef["algorithm:ECDSA-SHA384"]; !found {
+	if _, found := byRef["algorithm:ECDSA with SHA-384"]; !found {
 		t.Error("the root's own signature algorithm is missing")
 	}
 
@@ -750,7 +750,7 @@ func TestEnvironment(t *testing.T) {
 			t.Errorf("missing %q", ref)
 		}
 	}
-	if name := byRef["protocol:a.example:443:TLS 1.3"].Name; name != "TLS 1.3 (a.example:443)" {
+	if name := byRef["protocol:a.example:443:TLS 1.3"].Name; name != "TLS 1.3 on a.example:443" {
 		t.Errorf("protocol name %q", name)
 	}
 	if l := byRef["service:"+local]; l.Name != "localhost:443 at london (scanned from server1)" || property(l, "dernspur:site") != "london" {
@@ -1069,7 +1069,7 @@ func TestBuildHostTrustStores(t *testing.T) {
 		t.Errorf("want one dernspur:trusted-root property (the root added locally): %s", host)
 	}
 	for _, want := range []string{
-		"/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem (system): 3 roots, 1 added locally, 2 expired and 0 not self-signed left out; same list at /etc/pki/tls/cert.pem",
+		"/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem (system): 3 roots, 1 added locally, 2 expired left out; same list at /etc/pki/tls/cert.pem",
 		"certificate:" + local.SHA256Fingerprint + " in /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem; added locally from /etc/pki/ca-trust/source/anchors/corp.pem",
 		"/etc/pki/ca-trust/source/blocklist: 1"} {
 		if !strings.Contains(host, want) {
@@ -1300,9 +1300,12 @@ func TestBuildHostMachineCertificates(t *testing.T) {
 		}
 	}
 	host := fmt.Sprint(bom.Metadata.Component.Properties)
-	want := "certificate:" + leaf + " in /srv/tls/web.pem (machine); private key: key file, /srv/tls/web.key; used by nginx (named in /etc/nginx/conf.d/ssl.conf), running; post-quantum: no"
+	want := "certificate:" + leaf + " in /srv/tls/web.pem (machine); private key: key file, /srv/tls/web.key; used by nginx (named in /etc/nginx/conf.d/ssl.conf), running"
 	if !strings.Contains(host, want) {
 		t.Errorf("missing %q in %s", want, host)
+	}
+	if strings.Contains(host, want+"; post-quantum") { // an opinion, which is left to the reports
+		t.Errorf("a readiness answer in %s", host)
 	}
 }
 

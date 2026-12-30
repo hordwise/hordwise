@@ -333,7 +333,6 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		if c.Expired {
 			text += "; expired"
 		}
-		text += "; post-quantum: " + machinereport.AnswerWord(c.PostQuantum)
 		b.AddMachineProperty(subject.Property{Name: "dernspur:machine-certificate", Value: text})
 	}
 }

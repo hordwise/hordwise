@@ -917,7 +917,7 @@ PROBLEMS
           "type": "application",
           "name": "dernspur",
           "version": "dev",
-          "description": "scans a server, or reads what a client offers, and reports the cryptographic capabilities"
+          "description": "Reports the cryptography of services, clients and machines"
         }
       ]
     },
@@ -1008,7 +1008,7 @@ PROBLEMS
         },
         {
           "name": "dernspur:trust-store",
-          "value": "/etc/ssl/ca.pem (system): 6 roots, 1 added locally, 0 expired and 0 not self-signed left out"
+          "value": "/etc/ssl/ca.pem (system): 6 roots, 1 added locally"
         },
         {
           "name": "dernspur:trusted-root",
@@ -1016,7 +1016,7 @@ PROBLEMS
         },
         {
           "name": "dernspur:trust-store",
-          "value": "/opt/jdk/cacerts (java): 2 roots, 0 added locally, 0 expired and 0 not self-signed left out"
+          "value": "/opt/jdk/cacerts (java): 2 roots"
         },
         {
           "name": "dernspur:trusted-root",
@@ -1024,15 +1024,15 @@ PROBLEMS
         },
         {
           "name": "dernspur:container-trust-store",
-          "value": "Docker image base:1 (system): 2 roots, 0 added locally, 1 expired and 0 not self-signed left out"
+          "value": "Docker image base:1 (system): 2 roots, 1 expired left out"
         },
         {
           "name": "dernspur:container-trust-store",
-          "value": "Python's certifi package in Docker image base:1 (application CA bundle): 2 roots, 0 added locally, 0 expired and 0 not self-signed left out"
+          "value": "Python's certifi package in Docker image base:1 (application CA bundle): 2 roots"
         },
         {
           "name": "dernspur:container-trust-store",
-          "value": "Docker container web (system): 2 roots, 1 added locally, 0 expired and 0 not self-signed left out"
+          "value": "Docker container web (system): 2 roots, 1 added locally"
         },
         {
           "name": "dernspur:trusted-root",
@@ -1040,23 +1040,23 @@ PROBLEMS
         },
         {
           "name": "dernspur:machine-certificate",
-          "value": "certificate:b700000000000000000000000000000000000000000000000000000000000000 in /etc/ssl/b7.pem (machine); private key: /etc/ssl/b7.key; post-quantum: not ready"
+          "value": "certificate:b700000000000000000000000000000000000000000000000000000000000000 in /etc/ssl/b7.pem (machine); private key: /etc/ssl/b7.key"
         },
         {
           "name": "dernspur:machine-certificate",
-          "value": "certificate:b100000000000000000000000000000000000000000000000000000000000000 in /etc/ssl/b1.pem (machine); private key: /etc/ssl/b1.key; post-quantum: not ready"
+          "value": "certificate:b100000000000000000000000000000000000000000000000000000000000000 in /etc/ssl/b1.pem (machine); private key: /etc/ssl/b1.key"
         },
         {
           "name": "dernspur:machine-certificate",
-          "value": "certificate:b400000000000000000000000000000000000000000000000000000000000000 in /etc/ssl/b4.pem (machine); private key: /etc/ssl/b4.key; expired; post-quantum: not ready"
+          "value": "certificate:b400000000000000000000000000000000000000000000000000000000000000 in /etc/ssl/b4.pem (machine); private key: /etc/ssl/b4.key; expired"
         },
         {
           "name": "dernspur:machine-certificate",
-          "value": "certificate:b500000000000000000000000000000000000000000000000000000000000000 in /etc/ssl/b5.pem (machine); private key: /etc/ssl/b5.key; post-quantum: partly"
+          "value": "certificate:b500000000000000000000000000000000000000000000000000000000000000 in /etc/ssl/b5.pem (machine); private key: /etc/ssl/b5.key"
         },
         {
           "name": "dernspur:machine-certificate",
-          "value": "certificate:b600000000000000000000000000000000000000000000000000000000000000 in /etc/ssl/b6.pem (machine); private key: /etc/ssl/b6.key; post-quantum: not ready"
+          "value": "certificate:b600000000000000000000000000000000000000000000000000000000000000 in /etc/ssl/b6.pem (machine); private key: /etc/ssl/b6.key"
         },
         {
           "name": "dernspur:certificate-file",
@@ -1353,8 +1353,8 @@ PROBLEMS
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "algorithm:SHA256-RSA",
-      "name": "SHA256-RSA",
+      "bom-ref": "algorithm:RSA with SHA-256",
+      "name": "RSA with SHA-256",
       "cryptoProperties": {
         "assetType": "algorithm",
         "oid": "1.2.840.113549.1.1.11",
@@ -1399,7 +1399,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA"
+              "ref": "algorithm:RSA with SHA-256"
             }
           ]
         }
@@ -1539,8 +1539,8 @@ PROBLEMS
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "algorithm:SHA256-RSA by RSA 4096 bits",
-      "name": "SHA256-RSA by RSA 4096 bits",
+      "bom-ref": "algorithm:RSA with SHA-256 (RSA 4096 bits)",
+      "name": "RSA with SHA-256 (RSA 4096 bits)",
       "cryptoProperties": {
         "assetType": "algorithm",
         "oid": "1.2.840.113549.1.1.11",
@@ -1588,7 +1588,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA by RSA 4096 bits"
+              "ref": "algorithm:RSA with SHA-256 (RSA 4096 bits)"
             }
           ]
         }
@@ -1616,8 +1616,8 @@ PROBLEMS
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "algorithm:SHA256-RSA by ECDSA P-256",
-      "name": "SHA256-RSA by ECDSA P-256",
+      "bom-ref": "algorithm:RSA with SHA-256 (ECDSA P-256)",
+      "name": "RSA with SHA-256 (ECDSA P-256)",
       "cryptoProperties": {
         "assetType": "algorithm",
         "oid": "1.2.840.10045.4.3.2",
@@ -1666,7 +1666,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA by ECDSA P-256"
+              "ref": "algorithm:RSA with SHA-256 (ECDSA P-256)"
             }
           ]
         }
@@ -1717,7 +1717,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA by RSA 4096 bits"
+              "ref": "algorithm:RSA with SHA-256 (RSA 4096 bits)"
             }
           ]
         }
@@ -1745,8 +1745,8 @@ PROBLEMS
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "algorithm:SHA256-RSA by RSA 1024 bits",
-      "name": "SHA256-RSA by RSA 1024 bits",
+      "bom-ref": "algorithm:RSA with SHA-256 (RSA 1024 bits)",
+      "name": "RSA with SHA-256 (RSA 1024 bits)",
       "cryptoProperties": {
         "assetType": "algorithm",
         "oid": "1.2.840.113549.1.1.11",
@@ -1794,7 +1794,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA by RSA 1024 bits"
+              "ref": "algorithm:RSA with SHA-256 (RSA 1024 bits)"
             }
           ]
         }
@@ -1843,8 +1843,8 @@ PROBLEMS
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "algorithm:SHA256-RSA by ML-DSA-65",
-      "name": "SHA256-RSA by ML-DSA-65",
+      "bom-ref": "algorithm:RSA with SHA-256 (ML-DSA-65)",
+      "name": "RSA with SHA-256 (ML-DSA-65)",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -1892,7 +1892,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA by ML-DSA-65"
+              "ref": "algorithm:RSA with SHA-256 (ML-DSA-65)"
             }
           ]
         }
@@ -1941,7 +1941,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA by ECDSA P-256"
+              "ref": "algorithm:RSA with SHA-256 (ECDSA P-256)"
             }
           ]
         }
@@ -1992,7 +1992,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA by ECDSA P-256"
+              "ref": "algorithm:RSA with SHA-256 (ECDSA P-256)"
             }
           ]
         }
@@ -2043,7 +2043,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA by RSA 4096 bits"
+              "ref": "algorithm:RSA with SHA-256 (RSA 4096 bits)"
             }
           ]
         }
@@ -2071,8 +2071,8 @@ PROBLEMS
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "algorithm:SHA1-RSA by RSA 1024 bits",
-      "name": "SHA1-RSA by RSA 1024 bits",
+      "bom-ref": "algorithm:RSA with SHA-1 (RSA 1024 bits)",
+      "name": "RSA with SHA-1 (RSA 1024 bits)",
       "cryptoProperties": {
         "assetType": "algorithm",
         "oid": "1.2.840.113549.1.1.5",
@@ -2118,7 +2118,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA1-RSA by RSA 1024 bits"
+              "ref": "algorithm:RSA with SHA-1 (RSA 1024 bits)"
             }
           ]
         }
@@ -2152,8 +2152,8 @@ PROBLEMS
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "algorithm:SHA1-RSA",
-      "name": "SHA1-RSA",
+      "bom-ref": "algorithm:RSA with SHA-1",
+      "name": "RSA with SHA-1",
       "cryptoProperties": {
         "assetType": "algorithm",
         "oid": "1.2.840.113549.1.1.5",
@@ -2199,7 +2199,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA1-RSA"
+              "ref": "algorithm:RSA with SHA-1"
             }
           ]
         }
@@ -2256,7 +2256,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA1-RSA by RSA 1024 bits"
+              "ref": "algorithm:RSA with SHA-1 (RSA 1024 bits)"
             }
           ]
         }
@@ -2311,7 +2311,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA by RSA 4096 bits"
+              "ref": "algorithm:RSA with SHA-256 (RSA 4096 bits)"
             }
           ]
         }
@@ -2368,7 +2368,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA1-RSA by RSA 1024 bits"
+              "ref": "algorithm:RSA with SHA-1 (RSA 1024 bits)"
             }
           ]
         }
@@ -2423,7 +2423,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA1-RSA by RSA 1024 bits"
+              "ref": "algorithm:RSA with SHA-1 (RSA 1024 bits)"
             }
           ]
         }
@@ -2480,7 +2480,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA1-RSA"
+              "ref": "algorithm:RSA with SHA-1"
             }
           ]
         }
@@ -2531,7 +2531,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA"
+              "ref": "algorithm:RSA with SHA-256"
             }
           ]
         }
@@ -2582,7 +2582,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA"
+              "ref": "algorithm:RSA with SHA-256"
             }
           ]
         }
@@ -2633,7 +2633,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA"
+              "ref": "algorithm:RSA with SHA-256"
             }
           ]
         }
@@ -2684,7 +2684,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA1-RSA"
+              "ref": "algorithm:RSA with SHA-1"
             }
           ]
         }
@@ -2734,7 +2734,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA"
+              "ref": "algorithm:RSA with SHA-256"
             }
           ]
         }
@@ -2762,8 +2762,8 @@ PROBLEMS
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "algorithm:MD5-RSA",
-      "name": "MD5-RSA",
+      "bom-ref": "algorithm:RSA with MD5",
+      "name": "RSA with MD5",
       "cryptoProperties": {
         "assetType": "algorithm",
         "oid": "1.2.840.113549.1.1.4",
@@ -2810,7 +2810,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:MD5-RSA"
+              "ref": "algorithm:RSA with MD5"
             }
           ]
         }
@@ -2861,7 +2861,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:MD5-RSA"
+              "ref": "algorithm:RSA with MD5"
             }
           ]
         }
@@ -2910,7 +2910,7 @@ PROBLEMS
             },
             {
               "type": "algorithm",
-              "ref": "algorithm:SHA256-RSA"
+              "ref": "algorithm:RSA with SHA-256"
             }
           ]
         }

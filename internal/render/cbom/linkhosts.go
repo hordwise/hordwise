@@ -29,8 +29,10 @@ func (b *builder) linkHosts(servers, clients, hosts []results.Record) {
 			linked++
 		}
 	}
-	b.bom.Metadata.Properties = append(b.bom.Metadata.Properties,
-		Property{"dernspur:services-linked-to-machines", fmt.Sprintf("%d of %d", linked, len(servers))})
+	if len(servers) > 0 {
+		b.bom.Metadata.Properties = append(b.bom.Metadata.Properties,
+			Property{"dernspur:services-linked-to-machines", fmt.Sprintf("%d of %d", linked, len(servers))})
+	}
 
 	for _, record := range clients {
 		address := record.Client.Client.IPAddress

@@ -24,7 +24,7 @@ func (Server) MachineProperties(report *machinereport.Report) []subject.Property
 		text := server.Path + ": KexAlgorithms " + server.KexSetting
 		switch {
 		case server.Unreadable != "":
-			text = server.Path + ": not known, could not read " + server.Unreadable
+			text = unreadableText(server.Path, server.Unreadable)
 		case server.KexSetting == "":
 			text += "not set (sshd's default)"
 		default:
@@ -62,7 +62,7 @@ func (Client) MachineProperties(report *machinereport.Report) []subject.Property
 		text := client.Path + ": KexAlgorithms " + client.KexSetting
 		switch {
 		case client.Unreadable != "":
-			text = client.Path + ": not known, could not read " + client.Unreadable
+			text = unreadableText(client.Path, client.Unreadable)
 		case client.KexSetting == "":
 			text += "not set (ssh's default)"
 		default:
@@ -84,4 +84,13 @@ func (Client) MachineProperties(report *machinereport.Report) []subject.Property
 		properties = append(properties, subject.Property{Name: "dernspur:ssh-client-config", Value: text})
 	}
 	return properties
+}
+
+// unreadableText says that a configuration's settings are not known. unreadable is
+// the file that could not be read: the configuration, or one that it includes.
+func unreadableText(path, unreadable string) string {
+	if path == unreadable {
+		return path + ": could not be read"
+	}
+	return path + ": not known, as " + unreadable + " could not be read"
 }

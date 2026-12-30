@@ -246,7 +246,7 @@ NOTES
           "type": "application",
           "name": "dernspur",
           "version": "dev",
-          "description": "scans a server, or reads what a client offers, and reports the cryptographic capabilities"
+          "description": "Reports the cryptography of services, clients and machines"
         }
       ]
     },
@@ -406,6 +406,7 @@ NOTES
             "encrypt",
             "decrypt"
           ],
+          "nistQuantumSecurityLevel": 5,
           "classicalSecurityLevel": 256
         }
       },

@@ -53,12 +53,12 @@ func ReadKernelKeys(root string) *KernelKeys {
 	}
 	procKeys, err := os.ReadFile("/proc/keys")
 	if err != nil {
-		k.NotRead = "they could not be read (" + err.Error() + ")"
+		k.NotRead = "the kernel's signing keys could not be read (" + err.Error() + ")"
 		return k
 	}
 	keys, refused, found := kernelKeysFrom(string(procKeys), keyringMembers)
 	if !found {
-		k.NotRead = "the kernel lists them only for root. To include them, run Dernspur as root."
+		k.NotRead = "the kernel shows its signing keys only to root. To include them, run Dernspur as root."
 		return k
 	}
 	k.Keys, k.Refused = keys, refused

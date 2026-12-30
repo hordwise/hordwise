@@ -41,7 +41,7 @@ Leave out `dernspur:` when you look a name up below.
 | `saved-at` | when the result was saved |
 | `scanned-from` | the name of the computer that ran the scan |
 | `site` | the label given with `--site NAME` |
-| `services-linked-to-machines` | how many services were matched to a scanned machine |
+| `services-linked-to-machines` | how many services were matched to a scanned machine, if there are any services |
 | `role` | what a component is: `client` or `machine`, or the part a Windows system file plays |
 | `note` | something worth knowing |
 | `problem` | something the scan could not do |
@@ -76,7 +76,7 @@ For a server the values are `yes` or `no`, and for a client `offered` or
 | `alpn-protocol` | a protocol the client asked for inside TLS, such as `h2` |
 | `server-name-requested` | the host name the client asked for |
 | `iana-id` | the registered number of an algorithm |
-| `primitives` | the basic algorithms that something is made of |
+| `primitives` | the basic algorithms that an algorithm is made of |
 | `server-banner` | the SSH server's first line, with its software |
 | `client-banner` | the SSH client's first line |
 | `ssh-feature` | an SSH protection that is not an algorithm, such as strict key exchange |

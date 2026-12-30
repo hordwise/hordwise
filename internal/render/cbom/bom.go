@@ -28,7 +28,8 @@
 //
 // The CBOM holds facts only: what was found, and the strength of each
 // algorithm from published tables (classicalSecurityLevel from NIST SP
-// 800-57, nistQuantumSecurityLevel from FIPS 203 and 204). The security
+// 800-57, nistQuantumSecurityLevel from
+// FIPS 203, 204 and 205, and from the definition of the categories for AES). The security
 // policy's verdicts (compliant, non-compliant ...) and the post-quantum
 // readiness answers are opinions, so they are left to the reports. A
 // system that reads the CBOM can then apply its own policy, and an

@@ -85,9 +85,9 @@ func TestContainerPolicies(t *testing.T) {
 		t.Errorf("%d components", len(names))
 	}
 	for _, want := range []string{
-		"TLS 1.3 (allowed by crypto policy DEFAULT in image one, image two) (m1) | image one, image two | x25519",
-		"TLS 1.3 (allowed by crypto policy DEFAULT:PQ in image pq) (m1) | image pq | X25519MLKEM768",
-		"TLS 1.3 (allowed by crypto policy FIPS in container web) (m1) | container web | secp256r1 (P-256)",
+		"TLS 1.3 (allowed by crypto policy DEFAULT in image one, image two) on m1 | image one, image two | x25519",
+		"TLS 1.3 (allowed by crypto policy DEFAULT:PQ in image pq) on m1 | image pq | X25519MLKEM768",
+		"TLS 1.3 (allowed by crypto policy FIPS in container web) on m1 | container web | secp256r1",
 	} {
 		if !slices.Contains(names, want) {
 			t.Errorf("no %q in\n%s", want, strings.Join(names, "\n"))

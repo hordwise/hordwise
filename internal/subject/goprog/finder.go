@@ -231,9 +231,6 @@ func (Finder) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		for _, capability := range g.Capabilities {
 			properties = append(properties, subject.Property{Name: "dernspur:capability", Value: capability})
 		}
-		if len(g.Primitives) > 0 {
-			properties = append(properties, subject.Property{Name: "dernspur:primitives", Value: strings.Join(g.Primitives, ", ")})
-		}
 		for _, check := range g.Checks {
 			properties = append(properties, subject.Property{Name: "dernspur:check", Value: check.Name + ": " + check.Status + " (" + check.Setting + ")"})
 		}

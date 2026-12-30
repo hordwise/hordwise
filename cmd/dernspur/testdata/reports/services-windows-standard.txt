@@ -196,7 +196,7 @@ PROBLEMS
           "type": "application",
           "name": "dernspur",
           "version": "dev",
-          "description": "scans a server, or reads what a client offers, and reports the cryptographic capabilities"
+          "description": "Reports the cryptography of services, clients and machines"
         }
       ]
     },
@@ -241,14 +241,6 @@ PROBLEMS
           "value": "C:\\jdk"
         },
         {
-          "name": "dernspur:found-by",
-          "value": ""
-        },
-        {
-          "name": "dernspur:image-type",
-          "value": ""
-        },
-        {
           "name": "dernspur:follows-crypto-policy",
           "value": "not applicable"
         },
@@ -259,18 +251,6 @@ PROBLEMS
         {
           "name": "dernspur:capability",
           "value": "EdDSA"
-        },
-        {
-          "name": "dernspur:primitives",
-          "value": "Java-9-to-23"
-        },
-        {
-          "name": "dernspur:tls-disabled-algorithms",
-          "value": ""
-        },
-        {
-          "name": "dernspur:certpath-disabled-algorithms",
-          "value": ""
         }
       ]
     },

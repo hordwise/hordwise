@@ -85,3 +85,24 @@ func TestSLHDSAQuantumLevel(t *testing.T) {
 		}
 	}
 }
+
+// TestCipherQuantumLevel: AES has NIST's categories by definition, whatever its mode.
+// NIST has rated no other cipher.
+func TestCipherQuantumLevel(t *testing.T) {
+	for _, c := range []struct {
+		primitives []string
+		want       int // 0 for none
+	}{
+		{[]string{"AES-128", "GCM"}, 1}, {[]string{"AES-192", "CTR"}, 3}, {[]string{"AES-256", "CBC"}, 5},
+		{[]string{"ChaCha20-Poly1305"}, 0}, {[]string{"3DES", "CBC"}, 0}, {[]string{"Camellia-256", "CBC"}, 0},
+		{[]string{"AES"}, 0}, {nil, 0},
+	} {
+		got := 0
+		if level := describeAlgorithm(roleEncryption, c.primitives, "").NISTQuantumSecurityLevel; level != nil {
+			got = *level
+		}
+		if got != c.want {
+			t.Errorf("%v: level %d, want %d", c.primitives, got, c.want)
+		}
+	}
+}

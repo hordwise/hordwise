@@ -121,7 +121,7 @@ func TestCBOM(t *testing.T) {
 	}
 	want := []string{
 		`go:C:\x\full.exe@go1.25.1|full.exe|v2|pkg:deb/p@1|path=C:\x\full.exe|go-version=go1.25.1|uses-crypto-tls=true|other-path=/o|main-module=example.com/m v2|package=p 1|` +
-			`default-godebug=a=1|running-godebug=b=1|running-godebug-unchecked=the scan was not run as root or administrator|crypto-module=m v1|capability=can|primitives=Go-TLS-ML-KEM|check=old: allowed (s=1)`,
+			`default-godebug=a=1|running-godebug=b=1|running-godebug-unchecked=the scan was not run as root or administrator|crypto-module=m v1|capability=can|check=old: allowed (s=1)`,
 		`go:/usr/bin/plain@go1.20|plain|||path=/usr/bin/plain|go-version=go1.20|uses-crypto-tls=false`,
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {

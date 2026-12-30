@@ -984,7 +984,7 @@ PROBLEMS
           "type": "application",
           "name": "dernspur",
           "version": "dev",
-          "description": "scans a server, or reads what a client offers, and reports the cryptographic capabilities"
+          "description": "Reports the cryptography of services, clients and machines"
         }
       ]
     },
@@ -1050,10 +1050,6 @@ PROBLEMS
         {
           "name": "dernspur:capabilities-note",
           "value": "X25519MLKEM768 is not in this Java's TLS code"
-        },
-        {
-          "name": "dernspur:primitives",
-          "value": "Java-9-to-23"
         },
         {
           "name": "dernspur:settings-file",
@@ -1144,20 +1140,8 @@ PROBLEMS
           "value": "X25519MLKEM768 is not in this Java's TLS code"
         },
         {
-          "name": "dernspur:primitives",
-          "value": "Java-8"
-        },
-        {
           "name": "dernspur:settings-file",
           "value": "/opt/java.security"
-        },
-        {
-          "name": "dernspur:tls-disabled-algorithms",
-          "value": ""
-        },
-        {
-          "name": "dernspur:certpath-disabled-algorithms",
-          "value": ""
         },
         {
           "name": "dernspur:check",
@@ -1223,20 +1207,8 @@ PROBLEMS
           "value": "disk search"
         },
         {
-          "name": "dernspur:image-type",
-          "value": ""
-        },
-        {
           "name": "dernspur:follows-crypto-policy",
           "value": "not applicable"
-        },
-        {
-          "name": "dernspur:tls-disabled-algorithms",
-          "value": ""
-        },
-        {
-          "name": "dernspur:certpath-disabled-algorithms",
-          "value": ""
         }
       ]
     },
@@ -1255,10 +1227,6 @@ PROBLEMS
           "value": "disk search"
         },
         {
-          "name": "dernspur:image-type",
-          "value": ""
-        },
-        {
           "name": "dernspur:follows-crypto-policy",
           "value": "not applicable"
         },
@@ -1269,18 +1237,6 @@ PROBLEMS
         {
           "name": "dernspur:capability",
           "value": "EdDSA"
-        },
-        {
-          "name": "dernspur:primitives",
-          "value": "Java-9-to-23"
-        },
-        {
-          "name": "dernspur:tls-disabled-algorithms",
-          "value": ""
-        },
-        {
-          "name": "dernspur:certpath-disabled-algorithms",
-          "value": ""
         }
       ]
     },
@@ -1318,10 +1274,6 @@ PROBLEMS
         {
           "name": "dernspur:capability",
           "value": "ML-KEM in TLS (backported; may be off by default)"
-        },
-        {
-          "name": "dernspur:primitives",
-          "value": "Java-TLS-ML-KEM-backported"
         },
         {
           "name": "dernspur:settings-file",
@@ -1431,10 +1383,6 @@ PROBLEMS
         {
           "name": "dernspur:capability",
           "value": "ML-KEM in TLS"
-        },
-        {
-          "name": "dernspur:primitives",
-          "value": "Java-27-or-later"
         },
         {
           "name": "dernspur:settings-file",
@@ -1549,10 +1497,6 @@ PROBLEMS
           "value": "`jdk.tls.disabledAlgorithms` refuses X25519MLKEM768, which means that TLS offers no ML-KEM"
         },
         {
-          "name": "dernspur:primitives",
-          "value": "Java-27-or-later, Java-TLS-ML-KEM-disabled"
-        },
-        {
           "name": "dernspur:settings-file",
           "value": "/opt/java.security"
         },
@@ -1657,10 +1601,6 @@ PROBLEMS
         {
           "name": "dernspur:capabilities-note",
           "value": "X25519MLKEM768 is not in this Java's TLS code"
-        },
-        {
-          "name": "dernspur:primitives",
-          "value": "Java-9-to-23"
         },
         {
           "name": "dernspur:settings-file",
@@ -1773,10 +1713,6 @@ PROBLEMS
         {
           "name": "dernspur:capability",
           "value": "ML-KEM in TLS"
-        },
-        {
-          "name": "dernspur:primitives",
-          "value": "Java-27-or-later"
         },
         {
           "name": "dernspur:settings-file",

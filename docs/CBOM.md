@@ -195,15 +195,25 @@ to a machine's CBOM; an environment CBOM lists each root once.
 
 ## Reading the results
 
-Each algorithm and key carries these fields, where they apply. The strengths
-come from published tables.
+Each algorithm and key carries these fields, where they apply.
+
+The security levels are published ratings, mostly NIST's, as known when this
+version of Dernspur was released. They can change if a new attack is found.
 
 | Field | Meaning | Examples |
 | --- | --- | --- |
-| `nistQuantumSecurityLevel` | strength of a public-key algorithm against a quantum computer | 0 for RSA, elliptic curves and Diffie-Hellman, which it could break; the NIST category (FIPS 203 and 204) for ML-KEM, ML-DSA and hybrids with them |
+| `nistQuantumSecurityLevel` | strength against a quantum computer, as a NIST category | 0 for RSA, elliptic curves and Diffie-Hellman, which it could break; 1 to 5 for ML-KEM, ML-DSA, SLH-DSA and hybrids with them (FIPS 203, 204 and 205); 1, 3 and 5 for AES-128, AES-192 and AES-256, which define those categories |
 | `classicalSecurityLevel` | strength in bits against today's computers (NIST SP 800-57 Part 1) | 112: 3DES, RSA 2048. 128: AES-128, P-256, ML-KEM-512. 256: AES-256 |
 | `algorithmFamily` | the family, from CycloneDX's list | AES, SHA-2, ECDH, ML-KEM, HMAC, HKDF |
 | `oid` | the algorithm's registered identifier | 2.16.840.1.101.3.4.1.46 for AES-256-GCM |
+
+An algorithm's `name` is its registered name, such as `secp256r1`. Its
+`description` holds anything that Dernspur adds, such as "P-256", or which
+curves a signature scheme allows in TLS 1.2. Two components can therefore have
+the same name: use the `bom-ref` to tell them apart.
+
+The signature on a certificate is named with the key that made it, such as
+"RSA with SHA-256 (RSA 2048 bits)".
 
 A hybrid is two key establishment methods used together, one classical and one
 post-quantum. Its classical strength is that of the stronger part. A
@@ -213,6 +223,7 @@ Dernspur leaves a field out rather than guess:
 
 | Field | Left out for |
 | --- | --- |
+| `nistQuantumSecurityLevel` | ciphers other than AES, hashes, MACs, and methods that NIST has not rated, such as sntrup761 |
 | `classicalSecurityLevel` | broken algorithms (MD5, SHA-1, RC4), MACs, key derivations, and where NIST gives none |
 | `algorithmFamily` | RSA, hybrid groups and others not on CycloneDX's list |
 | `oid` | where no identifier names it exactly: hybrid groups, elliptic curve Diffie-Hellman, AES in CTR mode, shortened MACs such as `hmac-sha1-96`, OpenSSH's `chacha20-poly1305` |
@@ -230,8 +241,6 @@ Dernspur leaves a field out rather than guess:
 - **Some details are plain name and value pairs.** CycloneDX has no field for
   things such as settings. Other tools show them as they are or ignore them.
   [CBOM property names](CBOM-PROPERTIES.md) lists them all.
-- **DTLS has no CycloneDX type.** Its protocol type is "other", and the
-  component is named "DTLS 1.2" and so on.
 
 ## Next
 

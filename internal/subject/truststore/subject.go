@@ -399,8 +399,19 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		if i >= len(report.TrustStores) {
 			name = "dernspur:container-trust-store"
 		}
-		text := fmt.Sprintf("%s (%s): %d roots, %d added locally, %d expired and %d not self-signed left out",
-			store.Path, kind, len(store.Roots), store.AddedLocally, store.ExpiredLeftOut, store.NotSelfSignedLeftOut)
+		text := store.Path + " (" + kind + "): " + wording.Count(len(store.Roots), "root")
+		for _, part := range []struct {
+			count int
+			what  string
+		}{
+			{store.AddedLocally, "added locally"},
+			{store.ExpiredLeftOut, "expired left out"},
+			{store.NotSelfSignedLeftOut, "not self-signed left out"},
+		} {
+			if part.count > 0 { // a count of none would only be noise
+				text += fmt.Sprintf(", %d %s", part.count, part.what)
+			}
+		}
 		if len(store.AlsoAt) > 0 {
 			text += "; same list at " + strings.Join(store.AlsoAt, ", ")
 		}

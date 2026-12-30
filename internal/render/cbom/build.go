@@ -116,7 +116,7 @@ func newBuilder(subjects subject.Set, timestamp time.Time, subject *Component) *
 					Type:        "application",
 					Name:        "dernspur",
 					Version:     version.String(),
-					Description: "scans a server, or reads what a client offers, and reports the cryptographic capabilities",
+					Description: "Reports the cryptography of services, clients and machines",
 				}}},
 				Component: subject,
 			},
@@ -213,7 +213,7 @@ func (b *builder) addNotes(notes, problems []string) {
 	}
 	for _, list := range lists {
 		for _, item := range list.items {
-			b.bom.Metadata.Properties = append(b.bom.Metadata.Properties, Property{list.name, item})
+			b.bom.Metadata.Properties = append(b.bom.Metadata.Properties, Property{list.name, withoutSections(item)})
 		}
 	}
 }
@@ -225,7 +225,7 @@ func (b *builder) addNotes(notes, problems []string) {
 // algorithm is what is needed to add one algorithm component.
 type algorithm struct {
 	ref          string // bom-ref; if empty, made from the name
-	name         string
+	name         string // an explanation in it moves to the description: see exactName
 	role         string // what it is used for: see describe.go
 	primitives   []string
 	parameterSet string
@@ -254,10 +254,12 @@ func (b *builder) addAlgorithm(a algorithm) string {
 	if a.ianaID != "" {
 		properties = append(properties, Property{"dernspur:iana-id", a.ianaID})
 	}
+	name, explanation := exactName(a.name)
 	return b.add(Component{
-		Type:   "cryptographic-asset",
-		BOMRef: a.ref,
-		Name:   a.name,
+		Type:        "cryptographic-asset",
+		BOMRef:      a.ref,
+		Name:        name,
+		Description: explanation,
 		CryptoProperties: &CryptoProperties{
 			AssetType:           "algorithm",
 			OID:                 oidOf(a.role, a.name, a.primitives),
@@ -581,7 +583,7 @@ func (b *builder) addX509(c x509Certificate) string {
 		expires:   c.notAfter,
 	})
 	// The signature algorithm is named with the key that made it
-	// ("ECDSA-SHA256 by ECDSA P-384"), when known, since the algorithm
+	// ("ECDSA with SHA-256 (ECDSA P-384)"), when known, since the algorithm
 	// name alone does not give the curve or key size.
 	signatureRef := b.addAlgorithm(algorithm{
 		name:       signatureComponentName(c.signatureAlgorithm, c.issuerKey),
@@ -726,17 +728,16 @@ func newSerialNumber() string {
 }
 
 // signatureComponentName names a certificate signature algorithm in the
-// CBOM: Go's short name, which reads as an identifier, with the key that
-// made it when known ("ECDSA-SHA256 by ECDSA P-384"). The reports use
-// fuller words ("ECDSA with SHA-256", see certinfo.SignatureText); the CBOM
-// keeps its names unchanged so that they match from one version to the next.
+// words of the reports, with the key that made it in brackets when known:
+// "ECDSA with SHA-256 (ECDSA P-384)".
 func signatureComponentName(signatureAlgorithm string, issuerKey *certinfo.PublicKeyReport) string {
+	name := certinfo.SignatureName(signatureAlgorithm)
 	if issuerKey == nil {
-		return signatureAlgorithm
+		return name
 	}
 	key := certinfo.KeyText(issuerKey.Algorithm, int(issuerKey.Bits), issuerKey.Curve)
-	if key == signatureAlgorithm { // "Ed25519 by Ed25519" says nothing more
-		return signatureAlgorithm
+	if key == signatureAlgorithm { // "Ed25519 (Ed25519)" says nothing more
+		return name
 	}
-	return signatureAlgorithm + " by " + key
+	return name + " (" + key + ")"
 }

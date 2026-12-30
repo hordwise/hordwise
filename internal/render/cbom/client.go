@@ -178,7 +178,7 @@ func (b *builder) addTLSClient(report *tlsreport.ClientReport) {
 		b.add(Component{
 			Type:   "cryptographic-asset",
 			BOMRef: "protocol:" + version.Version,
-			Name:   version.Version + " (offered by the client)",
+			Name:   version.Version + offeredByClient,
 			CryptoProperties: &CryptoProperties{
 				AssetType: "protocol",
 				ProtocolProperties: &ProtocolProperties{

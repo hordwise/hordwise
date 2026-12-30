@@ -121,9 +121,9 @@ func TestMachineProperties(t *testing.T) {
 	}
 	want := []string{
 		"server-config a: KexAlgorithms k (set in f1); OpenSSH 9.9; HostKeyAlgorithms h (set in f2); PubkeyAcceptedAlgorithms p (set in f6); Ciphers c (set in f3); MACs m (set in f4)",
-		"server-config b: KexAlgorithms not set (sshd's default)", "server-config c: not known, could not read f5",
+		"server-config b: KexAlgorithms not set (sshd's default)", "server-config c: not known, as f5 could not be read",
 		"client-config a: KexAlgorithms k (set in f1); OpenSSH 9.9; Ciphers c (set in f3); MACs m (set in f4); 2 settings for some hosts",
-		"client-config b: KexAlgorithms not set (ssh's default)", "client-config c: not known, could not read f5",
+		"client-config b: KexAlgorithms not set (ssh's default)", "client-config c: not known, as f5 could not be read",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("got\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))

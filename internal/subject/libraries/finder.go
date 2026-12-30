@@ -300,9 +300,6 @@ func (Finder) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		for _, capability := range l.Capabilities {
 			properties = append(properties, subject.Property{Name: "dernspur:capability", Value: capability})
 		}
-		if len(l.Primitives) > 0 {
-			properties = append(properties, subject.Property{Name: "dernspur:primitives", Value: strings.Join(l.Primitives, ", ")})
-		}
 		for _, added := range report.OpenSSLProviders {
 			if added.Library == l.Path {
 				properties = append(properties, subject.Property{Name: "dernspur:openssl-provider", Value: providerText(added)})

@@ -13,13 +13,22 @@ import (
 
 var _ subject.CBOM = (*builder)(nil)
 
+// toProperties turns a subject's properties into the CBOM's. One without a value says
+// nothing, and is left out: the file that settings came from, when none could be read.
+func toProperties(from []subject.Property) []Property {
+	properties := []Property{}
+	for _, property := range from {
+		if property.Value != "" {
+			properties = append(properties, Property{property.Name, property.Value})
+		}
+	}
+	return properties
+}
+
 // AddApplication adds a component of type "application" for a program found
 // on the machine.
 func (b *builder) AddApplication(a subject.ApplicationComponent) string {
-	properties := []Property{}
-	for _, property := range a.Properties {
-		properties = append(properties, Property{property.Name, property.Value})
-	}
+	properties := toProperties(a.Properties)
 	kind := "application"
 	switch {
 	case a.Library:
@@ -64,10 +73,7 @@ func (b *builder) AddProtocol(p subject.ProtocolComponent) {
 		protocol.CipherSuites = append(protocol.CipherSuites, cs)
 	}
 
-	properties := []Property{}
-	for _, property := range p.Properties {
-		properties = append(properties, Property{property.Name, property.Value})
-	}
+	properties := toProperties(p.Properties)
 	b.add(Component{
 		Type:        "cryptographic-asset",
 		BOMRef:      p.Ref,
@@ -113,10 +119,7 @@ var roleOf = map[subject.Role]string{
 // addSubjectCertificate adds the certificate of a key a subject found,
 // pointing at the key, and returns its bom-ref.
 func (b *builder) addSubjectCertificate(c subject.Certificate, keyRef string) string {
-	properties := []Property{}
-	for _, property := range c.Properties {
-		properties = append(properties, Property{property.Name, property.Value})
-	}
+	properties := toProperties(c.Properties)
 	return b.add(Component{
 		Type:   "cryptographic-asset",
 		BOMRef: c.Ref,

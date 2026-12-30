@@ -129,8 +129,10 @@ func describeAlgorithm(role string, primitives []string, parameterSet string) *A
 	p.AlgorithmFamily = familyOf(role, primitives)
 	p.ClassicalSecurityLevel = classicalLevel(role, primitives)
 
-	// The post-quantum level matters for public-key algorithms only.
+	// NIST rates the public-key algorithms and AES.
 	switch role {
+	case roleEncryption:
+		p.NISTQuantumSecurityLevel = cipherQuantumLevel(primitives)
 	case roleKeyEstablishment, roleSignature, roleKey, roleKeyTransport:
 		p.NISTQuantumSecurityLevel = quantumLevel(primitives)
 	}

@@ -581,7 +581,7 @@ PROBLEMS
           "type": "application",
           "name": "dernspur",
           "version": "dev",
-          "description": "scans a server, or reads what a client offers, and reports the cryptographic capabilities"
+          "description": "Reports the cryptography of services, clients and machines"
         }
       ]
     },
@@ -726,6 +726,7 @@ PROBLEMS
             "encrypt",
             "decrypt"
           ],
+          "nistQuantumSecurityLevel": 1,
           "classicalSecurityLevel": 128
         }
       },
@@ -938,6 +939,7 @@ PROBLEMS
             "encrypt",
             "decrypt"
           ],
+          "nistQuantumSecurityLevel": 5,
           "classicalSecurityLevel": 256
         }
       },
@@ -1030,13 +1032,7 @@ PROBLEMS
             }
           ]
         }
-      },
-      "properties": [
-        {
-          "name": "dernspur:source",
-          "value": ""
-        }
-      ]
+      }
     }
   ]
 }

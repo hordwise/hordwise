@@ -222,9 +222,6 @@ func (InstallationFinder) AddToCBOM(report *machinereport.Report, b subject.CBOM
 		if j.CapabilitiesNote != "" {
 			properties = append(properties, subject.Property{Name: "dernspur:capabilities-note", Value: j.CapabilitiesNote})
 		}
-		if len(j.Primitives) > 0 {
-			properties = append(properties, subject.Property{Name: "dernspur:primitives", Value: strings.Join(j.Primitives, ", ")})
-		}
 		for _, file := range j.SettingsFiles {
 			properties = append(properties, subject.Property{Name: "dernspur:settings-file", Value: file})
 		}
