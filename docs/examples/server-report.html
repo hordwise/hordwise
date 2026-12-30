@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-6ZR+Ncfu048snJC1AB5yaDiebW6zE2D4e9ochm9y9hg='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-LtoAiLgCJdJx0rwgZDfuz66ebDcre6TTqEfCheKumCY='">
 <title>Dernspur service report</title>
 <style>
 body { font-family: system-ui, sans-serif; line-height: 1.4; max-width: 70rem; margin: 1.5rem auto; padding: 0 1rem; color: #1b1f24; background: #fff; }
@@ -47,7 +47,12 @@ div.cell.clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-l
 [popover].popup div.cell { margin: 0 0 1rem; font-size: 0.9rem; }
 div.section-body { padding: 0 0 0.8rem 1.3rem; }
 div.section-body > :first-child { margin-top: 0; }
-body:has(#showall:checked) details.section::details-content { content-visibility: visible; }
+details.inner { border-top: 1px solid #e3e5e8; }
+details.inner > summary { cursor: pointer; padding: 0.45rem 0; }
+details.inner > summary h3 { display: inline; margin: 0; }
+div.inner-body { padding: 0 0 0.8rem 1.2rem; }
+div.inner-body > :first-child { margin-top: 0; }
+body:has(#showall:checked) details.section::details-content, body:has(#showall:checked) details.inner::details-content { content-visibility: visible; }
 body:has(#showall:checked) div.cell.clamped { display: block; overflow: visible; }
 body:has(#showall:checked) td > button.more, body:has(#showall:checked) [popover].popup:not(.tip):not(.lines) > h3, body:has(#showall:checked) [popover].popup:not(.tip):not(.lines) > button.close, body:has(#showall:checked) [popover].fromcell { display: none; }
 body:has(#showall:checked) [popover].popup:not(.fromcell):not(.tip):not(.lines) { display: block; position: static; inset: auto; width: auto; max-height: none; margin: 0.3rem 0 0; padding: 0; border: 0; overflow: visible; background: none; }
@@ -171,7 +176,7 @@ nav.contents a { color: inherit; }
   td.mark-good { color: #3fb950; }
   td.mark-fair { color: #d29922; }
   td.mark-bad { color: #f85149; }
-  details.section, button.more, button.help, [popover].popup, button.close { border-color: #30363d; }
+  details.section, details.inner, button.more, button.help, [popover].popup, button.close { border-color: #30363d; }
   [popover].popup { color: #e6edf3; background: #161b22; }
   button.more:hover, button.close:hover, button.help:hover { background: #21262d; }
 }
@@ -690,7 +695,10 @@ nav.contents a { color: inherit; }
 // with no verdict is shown by neither.
 //
 // A section's body is a flat run of headings, notes and tables, so it is
-// cut into blocks, each starting at a heading (<h3> or <h4>). A block is
+// cut into blocks, each starting at a heading (<h3> or <h4>). A sub-section
+// that folds away (details.inner, in a machine's report) is laid flat first:
+// its summary is a heading like the others, and it is shown and opened if any
+// of its blocks is shown. A block is
 // shown if its own words (heading and notes) match the search, in which case
 // all its rows that suit Show are shown, or if any of its rows match. A
 // heading of a higher level stays when a block under it is shown, to say where
@@ -702,7 +710,7 @@ nav.contents a { color: inherit; }
   var message = document.getElementById("no-match");
   var count = document.querySelector(".toolbar .count");
   var sections = null;  // built on the first search: the page's sections and their blocks
-  var saved = null;     // each section's open state and name before a search
+  var saved = null;     // each section's open state and name before a search, and its sub-sections' open states
   var total = 0;        // how many rows the report has
 
   // wordsOf is the text of a node as a reader sees it, without the
@@ -730,13 +738,28 @@ nav.contents a { color: inherit; }
     return row.verdictLevel;
   }
 
+  // contentsOf lists what is in a section's body, with what is inside its
+  // folded sub-sections in their place. Each has the sub-section it is in.
+  function contentsOf(body) {
+    var list = [];
+    Array.from(body.children).forEach(function (item) {
+      if (!item.matches("details.inner")) { list.push({ item: item, inner: null }); return; }
+      list.push({ item: item.querySelector(":scope > summary"), inner: item });
+      Array.from(item.querySelector(":scope > div.inner-body").children).forEach(function (part) {
+        list.push({ item: part, inner: item });
+      });
+    });
+    return list;
+  }
+
   function build() {
     sections = Array.from(document.querySelectorAll("details.section")).map(function (section) {
       var body = section.querySelector(":scope > div.section-body");
       var blocks = [], block = null;
-      Array.from(body.children).forEach(function (item) {
-        if (item.tagName === "H3" || item.tagName === "H4" || block === null) {
-          block = { level: item.tagName === "H3" ? 3 : item.tagName === "H4" ? 4 : 2, items: [], tables: [], notes: [], rows: [] };
+      contentsOf(body).forEach(function (part) {
+        var item = part.item, level = { SUMMARY: 3, H3: 3, H4: 4 }[item.tagName];
+        if (level || block === null) {
+          block = { level: level || 2, inner: part.inner, items: [], tables: [], notes: [], rows: [] };
           blocks.push(block);
         }
         block.items.push(item);
@@ -749,7 +772,7 @@ nav.contents a { color: inherit; }
           block.notes.push(item);
         }
       });
-      return { element: section, title: section.querySelector("summary"), body: body, blocks: blocks };
+      return { element: section, title: section.querySelector("summary"), blocks: blocks, inners: Array.from(body.querySelectorAll(":scope > details.inner")) };
     });
   }
 
@@ -777,6 +800,10 @@ nav.contents a { color: inherit; }
         block.items.forEach(function (item) { item.hidden = !block.shown; });
         block.tables.forEach(function (table) { table.hidden = !block.shown; });
       });
+      section.inners.forEach(function (inner) {
+        inner.hidden = !section.blocks.some(function (block) { return block.inner === inner && block.shown; });
+        if (!inner.hidden) { inner.open = true; }
+      });
       var shown = section.blocks.some(function (block) { return block.shown; }) || (wholeSection && level === "");
       section.element.hidden = !shown;
       if (shown) { section.element.open = true; }
@@ -793,6 +820,10 @@ nav.contents a { color: inherit; }
         block.rows.forEach(function (row) { row.hidden = false; });
       });
       section.element.hidden = false;
+      section.inners.forEach(function (inner, j) {
+        inner.hidden = false;
+        if (saved) { inner.open = saved[i].inners[j]; }
+      });
       if (saved) {
         section.element.open = saved[i].open;
         if (saved[i].name !== null) { section.element.setAttribute("name", saved[i].name); }
@@ -807,7 +838,7 @@ nav.contents a { color: inherit; }
     saved = sections.map(function (section) {
       var name = section.element.getAttribute("name");
       section.element.removeAttribute("name");
-      return { open: section.element.open, name: name };
+      return { open: section.element.open, name: name, inners: section.inners.map(function (inner) { return inner.open; }) };
     });
   }
 
