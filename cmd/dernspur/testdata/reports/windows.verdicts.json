@@ -160,7 +160,7 @@
           "primitives": [
             "HMAC-SHA-1"
           ],
-          "text": "not known to be broken, but being phased out"
+          "text": "being phased out"
         }
       ]
     },
@@ -214,7 +214,7 @@
   "non_compliant": [
     "SChannel: allows TLS 1.0 (server) (only if an application asks for it) (TLS-1.0: deprecated by RFC 8996); allows TLS 1.1 (client) (Windows default (build 26100)) (TLS-1.1: deprecated by RFC 8996); accepts keys down to 1024 bits for Diffie-Hellman, as a client (Windows default (build 26100)) (FFDH-1024: Diffie-Hellman group too small)",
     "Kerberos setting `permitted_enctypes` in /usr/local/etc/krb5.conf: allows encryption type arcfour-hmac (RC4: broken, and deprecated by the standards for TLS, SSH and Kerberos; HMAC-MD5: broken)",
-    "Kerberos setting `permitted_enctypes` in /etc/krb5kdc/kdc.conf in Docker container kdc: allows encryption type aes128-cts-hmac-sha1-96 (HMAC-SHA-1: not known to be broken, but being phased out)"
+    "Kerberos setting `permitted_enctypes` in /etc/krb5kdc/kdc.conf in Docker container kdc: allows encryption type aes128-cts-hmac-sha1-96 (HMAC-SHA-1: being phased out)"
   ],
   "not_covered": [
     "SChannel: allows signature scheme rsa_pss_rsae_sha256 (Windows default (build 26100)) (not covered by the policy: PSS)"

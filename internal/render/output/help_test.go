@@ -55,11 +55,36 @@ func TestExplainedBelowTheTable(t *testing.T) {
 func TestShortReasonsAreThePolicys(t *testing.T) {
 	standard := policy.BuiltIn(policy.Standard, list.All())
 	of := func(primitive string) string { return primitive + ": " + standard.Primitives[primitive].Reason }
-	for _, said := range []string{of("PKCS1-v1.5"), of("AES-128"), standard.Primitives["CBC"].Reason, standard.Primitives["CTR"].Reason,
+	for _, said := range []string{of("PKCS1-v1.5"), of("AES-128"), of("SHA-224"), of("HMAC-SHA-1"), standard.Primitives["SHA-1"].Reason, standard.Primitives["DSA"].Reason,
+		standard.Primitives["HMAC-SHA-1"].Reason, standard.Primitives["AES-128"].Reason, standard.Primitives["CBC"].Reason, standard.Primitives["CTR"].Reason,
 		standard.Uses["weak-mac"]["CBC"].Reason, standard.Uses["weak-mac"]["CTR"].Reason,
 		standard.Primitives["RSA-key-transport"].Reason, standard.Primitives["ECDH-static"].Reason, judgement.ClassicalCertificateReason} {
 		if !slices.ContainsFunc(helpEntries, func(e helpEntry) bool { return e.shown == said && e.inText != "" }) {
 			t.Errorf("%q has no explanation", said)
 		}
+	}
+}
+
+// TestReasonAlone: a reason beside an algorithm that has its own column is explained too,
+// but not twice where the reason names the algorithm, nor inside another's reason.
+func TestReasonAlone(t *testing.T) {
+	for reason, want := range map[string]int{
+		"being phased out":                             1,
+		"HMAC-SHA-1: being phased out":                 1,
+		"AES-256 is preferred":                         1,
+		"AES-128: AES-256 is preferred":                1,
+		"rarely used; AES-128 or AES-256 is preferred": 0,
+		"DSA: no longer approved":                      1,
+	} {
+		page := &document{html: true}
+		namedTable(page, 2, []string{"NAME", verdictColumn}, [][]string{{"a", "non-compliant (" + reason + ")"}})
+		if got := strings.Count(page.String(), `class="help"`); got != want {
+			t.Errorf("%q has %d popups, want %d:\n%s", reason, got, want, page.String())
+		}
+	}
+	text := &document{}
+	namedTable(text, 2, []string{"NAME", verdictColumn}, [][]string{{"HMAC-SHA-1", "non-compliant (being phased out)"}})
+	if !strings.Contains(strings.Join(strings.Fields(text.String()), " "), "A version with SHA-256 is preferred.") {
+		t.Errorf("not explained in text:\n%s", text.String())
 	}
 }

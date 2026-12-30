@@ -214,8 +214,7 @@ TLS
         - TLS 1.2 cipher suite TLS_RSA_WITH_3DES_EDE_CBC_SHA (RSA key transport: recorded traffic is at
           risk)
         - TLS 1.2 cipher suite TLS_RSA_WITH_3DES_EDE_CBC_SHA (3DES: 64-bit block size; deprecated)
-        - TLS 1.2 cipher suite TLS_RSA_WITH_3DES_EDE_CBC_SHA (HMAC-SHA-1: not known to be broken, but
-          being phased out)
+        - TLS 1.2 cipher suite TLS_RSA_WITH_3DES_EDE_CBC_SHA (HMAC-SHA-1: being phased out)
       * nginx on port 443 for old.example; haproxy on port 1001
         - TLS 1.2 (no post-quantum key establishment)
       * nginx on port 8080 in Podman container web; gnu on port 1003; botan on port 1004; two-unknown on
@@ -371,7 +370,7 @@ PROBLEMS
           "primitives": [
             "HMAC-SHA-1"
           ],
-          "text": "not known to be broken, but being phased out"
+          "text": "being phased out"
         }
       ]
     },
@@ -391,7 +390,7 @@ PROBLEMS
   "non_compliant": [
     "setting of nginx `ssl_protocols` at /etc/nginx/nginx.conf line 5: Protocol version TLS 1.0 (deprecated by RFC 8996); Protocol version TLS 1.2 (no post-quantum key establishment)",
     "setting of HAProxy `bind ssl-min-ver` at /etc/haproxy/haproxy.cfg line 8: Protocol version TLS 1.0 (deprecated by RFC 8996)",
-    "service old on port 1002: TLS 1.0 (deprecated by RFC 8996); TLS 1.2 (no post-quantum key establishment); TLS 1.2 cipher suite TLS_RSA_WITH_3DES_EDE_CBC_SHA (RSA key transport: recorded traffic is at risk); TLS 1.2 cipher suite TLS_RSA_WITH_3DES_EDE_CBC_SHA (3DES: 64-bit block size; deprecated); TLS 1.2 cipher suite TLS_RSA_WITH_3DES_EDE_CBC_SHA (HMAC-SHA-1: not known to be broken, but being phased out)",
+    "service old on port 1002: TLS 1.0 (deprecated by RFC 8996); TLS 1.2 (no post-quantum key establishment); TLS 1.2 cipher suite TLS_RSA_WITH_3DES_EDE_CBC_SHA (RSA key transport: recorded traffic is at risk); TLS 1.2 cipher suite TLS_RSA_WITH_3DES_EDE_CBC_SHA (3DES: 64-bit block size; deprecated); TLS 1.2 cipher suite TLS_RSA_WITH_3DES_EDE_CBC_SHA (HMAC-SHA-1: being phased out)",
     "Library: OpenSSL 3.0.2 (/lib/OpenSSL-3.0.2) (OpenSSL-3.0-to-3.4: no post-quantum key establishment)",
     "service nginx on port 443 for old.example: TLS 1.2 (no post-quantum key establishment)",
     "service nginx on port 8080 in Podman container web: key establishment method x25519 (quantum-vulnerable)",

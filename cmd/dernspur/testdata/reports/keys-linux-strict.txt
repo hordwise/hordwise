@@ -45,19 +45,21 @@ CERTIFICATES AND KEYS
       Valid:                        2020-01-02 to 2040-01-02
       Public key:                   ECDSA P-256 [non-compliant] (ECDSA, P-256: quantum-vulnerable)
       Signed with:                  RSA with SHA-1 [non-compliant] (RSA: quantum-vulnerable; SHA-1: no
-                                    longer safe for signatures, and being phased out)
+                                    longer safe for signatures)
       Chain:                        incomplete, as the next issuer is not in this machine's stores
       Private key:                  /etc/ssl/b7.key
       Post-quantum authentication:  not ready
       Reason:                       Its key, its signature, its issuer's key and its issuer's signature
                                     are classical; the issuer is not in the machine's stores, which means
                                     that the chain above is not known
+      An attacker can create two different documents with the same SHA-1 hash, which means that a
+      signature on one is also valid for the other. SHA-1 is being phased out.
 
       Certificate authorities above it
         NAME        TYPE          KEY            SIGNED WITH     POLICY COMPLIANCE
         CN=Issuing  intermediate  RSA 1024 bits  RSA with SHA-1  non-compliant (RSA: quantum-vulnerable;
                                                                  RSA key too small; SHA-1: no longer safe
-                                                                 for signatures, and being phased out)
+                                                                 for signatures)
 
     CN=web.example
       File:                         /etc/ssl/b1.pem
@@ -65,7 +67,7 @@ CERTIFICATES AND KEYS
       Valid:                        2020-01-02 to 2040-01-02
       Public key:                   ECDSA P-256 [non-compliant] (ECDSA, P-256: quantum-vulnerable)
       Signed with:                  RSA with SHA-1 [non-compliant] (RSA: quantum-vulnerable; SHA-1: no
-                                    longer safe for signatures, and being phased out)
+                                    longer safe for signatures)
       Private key:                  /etc/ssl/b1.key
       Post-quantum authentication:  not ready
       Reason:                       Its key, its signature, its issuers' keys and its issuers' signatures
@@ -75,7 +77,7 @@ CERTIFICATES AND KEYS
         NAME                         TYPE          KEY            SIGNED WITH       POLICY COMPLIANCE
         CN=Issuing                   intermediate  RSA 1024 bits  RSA with SHA-1    non-compliant
             Policy compliance:  (RSA: quantum-vulnerable; RSA key too small; SHA-1: no longer safe for
-                                signatures, and being phased out)
+                                signatures)
         SHA-256 b300000000000000...  intermediate  ECDSA P-256    RSA with SHA-256  non-compliant
             Policy compliance:  (ECDSA, P-256: quantum-vulnerable)
         CN=Root One                  root          RSA 4096 bits  RSA with SHA-256  non-compliant
@@ -105,7 +107,7 @@ CERTIFICATES AND KEYS
       Valid:                        2020-01-02 to 2040-01-02
       Public key:                   ML-DSA-65 [compliant]
       Signed with:                  RSA with SHA-1 [non-compliant] (RSA: quantum-vulnerable; SHA-1: no
-                                    longer safe for signatures, and being phased out)
+                                    longer safe for signatures)
       Chain:                        incomplete, as the next issuer is not in this machine's stores
       Private key:                  /etc/ssl/b5.key
       Post-quantum authentication:  partly
@@ -117,7 +119,7 @@ CERTIFICATES AND KEYS
         NAME                         TYPE          KEY            SIGNED WITH       POLICY COMPLIANCE
         CN=Issuing                   intermediate  RSA 1024 bits  RSA with SHA-1    non-compliant
             Policy compliance:  (RSA: quantum-vulnerable; RSA key too small; SHA-1: no longer safe for
-                                signatures, and being phased out)
+                                signatures)
         SHA-256 b300000000000000...  intermediate  ECDSA P-256    RSA with SHA-256  non-compliant
             Policy compliance:  (ECDSA, P-256: quantum-vulnerable)
 
@@ -209,7 +211,7 @@ CERTIFICATES AND KEYS
       /srv/issuing.crt  machine     Issuing         intermediate      RSA 4096 bits  2040-01-02
           Signed with:        RSA with SHA-1
           Policy compliance:  non-compliant (RSA: quantum-vulnerable; SHA-1: no longer safe for
-                              signatures, and being phased out)
+                              signatures)
       /srv/leaf.crt     machine     (no subject)    not an authority  ECDSA P-256    2040-01-02
           Signed with:        RSA with SHA-256
           Policy compliance:  non-compliant (ECDSA, P-256: quantum-vulnerable)
@@ -303,8 +305,9 @@ DISK AND BOOT
     This section lists the keys that the kernel trusts.
     Kernel:             6.1.0
     Module signatures:  not required
-    Signed with:        SHA-1 [non-compliant] (SHA-1: no longer safe for signatures, and being phased
-                        out)
+    Signed with:        SHA-1 [non-compliant] (SHA-1: no longer safe for signatures)
+    An attacker can create two different documents with the same SHA-1 hash, which means that a signature
+    on one is also valid for the other. SHA-1 is being phased out.
 
     What each keyring holds
       KEYRING                HOLDS
@@ -460,7 +463,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -631,7 +634,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -669,7 +672,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -702,7 +705,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -767,7 +770,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -859,7 +862,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -953,20 +956,20 @@ PROBLEMS
   "non_compliant": [
     "Package signing key (rpm) FEDCBA9876543210 (Weak): key RSA 1024 bits (RSA: quantum-vulnerable, and only the publisher can replace the key; RSA-1024: RSA key too small)",
     "Package signing key (dpkg) /keys/one: key RSA 1024 bits (RSA: quantum-vulnerable, and only the publisher can replace the key; RSA-1024: RSA key too small)",
-    "Kernel module signatures: hash SHA-1 (SHA-1: no longer safe for signatures, and being phased out)",
+    "Kernel module signatures: hash SHA-1 (SHA-1: no longer safe for signatures)",
     "Kernel key in .machine (Small): key RSA 1024 bits (RSA: quantum-vulnerable, and only the publisher can replace the key; RSA-1024: RSA key too small)",
     "Trusted root CA CN=Weak Root (RSA 1024 bits key) in /etc/ssl/ca.pem (RSA: quantum-vulnerable, and only the CA can replace the key; RSA-1024: RSA key too small)",
-    "Machine certificate hostonly.example (/etc/ssl/b7.pem): signature RSA with SHA-1 by RSA 1024 bits (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures, and being phased out)",
+    "Machine certificate hostonly.example (/etc/ssl/b7.pem): signature RSA with SHA-1 by RSA 1024 bits (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures)",
     "Machine certificate hostonly.example (/etc/ssl/b7.pem): intermediate CA certificate CN=Issuing key RSA 1024 bits (RSA: quantum-vulnerable; RSA-1024: RSA key too small)",
-    "Machine certificate hostonly.example (/etc/ssl/b7.pem): intermediate CA certificate CN=Issuing signature RSA with SHA-1 (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures, and being phased out)",
-    "Machine certificate CN=web.example (/etc/ssl/b1.pem): signature RSA with SHA-1 by RSA 1024 bits (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures, and being phased out)",
+    "Machine certificate hostonly.example (/etc/ssl/b7.pem): intermediate CA certificate CN=Issuing signature RSA with SHA-1 (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures)",
+    "Machine certificate CN=web.example (/etc/ssl/b1.pem): signature RSA with SHA-1 by RSA 1024 bits (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures)",
     "Machine certificate CN=web.example (/etc/ssl/b1.pem): intermediate CA certificate CN=Issuing key RSA 1024 bits (RSA: quantum-vulnerable; RSA-1024: RSA key too small)",
-    "Machine certificate CN=web.example (/etc/ssl/b1.pem): intermediate CA certificate CN=Issuing signature RSA with SHA-1 (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures, and being phased out)",
-    "Machine certificate SHA-256 b500000000000000... (/etc/ssl/b5.pem): signature RSA with SHA-1 by RSA 1024 bits (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures, and being phased out)",
+    "Machine certificate CN=web.example (/etc/ssl/b1.pem): intermediate CA certificate CN=Issuing signature RSA with SHA-1 (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures)",
+    "Machine certificate SHA-256 b500000000000000... (/etc/ssl/b5.pem): signature RSA with SHA-1 by RSA 1024 bits (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures)",
     "Machine certificate SHA-256 b500000000000000... (/etc/ssl/b5.pem): intermediate CA certificate CN=Issuing key RSA 1024 bits (RSA: quantum-vulnerable; RSA-1024: RSA key too small)",
-    "Machine certificate SHA-256 b500000000000000... (/etc/ssl/b5.pem): intermediate CA certificate CN=Issuing signature RSA with SHA-1 (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures, and being phased out)",
+    "Machine certificate SHA-256 b500000000000000... (/etc/ssl/b5.pem): intermediate CA certificate CN=Issuing signature RSA with SHA-1 (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures)",
     "Certificate file /srv/weak.crt (File Weak Root): key RSA 1024 bits (RSA: quantum-vulnerable, and only the CA can replace the key; RSA-1024: RSA key too small)",
-    "Certificate file /srv/issuing.crt (Issuing): signature RSA with SHA-1 (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures, and being phased out); key RSA 4096 bits (quantum-vulnerable)",
+    "Certificate file /srv/issuing.crt (Issuing): signature RSA with SHA-1 (RSA: quantum-vulnerable; SHA-1: no longer safe for signatures); key RSA 4096 bits (quantum-vulnerable)",
     "Certificate file /srv/self.crt (Self): key RSA 1024 bits (RSA: quantum-vulnerable; RSA-1024: RSA key too small)",
     "2 package-signing keys (rpm) (quantum-vulnerable, and only the publisher can replace the key)",
     "Package signing key (apt) FEDCBA9876543210 (The only one): key RSA 4096 bits (RSA: quantum-vulnerable, and only the publisher can replace the key)",

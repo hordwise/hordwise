@@ -166,7 +166,7 @@ The lists at the top of a full report group findings with the same reasons:
 
 ```text
 2 TLS 1.2 cipher suites: TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA, TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA
-  - HMAC-SHA-1: not known to be broken, but being phased out
+  - HMAC-SHA-1: being phased out
 ```
 
 The full report, JSON and CBOM keep a verdict for every item.

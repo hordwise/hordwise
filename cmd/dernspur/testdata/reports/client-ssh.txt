@@ -32,9 +32,9 @@ NON-COMPLIANT FINDINGS
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
   * Key establishment: diffie-hellman-group14-sha1
-    - SHA-1: no longer safe for signatures, and being phased out
+    - SHA-1: no longer safe for signatures
   * Host key algorithm: ssh-rsa
-    - SHA-1: no longer safe for signatures, and being phased out
+    - SHA-1: no longer safe for signatures
   * Encryption: 3des-cbc
     - 3DES: 64-bit block size; deprecated
     - CBC: can be used with a weak integrity algorithm
@@ -51,9 +51,10 @@ KEY ESTABLISHMENT
   NAME                         ALGORITHM  POLICY COMPLIANCE
   mlkem768x25519-sha256                   compliant
       Type:               Hybrid post-quantum (ML-KEM + elliptic curve)
-  diffie-hellman-group14-sha1             non-compliant
+  diffie-hellman-group14-sha1             non-compliant (SHA-1: no longer safe for signatures)
       Type:               Finite-field Diffie-Hellman
-      Policy compliance:  (SHA-1: no longer safe for signatures, and being phased out)
+  An attacker can create two different documents with the same SHA-1 hash, which means that a signature
+  on one is also valid for the other. SHA-1 is being phased out.
 
 ENCRYPTION
 ----------
@@ -86,9 +87,11 @@ HOST KEY ALGORITHMS
   server also supports.
   NAME         ALGORITHM  POLICY COMPLIANCE
   ssh-ed25519             compliant (classical, accepted for now)
-  ssh-rsa                 non-compliant (SHA-1: no longer safe for signatures, and being phased out)
+  ssh-rsa                 non-compliant (SHA-1: no longer safe for signatures)
   “Classical, accepted for now” means that a future quantum computer could break the key. The policy
   accepts it for now, because post-quantum certificates and keys are not yet widely available.
+  An attacker can create two different documents with the same SHA-1 hash, which means that a signature
+  on one is also valid for the other. SHA-1 is being phased out.
 
 PROTOCOL FEATURES SIGNALLED
 ---------------------------
@@ -135,7 +138,7 @@ NOTES
               "primitives": [
                 "SHA-1"
               ],
-              "text": "no longer safe for signatures, and being phased out"
+              "text": "no longer safe for signatures"
             }
           ]
         },
@@ -161,7 +164,7 @@ NOTES
               "primitives": [
                 "SHA-1"
               ],
-              "text": "no longer safe for signatures, and being phased out"
+              "text": "no longer safe for signatures"
             }
           ]
         },
@@ -217,8 +220,8 @@ NOTES
         "Host key algorithm: ssh-ed25519 (compliant-not-preferred; classical, accepted for now)"
       ],
       "non_compliant": [
-        "Key establishment: diffie-hellman-group14-sha1 (SHA-1: no longer safe for signatures, and being phased out)",
-        "Host key algorithm: ssh-rsa (SHA-1: no longer safe for signatures, and being phased out)",
+        "Key establishment: diffie-hellman-group14-sha1 (SHA-1: no longer safe for signatures)",
+        "Host key algorithm: ssh-rsa (SHA-1: no longer safe for signatures)",
         "Encryption: 3des-cbc (3DES: 64-bit block size; deprecated; CBC: can be used with a weak integrity algorithm)",
         "Integrity: hmac-md5 (HMAC-MD5: broken)"
       ],

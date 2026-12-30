@@ -39,7 +39,7 @@ NON-COMPLIANT FINDINGS
   * Protocol version: TLS 1.0
     - deprecated by RFC 8996
   * Signature scheme for authentication: rsa_pkcs1_sha1
-    - SHA-1: no longer safe for signatures, and being phased out
+    - SHA-1: no longer safe for signatures
 
 PROTOCOL VERSIONS
 -----------------
@@ -83,7 +83,9 @@ SIGNATURE SCHEMES
   For the server's signature on the connection
     NAME            ID      POLICY COMPLIANCE
     mldsa65         0x0905  compliant
-    rsa_pkcs1_sha1  0x0201  non-compliant (SHA-1: no longer safe for signatures, and being phased out)
+    rsa_pkcs1_sha1  0x0201  non-compliant (SHA-1: no longer safe for signatures)
+    An attacker can create two different documents with the same SHA-1 hash, which means that a signature
+    on one is also valid for the other. SHA-1 is being phased out.
   For the signatures in certificates
     NAME              ID      POLICY COMPLIANCE
     rsa_pkcs1_sha256  0x0401  compliant (classical, accepted for now; PKCS1-v1.5: older padding)
@@ -181,7 +183,7 @@ NOTES
               "primitives": [
                 "SHA-1"
               ],
-              "text": "no longer safe for signatures, and being phased out"
+              "text": "no longer safe for signatures"
             }
           ]
         },
@@ -215,7 +217,7 @@ NOTES
       ],
       "non_compliant": [
         "Protocol version: TLS 1.0 (deprecated by RFC 8996)",
-        "Signature scheme for authentication: rsa_pkcs1_sha1 (SHA-1: no longer safe for signatures, and being phased out)"
+        "Signature scheme for authentication: rsa_pkcs1_sha1 (SHA-1: no longer safe for signatures)"
       ],
       "not_covered": [],
       "not_judged": [],

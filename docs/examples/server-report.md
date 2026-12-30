@@ -58,14 +58,14 @@ This section lists everything that meets the policy. Compliant does not always m
 This section lists everything that the policy does not accept, with the reason. Each is a security risk that should be assessed.
 
 - ❌ TLS 1.2 signature scheme for authentication: rsa_pkcs1_sha224
-  - SHA-224: not known to be broken, but being phased out; SHA-256 is preferred
+  - SHA-224: being phased out
 - ❌ 4 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_128_GCM_SHA256, TLS_RSA_WITH_AES_256_CBC_SHA256, TLS_RSA_WITH_AES_128_CBC_SHA256
   - RSA key transport: recorded traffic is at risk
 - ❌ 4 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA, TLS_DHE_RSA_WITH_AES_256_CBC_SHA, TLS_DHE_RSA_WITH_AES_128_CBC_SHA
-  - HMAC-SHA-1: not known to be broken, but being phased out
+  - HMAC-SHA-1: being phased out
 - ❌ 2 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_CBC_SHA, TLS_RSA_WITH_AES_128_CBC_SHA
   - RSA key transport: recorded traffic is at risk
-  - HMAC-SHA-1: not known to be broken, but being phased out
+  - HMAC-SHA-1: being phased out
 
 ## Protocol versions
 
@@ -159,16 +159,18 @@ This server lets the client decide the priority. The list below is in Dernspur's
 | TLS_DHE_RSA_WITH_AES_128_CBC_SHA256 | 0x0067 | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3; AES-128: AES-256 is preferred; CBC: GCM or ChaCha20-Poly1305 is preferred) |
 | TLS_RSA_WITH_AES_256_CBC_SHA256 | 0x003D | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk) |
 | TLS_RSA_WITH_AES_128_CBC_SHA256 | 0x003C | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk) |
-| TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA | 0xC014 | ECDHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: not known to be broken, but being phased out) |
-| TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA | 0xC013 | ECDHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: not known to be broken, but being phased out) |
-| TLS_DHE_RSA_WITH_AES_256_CBC_SHA | 0x0039 | DHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: not known to be broken, but being phased out) |
-| TLS_DHE_RSA_WITH_AES_128_CBC_SHA | 0x0033 | DHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: not known to be broken, but being phased out) |
-| TLS_RSA_WITH_AES_256_CBC_SHA | 0x0035 | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk; HMAC-SHA-1: not known to be broken, but being phased out) |
-| TLS_RSA_WITH_AES_128_CBC_SHA | 0x002F | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk; HMAC-SHA-1: not known to be broken, but being phased out) |
+| TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA | 0xC014 | ECDHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: being phased out) |
+| TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA | 0xC013 | ECDHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: being phased out) |
+| TLS_DHE_RSA_WITH_AES_256_CBC_SHA | 0x0039 | DHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: being phased out) |
+| TLS_DHE_RSA_WITH_AES_128_CBC_SHA | 0x0033 | DHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: being phased out) |
+| TLS_RSA_WITH_AES_256_CBC_SHA | 0x0035 | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk; HMAC-SHA-1: being phased out) |
+| TLS_RSA_WITH_AES_128_CBC_SHA | 0x002F | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk; HMAC-SHA-1: being phased out) |
 
 “Recorded traffic is at risk” means that anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic.
 
 GCM and ChaCha20-Poly1305 detect tampering by themselves. Other modes, such as CBC, rely on a separate integrity check.
+
+HMAC-SHA-1 is not known to be broken, but it is being phased out. HMAC-SHA-256 is preferred.
 
 ## Signature schemes
 
@@ -196,9 +198,11 @@ No post-quantum certificate was presented. This is a future risk: it does not pu
 | rsa_pkcs1_sha256 | 0x0401 | ⚠️ compliant (classical, accepted for now; PKCS1-v1.5: older padding) |
 | rsa_pkcs1_sha384 | 0x0501 | ⚠️ compliant (classical, accepted for now; PKCS1-v1.5: older padding) |
 | rsa_pkcs1_sha512 | 0x0601 | ⚠️ compliant (classical, accepted for now; PKCS1-v1.5: older padding) |
-| rsa_pkcs1_sha224 | 0x0301 | ❌ **non-compliant** (SHA-224: not known to be broken, but being phased out; SHA-256 is preferred) |
+| rsa_pkcs1_sha224 | 0x0301 | ❌ **non-compliant** (SHA-224: being phased out) |
 
 PKCS1-v1.5 is an older way of preparing data for an RSA signature. RSA-PSS is preferred, but PKCS1-v1.5 is still widely used, especially in certificates.
+
+SHA-224 is not known to be broken, but it is being phased out. SHA-256 is preferred.
 
 ## Certificates
 

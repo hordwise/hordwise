@@ -35,6 +35,10 @@ type helpEntry struct {
 	// is, and the "?" goes at its end. Only the first such entry that
 	// applies to a cell is used, so list the more particular ones first.
 	atEnd bool
+	// alone says that shown is the whole of a reason, in a table that names the algorithm
+	// in a column of its own ("SHA-224", "being phased out"). It is not looked for inside
+	// a longer reason.
+	alone bool
 	// inText is the sentence that explains it under a table in text and
 	// Markdown (explainBelow), "" for a message that is clear enough there.
 	inText string
@@ -78,6 +82,40 @@ var helpEntries = []helpEntry{
 		shown:  "can be used with a weak integrity algorithm",
 		help:   weakMACHelp,
 		inText: weakMACHelp,
+	},
+	{
+		// The reasons that the standard policy gives for the older hashes and for DSA.
+		shown:  "SHA-224: being phased out",
+		help:   sha224Help,
+		inText: sha224Help,
+	},
+	{
+		shown:  "HMAC-SHA-1: being phased out",
+		help:   hmacSHA1Help,
+		inText: hmacSHA1Help,
+	},
+	{
+		shown:  "no longer safe for signatures", // SHA-1 alone has this reason, and DSA the next
+		help:   sha1Help,
+		inText: sha1Help,
+	},
+	{
+		shown:  "no longer approved",
+		help:   dsaHelp,
+		inText: dsaHelp,
+	},
+	{
+		// SHA-224 or HMAC-SHA-1.
+		shown:  "being phased out",
+		alone:  true,
+		help:   phasedOutHelp,
+		inText: phasedOutHelp,
+	},
+	{
+		shown:  "AES-256 is preferred",
+		alone:  true,
+		help:   aes128Help,
+		inText: aes128Help,
 	},
 	{
 		shown: "in which Java does not support ML-KEM, ML-DSA, EdDSA or X25519",
@@ -239,7 +277,7 @@ func helpForLabel(label string) string {
 	return helpHTML(strings.TrimSuffix(label, ":"), help)
 }
 
-// The explanations of the standard policy's reasons for ciphers. They serve as the popup
+// The explanations of the standard policy's reasons for ciphers, hashes and DSA. They serve as the popup
 // and as the sentence under a table. Each says which algorithm it is about, as a reason
 // can be shared by more than one.
 const (
@@ -249,6 +287,17 @@ const (
 
 	weakMACHelp = "CTR and CBC modes do not detect tampering by themselves, and rely on a separate integrity algorithm (MAC). " +
 		"At least one of those on offer is weak."
+
+	sha224Help = "SHA-224 is not known to be broken, but it is being phased out. SHA-256 is preferred."
+
+	hmacSHA1Help = "HMAC-SHA-1 is not known to be broken, but it is being phased out. HMAC-SHA-256 is preferred."
+
+	phasedOutHelp = "\u201cBeing phased out\u201d is said of an algorithm that is not known to be broken, but should no longer be used. A version with SHA-256 is preferred."
+
+	sha1Help = "An attacker can create two different documents with the same SHA-1 hash, which means that a signature on one is also valid for the other. " +
+		"SHA-1 is being phased out."
+
+	dsaHelp = "The current NIST standard for signatures (FIPS 186-5) approves DSA only for checking old signatures, not for making new ones."
 )
 
 // The explanations of the Reason column's library messages (the phrases are
@@ -293,6 +342,14 @@ func addHelp(value string) string {
 			}
 			continue
 		}
+		if entry.alone {
+			mark := helpStart + entry.shown + popupSplit + entry.help + helpEnd
+			if value == entry.shown {
+				value = mark
+			}
+			value = strings.ReplaceAll(value, "("+entry.shown+")", "("+mark+")")
+			continue
+		}
 		for _, phrase := range phrases(entry) {
 			if strings.Contains(value, phrase) {
 				value = strings.ReplaceAll(value, phrase, helpStart+entry.shown+popupSplit+entry.help+helpEnd)
@@ -313,8 +370,12 @@ func explainBelow(text *document, indent int, rows [][]string) {
 		if entry.inText == "" || text.explained[entry.shown] {
 			continue
 		}
+		looked := entry.shown
+		if entry.alone {
+			looked = "(" + entry.shown + ")"
+		}
 		if slices.ContainsFunc(rows, func(row []string) bool {
-			return slices.ContainsFunc(row, func(cell string) bool { return strings.Contains(cell, entry.shown) })
+			return slices.ContainsFunc(row, func(cell string) bool { return strings.Contains(cell, looked) })
 		}) {
 			if text.explained == nil {
 				text.explained = map[string]bool{}

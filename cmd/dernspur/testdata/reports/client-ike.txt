@@ -42,7 +42,7 @@ NON-COMPLIANT FINDINGS
   * Integrity: HMAC-MD5
     - HMAC-MD5: broken
   * Signature hash: SHA-1
-    - SHA-1: no longer safe for signatures, and being phased out
+    - SHA-1: no longer safe for signatures
 
 PROPOSALS
 ---------
@@ -72,7 +72,9 @@ AUTHENTICATION
   Authentication is how the two sides prove who they are.
   Signature hash algorithms
     NAME   POLICY COMPLIANCE
-    SHA-1  non-compliant (no longer safe for signatures, and being phased out)
+    SHA-1  non-compliant (no longer safe for signatures)
+    An attacker can create two different documents with the same SHA-1 hash, which means that a signature
+    on one is also valid for the other. SHA-1 is being phased out.
 
 FEATURES ANNOUNCED
 ------------------
@@ -231,7 +233,7 @@ NOTES
               "primitives": [
                 "SHA-1"
               ],
-              "text": "no longer safe for signatures, and being phased out"
+              "text": "no longer safe for signatures"
             }
           ]
         }
@@ -247,7 +249,7 @@ NOTES
         "PRF: HMAC-MD5 (HMAC-MD5: broken)",
         "Key establishment: MODP-1024 (FFDH-1024: Diffie-Hellman group too small)",
         "Integrity: HMAC-MD5 (HMAC-MD5: broken)",
-        "Signature hash: SHA-1 (SHA-1: no longer safe for signatures, and being phased out)"
+        "Signature hash: SHA-1 (SHA-1: no longer safe for signatures)"
       ],
       "not_covered": [],
       "not_judged": [],

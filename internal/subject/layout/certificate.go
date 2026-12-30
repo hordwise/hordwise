@@ -13,7 +13,7 @@ const SelfSignedReason = "self-signed, which does not show who issued the certif
 
 // KeyAndSignatureCell is the verdict cell of a certificate: its key's verdict and its
 // signature's, as one when they agree. A signature that was not judged is left out. The
-// reasons name what they are about ("DSA: no longer approved for making signatures", "SHA-1:
+// reasons name what they are about ("DSA: no longer approved", "SHA-1:
 // no longer safe for signatures"), as the reader could not tell otherwise whether each is
 // about the key or the signature.
 func KeyAndSignatureCell(key, signature judgement.Verdict, d subject.Drawing) string {

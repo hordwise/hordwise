@@ -54,7 +54,7 @@ func TestClassifyTakesTheWorst(t *testing.T) {
 	}{
 		{[]string{"AES-256", "GCM"}, Compliant, ""},
 		{[]string{"AES-256", "CBC"}, NotPreferred, "CBC: "},
-		{[]string{"ECDHE", "RSA", "3DES", "CBC", "HMAC-SHA-1"}, NonCompliant, "3DES: 64-bit block size; deprecated; HMAC-SHA-1: not known to be broken, but being phased out"},
+		{[]string{"ECDHE", "RSA", "3DES", "CBC", "HMAC-SHA-1"}, NonCompliant, "3DES: 64-bit block size; deprecated; HMAC-SHA-1: being phased out"},
 		// Unknown primitives make the result not covered...
 		{[]string{"AES-256", "Mystery-Cipher"}, NotCovered, "not covered by the policy: Mystery-Cipher"},
 		// ...unless something known is already non-compliant.
@@ -861,7 +861,7 @@ func TestFindingsWithOneReasonAreGrouped(t *testing.T) {
 
 	want := []string{
 		"2 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_256_CCM (RSA key transport: recorded traffic is at risk)",
-		"2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_DHE_RSA_WITH_AES_256_CBC_SHA (quantum-vulnerable; HMAC-SHA-1: not known to be broken, but being phased out)",
+		"2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_DHE_RSA_WITH_AES_256_CBC_SHA (quantum-vulnerable; HMAC-SHA-1: being phased out)",
 	}
 	if !slices.Equal(verdicts.NonCompliant.Lines(), want) {
 		t.Errorf("findings:\n%s\nwant:\n%s", strings.Join(verdicts.NonCompliant.Lines(), "\n"), strings.Join(want, "\n"))

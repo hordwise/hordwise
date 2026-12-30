@@ -96,14 +96,16 @@ SSH
       FILE            POLICY COMPLIANCE  FINGERPRINT
       /etc/ssh/rsa    non-compliant      SHA256:one
           Key:                RSA 1024 bits
-          Policy compliance:  (SHA-1: no longer safe for signatures, and being phased out; not offered,
-                              because it is shorter than `RequiredRSASize` allows)
+          Policy compliance:  (SHA-1: no longer safe for signatures; not offered, because it is shorter
+                              than `RequiredRSASize` allows)
       /etc/ssh/ecdsa  compliant          SHA256:two
           Key:                ECDSA P-256
           Policy compliance:  (classical, accepted for now; not offered, because `HostKeyAlgorithms`
                               leaves it out)
       /etc/ssh/lost
           Key:                no public key beside it
+      An attacker can create two different documents with the same SHA-1 hash, which means that a
+      signature on one is also valid for the other. SHA-1 is being phased out.
 
     Host certificates (HostCertificate) (/etc/ssh/sshd_config)
       Host certificate /etc/ssh/lost-cert.pub: not found
@@ -193,8 +195,7 @@ SSH
 
     Algorithms that these settings allow (/etc/ssh/ssh_config)
       NAME           TYPE                POLICY COMPLIANCE
-      ssh-rsa        host key algorithm  non-compliant (SHA-1: no longer safe for signatures, and being
-                                         phased out)
+      ssh-rsa        host key algorithm  non-compliant (SHA-1: no longer safe for signatures)
       aes256-ctr     cipher              compliant
       hmac-sha2-256  MAC                 compliant
 
@@ -352,7 +353,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -490,7 +491,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -548,9 +549,9 @@ PROBLEMS
   ],
   "compliant": null,
   "non_compliant": [
-    "SSH server host key /etc/ssh/rsa: RSA 1024 bits (SHA-1: no longer safe for signatures, and being phased out)",
+    "SSH server host key /etc/ssh/rsa: RSA 1024 bits (SHA-1: no longer safe for signatures)",
     "SSH authorized keys of ann in /home/ann/.ssh/authorized_keys: key RSA 1024 bits (RSA-1024: RSA key too small)",
-    "/etc/ssh/ssh_config allows SSH client host key algorithm: ssh-rsa (SHA-1: no longer safe for signatures, and being phased out)",
+    "/etc/ssh/ssh_config allows SSH client host key algorithm: ssh-rsa (SHA-1: no longer safe for signatures)",
     "OpenSSH server (/etc/ssh/sshd_config) (SSH-server-no-post-quantum: no post-quantum key establishment)",
     "/etc/ssh/sshd_config allows SSH server key establishment: curve25519-sha256 (X25519: quantum-vulnerable)",
     "OpenSSH client 10.6 (/opt/ssh/ssh_config) (SSH-client-no-post-quantum: no post-quantum key establishment)",

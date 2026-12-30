@@ -418,8 +418,8 @@ PLATFORMS
     Kerberos encryption types
       NAME                        POLICY COMPLIANCE
       aes256-cts-hmac-sha384-192  compliant
-      aes128-cts-hmac-sha1-96     non-compliant (HMAC-SHA-1: not known to be broken, but being phased
-                                  out)
+      aes128-cts-hmac-sha1-96     non-compliant (HMAC-SHA-1: being phased out)
+      HMAC-SHA-1 is not known to be broken, but it is being phased out. HMAC-SHA-256 is preferred.
 
   JAVA
     Java has its own TLS code and its own list of trusted root certificate authorities, which is why
@@ -464,10 +464,11 @@ CERTIFICATES AND KEYS
         CN=Example Issuing  intermediate  RSA 3072 bits  RSA with SHA-1    key compliant (classical,
                                                                            accepted for now); signature
                                                                            non-compliant (SHA-1: no
-                                                                           longer safe for signatures,
-                                                                           and being phased out)
+                                                                           longer safe for signatures)
         CN=Example Root     root          RSA 1024 bits  RSA with SHA-256  non-compliant (RSA key too
                                                                            small)
+        An attacker can create two different documents with the same SHA-1 hash, which means that a
+        signature on one is also valid for the other. SHA-1 is being phased out.
 
     CN=old.example
       File:                         /etc/ssl/old.pem
@@ -558,7 +559,7 @@ CERTIFICATES AND KEYS
           Signed with:        RSA with SHA-1
           Valid to:           2029-06-01
           Policy compliance:  key compliant (classical, accepted for now); signature non-compliant
-                              (SHA-1: no longer safe for signatures, and being phased out)
+                              (SHA-1: no longer safe for signatures)
       /srv/leaf.crt     user ann    O=No common name  not an authority  RSA 1024 bits  in the same file
           Signed with:        RSA with MD5
           Valid to:           2029-06-01

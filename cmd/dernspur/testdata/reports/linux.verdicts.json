@@ -319,7 +319,7 @@
           "primitives": [
             "HMAC-SHA-1"
           ],
-          "text": "not known to be broken, but being phased out"
+          "text": "being phased out"
         }
       ]
     },
@@ -648,7 +648,7 @@
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -732,7 +732,7 @@
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -856,15 +856,15 @@
     "Library: OpenSSL 1.1.1k (/opt/old/libssl.so.1.1) (OpenSSL-1.1: end of life upstream since September 2023, though RHEL 8 still receives Red Hat fixes; no post-quantum algorithms)",
     "Secure Boot db key (Company Boot): key RSA 1024 bits (RSA: quantum-vulnerable, and only the publisher can replace the key; RSA-1024: RSA key too small)",
     "Trusted root CA CN=Company Root (RSA 1024 bits key) in /etc/ssl/certs/ca-certificates.crt (RSA-1024: RSA key too small)",
-    "Crypto policy DEFAULT: allows Kerberos encryption type aes128-cts-hmac-sha1-96 (HMAC-SHA-1: not known to be broken, but being phased out); NSS group secp384r1, SSH client key establishment curve25519-sha256 (quantum-vulnerable)",
+    "Crypto policy DEFAULT: allows Kerberos encryption type aes128-cts-hmac-sha1-96 (HMAC-SHA-1: being phased out); NSS group secp384r1, SSH client key establishment curve25519-sha256 (quantum-vulnerable)",
     "/etc/ssh/sshd_config allows SSH server host key algorithm: ssh-rsa (RSA-1024: RSA key too small)",
     "/etc/ssh/sshd_config allows SSH server cipher: aes256-ctr (CTR: can be used with a weak integrity algorithm)",
     "/etc/ssh/sshd_config allows SSH server cipher: 3des-cbc (3DES: 64-bit block size; deprecated; CBC: can be used with a weak integrity algorithm)",
     "SSH server host key /etc/ssh/ssh_host_rsa_key: RSA 1024 bits (RSA-1024: RSA key too small)",
     "SSH authorized keys of ben in /home/ben/.ssh/authorized_keys: key RSA 1024 bits (RSA-1024: RSA key too small)",
     " allows Libreswan key establishment: MODP-1024 (FFDH-1024: Diffie-Hellman group too small)",
-    "Machine certificate CN=web.example (/etc/ssl/web.pem): intermediate CA certificate CN=Example Issuing signature RSA with SHA-1 (SHA-1: no longer safe for signatures, and being phased out)",
-    "Certificate file /srv/issuing.crt (File Issuing): signature RSA with SHA-1 (SHA-1: no longer safe for signatures, and being phased out)",
+    "Machine certificate CN=web.example (/etc/ssl/web.pem): intermediate CA certificate CN=Example Issuing signature RSA with SHA-1 (SHA-1: no longer safe for signatures)",
+    "Certificate file /srv/issuing.crt (File Issuing): signature RSA with SHA-1 (SHA-1: no longer safe for signatures)",
     "Certificate file /srv/leaf.crt (O=No common name): key RSA 1024 bits (RSA-1024: RSA key too small); signature RSA with MD5 (MD5: broken)",
     "Private key file /srv/leaf.key: key RSA 1024 bits (RSA-1024: RSA key too small)",
     "setting of nginx `ssl_protocols` at /etc/nginx/nginx.conf line 3: Protocol version TLS 1.0 (deprecated by RFC 8996); Protocol version TLS 1.2 (no post-quantum key establishment)",

@@ -61,7 +61,7 @@ OTHER NON-COMPLIANT FINDINGS
 ----------------------------
   This section lists the non-compliant items that are not shown in the sections above.
   * OpenSSH server in Docker image base:1: allows cipher aes128-cbc (CBC: can be used with a weak
-    integrity algorithm); MAC hmac-sha1 (HMAC-SHA-1: not known to be broken, but being phased out)
+    integrity algorithm); MAC hmac-sha1 (HMAC-SHA-1: being phased out)
 
 PROBLEMS
 --------
@@ -106,7 +106,7 @@ PROBLEMS
   ],
   "compliant": null,
   "non_compliant": [
-    "OpenSSH server in Docker image base:1: allows cipher aes128-cbc (CBC: can be used with a weak integrity algorithm); MAC hmac-sha1 (HMAC-SHA-1: not known to be broken, but being phased out)",
+    "OpenSSH server in Docker image base:1: allows cipher aes128-cbc (CBC: can be used with a weak integrity algorithm); MAC hmac-sha1 (HMAC-SHA-1: being phased out)",
     "OpenSSH server 9.9 (/var/lib/docker/overlay2/base/diff/usr/sbin/sshd) (SSH-server-no-post-quantum: no post-quantum key establishment)",
     "OpenSSH server 9.9 (/usr/sbin/sshd in Docker container web) (SSH-server-no-post-quantum: no post-quantum key establishment)"
   ],

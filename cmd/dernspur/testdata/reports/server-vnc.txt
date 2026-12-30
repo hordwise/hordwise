@@ -31,7 +31,7 @@ NON-COMPLIANT FINDINGS
     - the VNC session is not encrypted
   * Security type: RSA-AES
     - RSA key transport: recorded traffic is at risk
-    - SHA-1: no longer safe for signatures, and being phased out
+    - SHA-1: no longer safe for signatures
   * Security type: VeNCrypt X509None
     - anyone can connect without a password
 
@@ -43,11 +43,13 @@ SECURITY TYPES
                                not encrypted)
   VNC password                 non-compliant (the VNC session is not encrypted)
   RSA-AES                      non-compliant (RSA key transport: recorded traffic is at risk; SHA-1: no
-                               longer safe for signatures, and being phased out)
+                               longer safe for signatures)
   VeNCrypt                     not assessed (its TLS was not read)
   VeNCrypt X509None            non-compliant (anyone can connect without a password)
   “Recorded traffic is at risk” means that anyone who obtains the private key, by theft or with a future
   quantum computer, can decrypt recorded traffic.
+  An attacker can create two different documents with the same SHA-1 hash, which means that a signature
+  on one is also valid for the other. SHA-1 is being phased out.
 
 PROBLEMS
 --------
@@ -118,7 +120,7 @@ NOTES
               "primitives": [
                 "SHA-1"
               ],
-              "text": "no longer safe for signatures, and being phased out"
+              "text": "no longer safe for signatures"
             }
           ]
         },
@@ -140,7 +142,7 @@ NOTES
       "non_compliant": [
         "Security type: None (anyone can connect without a password; the VNC session is not encrypted)",
         "Security type: VNC password (the VNC session is not encrypted)",
-        "Security type: RSA-AES (RSA key transport: recorded traffic is at risk; SHA-1: no longer safe for signatures, and being phased out)",
+        "Security type: RSA-AES (RSA key transport: recorded traffic is at risk; SHA-1: no longer safe for signatures)",
         "Security type: VeNCrypt X509None (anyone can connect without a password)"
       ],
       "not_covered": [],

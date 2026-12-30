@@ -141,7 +141,8 @@ PLATFORMS
       File:       /etc/krb5kdc/kdc.conf
       Container:  Docker container kdc
       NAME                     POLICY COMPLIANCE
-      aes128-cts-hmac-sha1-96  non-compliant (HMAC-SHA-1: not known to be broken, but being phased out)
+      aes128-cts-hmac-sha1-96  non-compliant (HMAC-SHA-1: being phased out)
+      HMAC-SHA-1 is not known to be broken, but it is being phased out. HMAC-SHA-256 is preferred.
 
   JAVA
     Java has its own TLS code and its own list of trusted root certificate authorities, which is why

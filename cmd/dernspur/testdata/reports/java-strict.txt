@@ -299,7 +299,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -312,7 +312,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -455,7 +455,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -468,7 +468,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -559,7 +559,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -572,7 +572,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -630,7 +630,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -643,7 +643,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -708,7 +708,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -721,7 +721,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -786,7 +786,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -799,7 +799,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -857,7 +857,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -870,7 +870,7 @@ PROBLEMS
           "primitives": [
             "SHA-1"
           ],
-          "text": "no longer safe for signatures, and being phased out"
+          "text": "no longer safe for signatures"
         }
       ]
     },
@@ -954,13 +954,13 @@ PROBLEMS
   ],
   "compliant": null,
   "non_compliant": [
-    "Java 17.0.12 (/opt/jdk17) (Java-9-to-23: no post-quantum key establishment): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures, and being phased out); SHA-1 certificate signatures (SHA-1: no longer safe for signatures, and being phased out); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
-    "Java 1.8.0_202 (/opt/jre8) (Java-8: no post-quantum key establishment): allows SSL 3.0 (SSL-3.0: broken by the POODLE attack; prohibited by RFC 7568); TLS 1.0 (TLS-1.0: deprecated by RFC 8996); TLS 1.1 (TLS-1.1: deprecated by RFC 8996); RSA key transport (TLS_RSA_* cipher suites) (RSA key transport: recorded traffic is at risk); Static ECDH key establishment (ECDH-static: recorded traffic is at risk); Anonymous key establishment (anonymous: no server authentication); Diffie-Hellman groups under 2048 bits (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures, and being phased out); SHA-1 certificate signatures (SHA-1: no longer safe for signatures, and being phased out); MD5 certificate signatures (MD5: broken); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (P-224: curve too small)",
-    "Java 17.0.22 (/opt/jdk17-new) (Java-TLS-ML-KEM-backported: post-quantum key establishment was added, but may not be on by default. To find out, scan a server that runs on this Java, or connect a client that runs on it to `dernspur listen`): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures, and being phased out); SHA-1 certificate signatures (SHA-1: no longer safe for signatures, and being phased out); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
-    "Java 27.0.1 (/opt/jdk27): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures, and being phased out); SHA-1 certificate signatures (SHA-1: no longer safe for signatures, and being phased out); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
-    "Java 28 (/opt/jdk28-off) (Java-TLS-ML-KEM-disabled: no post-quantum key establishment): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures, and being phased out); SHA-1 certificate signatures (SHA-1: no longer safe for signatures, and being phased out); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
-    "Java 21.0.13 (/usr/lib/jvm/java-21) (Java-9-to-23: no post-quantum key establishment): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures, and being phased out); SHA-1 certificate signatures (SHA-1: no longer safe for signatures, and being phased out); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
-    "Java 27.0.2 (/opt/jdk27-newer): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures, and being phased out); SHA-1 certificate signatures (SHA-1: no longer safe for signatures, and being phased out); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
+    "Java 17.0.12 (/opt/jdk17) (Java-9-to-23: no post-quantum key establishment): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures); SHA-1 certificate signatures (SHA-1: no longer safe for signatures); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
+    "Java 1.8.0_202 (/opt/jre8) (Java-8: no post-quantum key establishment): allows SSL 3.0 (SSL-3.0: broken by the POODLE attack; prohibited by RFC 7568); TLS 1.0 (TLS-1.0: deprecated by RFC 8996); TLS 1.1 (TLS-1.1: deprecated by RFC 8996); RSA key transport (TLS_RSA_* cipher suites) (RSA key transport: recorded traffic is at risk); Static ECDH key establishment (ECDH-static: recorded traffic is at risk); Anonymous key establishment (anonymous: no server authentication); Diffie-Hellman groups under 2048 bits (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures); SHA-1 certificate signatures (SHA-1: no longer safe for signatures); MD5 certificate signatures (MD5: broken); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (P-224: curve too small)",
+    "Java 17.0.22 (/opt/jdk17-new) (Java-TLS-ML-KEM-backported: post-quantum key establishment was added, but may not be on by default. To find out, scan a server that runs on this Java, or connect a client that runs on it to `dernspur listen`): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures); SHA-1 certificate signatures (SHA-1: no longer safe for signatures); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
+    "Java 27.0.1 (/opt/jdk27): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures); SHA-1 certificate signatures (SHA-1: no longer safe for signatures); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
+    "Java 28 (/opt/jdk28-off) (Java-TLS-ML-KEM-disabled: no post-quantum key establishment): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures); SHA-1 certificate signatures (SHA-1: no longer safe for signatures); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
+    "Java 21.0.13 (/usr/lib/jvm/java-21) (Java-9-to-23: no post-quantum key establishment): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures); SHA-1 certificate signatures (SHA-1: no longer safe for signatures); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
+    "Java 27.0.2 (/opt/jdk27-newer): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures); SHA-1 certificate signatures (SHA-1: no longer safe for signatures); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
     "Java 17.0.12 (/opt/jlinked) (Java-9-to-23: no post-quantum key establishment)",
     "Bouncy Castle 1.70 (bctls, /opt/without.jar) (Bouncy-Castle-TLS-without-ML-KEM: no post-quantum key establishment)",
     "Bouncy Castle 2.1.25 (bctls-fips, /opt/fips.jar) (Bouncy-Castle-TLS-without-ML-KEM: no post-quantum key establishment)"
