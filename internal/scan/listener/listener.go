@@ -148,7 +148,7 @@ func withKey[L any](listener L, key any) L {
 
 // guessedFromPort is the sentence the report gives for such a client.
 func guessedFromPort(port, protocol string) string {
-	return netreport.ProtocolLabel(protocol) + ", guessed from port " + port + ", as the client sent nothing at first and waited for a greeting" + netreport.ToChooseProtocol
+	return netreport.ProtocolLabel(protocol) + ", assumed from port " + port + ", as the client sent nothing at first and waited for a greeting" + netreport.ToChooseProtocol
 }
 
 // recognised is the sentence for a client that its first message gives away.

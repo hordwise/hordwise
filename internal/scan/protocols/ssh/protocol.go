@@ -49,7 +49,7 @@ func (Listening) SilentPorts() []string { return nil }
 // SilentReason: some SSH clients, such as PuTTY, wait for the server's
 // banner first.
 func (Listening) SilentReason() string {
-	return "SSH, guessed because some SSH clients wait for a greeting, and the client sent nothing at first" + netreport.ToChooseProtocol
+	return "SSH, assumed because some SSH clients wait for a greeting, and the client sent nothing at first" + netreport.ToChooseProtocol
 }
 
 // ReadClient reads what the client offers (client.go).

@@ -106,7 +106,7 @@ func clientProtocol(report *netreport.Client) (name, detail string) {
 		return netreport.ProtocolLabel(report.StartTLS) + " STARTTLS", "TLS not reached"
 	}
 	if report.SSH != nil && netreport.IsGuess(report.ProtocolDetection) && sshreport.SentNothing(report.SSH) {
-		detail = "guessed, as it sent nothing"
+		detail = "assumed, as it sent nothing"
 	}
 	return noneIfEmpty(netreport.ProtocolLabel(report.Protocol)), detail
 }

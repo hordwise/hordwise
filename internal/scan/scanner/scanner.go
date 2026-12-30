@@ -262,7 +262,7 @@ func chooseProtocol(report *netreport.Service, options Options) error {
 			// Nothing answers over TCP, and this is a port that a
 			// protocol over UDP (DTLS) usually uses.
 			protocol, startTLS = carriers.OnFallbackPort(options.Port).Protocol(), ""
-			how = netreport.ProtocolLabel(protocol) + ", guessed from the port number, as nothing answers over TCP" + netreport.ToChooseProtocol
+			how = netreport.ProtocolLabel(protocol) + ", assumed from the port number, as nothing answers over TCP" + netreport.ToChooseProtocol
 		case err != nil:
 			return err
 		}

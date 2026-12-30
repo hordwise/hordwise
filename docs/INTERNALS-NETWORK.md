@@ -30,7 +30,7 @@ an address says nothing at all, and the report names it.
 Many services speak first (SSH, SMTP, IMAP, POP3, FTP, MySQL). Dernspur
 waits two seconds for a greeting, and recognises it. A silent service is
 judged by its port number, and otherwise treated as TLS. Labels such as
-"LDAPS" that come only from the port number are guesses, and the report
+"LDAPS" that come only from the port number are assumed, and the report
 says so. `--protocol` overrides all of this.
 
 ---

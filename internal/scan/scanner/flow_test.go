@@ -155,10 +155,10 @@ func TestProtocolChosen(t *testing.T) {
 		{"smtp", "25", "tls", "smtp", "SMTP, chosen with `--protocol`", "SMTP (STARTTLS)"},
 		{"ssh", "1194", "ssh", "", "SSH, chosen with `--protocol`", "SSH"},
 		{"quic", "443", "quic", "", "QUIC, chosen with `--protocol`", "QUIC"},
-		{"auto", "1194", "openvpn", "", "OpenVPN, guessed from the port number. To choose", "OpenVPN"},
-		{"", "1194", "openvpn", "", "OpenVPN, guessed from the port number. To choose", "OpenVPN"},
-		{"auto", "500", "ike", "", "IKE, guessed from the port number. To choose", "IKE"},
-		{"", "4500", "ike", "", "IKE, guessed from the port number. To choose", "IKE"},
+		{"auto", "1194", "openvpn", "", "OpenVPN, assumed from the port number. To choose", "OpenVPN"},
+		{"", "1194", "openvpn", "", "OpenVPN, assumed from the port number. To choose", "OpenVPN"},
+		{"auto", "500", "ike", "", "IKE, assumed from the port number. To choose", "IKE"},
+		{"", "4500", "ike", "", "IKE, assumed from the port number. To choose", "IKE"},
 	} {
 		report := &netreport.Service{}
 		if err := chooseProtocol(report, Options{Protocol: c.protocol, Port: c.port, Timeout: time.Second, addresses: []string{"127.0.0.1"}}); err != nil {
@@ -436,7 +436,7 @@ func TestNothingOverTCP(t *testing.T) {
 	}
 	const closed = "127.0.0.1:1"
 	report, err := choose("5684", closed)
-	if err != nil || report.Protocol != ProtocolDTLS || report.StartTLS != "" || !strings.Contains(report.ProtocolDetection, "DTLS, guessed from the port number, as nothing answers over TCP") {
+	if err != nil || report.Protocol != ProtocolDTLS || report.StartTLS != "" || !strings.Contains(report.ProtocolDetection, "DTLS, assumed from the port number, as nothing answers over TCP") {
 		t.Errorf("DTLS's port: error %v, %q, %q", err, report.Protocol, report.ProtocolDetection)
 	}
 	if _, err := choose("8443", closed); !errors.Is(err, errCannotConnect) {

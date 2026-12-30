@@ -98,7 +98,7 @@ func ChosenProtocol(protocol string) string {
 // GuessedFromPort is the protocol detection of a service or client whose port number is
 // all there was to go by.
 func GuessedFromPort(protocol string) string {
-	return ProtocolLabel(protocol) + ", guessed from the port number" + ToChooseProtocol
+	return ProtocolLabel(protocol) + ", assumed from the port number" + ToChooseProtocol
 }
 
 // ClientAddress says where a connection came from.
