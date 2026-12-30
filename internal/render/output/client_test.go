@@ -68,7 +68,7 @@ func TestWriteClientTextTLS(t *testing.T) {
 		"1216 bytes",
 		"ed25519",
 		"GREASE",
-		"server_name (0), key_share (51)",
+		"  server_name  0   The name of the server that the client wants to reach.",
 		"A server can follow that order or use its own.",
 		"Key establishment:  PQ only (X25519MLKEM768)",
 		"Authentication:     Classical (accepts only classical certificates from a server)",

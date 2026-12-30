@@ -307,6 +307,10 @@ func TestBreakable(t *testing.T) {
 	tests := []struct{ in, want string }{
 		{"X25519MLKEM768 by default", "X25519MLKEM768 by default"},
 		{"PubkeyAcceptedAlgorithms", "PubkeyAccepted<wbr>Algorithms"},
+		{"application_layer_protocol_negotiation", "application_layer_<wbr>protocol_<wbr>negotiation"},
+		{"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_RSA_WITH_<wbr>AES_128_GCM_SHA256"},
+		{"a_very_long_name_ab_cd", "a_very_long_name_ab_<wbr>cd"},
+		{"_abcdefghijklmnopqrstuvwxyz", "_<wbr>abcdefghijklmnopqrst<wbr>uvwxyz"},
 		{"/usr/lib/libssl.so", "/<wbr>usr/<wbr>lib/<wbr>libssl.so"},
 		{"b5d2dfbd1133331d3ff6f9fca1a4d8920d5cbeb9", "b5d2dfbd1133331d3ff6<wbr>f9fca1a4d8920d5cbeb9<wbr>"},
 		{"a&b<c", "a&amp;b&lt;c"},

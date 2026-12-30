@@ -375,23 +375,31 @@ func breakableRun(text string) string {
 	return out.String()
 }
 
-// lastWord is how many letters the last word has in a name written like
-// PubkeyAcceptedAlgorithms, which wraps before that word and not inside it. It is 0
-// for anything that is not such a name.
+// lastWord is how many letters the last word has in a name of several words, which wraps
+// before that word and not inside it. The words are joined by underscores, as in
+// application_layer_protocol_negotiation, or by capitals, as in PubkeyAcceptedAlgorithms.
+// It is 0 for anything that is not such a name.
 func lastWord(name []rune) int {
-	start := 0
+	afterUnderscore, afterCapital, onlyLetters := 0, 0, true
 	for i, r := range name {
-		if !unicode.IsLetter(r) {
+		switch {
+		case r == '_':
+			afterUnderscore = i + 1
+		case unicode.IsDigit(r):
+			onlyLetters = false
+		case !unicode.IsLetter(r):
 			return 0
-		}
-		if i > 0 && unicode.IsUpper(r) && unicode.IsLower(name[i-1]) {
-			start = i
+		case i > 0 && unicode.IsUpper(r) && unicode.IsLower(name[i-1]):
+			afterCapital = i
 		}
 	}
-	if start == 0 {
-		return 0
+	switch {
+	case afterUnderscore > 0:
+		return len(name) - afterUnderscore
+	case afterCapital > 0 && onlyLetters: // a hash or key has capitals and digits, but no words
+		return len(name) - afterCapital
 	}
-	return len(name) - start
+	return 0
 }
 
 // breakableName escapes text for the page and puts a <wbr> after each dot inside
