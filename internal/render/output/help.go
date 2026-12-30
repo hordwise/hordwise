@@ -51,9 +51,9 @@ var helpEntries = []helpEntry{
 		// The reason the standard policy gives for PKCS1-v1.5.
 		shown: "PKCS1-v1.5: older padding",
 		help: "PKCS1-v1.5 is an older way of preparing data for an RSA signature. " +
-			"RSA-PSS is preferred, but PKCS1-v1.5 is still widely used, above all in certificates.",
+			"RSA-PSS is preferred, but PKCS1-v1.5 is still widely used, especially in certificates.",
 		inText: "PKCS1-v1.5 is an older way of preparing data for an RSA signature. " +
-			"RSA-PSS is preferred, but PKCS1-v1.5 is still widely used, above all in certificates.",
+			"RSA-PSS is preferred, but PKCS1-v1.5 is still widely used, especially in certificates.",
 	},
 	{
 		shown: "in which Java does not support ML-KEM, ML-DSA, EdDSA or X25519",

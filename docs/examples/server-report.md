@@ -190,7 +190,7 @@ No post-quantum certificate was presented. This is a future risk: it does not pu
 | rsa_pkcs1_sha512 | 0x0601 | ⚠️ compliant (classical, accepted for now; PKCS1-v1.5: older padding) |
 | rsa_pkcs1_sha224 | 0x0301 | ❌ **non-compliant** (SHA-224: not known to be broken, but being phased out; SHA-256 is preferred) |
 
-PKCS1-v1.5 is an older way of preparing data for an RSA signature. RSA-PSS is preferred, but PKCS1-v1.5 is still widely used, above all in certificates.
+PKCS1-v1.5 is an older way of preparing data for an RSA signature. RSA-PSS is preferred, but PKCS1-v1.5 is still widely used, especially in certificates.
 
 ## Certificates
 
