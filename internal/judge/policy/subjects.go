@@ -37,6 +37,10 @@ func (s hostSubjectFindings) NoteAbout(item, problem string, verdict Verdict) {
 func (s hostSubjectFindings) NoteItem(item string, verdict Verdict) {
 	s.NoteAbout(item, "", verdict)
 }
+func (s hostSubjectFindings) NotePlaces(item string, places []string, verdict Verdict) {
+	s.all.notePlaces(item, places, verdict)
+	s.own.notePlaces(item, places, verdict)
+}
 func (s hostSubjectFindings) Note(category, name string, verdict Verdict) {
 	s.NoteItem(category+": "+name, verdict)
 }

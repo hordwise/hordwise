@@ -44,7 +44,9 @@ SSH
 
     Algorithms that these settings allow
       NAME         TYPE                POLICY COMPLIANCE
-      ssh-ed25519  host key algorithm  non-compliant (Ed25519: quantum-vulnerable)
+      ssh-ed25519  host key algorithm  non-compliant (quantum-vulnerable)
+      “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a
+      risk today, as traffic can be recorded now. Authentication is a future risk.
 
     Host keys
       Some host keys may be missing from this report, as Dernspur could not read /etc/ssh/sshd_config.
@@ -103,7 +105,7 @@ PROBLEMS
   ],
   "compliant": null,
   "non_compliant": [
-    "/etc/ssh/sshd_config.d/1.conf allows SSH server host key algorithm: ssh-ed25519 (Ed25519: quantum-vulnerable)"
+    "/etc/ssh/sshd_config.d/1.conf allows SSH server host key algorithm: ssh-ed25519 (quantum-vulnerable)"
   ],
   "not_covered": [],
   "not_judged": [],

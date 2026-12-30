@@ -133,9 +133,9 @@ func TestTrustStoresRHEL(t *testing.T) {
 	// reason) and the root added locally have findings of their own, each
 	// naming the store once.
 	findings := strings.Join(report.Verdicts.NonCompliant.Lines(), "\n")
-	if !strings.Contains(findings, "Trusted root CA CN=Public P-256 Root (ECDSA P-256 key) in /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem (ECDSA") ||
-		!strings.Contains(findings, "Trusted root CA CN=Corporate Root (Ed25519 key) in /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem (Ed25519: quantum-vulnerable, and only the CA can replace the key)") ||
-		!strings.Contains(findings, "2 trusted root CAs from the distribution in /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem (quantum-vulnerable, and only the CA can replace the key)") ||
+	if !strings.Contains(findings, "Trusted root CA CN=Public P-256 Root (ECDSA P-256 key) in /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem (quantum-vulnerable root key; P-256: ") ||
+		!strings.Contains(findings, "Trusted root CA CN=Corporate Root (Ed25519 key) in /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem (quantum-vulnerable root key)") ||
+		!strings.Contains(findings, "2 trusted root CAs that came with the system or its software, in 1 trust store (quantum-vulnerable root key): /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem") ||
 		strings.Count(findings, "Trusted root CA") != 2 {
 		t.Errorf("findings: %v", report.Verdicts.NonCompliant)
 	}

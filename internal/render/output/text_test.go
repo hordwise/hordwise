@@ -487,7 +487,7 @@ func TestWriteHostText(t *testing.T) {
 	}
 	// Roots that fail only for a quantum-vulnerable key are counted, not listed.
 	if strings.Contains(text.String(), "CN=Public One") || strings.Contains(text.String(), "CN=Public Two") ||
-		!strings.Contains(text.String(), "2 root certificates from the distribution have quantum-vulnerable keys") {
+		!strings.Contains(text.String(), "2 root certificates that came with the system or its software have quantum-vulnerable keys") {
 		t.Errorf("distribution roots are listed, or not counted, in:\n%s", text.String())
 	}
 }

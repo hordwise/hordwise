@@ -445,6 +445,10 @@ type HostFindings interface {
 	// NoteItem is Note for an item named in full.
 	NoteItem(item string, verdict judgement.Verdict)
 
+	// NotePlaces is NoteItem for something found in several places (files, stores), which
+	// the report lists under the finding.
+	NotePlaces(item string, places []string, verdict judgement.Verdict)
+
 	// NoteAbout adds a problem with an item (a setting it allows, a key it
 	// trusts) under the item's line, which the findings list once however
 	// many problems it has.

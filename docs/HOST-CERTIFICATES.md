@@ -233,8 +233,8 @@ break, and only the CA can replace it.
 
 - **The standard policy** accepts these keys for now, as there are no
   post-quantum roots to move to yet.
-- **The strict policy** marks each one "non-compliant", with the reason that only
-  the CA can replace the key. This tells it apart from a key that you can change.
+- **The strict policy** marks each one "non-compliant", with the reason
+  "quantum-vulnerable root key". This tells it apart from a key that you can change.
 
 A machine trusts well over a hundred roots. Under the strict policy, the
 findings therefore count the ones that come with the system in a single line. A root that
@@ -255,8 +255,8 @@ Whoever holds one of these keys could run their own software on the machine,
 and the keys last for years. They are among the first a quantum computer would
 be used against.
 
-Both built-in policies judge them in the same way, and say in the reason that
-only the publisher can replace the key:
+Both built-in policies judge them in the same way, although only the publisher
+can replace the key:
 
 | Key | Verdict |
 | --- | --- |
@@ -279,8 +279,7 @@ only the publisher can replace the key:
 Keys named by web address are not fetched, and signatures are not verified.
 Expired and revoked keys are listed and not assessed.
 
-Dernspur marks every other key "non-compliant", as it is classical, with the
-reason that only the publisher can replace the key. The findings count them in
+Dernspur marks every other key "non-compliant", as it is classical. The findings count them in
 one line for each package manager, and the table lists each key.
 
 The kind of key of FreeBSD's own repositories cannot be told, as they keep

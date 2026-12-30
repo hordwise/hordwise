@@ -692,11 +692,22 @@ func openList(text *document) {
 // reference, opening the table if needed. Consecutive items are one table.
 func htmlBullet(text *document, line string) {
 	openList(text)
+	line = addSectionHelp(text, line)
 	shown := htmlText(line)
 	if before, fix, found := strings.Cut(line, wording.Advice); found { // the advice has a line of its own
 		shown = htmlText(before+".") + `<span class="fix">` + htmlText(adviceLabel+fix) + `</span>`
 	}
 	fmt.Fprintf(text, "<tr><td class=\"ref\">%s</td><td>%s</td></tr>\n", nextRef(text), shown)
+}
+
+// htmlPlaces is htmlBullet for a finding in several places, each on a line of its own.
+func htmlPlaces(text *document, line string, places []string) {
+	openList(text)
+	under := ""
+	for _, place := range places {
+		under += "<li>" + htmlText(place) + "</li>"
+	}
+	fmt.Fprintf(text, "<tr><td class=\"ref\">%s</td><td>%s<ul>%s</ul></td></tr>\n", nextRef(text), htmlText(addSectionHelp(text, line)), under)
 }
 
 // htmlFindingBullet is htmlBullet for a finding, whose reference is
@@ -706,7 +717,7 @@ func htmlFindingBullet(text *document, level, line string, reasons []string) {
 	openList(text)
 	under := ""
 	for _, reason := range reasons {
-		under += "<li>" + htmlText(reason) + "</li>"
+		under += "<li>" + htmlText(addSectionHelp(text, reason)) + "</li>"
 	}
 	if under != "" {
 		under = "<ul>" + under + "</ul>"
@@ -739,7 +750,7 @@ func htmlTable(text *document, rows [][]string, headed bool) {
 			if codeLabels[row[0]] {
 				start = `<td class="path">`
 			}
-			fmt.Fprintf(text, "<tr><th scope=\"row\">%s%s</th>%s%s</td></tr>\n", markExact(oneLine(row[0]), html.EscapeString), helpForLabel(row[0]), start, htmlValue(row[1], codeLabels[row[0]]))
+			fmt.Fprintf(text, "<tr><th scope=\"row\">%s%s</th>%s%s</td></tr>\n", markExact(oneLine(row[0]), html.EscapeString), helpForLabel(row[0]), start, htmlValue(addSectionHelp(text, row[1]), codeLabels[row[0]]))
 		}
 		fmt.Fprintln(text, "</table>")
 		return

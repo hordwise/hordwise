@@ -115,10 +115,10 @@ SSH, a host key: *PQ*, *Classical*, *PQ with fallback* for both, *Unknown*, or
 
 | Answer | Meaning |
 | --- | --- |
-| Ready | key establishment and authentication both meet the policy |
-| Authentication not ready | key establishment meets the policy, but authentication is a future risk: classical proof could be forged |
+| Ready | post-quantum key establishment is used whenever both sides support it, and authentication meets the policy |
+| Authentication not ready | key establishment is post-quantum, but authentication is a future risk: classical proof could be forged |
 | Key establishment not ready | a security risk today: key establishment is one of the last three above |
-| Unknown | one of the two lines above is not known, and it matters |
+| Unknown | one of the two is not known, and it matters |
 
 The standard policy accepts classical certificates and host keys, as
 post-quantum ones are rare. `--policy strict` does not.

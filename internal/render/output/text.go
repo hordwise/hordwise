@@ -347,6 +347,10 @@ const noneFound = "None were found."
 // writes the heading it names as "Problems" (namesInSentenceCase).
 const noneButProblems = "None were found, but the scan had problems and may have missed some. See the PROBLEMS section below."
 
+// weakFirst says how the non-compliant findings are ordered, where some are weak today and
+// others only fail because of a future quantum computer.
+const weakFirst = "Weaknesses that do not need a quantum computer are listed first."
+
 // writeFindings writes the policy findings: everything compliant, then
 // everything non-compliant, and anything the policy does not cover. These
 // go near the top of each report because they are what most readers are
@@ -367,6 +371,9 @@ func writeFindings(text *document, v *judgement.Report, problems []string) {
 	}
 
 	section(text, "NON-COMPLIANT FINDINGS")
+	if len(v.NonCompliant) > 0 && !v.NonCompliant[0].FutureOnly && v.NonCompliant[len(v.NonCompliant)-1].FutureOnly {
+		note(text, weakFirst) // the order is not plain to see
+	}
 	switch {
 	case len(v.NonCompliant) == 0 && len(problems) > 0:
 		note(text, noneButProblems)
@@ -701,6 +708,18 @@ func bulletAt(text *document, indent int, line string) {
 		return
 	}
 	bulletLines(text, indent, line)
+}
+
+// placesBullet is a bullet for a finding with each place it was found on a line of its own.
+func placesBullet(text *document, finding judgement.Finding) {
+	switch {
+	case len(finding.Places) == 0:
+		bullet(text, finding.String())
+	case text.html:
+		htmlPlaces(text, finding.Text, finding.Places)
+	default:
+		bulletLines(text, 2, finding.Text, finding.Places...)
+	}
 }
 
 // readinessBullet is a bullet for a reason or a certificate, in plain text or

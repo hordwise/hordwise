@@ -92,7 +92,7 @@ func TestSigningKeys(t *testing.T) {
 			found = append(found, line)
 		}
 	}
-	if len(found) != 1 || found[0] != "2 package-signing keys (apt) (quantum-vulnerable, and only the publisher can replace the key)" {
+	if len(found) != 1 || found[0] != "2 package-signing keys (apt) (quantum-vulnerable signing key)" {
 		t.Errorf("signing key findings, want one count of 2: %v", found)
 	}
 }

@@ -26,6 +26,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/dernspur/dernspur/internal/data/report/judgement"
+	"github.com/dernspur/dernspur/internal/judge/policy"
 )
 
 // helpEntry is one explained message.
@@ -44,10 +45,29 @@ type helpEntry struct {
 	// sections, if not nil, are the only sections of a report that the entry is for, by
 	// their titles: what is said there would be wrong, or out of place, in another.
 	sections []string
+	// notIn, if not nil, are the only sections that the entry is not for.
+	notIn []string
+	// endsReason says that shown is explained only where it ends a reason, and not where
+	// more words follow: "quantum-vulnerable" is not "quantum-vulnerable root key".
+	endsReason bool
 	// inText is the sentence that explains it under a table in text and
 	// Markdown (explainBelow), "" for a message that is clear enough there.
 	inText string
 }
+
+// everywhere says whether the entry is for every section of a report.
+func (entry helpEntry) everywhere() bool { return entry.sections == nil && entry.notIn == nil }
+
+// isFor says whether the entry is for the section with this title.
+func (entry helpEntry) isFor(title string) bool {
+	return (entry.sections == nil || slices.Contains(entry.sections, title)) && !slices.Contains(entry.notIn, title)
+}
+
+// The sections that are only about key establishment, and only about proof of identity.
+var (
+	keyEstablishmentSections = []string{"KEY ESTABLISHMENT", "CIPHER SUITES"}
+	authenticationSections   = []string{"SIGNATURE SCHEMES", "CERTIFICATES", "CERTIFICATES AND KEYS", "HOST KEYS", "HOST KEY ALGORITHMS", "AUTHENTICATION"}
+)
 
 var helpEntries = []helpEntry{
 	{
@@ -83,11 +103,37 @@ var helpEntries = []helpEntry{
 			"The policy prefers RSA-PSS, but PKCS1-v1.5 is still widely used, especially in certificates.",
 	},
 	{
-		// Of key establishment only: a certificate or key is quantum-vulnerable too, but is not a fallback.
-		shown:    "quantum-vulnerable", // policy.QuantumReason
-		sections: []string{"KEY ESTABLISHMENT", "CIPHER SUITES"},
-		help:     "A future quantum computer could break this. " + fallbackOnlyHelp,
-		inText:   "\u201cQuantum-vulnerable\u201d means that a future quantum computer could break it. " + fallbackOnlyHelp,
+		// Said of key establishment and of certificates and keys, whose risks differ. This one is
+		// for key establishment, the next for the others, and the last for the sections with both.
+		shown:      policy.QuantumReason,
+		endsReason: true,
+		sections:   keyEstablishmentSections,
+		help:       "A future quantum computer could break this, and decrypt traffic recorded today.",
+		inText:     "\u201cQuantum-vulnerable\u201d means that a future quantum computer could break it, and decrypt traffic recorded today.",
+	},
+	{
+		shown:      policy.QuantumReason,
+		endsReason: true,
+		sections:   authenticationSections,
+		help:       "A future quantum computer could break this, and forge proof of identity. " + futureRiskHelp,
+		inText:     "\u201cQuantum-vulnerable\u201d means that a future quantum computer could break it, and forge proof of identity. " + futureRiskHelp,
+	},
+	{
+		shown:      policy.QuantumReason,
+		endsReason: true,
+		notIn:      slices.Concat(keyEstablishmentSections, authenticationSections),
+		help:       "A future quantum computer could break this. " + bothRisksHelp,
+		inText:     "\u201cQuantum-vulnerable\u201d means that a future quantum computer could break it. " + bothRisksHelp,
+	},
+	{
+		shown:  judgement.RootKeyReason,
+		help:   "A future quantum computer could break this key. Only the certificate authority can replace it.",
+		inText: "\u201cQuantum-vulnerable root key\u201d means that a future quantum computer could break the key. Only the certificate authority can replace it.",
+	},
+	{
+		shown:  judgement.PublisherKeyReason,
+		help:   "A future quantum computer could break this key. Only the publisher can replace it.",
+		inText: "\u201cQuantum-vulnerable signing key\u201d means that a future quantum computer could break the key. Only the publisher can replace it.",
 	},
 	{
 		// VNC's security types.
@@ -340,7 +386,8 @@ const (
 	oldVersionHelp = " so that connections still work when the other side does not support %[1]s 1.3. " +
 		"%[1]s 1.2 has no post-quantum key establishment, which means that a future quantum computer could decrypt recorded traffic from those connections."
 
-	fallbackOnlyHelp = "The policy accepts classical key establishment only as a fallback, on a service or client that also supports post-quantum."
+	futureRiskHelp = "This is a future risk: it does not put traffic recorded today at risk."
+	bothRisksHelp  = "Key establishment is a risk today, as traffic can be recorded now. Authentication is a future risk."
 
 	sha1ExchangeHelp = "SHA-1 is no longer safe for signatures, and is being phased out for every use. The policy prefers a method with SHA-256 or SHA-512."
 
@@ -400,7 +447,7 @@ const (
 func addHelp(value string) string {
 	explainedAtEnd := false
 	for _, entry := range helpEntries {
-		if entry.sections != nil {
+		if !entry.everywhere() {
 			continue // see addSectionHelp
 		}
 		if entry.atEnd {
@@ -463,11 +510,30 @@ func replacePhrase(text, phrase, mark string) string {
 	}
 }
 
-// addSectionHelp marks, in a table cell of a web page, the messages that are explained
-// only in the section being written (helpEntry.sections).
+// replaceAtEnd is replacePhrase for a phrase where it ends a reason: at the end of the text,
+// or before the mark that ends a reason or starts the next (helpEntry.endsReason).
+func replaceAtEnd(text, phrase, mark string) string {
+	var out strings.Builder
+	for {
+		at := phraseAt(text, phrase)
+		if at < 0 {
+			return out.String() + text
+		}
+		out.WriteString(text[:at])
+		text = text[at+len(phrase):]
+		if next, _ := utf8.DecodeRuneInString(text); next == ' ' || unicode.IsLetter(next) {
+			out.WriteString(phrase)
+		} else {
+			out.WriteString(mark)
+		}
+	}
+}
+
+// addSectionHelp marks, in a value of a web page, the messages that are explained
+// only in the section being written (helpEntry.sections and notIn).
 func addSectionHelp(text *document, value string) string {
 	for _, entry := range helpEntries {
-		if !slices.Contains(entry.sections, text.sectionTitle) {
+		if entry.everywhere() || !entry.isFor(text.sectionTitle) {
 			continue
 		}
 		if entry.atEnd {
@@ -475,7 +541,12 @@ func addSectionHelp(text *document, value string) string {
 				value += helpStart + popupSplit + entry.help + helpEnd
 			}
 		} else {
-			value = replacePhrase(value, entry.shown, helpStart+entry.shown+popupSplit+entry.help+helpEnd)
+			mark := helpStart + entry.shown + popupSplit + entry.help + helpEnd
+			if entry.endsReason {
+				value = replaceAtEnd(value, entry.shown, mark)
+			} else {
+				value = replacePhrase(value, entry.shown, mark)
+			}
 		}
 	}
 	return value
@@ -489,7 +560,7 @@ func explainBelow(text *document, indent int, rows [][]string) {
 		return // which has the "?" buttons
 	}
 	for _, entry := range helpEntries {
-		if entry.inText == "" || text.explained[entry.inText] || (entry.sections != nil && !slices.Contains(entry.sections, text.sectionTitle)) {
+		if entry.inText == "" || text.explained[entry.inText] || !entry.isFor(text.sectionTitle) {
 			continue
 		}
 		looked := entry.shown
@@ -497,7 +568,12 @@ func explainBelow(text *document, indent int, rows [][]string) {
 			looked = "(" + entry.shown + ")"
 		}
 		if slices.ContainsFunc(rows, func(row []string) bool {
-			return slices.ContainsFunc(row, func(cell string) bool { return phraseAt(cell, looked) >= 0 })
+			return slices.ContainsFunc(row, func(cell string) bool {
+				if entry.endsReason {
+					return replaceAtEnd(cell, looked, "") != cell
+				}
+				return phraseAt(cell, looked) >= 0
+			})
 		}) {
 			if text.explained == nil {
 				text.explained = map[string]bool{}

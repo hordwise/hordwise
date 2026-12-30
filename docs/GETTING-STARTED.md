@@ -90,12 +90,12 @@ recorded traffic at risk.
 
 | Answer | Meaning |
 | --- | --- |
-| Ready | key establishment and authentication both meet the policy in use |
-| Authentication not ready | key establishment meets the policy, but authentication is a future risk, as a classical certificate or host key could be forged |
+| Ready | post-quantum key establishment is used whenever both sides support it, and authentication meets the policy |
+| Authentication not ready | key establishment is post-quantum, but authentication is a future risk, as a classical certificate or host key could be forged |
 | Key establishment not ready | start here: key establishment is a security risk today, as it is *Classical preferred*, *Encryption optional* or *No PQ* |
 
 Post-quantum certificates are still rare (as of December 2026), which is why the
-standard policy accepts classical ones. To see what is left for later, add
+standard policy accepts classical ones. For what is left for later, add
 `--policy strict`.
 
 For the reasons behind them, print the full report by adding `--full`:

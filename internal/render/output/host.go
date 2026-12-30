@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/dernspur/dernspur/internal/data/report/judgement"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/results"
 	"github.com/dernspur/dernspur/internal/subject"
@@ -160,17 +161,27 @@ func drawHosts(text *document, report *machinereport.Report, section subject.Sec
 // NOT COVERED BY POLICY follows in the same way. tabled names the findings the
 // software tables show.
 func writeOtherFindings(text *document, report *machinereport.Report, tabled []string) {
+	left := func(line string) bool {
+		return len(withoutTabled([]string{line}, tabled)) > 0 && !shownInItsSection(text.subjects, line)
+	}
 	other := func(lines []string) []string {
 		kept := []string{}
-		for _, line := range withoutTabled(lines, tabled) {
-			if !shownInItsSection(text.subjects, line) {
+		for _, line := range lines {
+			if left(line) {
 				kept = append(kept, line)
 			}
 		}
 		return kept
 	}
 	verdicts := orNotJudged(report.Verdicts)
-	writeList(text, "OTHER NON-COMPLIANT FINDINGS", "This section lists the non-compliant items that are not shown in the sections above.", other(verdicts.NonCompliant.Lines()))
+	findings := slices.DeleteFunc(slices.Clone(verdicts.NonCompliant), func(finding judgement.Finding) bool { return !left(finding.String()) })
+	if len(findings) > 0 {
+		heading(text, "OTHER NON-COMPLIANT FINDINGS")
+		explain(text, "This section lists the non-compliant items that are not shown in the sections above.")
+	}
+	for _, finding := range findings {
+		placesBullet(text, finding)
+	}
 	writeList(text, "COULD NOT BE JUDGED", "This section lists the items whose verdict depends on something the scan could not find out.", other(verdicts.NotJudged))
 	writeList(text, "NOT COVERED BY POLICY", "This section lists the items that the policy has no rule for. They are neither compliant nor non-compliant.", other(verdicts.NotCovered))
 }

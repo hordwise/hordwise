@@ -199,10 +199,11 @@ HOW TO READ THIS REPORT
     context. For example, the traffic may stay on a private link, or already be inside a post-quantum
     VPN.
 
-      Ready:                        key establishment and authentication both meet the policy
-      Authentication not ready:     key establishment meets the policy, but authentication is a future
-                                    risk, as a quantum computer could forge a classical certificate or
-                                    SSH key
+      Ready:                        post-quantum key establishment is used whenever both sides support
+                                    it, and authentication meets the policy
+      Authentication not ready:     post-quantum key establishment is used whenever both sides support
+                                    it, but authentication is a future risk, as a quantum computer could
+                                    forge a classical certificate or SSH key
       Key establishment not ready:  key establishment is a security risk today, as any traffic recorded
                                     now could be decrypted later by a future quantum computer.
                                     Authentication may be a risk too
@@ -1122,6 +1123,8 @@ VPN
       KEY ESTABLISHMENT     POLICY COMPLIANCE
       ECP-256 (NIST P-256)  non-compliant (quantum-vulnerable)
       ML-KEM-768            compliant
+      “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a
+      risk today, as traffic can be recorded now. Authentication is a future risk.
 
     Libreswan connection policy-libreswan
       File:                            /etc/ipsec.d/cstest.conf
@@ -1490,21 +1493,20 @@ CERTIFICATES AND KEYS
     software. Only the publisher, such as the distribution, can replace a key with a post-quantum one.
     Expired and revoked keys are listed, but not assessed.
     MANAGER  KEY            KEY ID            EXPIRES  POLICY COMPLIANCE
-    rpm      RSA 4096 bits  DEE5C11CC2A1E572  never    non-compliant
+    rpm      RSA 4096 bits  DEE5C11CC2A1E572  never    non-compliant (quantum-vulnerable signing key)
         Name:               AlmaLinux OS 10 <packager@almalinux.org>
         Found in:           rpm database, /etc/pki/rpm-gpg/RPM-GPG-KEY-AlmaLinux-10
         Repositories:       appstream, baseos, extras
-        Policy compliance:  (quantum-vulnerable, and only the publisher can replace the key)
-    rpm      RSA 4096 bits  A599FD5E9DB84141  never    non-compliant
+    rpm      RSA 4096 bits  A599FD5E9DB84141  never    non-compliant (quantum-vulnerable signing key)
         Name:               OpenZFS <release@openzfs.org>
         Found in:           rpm database, /etc/pki/rpm-gpg/RPM-GPG-KEY-openzfs-el-10
         Repositories:       zfs
-        Policy compliance:  (quantum-vulnerable, and only the publisher can replace the key)
-    rpm      RSA 4096 bits  33D98517E37ED158  never    non-compliant
+    rpm      RSA 4096 bits  33D98517E37ED158  never    non-compliant (quantum-vulnerable signing key)
         Name:               Fedora (epel10) <epel@fedoraproject.org>
         Found in:           rpm database, /etc/pki/rpm-gpg/RPM-GPG-KEY-EPEL-10
         Repositories:       epel
-        Policy compliance:  (quantum-vulnerable, and only the publisher can replace the key)
+    “Quantum-vulnerable signing key” means that a future quantum computer could break the key. Only the
+    publisher can replace it.
 
 DISK AND BOOT
 -------------
@@ -1539,30 +1541,24 @@ DISK AND BOOT
     Trusted keys
       The kernel does not show the size of an RSA key.
       NAME                                  KEY  POLICY COMPLIANCE
-      AlmaLinux kernel signing key          RSA  non-compliant
+      AlmaLinux kernel signing key          RSA  non-compliant (quantum-vulnerable signing key)
           Keyrings:           .builtin_trusted_keys, .ima
-          Policy compliance:  (quantum-vulnerable, and only the publisher can replace the key)
-      AlmaLinux IMA CA                      RSA  non-compliant
+      AlmaLinux IMA CA                      RSA  non-compliant (quantum-vulnerable signing key)
           Keyrings:           .builtin_trusted_keys
-          Policy compliance:  (quantum-vulnerable, and only the publisher can replace the key)
-      AlmaLinux NVIDIA Module Signing       RSA  non-compliant
+      AlmaLinux NVIDIA Module Signing       RSA  non-compliant (quantum-vulnerable signing key)
           Keyrings:           .builtin_trusted_keys
-          Policy compliance:  (quantum-vulnerable, and only the publisher can replace the key)
-      NVIDIA Bluefield DPU OOT signing 001  RSA  non-compliant
+      NVIDIA Bluefield DPU OOT signing 001  RSA  non-compliant (quantum-vulnerable signing key)
           Keyrings:           .builtin_trusted_keys
-          Policy compliance:  (quantum-vulnerable, and only the publisher can replace the key)
-      NVIDIA Jetson SoC OOT signing 001     RSA  non-compliant
+      NVIDIA Jetson SoC OOT signing 001     RSA  non-compliant (quantum-vulnerable signing key)
           Keyrings:           .builtin_trusted_keys
-          Policy compliance:  (quantum-vulnerable, and only the publisher can replace the key)
-      Nvidia GPU OOT signing 001            RSA  non-compliant
+      Nvidia GPU OOT signing 001            RSA  non-compliant (quantum-vulnerable signing key)
           Keyrings:           .builtin_trusted_keys
-          Policy compliance:  (quantum-vulnerable, and only the publisher can replace the key)
-      AlmaLinux kpatch signing key          RSA  non-compliant
+      AlmaLinux kpatch signing key          RSA  non-compliant (quantum-vulnerable signing key)
           Keyrings:           .builtin_trusted_keys
-          Policy compliance:  (quantum-vulnerable, and only the publisher can replace the key)
-      AlmaLinux Driver update signing key   RSA  non-compliant
+      AlmaLinux Driver update signing key   RSA  non-compliant (quantum-vulnerable signing key)
           Keyrings:           .builtin_trusted_keys
-          Policy compliance:  (quantum-vulnerable, and only the publisher can replace the key)
+      “Quantum-vulnerable signing key” means that a future quantum computer could break the key. Only the
+      publisher can replace it.
 
 OTHER CRYPTOGRAPHY LIBRARIES
 ----------------------------

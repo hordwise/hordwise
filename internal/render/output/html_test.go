@@ -596,20 +596,39 @@ func TestHelpButton(t *testing.T) {
 	}
 }
 
-// TestQuantumVulnerableHelp: "quantum-vulnerable" is explained in a table of key
-// establishment or cipher suites, and not in one of keys, where it is no fallback. "SHA-1: ..." is not
-// looked for in "HMAC-SHA-1: ...".
+// TestQuantumVulnerableHelp: "quantum-vulnerable" is explained by what the section is about,
+// once, whether it is in a table, a value beside its label or a finding. "SHA-1: ..." is not looked
+// for in "HMAC-SHA-1: ...".
 func TestQuantumVulnerableHelp(t *testing.T) {
-	rows := [][]string{{"NAME", "POLICY COMPLIANCE"}, {"x25519", "non-compliant (quantum-vulnerable)"}}
-	for title, want := range map[string]bool{"KEY ESTABLISHMENT": true, "CIPHER SUITES": true, "HOST KEYS": false} {
-		page := &document{html: true, sectionTitle: title}
-		htmlTable(page, rows, true)
+	const keys, proof, both = "decrypt traffic recorded today", "forge proof of identity", "Key establishment is a risk today"
+	rows := [][]string{{"NAME", "POLICY COMPLIANCE"}, {"a", "non-compliant (quantum-vulnerable; SHA-224: old)"}}
+	for title, want := range map[string]string{
+		"KEY ESTABLISHMENT": keys, "CIPHER SUITES": keys, "HOST KEYS": proof, "SIGNATURE SCHEMES": proof,
+		"CERTIFICATES": proof, "CERTIFICATES AND KEYS": proof, "TLS": both, "NON-COMPLIANT FINDINGS": both,
+	} {
+		table, details, finding := &document{html: true, sectionTitle: title}, &document{html: true, sectionTitle: title}, &document{html: true, sectionTitle: title}
+		htmlTable(table, rows, true)
+		htmlTable(details, [][]string{{"Public key:", "RSA (quantum-vulnerable)"}}, false)
+		htmlFindingBullet(finding, levelBad, "a", []string{"quantum-vulnerable"})
 		text := &document{sectionTitle: title}
 		explainBelow(text, 2, rows)
-		for format, got := range map[string]string{"web page": page.String(), "text": text.String()} {
-			if strings.Contains(got, "only as a fallback") != want {
-				t.Errorf("%s, %s: explained is not %v: %s", title, format, want, got)
+		for format, got := range map[string]string{"table": table.String(), "details": details.String(), "finding": finding.String(), "text": text.String()} {
+			for _, said := range []string{keys, proof, both} {
+				if strings.Contains(got, said) != (said == want) {
+					t.Errorf("%s, %s: %q: %s", title, format, said, got)
+				}
 			}
+			if format != "text" && strings.Count(got, `class="help"`) != 1 {
+				t.Errorf("%s, %s: not one button: %s", title, format, got)
+			}
+		}
+	}
+	// A longer reason has an explanation of its own, and other words have none.
+	for value, want := range map[string]int{"(" + judgement.RootKeyReason + ")": 1, "(" + judgement.PublisherKeyReason + "; RSA key too small)": 1, "have quantum-vulnerable keys": 0} {
+		page := &document{html: true, sectionTitle: "CERTIFICATES AND KEYS"}
+		htmlTable(page, [][]string{{"A"}, {value}}, true)
+		if got := page.String(); strings.Count(got, `class="help"`) != want {
+			t.Errorf("%q: want %d buttons: %s", value, want, got)
 		}
 	}
 	// VeNCrypt is explained after the whole name of a type, and not in the middle of it.
@@ -620,6 +639,36 @@ func TestQuantumVulnerableHelp(t *testing.T) {
 	}
 	if phraseAt("HMAC-SHA-1: being phased out", "SHA-1: being phased out") >= 0 || phraseAt("(SHA-1: being phased out", "SHA-1: being phased out") != 1 {
 		t.Error("SHA-1 is not told from HMAC-SHA-1")
+	}
+}
+
+// TestWeakFirstIsSaid: the order of the findings is explained where there are both kinds.
+func TestWeakFirstIsSaid(t *testing.T) {
+	weak, future := judgement.Finding{Text: "RC4"}, judgement.Finding{Text: "RSA", FutureOnly: true}
+	for _, c := range []struct {
+		found judgement.Findings
+		want  bool
+	}{{judgement.Findings{weak, future}, true}, {judgement.Findings{weak, weak}, false}, {judgement.Findings{future}, false}, {nil, false}} {
+		text := &document{}
+		writeFindings(text, &judgement.Report{NonCompliant: c.found}, nil)
+		if strings.Contains(text.String(), weakFirst) != c.want {
+			t.Errorf("%v: said is not %v: %s", c.found, c.want, text.String())
+		}
+	}
+}
+
+// TestPlacesBullet: each place has a line of its own.
+func TestPlacesBullet(t *testing.T) {
+	finding := judgement.Finding{Text: "2 roots (old)", Places: []string{"/one", "/two"}}
+	for want, text := range map[string]*document{
+		"  * 2 roots (old)\n    /one\n    /two\n": {},
+		"- 2 roots (old)  \n  /one  \n  /two\n":   {markdown: true},
+		"<li>":                                    {html: true},
+	} {
+		placesBullet(text, finding)
+		if got := text.String(); !strings.Contains(got, want) || text.html && strings.Count(got, "<li>") != 2 {
+			t.Errorf("no %q in %q", want, got)
+		}
 	}
 }
 

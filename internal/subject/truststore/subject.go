@@ -18,6 +18,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/trustreport"
 	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/subject/layout"
+	"github.com/dernspur/dernspur/internal/util/wording"
 )
 
 // Name is the subject's name.
@@ -112,13 +113,21 @@ func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subje
 		}
 		f.NoteItem("Trusted root CA "+names[fingerprint]+" in "+strings.Join(stores[fingerprint], ", "), verdicts[fingerprint])
 	}
-	if inContainers {
-		countedStores = append(countedStores, "images and containers")
-	}
 	if len(counted) > 0 {
-		f.NoteItem(fmt.Sprintf("%d trusted root CAs from the distribution in %s", len(counted), strings.Join(countedStores, ", ")),
-			judgement.Because(judgement.NonCompliant, judgement.RootKeyReason))
+		f.NotePlaces(fmt.Sprintf("%s that came with the system or its software, in %s", wording.Count(len(counted), "trusted root CA"), countedWhere(len(countedStores), inContainers)),
+			countedStores, judgement.Because(judgement.NonCompliant, judgement.RootKeyReason))
 	}
+}
+
+// countedWhere says where the counted roots are: "2 trust stores, images and containers".
+func countedWhere(stores int, inContainers bool) string {
+	switch {
+	case !inContainers:
+		return wording.Count(stores, "trust store")
+	case stores == 0:
+		return "images and containers"
+	}
+	return wording.Count(stores, "trust store") + ", images and containers"
 }
 
 // countedRoots gives the fingerprints of the roots that are counted rather
@@ -295,7 +304,7 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 	}
 	if len(counted) > 0 {
 		d.Subheading("Root certificates with quantum-vulnerable keys")
-		d.NoteAt(4, fmt.Sprintf("%d root certificates from the distribution have quantum-vulnerable keys, which only their CAs can replace. They are counted in the findings, not listed.", len(counted)))
+		d.NoteAt(4, fmt.Sprintf("%d root certificates that came with the system or its software have quantum-vulnerable keys, which only their CAs can replace. They are counted in the findings, not listed.", len(counted)))
 	}
 
 	local := collect(func(root trustreport.Root) (bool, string) {

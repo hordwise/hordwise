@@ -44,7 +44,8 @@ type findingItem struct {
 	name     string
 	reason   string // the item's own verdict (for example its version)
 	problems []findingProblem
-	weak     bool // something about it is weak today (not futureOnly)
+	places   []string // where it was found, if not in its name (Finding.Places)
+	weak     bool     // something about it is weak today (not futureOnly)
 }
 
 type findingProblem struct {
@@ -62,6 +63,14 @@ func (f *hostFindings) judge(part, item string, verdict Verdict) {
 // it needs attention.
 func (f *hostFindings) note(item string, verdict Verdict) {
 	f.noteAbout(item, "", verdict)
+}
+
+// notePlaces is note for an item found in several places, which are kept apart from its name.
+func (f *hostFindings) notePlaces(item string, places []string, verdict Verdict) {
+	f.note(item, verdict)
+	if entry := f.nonCompliant.at[item]; entry != nil {
+		entry.places = places
+	}
 }
 
 // noteAbout records a verdict on one thing about an item (a setting it
@@ -142,7 +151,7 @@ func (list *itemList) findings() judgement.Findings {
 			}
 			line += ": " + verb + strings.Join(parts, "; ")
 		}
-		finding.Text = line
+		finding.Text, finding.Places, finding.FutureOnly = line, entry.places, !entry.weak
 		out = append(out, finding)
 	}
 	return out

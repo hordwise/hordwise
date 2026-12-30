@@ -92,6 +92,8 @@ PLATFORMS
       The list is in Windows' order of preference.
       NAME        STATUS   POLICY COMPLIANCE
       curve25519  enabled  non-compliant (quantum-vulnerable)
+      “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a
+      risk today, as traffic can be recorded now. Authentication is a future risk.
 
     Signature schemes
       Source:

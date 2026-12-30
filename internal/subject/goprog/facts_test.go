@@ -32,8 +32,9 @@ func (s *strict) Classify(protocol, name string, primitives []string) judgement.
 func (s *strict) add(kind, item, more string, v judgement.Verdict) {
 	s.lines = append(s.lines, fmt.Sprintf("%s|%s|%s|%s", kind, item, more, v.Classification))
 }
-func (s *strict) Judge(part, item string, v judgement.Verdict) { s.add(part, item, "", v) }
-func (s *strict) NoteItem(item string, v judgement.Verdict)    { s.add("item", item, "", v) }
+func (s *strict) Judge(part, item string, v judgement.Verdict)            { s.add(part, item, "", v) }
+func (s *strict) NotePlaces(item string, _ []string, v judgement.Verdict) { s.NoteItem(item, v) }
+func (s *strict) NoteItem(item string, v judgement.Verdict)               { s.add("item", item, "", v) }
 func (s *strict) NoteAbout(item, problem string, v judgement.Verdict) {
 	s.add("about", item, problem, v)
 }

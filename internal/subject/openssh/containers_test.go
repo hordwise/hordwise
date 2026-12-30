@@ -63,7 +63,8 @@ func (n *noted) Judge(string, string, judgement.Verdict) {}
 func (n *noted) Note(category, name string, v judgement.Verdict) {
 	n.NoteAbout(category, name, v)
 }
-func (n *noted) NoteItem(item string, v judgement.Verdict) { n.NoteAbout(item, "", v) }
+func (n *noted) NotePlaces(item string, _ []string, v judgement.Verdict) { n.NoteItem(item, v) }
+func (n *noted) NoteItem(item string, v judgement.Verdict)               { n.NoteAbout(item, "", v) }
 func (n *noted) NoteAbout(item, problem string, v judgement.Verdict) {
 	if v.Classification == judgement.NonCompliant {
 		n.lines = append(n.lines, item+": "+problem)

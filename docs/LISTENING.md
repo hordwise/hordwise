@@ -140,8 +140,8 @@ for both, or *Not checked* for VPN (IKE) clients.
 
 | Answer | Meaning |
 | --- | --- |
-| Ready | key establishment and authentication both meet the policy |
-| Authentication not ready | key establishment meets the policy, but authentication is a future risk: the client takes only classical certificates, which a quantum computer could forge |
+| Ready | post-quantum key establishment is used whenever both sides support it, and authentication meets the policy |
+| Authentication not ready | key establishment is post-quantum, but authentication is a future risk: the client takes only classical certificates, which a quantum computer could forge |
 | Key establishment not ready | key establishment is a security risk today, as it is *Classical preferred*, *Encryption optional* or *No PQ* |
 | Unknown | one of the two lines above is not known, and it matters |
 

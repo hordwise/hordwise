@@ -184,9 +184,9 @@ func TestScanSampleRHEL8(t *testing.T) {
 	// Everything about the crypto policy is one line; what fails only as
 	// classical public-key cryptography is named together at its end.
 	for _, want := range []string{"Library: OpenSSL 1.1.1k", "Crypto policy DEFAULT: allows ",
-		"TLS signature scheme rsa_pkcs1_sha1 (RSA: quantum-vulnerable; SHA-1:",
+		"TLS signature scheme rsa_pkcs1_sha1 (quantum-vulnerable; SHA-1:",
 		"SSH server key establishment diffie-hellman-group14-sha1 (FFDH-2048: quantum-vulnerable; SHA-1:",
-		"SSH server host key algorithm ssh-rsa (RSA: quantum-vulnerable; SHA-1:",
+		"SSH server host key algorithm ssh-rsa (quantum-vulnerable; SHA-1:",
 		"TLS signature scheme ecdsa_secp256r1_sha256, TLS signature scheme ed25519, SSH server key establishment curve25519-sha256, SSH server host key algorithm ssh-ed25519 (quantum-vulnerable)"} {
 		if !strings.Contains(all, want) {
 			t.Errorf("non-compliant list lacks %q:\n%s", want, all)

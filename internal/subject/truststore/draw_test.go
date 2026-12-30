@@ -57,7 +57,7 @@ func TestDraw(t *testing.T) {
 	v.Add(trustreport.PartTrustedRoot, "a", judgement.Because(judgement.NonCompliant, judgement.RootKeyReason))
 	v.Add(trustreport.PartTrustedRoot, "b", judgement.Because(judgement.NonCompliant, judgement.RootKeyReason))
 	store := trustreport.Store{Kind: trustreport.StoreSystem, Path: "/s", Roots: roots}
-	const count = "2 root certificates from the distribution have quantum-vulnerable keys"
+	const count = "2 root certificates that came with the system or its software have quantum-vulnerable keys"
 	got := draw(&machinereport.Report{TrustStores: []trustreport.Store{store}}, v)
 	if !strings.Contains(got, count) || strings.Contains(got, "Non-compliant root certificates") {
 		t.Errorf("counted only:\n%s", got)
@@ -72,5 +72,18 @@ func TestDraw(t *testing.T) {
 	}
 	if got := upperFirst(""); got != "" {
 		t.Errorf("nothing: %q", got)
+	}
+}
+
+// TestCountedWhere names the places of the roots that are only counted.
+func TestCountedWhere(t *testing.T) {
+	for want, got := range map[string]string{
+		"1 trust store":                         countedWhere(1, false),
+		"2 trust stores, images and containers": countedWhere(2, true),
+		"images and containers":                 countedWhere(0, true),
+	} {
+		if got != want {
+			t.Errorf("got %q, want %q", got, want)
+		}
 	}
 }

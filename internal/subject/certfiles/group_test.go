@@ -31,7 +31,7 @@ func TestRootFilesAreCounted(t *testing.T) {
 	}
 	many := judge(rootFile("a"), rootFile("b"), rootFile("c"))
 	findings := strings.Join(many.Verdicts.NonCompliant.Lines(), "\n")
-	if !strings.Contains(findings, "3 root CA certificates in files (quantum-vulnerable, and only the CA can replace the key)") ||
+	if !strings.Contains(findings, "3 root CA certificates in files (quantum-vulnerable root key)") ||
 		strings.Contains(findings, "Certificate file") {
 		t.Errorf("findings:\n%s", findings)
 	}

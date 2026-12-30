@@ -54,7 +54,7 @@
           "primitives": [
             "RSA"
           ],
-          "text": "quantum-vulnerable, and only the publisher can replace the key"
+          "text": "quantum-vulnerable signing key"
         }
       ]
     },
@@ -67,7 +67,7 @@
           "primitives": [
             "Ed25519"
           ],
-          "text": "quantum-vulnerable, and only the publisher can replace the key"
+          "text": "quantum-vulnerable signing key"
         }
       ]
     },
@@ -80,7 +80,7 @@
           "primitives": [
             "RSA"
           ],
-          "text": "quantum-vulnerable, and only the publisher can replace the key"
+          "text": "quantum-vulnerable signing key"
         }
       ]
     },
@@ -93,7 +93,7 @@
           "primitives": [
             "RSA"
           ],
-          "text": "quantum-vulnerable, and only the publisher can replace the key"
+          "text": "quantum-vulnerable signing key"
         },
         {
           "primitives": [
@@ -118,7 +118,7 @@
           "primitives": [
             "RSA"
           ],
-          "text": "quantum-vulnerable, and only the publisher can replace the key"
+          "text": "quantum-vulnerable signing key"
         }
       ]
     },
@@ -854,7 +854,7 @@
   "compliant": null,
   "non_compliant": [
     "Library: OpenSSL 1.1.1k (/opt/old/libssl.so.1.1) (OpenSSL-1.1: end of life upstream since September 2023, though RHEL 8 still receives Red Hat fixes; no post-quantum algorithms)",
-    "Secure Boot db key (Company Boot): key RSA 1024 bits (RSA: quantum-vulnerable, and only the publisher can replace the key; RSA-1024: RSA key too small)",
+    "Secure Boot db key (Company Boot): key RSA 1024 bits (quantum-vulnerable signing key; RSA-1024: RSA key too small)",
     "Trusted root CA CN=Company Root (RSA 1024 bits key) in /etc/ssl/certs/ca-certificates.crt (RSA-1024: RSA key too small)",
     "Crypto policy DEFAULT: allows Kerberos encryption type aes128-cts-hmac-sha1-96 (HMAC-SHA-1: being phased out); NSS group secp384r1, SSH client key establishment curve25519-sha256 (quantum-vulnerable)",
     "/etc/ssh/sshd_config allows SSH server host key algorithm: ssh-rsa (RSA-1024: RSA key too small)",
@@ -871,9 +871,9 @@
     "setting of Apache `sslprotocol` at /etc/httpd/ssl.conf line 9: Protocol version TLS 1.0 (deprecated by RFC 8996); Protocol version TLS 1.1 (deprecated by RFC 8996)",
     "Library: OpenSSL 3.0.2 (/srv/web/usr/lib/libssl.so.3) (OpenSSL-3.0-to-3.4: no post-quantum key establishment)",
     "Library: OpenSSL 3.2.2 (old copy, still running, /usr/lib64/libssl.so.3.2) (OpenSSL-3.0-to-3.4: no post-quantum key establishment)",
-    "2 package-signing keys (rpm) (quantum-vulnerable, and only the publisher can replace the key)",
-    "Secure Boot PK key (Maker PK): key RSA 4096 bits (RSA: quantum-vulnerable, and only the publisher can replace the key)",
-    "Kernel key in .builtin_trusted_keys (Example kernel): key RSA 4096 bits (RSA: quantum-vulnerable, and only the publisher can replace the key)",
+    "2 package-signing keys (rpm) (quantum-vulnerable signing key)",
+    "Secure Boot PK key (Maker PK): key RSA 4096 bits (quantum-vulnerable signing key)",
+    "Kernel key in .builtin_trusted_keys (Example kernel): key RSA 4096 bits (quantum-vulnerable signing key)",
     "Disk unlock: tpm2 (/dev/sda3) (P-256: quantum-vulnerable)",
     " allows SSH client key establishment: curve25519-sha256 (X25519: quantum-vulnerable)",
     "/etc/wireguard/wg0.conf uses WireGuard key establishment: Curve25519 (X25519: quantum-vulnerable)",

@@ -55,8 +55,8 @@ func (of guideFor) tables(server []guideWord, machines string, machine []guideWo
 func guide(of guideFor) []guidePart {
 	unknown := guideAnswer(judgement.Unknown, "could not be determined")
 	readiness := []guideWord{
-		guideAnswer(judgement.Ready, "key establishment and authentication both meet the policy"),
-		guideAnswer(judgement.CertificateNotReady, "key establishment meets the policy, but authentication is a future risk, as a quantum computer could forge a classical certificate or SSH key"),
+		guideAnswer(judgement.Ready, "post-quantum key establishment is used whenever both sides support it, and authentication meets the policy"),
+		guideAnswer(judgement.CertificateNotReady, "post-quantum key establishment is used whenever both sides support it, but authentication is a future risk, as a quantum computer could forge a classical certificate or SSH key"),
 		// Its colour is that of the key exchange (statusLevel); red is the worst.
 		{levelBad, judgement.KeyEstablishmentNotReady, "key establishment is a security risk today, as any traffic recorded now could be decrypted later by a future quantum computer. Authentication may be a risk too"},
 		guideAnswer(judgement.Unknown, "at least one of the two answers could not be determined, and the result depends on it"),

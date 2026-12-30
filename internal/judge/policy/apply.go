@@ -270,12 +270,12 @@ func grouped(list []finding, classification string) judgement.Findings {
 			if text == "" {
 				text = first.category + ": " + first.name
 			}
-			all = append(all, judgement.Finding{Text: text, Classification: classification, Reasons: first.reasons})
+			all = append(all, judgement.Finding{Text: text, Classification: classification, Reasons: first.reasons, FutureOnly: first.quantumOnly})
 		default:
 			// The count goes first, in words a reader needs no key for:
 			// "10 TLS 1.3 key exchange groups: x25519, ... (reason)".
 			text := fmt.Sprintf("%d %s: %s", len(names), pluralCategory(first.category), strings.Join(names, ", "))
-			all = append(all, judgement.Finding{Text: text, Classification: classification, Reasons: first.group})
+			all = append(all, judgement.Finding{Text: text, Classification: classification, Reasons: first.group, FutureOnly: first.quantumOnly})
 		}
 	}
 	return all

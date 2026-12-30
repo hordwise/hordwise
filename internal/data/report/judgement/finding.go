@@ -21,6 +21,13 @@ type Finding struct {
 	// its reason. Text has all of it. They are empty for an item that fails as a whole.
 	Item     string
 	Problems []string
+
+	// Places are where the item was found, if there are too many to name in Text: a
+	// report gives each a line of its own.
+	Places []string
+
+	// FutureOnly says that only a quantum computer could break the item: it is sound today.
+	FutureOnly bool
 }
 
 // String is the whole finding on one line, as JSON has it:
@@ -30,10 +37,14 @@ func (f Finding) String() string {
 	if f.Classification != "" {
 		said = append([]string{f.Classification}, said...)
 	}
-	if len(said) == 0 {
-		return f.Text
+	line := f.Text
+	if len(said) > 0 {
+		line += " (" + strings.Join(said, "; ") + ")"
 	}
-	return f.Text + " (" + strings.Join(said, "; ") + ")"
+	if len(f.Places) > 0 {
+		line += ": " + strings.Join(f.Places, ", ")
+	}
+	return line
 }
 
 // MarshalText has JSON write a string.

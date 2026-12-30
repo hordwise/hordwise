@@ -150,6 +150,8 @@ TLS
     TLS groups (NSS)
       NAME       POLICY COMPLIANCE
       secp384r1  non-compliant (quantum-vulnerable)
+      “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a
+      risk today, as traffic can be recorded now. Authentication is a future risk.
 
   LISTENING SERVICES
     This table shows what each service accepted when Dernspur connected to it from this machine. The
@@ -222,6 +224,8 @@ SSH
     SSH client key establishment (OpenSSH)
       NAME               POLICY COMPLIANCE
       curve25519-sha256  non-compliant (quantum-vulnerable)
+      “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a
+      risk today, as traffic can be recorded now. Authentication is a future risk.
 
     SSH server host key algorithms (OpenSSH)
       NAME         POLICY COMPLIANCE
@@ -397,6 +401,8 @@ VPN
 
       KEY ESTABLISHMENT  POLICY COMPLIANCE
       Curve25519         non-compliant (quantum-vulnerable)
+      “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a
+      risk today, as traffic can be recorded now. Authentication is a future risk.
 
     WireGuard tunnel wg1
       File:                            /etc/wireguard/wg1.conf
@@ -602,18 +608,20 @@ CERTIFICATES AND KEYS
         Name:               Example Linux
         Found in:           /etc/pki/rpm-gpg/KEY
         Repositories:       base, updates
-        Policy compliance:  (quantum-vulnerable, and only the publisher can replace the key)
+        Policy compliance:  (quantum-vulnerable signing key)
     rpm      Ed25519        89ABCDEF01234567  never                 non-compliant
         Name:               signing subkey of Example Linux
         Found in:           /etc/pki/rpm-gpg/KEY
         Repositories:       base, updates
-        Policy compliance:  (quantum-vulnerable, and only the publisher can replace the key)
+        Policy compliance:  (quantum-vulnerable signing key)
     rpm      DSA 1024 bits  89ABCDEF01234567  2026-05-01 (expired)  not assessed (expired)
         Name: Old key   Found in: /etc/pki/rpm-gpg/OLD   Repositories: none (each names a key of its own)
     rpm      RSA 2048 bits  89ABCDEF01234567  never                 not assessed (revoked)
         Name: Lost key   Found in: /etc/pki/rpm-gpg/LOST
     rpm      not known                                              not assessed (not an OpenPGP file)
         Found in:           /etc/pki/rpm-gpg/BAD
+    “Quantum-vulnerable signing key” means that a future quantum computer could break the key. Only the
+    publisher can replace it.
 
     Repositories that accept unsigned packages
       Anyone who can change these repositories, or the connection to them, could have this machine
@@ -642,6 +650,8 @@ DISK AND BOOT
         passphrase  no                                not assessed (it uses no public-key cryptography)
         tpm2        yes               bound to PCR 7  non-compliant (P-256: quantum-vulnerable)
         token       not known                         not assessed (it may use public-key cryptography)
+        “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a
+        risk today, as traffic can be recorded now. Authentication is a future risk.
 
     /dev/sdb1 (LUKS1)
       Not read:  its header is damaged
@@ -667,14 +677,13 @@ DISK AND BOOT
       The firmware does not check end dates. An expired certificate still works, and is assessed.
       LIST  ADDED BY  SUBJECT       KEY            VALID TO              POLICY COMPLIANCE
       PK    maker     Maker PK      RSA 4096 bits  2026-05-01 (expired)  non-compliant
-                                                                         (quantum-vulnerable, and only
-                                                                         the publisher can replace the
-                                                                         key)
+                                                                         (quantum-vulnerable signing key)
       db              Company Boot  RSA 1024 bits  2029-06-01            non-compliant
-                                                                         (quantum-vulnerable, and only
-                                                                         the publisher can replace the
-                                                                         key; RSA key too small)
+                                                                         (quantum-vulnerable signing key;
+                                                                         RSA key too small)
       db              not known                                          not assessed (damaged)
+      “Quantum-vulnerable signing key” means that a future quantum computer could break the key. Only the
+      publisher can replace it.
 
   KERNEL MODULE SIGNING
     The Linux kernel can check the signatures of the modules, such as drivers, that it loads. A future
@@ -694,8 +703,8 @@ DISK AND BOOT
 
     Trusted keys
       NAME            KEY            KEYRINGS               POLICY COMPLIANCE
-      Example kernel  RSA 4096 bits  .builtin_trusted_keys  non-compliant (quantum-vulnerable, and only
-                                                            the publisher can replace the key)
+      Example kernel  RSA 4096 bits  .builtin_trusted_keys  non-compliant (quantum-vulnerable signing
+                                                            key)
       Unknown         not known      .platform              not covered
 
 OTHER NON-COMPLIANT FINDINGS

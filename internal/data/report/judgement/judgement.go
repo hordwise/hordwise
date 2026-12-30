@@ -27,11 +27,11 @@ const (
 	NotJudged = "not-judged"
 )
 
-// RootKeyReason is how the strict policy ends the reason for the key of a
-// root CA that is quantum-vulnerable and nothing else. It is its own reason,
-// so that a report can count these keys apart from the ones you can replace
-// yourself.
-const RootKeyReason = "quantum-vulnerable, and only the CA can replace the key"
+// RootKeyReason is the reason the strict policy gives for the key of a root CA that is
+// quantum-vulnerable and nothing else. It is its own reason, so that a report can count
+// these keys apart from the ones you can replace yourself. A "?" on the web page and a
+// sentence under the table elsewhere say who can replace it (render/output/help.go).
+const RootKeyReason = "quantum-vulnerable root key"
 
 // ClassicalCertificateReason is the reason the standard policy gives for a
 // sound classical certificate, host key or signature: compliant, but not
@@ -91,7 +91,7 @@ var unspokenNames = map[string]bool{"PPTP": true, "Oracle-NNE": true, "VNC-no-en
 
 // PublisherKeyReason is RootKeyReason for a key that signs software (a
 // package, Secure Boot or the kernel): only its publisher can replace it.
-const PublisherKeyReason = "quantum-vulnerable, and only the publisher can replace the key"
+const PublisherKeyReason = "quantum-vulnerable signing key"
 
 // Verdict is the policy's opinion of one item: its classification
 // (Compliant, NotPreferred, NonCompliant ...) and why. An empty Verdict
@@ -109,9 +109,13 @@ type Reason struct {
 	Text       string   `json:"text"`
 }
 
-// String is the reason as people read it: "ECDSA, P-256: quantum-vulnerable".
+// String is the reason as people read it: "SHA-224: being phased out".
+//
+// Where the whole item is a classical key or signature, the reason leaves out the names,
+// as the item has them already ("RSA 2048 bits (quantum-vulnerable)"). A cipher suite or a hybrid
+// is made of several parts, so there it says which is at fault: "ECDHE: quantum-vulnerable".
 func (r Reason) String() string {
-	if len(r.Primitives) == 0 || r.Text == ClassicalCertificateReason {
+	if len(r.Primitives) == 0 || r.Text == ClassicalCertificateReason || r.saidByItem() {
 		return r.Text
 	}
 	names := []string{}
@@ -127,6 +131,22 @@ func (r Reason) String() string {
 		return r.Text
 	}
 	return strings.Join(names, ", ") + ": " + r.Text
+}
+
+// saidByItem says whether the names of the primitives would only repeat what the item says:
+// the reason is that a quantum computer breaks a classical signature or its key.
+func (r Reason) saidByItem() bool {
+	switch r.Text {
+	case RootKeyReason, PublisherKeyReason:
+		return true
+	case quantumVulnerable:
+	default:
+		return false
+	}
+	signature := slices.ContainsFunc(r.Primitives, func(name string) bool {
+		return strings.HasPrefix(name, "RSA") || name == "ECDSA" || name == "Ed25519" || name == "Ed448"
+	})
+	return signature && !slices.Contains(r.Primitives, "ECDHE") && !slices.Contains(r.Primitives, "DHE")
 }
 
 // Because gives a verdict on a whole item, with its reason ("" for none).

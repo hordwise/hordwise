@@ -98,7 +98,8 @@ func (s *told) Classify(protocol, name string, primitives []string) judgement.Ve
 func (s *told) Judge(part, item string, v judgement.Verdict) {
 	s.lines = append(s.lines, part+"|"+item+"|"+v.Classification)
 }
-func (s *told) NoteItem(item string, v judgement.Verdict) { s.lines = append(s.lines, item) }
+func (s *told) NotePlaces(item string, _ []string, v judgement.Verdict) { s.NoteItem(item, v) }
+func (s *told) NoteItem(item string, v judgement.Verdict)               { s.lines = append(s.lines, item) }
 func (s *told) AddApplication(a subject.ApplicationComponent) string {
 	s.lines = append(s.lines, a.Ref+"|"+a.Name+"|"+a.Properties[1].Value)
 	return a.Ref

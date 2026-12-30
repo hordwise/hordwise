@@ -48,15 +48,14 @@ CERTIFICATES AND KEYS
     Non-compliant root certificates
       These have a weak key, or one that a policy rule refuses.
       ROOT            KEY            VALID TO    POLICY COMPLIANCE
-      CN=Only Root    RSA 4096 bits  2040-01-02  non-compliant
+      CN=Only Root    RSA 4096 bits  2040-01-02  non-compliant (quantum-vulnerable root key)
           In stores:          LocalMachine\Root, C:\jdk\cacerts
-          Policy compliance:  (quantum-vulnerable, and only the CA can replace the key)
-      CN=Policy Root  RSA 4096 bits  2040-01-02  non-compliant
+      CN=Policy Root  RSA 4096 bits  2040-01-02  non-compliant (quantum-vulnerable root key)
           In stores:          LocalMachine\Root
-          Policy compliance:  (quantum-vulnerable, and only the CA can replace the key)
-      CN=Domain Root  ECDSA P-256    2040-01-02  non-compliant
+      CN=Domain Root  ECDSA P-256    2040-01-02  non-compliant (quantum-vulnerable root key)
           In stores:          LocalMachine\Root
-          Policy compliance:  (quantum-vulnerable, and only the CA can replace the key)
+      “Quantum-vulnerable root key” means that a future quantum computer could break the key. Only the
+      certificate authority can replace it.
 
     Root certificates added locally, by group policy or by Active Directory
       The NOT IN JAVA STORES column lists the Java trust stores that do not have the root. Java programs
@@ -66,9 +65,9 @@ CERTIFICATES AND KEYS
       has it (such as Windows' own, with -Djavax.net.ssl.trustStoreType=Windows-ROOT).
       ROOT            KEY            VALID TO    FROM              IN STORES          NOT IN JAVA STORES
       CN=Policy Root  RSA 4096 bits  2040-01-02  group policy      LocalMachine\Root  C:\jdk\cacerts
-          Policy compliance:  non-compliant (quantum-vulnerable, and only the CA can replace the key)
+          Policy compliance:  non-compliant (quantum-vulnerable root key)
       CN=Domain Root  ECDSA P-256    2040-01-02  Active Directory  LocalMachine\Root
-          Policy compliance:  non-compliant (quantum-vulnerable, and only the CA can replace the key)
+          Policy compliance:  non-compliant (quantum-vulnerable root key)
 
   CERTIFICATE FILES
     This section lists the certificates that the disk search found in files, other than the machine's
@@ -77,11 +76,9 @@ CERTIFICATES AND KEYS
     Certificates in files
       PATH         BELONGS TO  SUBJECT        TYPE  KEY            VALID TO    POLICY COMPLIANCE
       C:\one.crt   machine     File Root One  root  RSA 4096 bits  2040-01-02  non-compliant
-          Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  (RSA: quantum-vulnerable, and only the CA can replace the key)
+          Signed with: RSA with SHA-256 (self-signed)   Policy compliance: (quantum-vulnerable root key)
       C:\copy.crt  machine     File Root One  root  RSA 4096 bits  2040-01-02  non-compliant
-          Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  (RSA: quantum-vulnerable, and only the CA can replace the key)
+          Signed with: RSA with SHA-256 (self-signed)   Policy compliance: (quantum-vulnerable root key)
 
   WINDOWS CERTIFICATE STORES
     This section lists the certificates in the machine's other certificate stores. They may not be in
@@ -92,12 +89,10 @@ CERTIFICATES AND KEYS
       STORE                  SUBJECT         TYPE              KEY            VALID TO
       LocalMachine\AuthRoot  Store Root One  root              RSA 4096 bits  2040-01-02
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  non-compliant (RSA: quantum-vulnerable, and only the CA can replace the
-                              key)
+          Policy compliance:  non-compliant (quantum-vulnerable root key)
       LocalMachine\AuthRoot  Store Root Two  root              ECDSA P-256    2040-01-02
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  non-compliant (ECDSA, P-256: quantum-vulnerable, and only the CA can
-                              replace the key)
+          Policy compliance:  non-compliant (quantum-vulnerable root key)
       LocalMachine\CA        Expired         not an authority  RSA 1024 bits  2021-01-02 (expired)
           Signed with:        RSA with SHA-1
           Private key:        in the store
@@ -144,7 +139,7 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "quantum-vulnerable, and only the CA can replace the key"
+          "text": "quantum-vulnerable root key"
         }
       ]
     },
@@ -157,7 +152,7 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "quantum-vulnerable, and only the CA can replace the key"
+          "text": "quantum-vulnerable root key"
         }
       ]
     },
@@ -171,7 +166,7 @@ PROBLEMS
             "ECDSA",
             "P-256"
           ],
-          "text": "quantum-vulnerable, and only the CA can replace the key"
+          "text": "quantum-vulnerable root key"
         }
       ]
     },
@@ -184,7 +179,7 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "quantum-vulnerable, and only the CA can replace the key"
+          "text": "quantum-vulnerable root key"
         }
       ]
     },
@@ -197,7 +192,7 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "quantum-vulnerable, and only the CA can replace the key"
+          "text": "quantum-vulnerable root key"
         }
       ]
     },
@@ -211,19 +206,19 @@ PROBLEMS
             "ECDSA",
             "P-256"
           ],
-          "text": "quantum-vulnerable, and only the CA can replace the key"
+          "text": "quantum-vulnerable root key"
         }
       ]
     }
   ],
   "compliant": null,
   "non_compliant": [
-    "Trusted root CA CN=Only Root (RSA 4096 bits key) in LocalMachine\\Root, C:\\jdk\\cacerts (RSA: quantum-vulnerable, and only the CA can replace the key)",
-    "Trusted root CA CN=Policy Root (RSA 4096 bits key) in LocalMachine\\Root (RSA: quantum-vulnerable, and only the CA can replace the key)",
-    "Trusted root CA CN=Domain Root (ECDSA P-256 key) in LocalMachine\\Root (ECDSA, P-256: quantum-vulnerable, and only the CA can replace the key)",
-    "Certificate file C:\\one.crt (File Root One): key RSA 4096 bits (RSA: quantum-vulnerable, and only the CA can replace the key)",
-    "Certificate file C:\\copy.crt (File Root One): key RSA 4096 bits (RSA: quantum-vulnerable, and only the CA can replace the key)",
-    "2 root CA certificates in Windows certificate stores (quantum-vulnerable, and only the CA can replace the key)"
+    "Trusted root CA CN=Only Root (RSA 4096 bits key) in LocalMachine\\Root, C:\\jdk\\cacerts (quantum-vulnerable root key)",
+    "Trusted root CA CN=Policy Root (RSA 4096 bits key) in LocalMachine\\Root (quantum-vulnerable root key)",
+    "Trusted root CA CN=Domain Root (ECDSA P-256 key) in LocalMachine\\Root (quantum-vulnerable root key)",
+    "Certificate file C:\\one.crt (File Root One): key RSA 4096 bits (quantum-vulnerable root key)",
+    "Certificate file C:\\copy.crt (File Root One): key RSA 4096 bits (quantum-vulnerable root key)",
+    "2 root CA certificates in Windows certificate stores (quantum-vulnerable root key)"
   ],
   "not_covered": [],
   "not_judged": [],

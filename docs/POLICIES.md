@@ -276,8 +276,8 @@ A `uses` section judges a primitive differently for one way of using it:
 The most specific rule wins: a root rule, then a `certificate-authority` rule,
 then the general one. Libraries follow only general rules.
 
-The strict policy marks every classical root key as non-compliant, with the
-reason that only the CA can replace it. This file accepts P-384 roots, so that a
+The strict policy marks every classical root key as non-compliant, although only
+the CA can replace it. This file accepts P-384 roots, so that a
 root you cannot change does not count as a finding:
 
 ```json
