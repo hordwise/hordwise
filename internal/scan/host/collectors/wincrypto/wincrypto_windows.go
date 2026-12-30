@@ -18,7 +18,7 @@ import (
 var systemFiles = []struct {
 	path, role string
 }{
-	{`bcrypt.dll`, "CNG: the cryptography functions programs call"},
+	{`bcrypt.dll`, "CNG: the cryptography functions that programs call"},
 	{`bcryptprimitives.dll`, "CNG: the algorithms themselves, in the module that Microsoft submits for FIPS 140 validation"},
 	{`drivers\cng.sys`, "CNG for the Windows kernel and drivers"},
 	{`ncrypt.dll`, "CNG key storage (certificates' private keys, smart cards, TPM)"},
@@ -26,7 +26,7 @@ var systemFiles = []struct {
 	{`ncryptsslp.dll`, "SChannel's TLS calculations, through CNG"},
 	{`rsaenh.dll`, "CryptoAPI (older programs): RSA and AES provider"},
 	{`dssenh.dll`, "CryptoAPI (older programs): DSA and Diffie-Hellman provider"},
-	{`crypt32.dll`, "certificates: checking chains, the certificate stores"},
+	{`crypt32.dll`, "checks certificate chains and manages the certificate stores"},
 }
 
 // kindNames name CNG's algorithm classes (the "interface" numbers in

@@ -27,15 +27,28 @@ var (
 	_ collecting.Watched    = Collector{}
 )
 
-// windowsNote says what is missing on Windows, where the lack of a VPN section could
+// The note for Windows says what is missing there, where the lack of a VPN section could
 // be read as the lack of a VPN.
-const windowsNote = "Dernspur does not read VPN settings on Windows, which means that any VPN connections on this machine are missing from this report. To check a VPN server, scan it over the network."
+const (
+	windowsNote = "Dernspur does not read VPN settings on Windows, which means that any VPN connections on this machine are missing from this report."
+	serverNote  = " Routing and Remote Access is running, which means that this machine may be a VPN server."
+	scanNote    = " To check a VPN server, scan it over the network."
+)
+
+// noteForWindows is the whole note. routing says that Routing and Remote Access is
+// running, the Windows service that a VPN server is part of (it can be only a router).
+func noteForWindows(routing bool) string {
+	if routing {
+		return windowsNote + serverNote + scanNote
+	}
+	return windowsNote + scanNote
+}
 
 // Collect finds the IPsec software and reads the settings. It needs the
 // packages, so it runs after they are in the report.
 func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
 	if runtime.GOOS == "windows" {
-		report.Notes = append(report.Notes, windowsNote)
+		report.Notes = append(report.Notes, noteForWindows(routingRuns()))
 		return
 	}
 	collectSoftware(report, root)

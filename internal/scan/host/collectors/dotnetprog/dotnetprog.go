@@ -201,9 +201,9 @@ func (p Program) StaysBelowTLS13(machine *dotnetreport.Framework) (bool, string)
 			return true, "its .config switches TLS 1.3 off"
 		case !dotnetrules.Older(p.Target, 7):
 		case installed == "" || dotnetrules.Older(installed, 8):
-			return true, "built for .NET Framework " + p.Target + ", and `SystemDefaultTlsVersions` is not 1"
+			return true, dotnetreport.BuiltFor + p.Target + ", and `SystemDefaultTlsVersions` is not 1"
 		default:
-			return true, "built for .NET Framework " + p.Target + ", and neither `SystemDefaultTlsVersions` nor `SchUseStrongCrypto` is 1"
+			return true, dotnetreport.BuiltFor + p.Target + ", and neither `SystemDefaultTlsVersions` nor `SchUseStrongCrypto` is 1"
 		}
 	}
 	return false, ""

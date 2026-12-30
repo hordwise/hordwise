@@ -6,11 +6,13 @@ package schannel
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/certinfo"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/dernspur/dernspur/internal/data/report/servicereport"
 	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
 	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
 	"github.com/dernspur/dernspur/internal/scan/host/collecting"
@@ -35,8 +37,27 @@ func (Collector) Collect(report *machinereport.Report, root string, _ *collectin
 	report.SChannel = describe(s)
 	// Programs use SChannel by loading its DLL.
 	report.SChannel.DLL = dll(os.Getenv("SystemRoot"))
-	report.Notes = append(report.Notes,
-		"SChannel's settings show what Windows allows. A program can still ask for less, as some older .NET Framework programs ask for TLS 1.0 only. To see what a Windows service really accepts, such as Remote Desktop on port 3389 or IIS on port 443, scan it over the network.")
+	report.Notes = append(report.Notes, settingsNote+scanNote)
+}
+
+// The note about SChannel's settings: what they cannot say, and then where to see it.
+const (
+	settingsNote = "SChannel's settings show what Windows allows. A program can still ask for less, as some older .NET Framework programs ask for TLS 1.0 only."
+	scanNote     = " To see what a Windows service really accepts, such as Remote Desktop on port 3389 or IIS on port 443, scan it over the network."
+	servicesNote = " The Listening services section shows what this machine's services accepted."
+)
+
+// ServicesChecked points the note at the services that this scan connected to, once any
+// of them has answered over TLS. A scan over the network is then not needed.
+func ServicesChecked(report *machinereport.Report) {
+	if report.ServiceCheck == nil || !slices.ContainsFunc(report.ServiceCheck.Services, func(s servicereport.Service) bool { return s.TLS != nil }) {
+		return
+	}
+	for i, note := range report.Notes {
+		if note == settingsNote+scanNote {
+			report.Notes[i] = settingsNote + servicesNote
+		}
+	}
 }
 
 // windowsBuild reads the build number from the Windows version

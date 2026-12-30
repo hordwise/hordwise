@@ -159,6 +159,14 @@ var helpEntries = []helpEntry{
 			"A library, by contrast, is judged on what its code supports, because what it offers depends on the program using it.",
 	},
 	{
+		// An older .NET Framework program (subject/dotnetprog).
+		shown: "does not use TLS 1.3 by default",
+		atEnd: true,
+		help: "This program was built for an older version of the .NET Framework. Such a program does not ask for TLS 1.3, which post-quantum key establishment needs. " +
+			"Windows chooses the TLS versions instead if `SystemDefaultTlsVersions` is 1 in the registry. From .NET Framework 4.8, setting `SchUseStrongCrypto` to 1 also allows TLS 1.3. " +
+			"The .NET Framework part of Platforms shows both settings.",
+	},
+	{
 		// The sentence at the top of the TLS part of the CRYPTO POLICY
 		// section (subject/cryptopolicy).
 		shown: "the system's own libraries",

@@ -316,7 +316,7 @@ func (Server) Draw(report *machinereport.Report, v *judgement.Report, readiness 
 		}
 		switch server.Starts {
 		case opensshreport.StartsYes:
-			rows = append(rows, []string{"Starts:", "automatically, either with the machine or when somebody connects"})
+			rows = append(rows, []string{"Starts:", startsByItself(report)})
 		case opensshreport.StartsNo:
 			rows = append(rows, []string{"Starts:", "not by itself"})
 		}
@@ -464,11 +464,11 @@ func drawAuthorizedKeys(d subject.Drawing, report *machinereport.Report, server 
 	for i, name := range names {
 		names[i] = wording.Code(name)
 	}
-	files := "in " + wording.List(names) + "."
+	files := "in " + wording.List(names)
 	if len(a.Kinds) > 0 {
-		notes = append(notes, "This table counts the keys by kind. Dernspur found "+wording.Count(a.Keys, "key")+" for "+wording.Count(a.Users, "user")+", "+files)
+		notes = append(notes, "This table counts the keys by kind. Dernspur found "+whoseKeys(a, files)+".")
 	} else {
-		notes = append(notes, "Dernspur found no keys "+files)
+		notes = append(notes, "Dernspur found no keys "+files+".")
 	}
 	if a.FilesUnreadable != "" {
 		these := "These are sshd's default files"
@@ -530,7 +530,7 @@ func authorizedKindRows(d subject.Drawing, server opensshreport.Server, v *judge
 	for _, kind := range a.Kinds {
 		count := ""
 		if a.UserKeys != nil {
-			count = strconv.Itoa(users[kind.Key])
+			count = users[kind.Key]
 		}
 		verdict := d.VerdictCell(v.Of(opensshreport.PartAuthorizedKind, kind.Key))
 		switch {
@@ -544,17 +544,67 @@ func authorizedKindRows(d subject.Drawing, server opensshreport.Server, v *judge
 	return rows
 }
 
-// usersByKind counts the users that have a key of each kind.
-func usersByKind(a *opensshreport.AuthorizedKeys) map[string]int {
-	seen := map[[2]string]bool{}
-	count := map[string]int{}
+// startsByItself says how a server that starts automatically does. On Windows it is a
+// service that starts with the machine; elsewhere it can also be started by a connection.
+func startsByItself(report *machinereport.Report) string {
+	if report.Machine.OS == "windows" {
+		return "automatically, with the machine"
+	}
+	return "automatically, either with the machine or when somebody connects"
+}
+
+// whoseKeys is "3 keys for 2 users, in FILES". On Windows the administrators' keys are in
+// a file of their own, which is named: "1 key for administrators, in `C:\\...`".
+func whoseKeys(a *opensshreport.AuthorizedKeys, files string) string {
+	shared, path := 0, ""
 	for _, k := range a.UserKeys {
+		if k.User == opensshreport.Administrators {
+			shared, path = shared+len(k.Lines), k.File
+		}
+	}
+	for _, k := range a.Authorities {
+		if k.User == opensshreport.Administrators {
+			shared, path = shared+1, k.File
+		}
+	}
+	parts := []string{}
+	if shared == 0 {
+		return wording.Count(a.Keys, "key") + " for " + wording.Count(a.Users, "user") + ", " + files
+	}
+	if a.Keys > shared {
+		parts = append(parts, wording.Count(a.Keys-shared, "key")+" for "+wording.Count(a.Users-1, "user")+", "+files)
+	}
+	parts = append(parts, wording.Count(shared, "key")+" for "+opensshreport.Administrators+", in "+wording.Code(path))
+	return strings.Join(parts, ", and ")
+}
+
+// usersByKind counts the users that have a key of each kind, and names the
+// administrators, who share a file on Windows: "2", "administrators" or
+// "2, and administrators".
+func usersByKind(a *opensshreport.AuthorizedKeys) map[string]string {
+	seen := map[[2]string]bool{}
+	count, shared := map[string]int{}, map[string]bool{}
+	for _, k := range a.UserKeys {
+		if k.User == opensshreport.Administrators {
+			shared[k.Key] = true
+			continue
+		}
 		if !seen[[2]string{k.Key, k.User}] {
 			seen[[2]string{k.Key, k.User}] = true
 			count[k.Key]++
 		}
 	}
-	return count
+	texts := map[string]string{}
+	for key, n := range count {
+		texts[key] = strconv.Itoa(n)
+	}
+	for key := range shared {
+		if texts[key] != "" {
+			texts[key] += ", and "
+		}
+		texts[key] += opensshreport.Administrators
+	}
+	return texts
 }
 
 // AddToCBOM adds, for each server, a protocol component pointing at the

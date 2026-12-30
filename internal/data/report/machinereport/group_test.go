@@ -23,10 +23,10 @@ func TestCopiesText(t *testing.T) {
 	}{
 		{0, 0, ""},
 		{1, 0, " (and 1 more copy)"},
-		{0, 148, " (and 148 more names)"},
-		{2, 1, " (and 2 more copies and 1 more name)"},
+		{0, 148, " (and 148 other paths)"},
+		{2, 1, " (and 3 other paths)"},
 	} {
-		group := PartGroup{PQPart: PQPart{OtherNames: test.names}, Others: make([]string, test.copies)}
+		group := PartGroup{PQPart: PQPart{OtherPaths: make([]string, test.names)}, Others: make([]string, test.copies)}
 		if got := group.Copies(); got != test.want {
 			t.Errorf("%d copies and %d names = %q, want %q", test.copies, test.names, got, test.want)
 		}

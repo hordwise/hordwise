@@ -170,7 +170,7 @@ func runChecks(tlsDisabled, certPathDisabled []string) []settingreport.Check {
 	simple("TLS 1.1", javareport.TLSSetting, tls, []string{"TLS-1.1"}, "TLSv1.1")
 	// RSA key exchange: refused by "TLS_RSA_*", or (as RHEL 10's crypto
 	// policy does) by naming each TLS_RSA suite Java would otherwise use.
-	rsa := settingreport.Check{Name: "RSA key establishment (TLS_RSA_* cipher suites)", Setting: javareport.TLSSetting, Primitives: []string{"RSA-key-transport"}, Status: Allowed}
+	rsa := settingreport.Check{Name: "RSA key transport (TLS_RSA_* cipher suites)", Setting: javareport.TLSSetting, Primitives: []string{"RSA-key-transport"}, Status: Allowed}
 	named := []string{}
 	for _, suite := range javaRSASuites {
 		if tls.fully([]string{suite}) {

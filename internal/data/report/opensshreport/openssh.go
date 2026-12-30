@@ -499,3 +499,7 @@ func ListedNames(setting string, primitives func(string) []string) []settingrepo
 	}
 	return names
 }
+
+// Administrators is the User of the keys in Windows' administrators_authorized_keys, a
+// file that all administrators share.
+const Administrators = "administrators"

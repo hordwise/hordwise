@@ -14,7 +14,7 @@ TPM:                   1.2 (too old for Secure Boot measurements)
 Scanned:               2026-06-01 12:00:00 UTC, took 0.0 seconds
 Policy:                Dernspur standard policy, version (date) (built-in)
 
-Key establishment:  PQ in some software (TLS partly ready, no SSH found, no VPN found)
+Key establishment:  PQ in some software (TLS partly ready, no SSH found, VPN not checked)
 Authentication:     None found
 PQ readiness:       Key establishment not ready
 

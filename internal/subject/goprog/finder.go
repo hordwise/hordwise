@@ -84,7 +84,7 @@ func (Finder) Stacks(report *machinereport.Report) []subject.StackPart {
 		if !g.UsesTLS {
 			continue
 		}
-		part := subject.StackPart{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerTLS, Name: "Go program", Version: g.GoVersion, What: "Go program " + baseName(g.Path) + " (" + builtWith(g.GoVersion) + ")", Label: "Go program " + baseName(g.Path), Detail: builtWith(g.GoVersion), Path: g.Path, OtherNames: len(g.OtherPaths)}, File: g.Path}
+		part := subject.StackPart{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerTLS, Name: "Go program", Version: g.GoVersion, What: "Go program " + baseName(g.Path) + " (" + builtWith(g.GoVersion) + ")", Label: "Go program " + baseName(g.Path), Detail: builtWith(g.GoVersion), Path: g.Path, OtherPaths: g.OtherPaths}, File: g.Path}
 		advice := "" // what can be done about it, which comes last
 		// Settings in the environment of the running program replace its
 		// defaults, so the words say where the answer comes from.

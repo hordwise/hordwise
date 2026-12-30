@@ -214,7 +214,7 @@ func (Finder) otherLibraries(report *machinereport.Report) []subject.OtherLibrar
 		}
 		others = append(others, subject.OtherLibrary{
 			Name: title(l), Purpose: purpose(l), Algorithms: algorithms, NoAlgorithms: none,
-			Where: l.Path, OtherNames: len(l.OtherPaths),
+			Where: l.Path, OtherPaths: l.OtherPaths,
 			Part: softwarereport.PartLibrary, Item: l.Path,
 		})
 	}

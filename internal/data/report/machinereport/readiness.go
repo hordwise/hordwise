@@ -50,6 +50,11 @@ type PQReadiness struct {
 	Answers Answers  `json:"answers"`
 	Parts   []PQPart `json:"parts"`
 
+	// NotChecked are the ids of the topics that this scan cannot look into on this
+	// system (AnswerVPN on Windows). Their answer is ReadyNone, which there does not
+	// mean that nothing is there.
+	NotChecked []string `json:"not_checked"`
+
 	// Images judges each container image on its own (containers.go).
 	Images []ImageReadiness `json:"images"`
 }
@@ -87,10 +92,10 @@ type PQPart struct {
 	// Line is the line of the file at Path that the part is, 0 if it is no line
 	// of it. It is not saved, as Item says it too.
 	Line int `json:"-"`
-	// OtherNames is how many further names the file at Path has.
-	OtherNames  int    `json:"other_names"`
-	PostQuantum string `json:"post_quantum"` // ReadyYes, ReadyNo or ReadyUnknown
-	Why         string `json:"why"`
+	// OtherPaths are further names of the file at Path (hard links).
+	OtherPaths  []string `json:"other_paths,omitempty"`
+	PostQuantum string   `json:"post_quantum"` // ReadyYes, ReadyNo or ReadyUnknown
+	Why         string   `json:"why"`
 
 	// BySettings says, of a part that is not ready, that its software can
 	// use post-quantum key exchange and is set not to. It only lets a

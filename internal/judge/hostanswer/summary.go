@@ -31,9 +31,14 @@ func Summarise(subjects subject.Set, trust judgement.Trust, r *machinereport.PQR
 // keyEstablishment words the first line.
 func keyEstablishment(subjects subject.Set, r *machinereport.PQReadiness) judgement.Line {
 	// Every protocol is named, so a reader sees that it was looked for: one
-	// with nothing found says so, and does not count.
+	// with nothing found says so, and does not count. Nor does one that this
+	// scan cannot look for.
 	answers, parts, names := []string{}, []string{}, []string{}
 	for _, own := range subjects.HarvestNowAnswers() { // TLS, SSH, VPN and any like them
+		if slices.Contains(r.NotChecked, own.Protocol) {
+			parts = append(parts, own.Label+" not checked")
+			continue
+		}
 		names = append(names, own.Label)
 		answer := r.Answer(own.Protocol)
 		if answer == "" || answer == machinereport.ReadyNone {

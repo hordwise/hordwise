@@ -55,13 +55,21 @@ func (Finder) Judge(report *machinereport.Report, c subject.Classifier, f subjec
 	}
 }
 
+// noTLS13ByDefault is the reason of a program that was built for an older .NET Framework.
+// A "?" beside it on the web page explains it (render/output/help.go).
+const noTLS13ByDefault = "does not use TLS 1.3 by default"
+
 // Stacks gives a part for each program: it will not use TLS 1.3, so not
 // the post-quantum key exchange.
 func (Finder) Stacks(report *machinereport.Report) []subject.StackPart {
 	parts := []subject.StackPart{}
 	for _, d := range report.DotNetPrograms {
+		why := d.Why
+		if strings.HasPrefix(why, dotnetreport.BuiltFor) {
+			why = noTLS13ByDefault
+		}
 		parts = append(parts, subject.StackPart{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerTLS, Name: ".NET Framework program", What: ".NET Framework program " + baseName(d.Path),
-			Path: d.Path, PostQuantum: machinereport.ReadyNo, Why: d.Why, BySettings: true}, File: d.Path})
+			Path: d.Path, PostQuantum: machinereport.ReadyNo, Why: why, BySettings: true}, File: d.Path})
 	}
 	return subject.OfKind(machinereport.KindProgram, parts)
 }

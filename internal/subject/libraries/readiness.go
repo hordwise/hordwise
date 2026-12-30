@@ -54,7 +54,7 @@ func (Finder) Stacks(report *machinereport.Report) []subject.StackPart {
 		if !tlsLibraries[library.Name] || library.Description == softwarereport.InsideCryptography || withoutTLS(library) {
 			continue
 		}
-		part := subject.StackPart{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerTLS, Name: library.Name, Version: library.UpstreamVersion, What: softwarereport.VersionText(library.Name, library.UpstreamVersion), Path: library.Path, OtherNames: len(library.OtherPaths)}, File: library.Path}
+		part := subject.StackPart{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerTLS, Name: library.Name, Version: library.UpstreamVersion, What: softwarereport.VersionText(library.Name, library.UpstreamVersion), Path: library.Path, OtherPaths: library.OtherPaths}, File: library.Path}
 		// Copies found by the disk search are bundled with other software:
 		// most follow neither the crypto policy nor (as far as is known)
 		// FIPS mode.
@@ -148,7 +148,7 @@ func (Finder) Stacks(report *machinereport.Report) []subject.StackPart {
 		if !strings.HasSuffix(library.Name, " "+kind) { // "Dropbear client" says it already
 			what += " " + kind
 		}
-		part := subject.StackPart{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerSSH, Name: library.Name, Version: library.UpstreamVersion, Path: library.Path, OtherNames: len(library.OtherPaths), PostQuantum: machinereport.ReadyNo,
+		part := subject.StackPart{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerSSH, Name: library.Name, Version: library.UpstreamVersion, Path: library.Path, OtherPaths: library.OtherPaths, PostQuantum: machinereport.ReadyNo,
 			What: what + " (" + softwarereport.FileName(library.Path) + ")",
 			Why:  "this " + kind + " has no post-quantum key establishment"}, File: library.Path}
 		if server {
@@ -166,7 +166,7 @@ func (Finder) Stacks(report *machinereport.Report) []subject.StackPart {
 		if library.Name != catalogue.Rustls && library.Name != "BoringSSL" {
 			continue
 		}
-		part := subject.StackPart{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerTLS, Name: library.Name, Version: library.UpstreamVersion, Path: library.Path, OtherNames: len(library.OtherPaths), What: builtInName(library)}, File: library.Path}
+		part := subject.StackPart{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerTLS, Name: library.Name, Version: library.UpstreamVersion, Path: library.Path, OtherPaths: library.OtherPaths, What: builtInName(library)}, File: library.Path}
 		switch {
 		case slices.Contains(library.Capabilities, catalogue.MLKEM) && slices.Contains(library.BuiltWith, catalogue.EnvoyOld):
 			// Its settings are judged by subject/servicesettings, where they are found.
@@ -198,7 +198,7 @@ func erlangStacks(report *machinereport.Report) []subject.StackPart {
 		if library.Name != catalogue.ErlangTLS {
 			continue
 		}
-		part := subject.StackPart{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerTLS, Name: library.Name, Version: library.UpstreamVersion, What: softwarereport.VersionText(library.Name, library.UpstreamVersion), Path: library.Path, OtherNames: len(library.OtherPaths)},
+		part := subject.StackPart{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerTLS, Name: library.Name, Version: library.UpstreamVersion, What: softwarereport.VersionText(library.Name, library.UpstreamVersion), Path: library.Path, OtherPaths: library.OtherPaths},
 			File: softwarereport.ErlangFolder(library.Path), Folder: true}
 		seen := evidence(library.Name, library.UpstreamVersion, library.LibraryEvidence)
 		switch {
@@ -226,7 +226,7 @@ func libsshStacks(report *machinereport.Report) []subject.StackPart {
 		if library.Name != "libssh" {
 			continue
 		}
-		part := subject.StackPart{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerSSH, Name: library.Name, Version: library.UpstreamVersion, What: softwarereport.VersionText("libssh", library.UpstreamVersion), Path: library.Path, OtherNames: len(library.OtherPaths)}, File: library.Path}
+		part := subject.StackPart{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerSSH, Name: library.Name, Version: library.UpstreamVersion, What: softwarereport.VersionText("libssh", library.UpstreamVersion), Path: library.Path, OtherPaths: library.OtherPaths}, File: library.Path}
 		switch {
 		case !vercmp.Readable(library.UpstreamVersion) && !slices.Contains(library.Capabilities, catalogue.MLKEM):
 			part.NotKnown("version not known")
@@ -267,7 +267,7 @@ func sshLibraryStacks(report *machinereport.Report) []subject.StackPart {
 		if !catalogue.IsSSHLibrary(library.Name) {
 			continue
 		}
-		part := subject.StackPart{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerSSH, Name: library.Name, Version: library.UpstreamVersion, What: softwarereport.VersionText(library.Name, library.UpstreamVersion), Path: library.Path, OtherNames: len(library.OtherPaths)},
+		part := subject.StackPart{PQPart: machinereport.PQPart{Protocol: machinereport.AnswerSSH, Name: library.Name, Version: library.UpstreamVersion, What: softwarereport.VersionText(library.Name, library.UpstreamVersion), Path: library.Path, OtherPaths: library.OtherPaths},
 			File: library.Path, Idle: subject.IdleNotKnown}
 		switch offer, why := catalogue.SSHLibraryOffer(evidence(library.Name, library.UpstreamVersion, library.LibraryEvidence)); {
 		case offer == catalogue.OfferYes:

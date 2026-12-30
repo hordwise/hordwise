@@ -3237,9 +3237,12 @@
           "description": "The software's name, such as \"OpenSSL\"; empty if it is not software.",
           "type": "string"
         },
-        "other_names": {
-          "description": "How many further names the file has.",
-          "type": "integer"
+        "other_paths": {
+          "description": "Further names of the same file (hard links).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "path": {
           "description": "The file or folder.",
@@ -3312,7 +3315,6 @@
         "answer_id",
         "bundled",
         "name",
-        "other_names",
         "ports",
         "post_quantum",
         "program_ports",
@@ -3341,6 +3343,21 @@
           },
           "type": "array"
         },
+        "not_checked": {
+          "description": "The topics that the scan cannot look into on this system, such as VPNs on Windows. Their answer is \"none\", which there does not mean that the machine has none.",
+          "items": {
+            "examples": [
+              "tls",
+              "ssh",
+              "vpn",
+              "data_at_rest",
+              "certificates",
+              "ssh_keys"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
         "parts": {
           "description": "Each piece of software, setting, service, disk or certificate that the answers come from.",
           "items": {
@@ -3352,6 +3369,7 @@
       "required": [
         "answers",
         "images",
+        "not_checked",
         "parts"
       ],
       "type": "object"

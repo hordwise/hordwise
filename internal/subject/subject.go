@@ -613,8 +613,8 @@ type OtherLibrary struct {
 	Algorithms []string
 	// NoAlgorithms says that it is known to have none.
 	NoAlgorithms bool
-	// OtherNames is how many other names the file has.
-	OtherNames int
+	// OtherPaths are further names of the file.
+	OtherPaths []string
 	// Part and Item say where the policy's verdict for it is kept
 	// (judgement.Report.Of(Part, Item)).
 	Part, Item string

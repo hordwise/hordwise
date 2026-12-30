@@ -172,12 +172,12 @@ func TestCopiesOfAFile(t *testing.T) {
 	if got := placeText(text, group); got != "[image x] /a (and 1 more copy)" {
 		t.Errorf("one copy in text: %q", got)
 	}
-	group.OtherNames, group.In = 1, ""
-	if got := placeText(page, group); got != button+" (and 1 more name)" {
+	group.OtherPaths, group.In = []string{"/n"}, ""
+	if got := placeText(page, group); got != "/a "+popupStart+"2 other paths"+popupSplit+"/b"+popupSplit+"/n"+popupEnd {
 		t.Errorf("one name: %q", got)
 	}
-	group.OtherNames, group.Others = 2, []string{"/b", "/c"}
-	if got := placeText(page, group); !strings.Contains(got, "2 more copies") || !strings.HasSuffix(got, " (and 2 more names)") {
+	group.OtherPaths, group.Others = []string{"/n", "/m"}, []string{"/b", "/c"}
+	if got := placeText(page, group); !strings.Contains(got, "4 other paths") {
 		t.Errorf("two of each: %q", got)
 	}
 }

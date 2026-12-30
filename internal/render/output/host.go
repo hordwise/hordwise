@@ -251,9 +251,8 @@ func plural(n int, one, several string) string {
 // A web page has a button after the path that opens the copies' paths.
 func placeText(text *document, part machinereport.PartGroup) string {
 	more := part.Copies()
-	if text.html && len(part.Others) > 0 {
-		more = " " + popupList(text, moreCopies(len(part.Others)), part.Others, true, "")
-		more += moreNames(part.OtherNames)
+	if text.html && more != "" {
+		more = " " + popupList(text, part.ElsewhereLabel(), part.Elsewhere(), true, "")
 	}
 	return inFolder(part.In, part.Place()+more)
 }
@@ -264,14 +263,6 @@ func inFolder(in, path string) string {
 		return path
 	}
 	return "[" + in + "] " + path
-}
-
-// moreNames follows the path of a file that has other names: " (and 1 more name)".
-func moreNames(n int) string {
-	if n == 0 {
-		return ""
-	}
-	return " (and " + plural(n, "more name", "more names") + ")"
 }
 
 // addressText lists the machine's addresses, marking those on networks

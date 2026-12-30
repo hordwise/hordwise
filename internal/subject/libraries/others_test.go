@@ -42,7 +42,7 @@ func TestOtherLibrariesWithoutCountedSSH(t *testing.T) {
 			{Name: "PuTTY", Path: `C:\putty.exe`, Description: softwarereport.InsideSSHClient},
 			{Name: "Nettle", Path: `C:\nettle.dll`, OtherPaths: []string{`C:\n.dll`}}}}
 	others := Finder{}.otherLibraries(report)
-	if len(others) != 2 || others[0].Where != `C:\putty.exe` || others[1].OtherNames != 1 {
+	if len(others) != 2 || others[0].Where != `C:\putty.exe` || len(others[1].OtherPaths) != 1 {
 		t.Errorf("got %+v", others)
 	}
 }

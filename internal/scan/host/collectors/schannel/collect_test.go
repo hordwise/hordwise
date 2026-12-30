@@ -38,7 +38,7 @@ func sampleSChannel() *schannel.SChannel {
 		SignatureSchemes: []schannel.SChannelSetting{{Name: "RSAE-PSS/SHA256", Status: schannel.StatusEnabled}, {Name: "RSA/SHA1", Status: schannel.StatusEnabled}},
 		KeySizes: []schannel.SChannelKeySize{
 			{Name: "Diffie-Hellman, as a client", Bits: 1024, Setting: "Windows default"},
-			{Name: "RSA key establishment, as a client", Bits: 1024, Setting: "Windows default"},
+			{Name: "RSA key transport, as a client", Bits: 1024, Setting: "Windows default"},
 		},
 		OtherSettings: []string{},
 		Keys:          []string{`SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL`},
@@ -88,7 +88,7 @@ func TestDescribeAndJudge(t *testing.T) {
 		"allows cipher suite TLS_RSA_WITH_AES_256_GCM_SHA384 (RSA key transport:",
 		"allows cipher suite TLS_RSA_WITH_NULL_SHA256 (only if an application asks for it)",
 		"allows signature scheme rsa_pkcs1_sha1",
-		"accepts keys down to 1024 bits for RSA key establishment, as a client (Windows default)",
+		"accepts keys down to 1024 bits for RSA key transport, as a client (Windows default)",
 	} {
 		if !strings.Contains(findings, want) {
 			t.Errorf("findings lack %q:\n%s", want, findings)

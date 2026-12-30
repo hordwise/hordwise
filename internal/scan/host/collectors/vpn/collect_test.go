@@ -4,7 +4,6 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"slices"
 	"strings"
 	"testing"
 
@@ -147,8 +146,19 @@ conn old
 func TestWindowsNote(t *testing.T) {
 	report := &machinereport.Report{}
 	Collector{}.Collect(report, t.TempDir(), nil)
-	if said := slices.Contains(report.Notes, windowsNote); said != (runtime.GOOS == "windows") {
+	if said := strings.Contains(strings.Join(report.Notes, "\n"), windowsNote); said != (runtime.GOOS == "windows") {
 		t.Errorf("on %s the notes are %q", runtime.GOOS, report.Notes)
+	}
+}
+
+// A machine that runs Routing and Remote Access may be a VPN server, and the note says so.
+func TestNoteForAVPNServer(t *testing.T) {
+	const says = "Routing and Remote Access is running"
+	if note := noteForWindows(true); !strings.Contains(note, says) || !strings.HasSuffix(note, "scan it over the network.") {
+		t.Errorf("running: %q", note)
+	}
+	if note := noteForWindows(false); strings.Contains(note, says) || !strings.HasSuffix(note, "scan it over the network.") {
+		t.Errorf("not running: %q", note)
 	}
 }
 

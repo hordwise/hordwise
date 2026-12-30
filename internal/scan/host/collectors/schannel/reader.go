@@ -364,7 +364,7 @@ func ReadSChannel(registry sysconfig.Registry, build int) *SChannel {
 	}{
 		{"Diffie-Hellman, as a client", "Diffie-Hellman", "ClientMinKeyBitLength", 1024},
 		{"Diffie-Hellman, as a server", "Diffie-Hellman", "ServerMinKeyBitLength", 2048},
-		{"RSA key establishment, as a client", "PKCS", "ClientMinKeyBitLength", 1024},
+		{"RSA key transport, as a client", "PKCS", "ClientMinKeyBitLength", 1024},
 	}
 	for _, size := range sizes {
 		key := schannelKey + `\KeyExchangeAlgorithms\` + size.subKey

@@ -88,7 +88,7 @@ func TestReadSChannelDefaults(t *testing.T) {
 	wantSizes := []SChannelKeySize{
 		{"Diffie-Hellman, as a client", 1024, "Windows default"},
 		{"Diffie-Hellman, as a server", 2048, "Windows default"},
-		{"RSA key establishment, as a client", 1024, "Windows default"},
+		{"RSA key transport, as a client", 1024, "Windows default"},
 	}
 	if !reflect.DeepEqual(s.KeySizes, wantSizes) {
 		t.Errorf("key sizes = %v", s.KeySizes)

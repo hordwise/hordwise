@@ -436,7 +436,7 @@ func (f *serviceFindings) Note(category, name string, verdict judgement.Verdict)
 	case !strings.Contains(category, "cipher suite"): // groups, curves and DHE primes
 		kind = methodKind
 	}
-	reasons := verdict.Reasons
+	reasons := verdict.Told()
 	if len(reasons) == 0 {
 		reasons = []judgement.Reason{{}}
 	}

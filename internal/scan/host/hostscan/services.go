@@ -23,6 +23,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
 	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
 	"github.com/dernspur/dernspur/internal/scan/host/collecting"
+	"github.com/dernspur/dernspur/internal/scan/host/collectors/schannel"
 	"github.com/dernspur/dernspur/internal/scan/host/containers"
 	"github.com/dernspur/dernspur/internal/scan/host/running"
 	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
@@ -105,6 +106,7 @@ func probeServices(report *machinereport.Report, root string, processes *process
 		check.Services = append(check.Services, target.ReportService)
 	}
 	report.ServiceCheck = check
+	schannel.ServicesChecked(report)
 }
 
 // addTargets adds the services found in a container (or on the machine itself,

@@ -176,7 +176,7 @@ func gatherSoftware(text *document, report *machinereport.Report) *software {
 				continue // it has a row already
 			}
 			others = append(others, otherLibraryRow(other, v.Of(other.Part, other.Item),
-				inFolder(readiness.WhereUsed(report, other.Where), other.Where+moreNames(other.OtherNames))+markIf(notFromPackage[other.Where])))
+				placeText(text, machinereport.PartGroup{PQPart: machinereport.PQPart{Path: other.Where, In: readiness.WhereUsed(report, other.Where), OtherPaths: other.OtherPaths}})+markIf(notFromPackage[other.Where])))
 		}
 	}
 

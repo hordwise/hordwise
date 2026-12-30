@@ -51,7 +51,11 @@ func TestWindowsServices(t *testing.T) {
 	webHash, _ := hex.DecodeString("aabbccddeeff00112233445566778899aabbccdd")
 	// IIS's AppId {4dc3e181-e14b-4a21-b022-59fc669b0914}, as Windows stores a GUID.
 	iis, _ := hex.DecodeString("81e1c34d4be1214ab02259fc669b0914")
+	// The SSTP VPN's, {ba195980-cd49-458b-9e23-c84ee0adcd75}.
+	sstp, _ := hex.DecodeString("805919ba49cd8b459e23c84ee0adcd75")
 	registry := serviceRegistry{
+		httpKey + `\SslBindingInfo\[::]:443|SslCertHash`:                 webHash,
+		httpKey + `\SslBindingInfo\[::]:443|AppId`:                       sstp,
 		rdpKey + "|SSLCertificateSHA1Hash":                               rdpHash,
 		rdpKey + "|PortNumber":                                           {0x4d, 0x0d, 0, 0}, // 3405
 		httpKey + `\SslBindingInfo\0.0.0.0:443|SslCertHash`:              webHash,
@@ -67,7 +71,7 @@ func TestWindowsServices(t *testing.T) {
 	for _, b := range bindings {
 		got[b.Where] = b
 	}
-	if len(bindings) != 4 {
+	if len(bindings) != 5 {
 		t.Fatalf("%d bindings: %+v", len(bindings), bindings)
 	}
 	rdp := got[`HKLM\`+rdpKey]
@@ -77,6 +81,9 @@ func TestWindowsServices(t *testing.T) {
 	web := got[`HKLM\`+httpKey+`\SslBindingInfo\0.0.0.0:443`]
 	if web.Service != "IIS (HTTP.sys)" || web.Port != 443 || web.Host != "" || web.Thumbprint != "AABBCCDDEEFF00112233445566778899AABBCCDD" {
 		t.Errorf("IIS: %+v", web)
+	}
+	if vpn := got[`HKLM\`+httpKey+`\SslBindingInfo\[::]:443`]; vpn.Service != "SSTP VPN (Routing and Remote Access)" || vpn.Port != 443 {
+		t.Errorf("SSTP: %+v", vpn)
 	}
 	if sni := got[`HKLM\`+httpKey+`\SslSniBindingInfo\www.example.test:8443`]; sni.Service != "HTTP.sys binding" || sni.Port != 8443 || sni.Host != "www.example.test" {
 		t.Errorf("SNI: %+v", sni)
@@ -93,7 +100,7 @@ func TestWindowsServices(t *testing.T) {
 		{Owner: "user S-1-5-21-1", Thumbprint: "0102030405060708090A0B0C0D0E0F1011121314"},
 	}}
 	result.AttachWindowsServices(bindings)
-	if n := len(result.Certificates[0].Services); n != 3 {
+	if n := len(result.Certificates[0].Services); n != 4 {
 		t.Errorf("the web certificate has %d services: %+v", n, result.Certificates[0].Services)
 	}
 	if len(result.Certificates[1].Services) != 0 {

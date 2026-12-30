@@ -46,7 +46,10 @@ func reportParts(parts []subject.StackPart) []machinereport.PQPart {
 
 // Assess works out the readiness summary from a report.
 func Assess(subjects subject.Set, report *machinereport.Report) *machinereport.PQReadiness {
-	r := &machinereport.PQReadiness{Answers: machinereport.Answers{}}
+	r := &machinereport.PQReadiness{Answers: machinereport.Answers{}, NotChecked: []string{}}
+	if report.Machine.OS == "windows" { // whose VPN settings are not read
+		r.NotChecked = append(r.NotChecked, machinereport.AnswerVPN)
+	}
 	// The entries' own answers first, as the parts below repeat them.
 	answerSoftware(subjects, report)
 	for _, s := range subjects.Hosts {

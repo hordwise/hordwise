@@ -31,7 +31,7 @@ type weakness struct {
 // Go's GODEBUG history (go.dev/doc/godebug).
 var weaknesses = []weakness{
 	{name: "TLS 1.0 and 1.1 as a server", key: "tls10server", weakValue: "1", fixedIn: 22, removedIn: 27, primitives: []string{"TLS-1.0"}, oldTLS: true},
-	{name: "RSA key establishment (TLS_RSA cipher suites)", key: "tlsrsakex", weakValue: "1", fixedIn: 22, removedIn: 27, primitives: []string{"RSA-key-transport"}, oldTLS: true},
+	{name: "RSA key transport (TLS_RSA cipher suites)", key: "tlsrsakex", weakValue: "1", fixedIn: 22, removedIn: 27, primitives: []string{"RSA-key-transport"}, oldTLS: true},
 	{name: "3DES cipher suites", key: "tls3des", weakValue: "1", fixedIn: 23, removedIn: 27, primitives: []string{"3DES"}, oldTLS: true},
 	{name: "SHA-1 certificate signatures", key: "x509sha1", weakValue: "1", fixedIn: 18, removedIn: 24, primitives: []string{"SHA-1"}},
 	// The server's (or client's) signature on a TLS 1.2 handshake, not a

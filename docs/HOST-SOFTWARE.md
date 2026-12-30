@@ -107,7 +107,7 @@ containers too. With no list set, nothing is shown.
 | `(bundled copy)` | it came with other software, and system updates do not update it |
 | `in chrome` | the library is built into that program's file |
 | `(not from a package)` | installed by hand or by other software; system updates miss it |
-| `(and 148 more names)` | one file with several names (hard links), listed once |
+| `(and 148 other paths)` | the same file under other names (hard links), and any copies |
 
 FreeBSD's `/rescue` tools are an example. The JSON report has every name, in
 `other_paths`. In containers and images, each name is listed.

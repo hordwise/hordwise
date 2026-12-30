@@ -104,7 +104,7 @@ The server is judged by the policy rules `SSH-server-post-quantum` and
 | Row | Says |
 | --- | --- |
 | **Running** | whether the server was running during the scan, and the port it listens on |
-| **Starts** | whether it starts automatically, either with the machine or when somebody connects |
+| **Starts** | whether it starts automatically, either with the machine or (not on Windows) when somebody connects |
 
 Ubuntu and macOS can listen for SSH themselves, and start the server only when
 somebody connects. The row then names the program that listens.

@@ -13,7 +13,7 @@ Packages from:         (none)
 Scanned:               0001-01-01 00:00:00 UTC, took 0.0 seconds
 Policy:                Dernspur standard policy, version (date) (built-in)
 
-Key establishment:  None found (no TLS, SSH or VPN software)
+Key establishment:  None found (no TLS or SSH software)
 Authentication:     None found
 PQ readiness:       None found
 

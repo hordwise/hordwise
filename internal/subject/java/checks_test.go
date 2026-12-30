@@ -8,7 +8,7 @@ import (
 // What each way of writing a refusal does to the check it is for.
 func TestRunChecks(t *testing.T) {
 	const (
-		rsaKex, anonymous, dh      = "RSA key establishment (TLS_RSA_* cipher suites)", "Anonymous key establishment", "Diffie-Hellman groups under 2048 bits"
+		rsaKex, anonymous, dh      = "RSA key transport (TLS_RSA_* cipher suites)", "Anonymous key establishment", "Diffie-Hellman groups under 2048 bits"
 		handshake, chains          = "SHA-1 handshake signatures", "SHA-1 certificate signatures"
 		rsaKeys, ecKeys, md5Chains = "RSA certificate keys under 2048 bits", "EC certificate keys under 256 bits", "MD5 certificate signatures"
 	)
@@ -72,7 +72,7 @@ func TestChecksRSASuitesByName(t *testing.T) {
 		Allowed:        {"TLSv1"},
 	} {
 		for _, check := range runChecks(refused, nil) {
-			if check.Name == "RSA key establishment (TLS_RSA_* cipher suites)" && check.Status != want {
+			if check.Name == "RSA key transport (TLS_RSA_* cipher suites)" && check.Status != want {
 				t.Errorf("%q: %s, want %s", refused, check.Status, want)
 			}
 		}

@@ -80,15 +80,15 @@ func TestChecksTemurin(t *testing.T) {
 		TLSDisabledAlgorithms: inForce(values, javareport.TLSSetting), CertPathDisabledAlgorithms: inForce(values, javareport.CertPathSetting)}).Checks)
 	want := map[string]string{
 		"SSL 3.0": java.Disabled, "TLS 1.0": java.Disabled, "TLS 1.1": java.Disabled,
-		"RSA key establishment (TLS_RSA_* cipher suites)": java.Disabled,
-		"Static ECDH key establishment":                   java.Disabled,
-		"Anonymous key establishment":                     java.Disabled,
-		"Diffie-Hellman groups under 2048 bits":           java.Allowed, // only under 1024 refused
-		"SHA-1 handshake signatures":                      java.Disabled,
-		"SHA-1 certificate signatures":                    java.PartlyDisabled,
-		"MD5 certificate signatures":                      java.Disabled,
-		"RSA certificate keys under 2048 bits":            java.Allowed,
-		"EC certificate keys under 256 bits":              java.Allowed,
+		"RSA key transport (TLS_RSA_* cipher suites)": java.Disabled,
+		"Static ECDH key establishment":               java.Disabled,
+		"Anonymous key establishment":                 java.Disabled,
+		"Diffie-Hellman groups under 2048 bits":       java.Allowed, // only under 1024 refused
+		"SHA-1 handshake signatures":                  java.Disabled,
+		"SHA-1 certificate signatures":                java.PartlyDisabled,
+		"MD5 certificate signatures":                  java.Disabled,
+		"RSA certificate keys under 2048 bits":        java.Allowed,
+		"EC certificate keys under 256 bits":          java.Allowed,
 	}
 	for name, status := range want {
 		if got[name] != status {
@@ -158,7 +158,7 @@ func TestFindRHEL9(t *testing.T) {
 	got := statuses(j.Checks)
 	if got["SHA-1 certificate signatures"] != java.Disabled || got["RSA certificate keys under 2048 bits"] != java.Disabled ||
 		got["Diffie-Hellman groups under 2048 bits"] != java.Disabled || got["SHA-1 handshake signatures"] != java.Disabled ||
-		got["RSA key establishment (TLS_RSA_* cipher suites)"] != java.Allowed { // java.config replaces the list, without TLS_RSA_*
+		got["RSA key transport (TLS_RSA_* cipher suites)"] != java.Allowed { // java.config replaces the list, without TLS_RSA_*
 		t.Errorf("checks: %v", got)
 	}
 

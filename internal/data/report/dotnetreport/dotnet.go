@@ -61,3 +61,8 @@ func ProgramItem(d Program) string {
 
 // PrimitiveBelowTLS13 is what the policy calls a program that will not use TLS 1.3.
 const PrimitiveBelowTLS13 = "DotNet-program-below-TLS-1.3"
+
+// BuiltFor starts the reason of a program that does not use TLS 1.3 because of the .NET
+// Framework it was built for: "built for .NET Framework 4.5, and ...". The report gives it
+// a short reason, and explains it in a popup.
+const BuiltFor = "built for .NET Framework "

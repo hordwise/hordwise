@@ -30,8 +30,32 @@ func TestUsersByKind(t *testing.T) {
 	a := &opensshreport.AuthorizedKeys{UserKeys: []opensshreport.UserKey{{User: "a", Key: "Ed25519"}, {User: "a", Key: "Ed25519"},
 		{User: "b", Key: "Ed25519"}, {User: "b", Key: "DSA"}}}
 	got := openssh.UsersByKind(a)
-	if got["Ed25519"] != 2 || got["DSA"] != 1 || len(got) != 2 {
+	if got["Ed25519"] != "2" || got["DSA"] != "1" || len(got) != 2 {
 		t.Errorf("users by kind: %v", got)
+	}
+}
+
+// TestAdministratorsKeys: the administrators of Windows share a file of their own, which
+// is named, and they are not counted as a user.
+func TestAdministratorsKeys(t *testing.T) {
+	const files = "in `.ssh/authorized_keys`"
+	shared := opensshreport.UserKey{User: opensshreport.Administrators, File: `C:\s\administrators_authorized_keys`, Key: "Ed25519", Lines: []int{1, 2}}
+	own := opensshreport.UserKey{User: "a", Key: "Ed25519", Lines: []int{1}}
+	for _, c := range []struct {
+		keys        opensshreport.AuthorizedKeys
+		says, users string
+	}{
+		{opensshreport.AuthorizedKeys{Keys: 1, Users: 1, UserKeys: []opensshreport.UserKey{own}}, "1 key for 1 user, " + files, "1"},
+		{opensshreport.AuthorizedKeys{Keys: 2, Users: 1, UserKeys: []opensshreport.UserKey{shared}}, "2 keys for administrators, in `C:\\s\\administrators_authorized_keys`", "administrators"},
+		{opensshreport.AuthorizedKeys{Keys: 3, Users: 2, UserKeys: []opensshreport.UserKey{own, shared}},
+			"1 key for 1 user, " + files + ", and 2 keys for administrators, in `C:\\s\\administrators_authorized_keys`", "1, and administrators"},
+	} {
+		if got := openssh.WhoseKeys(&c.keys, files); got != c.says {
+			t.Errorf("got %q, want %q", got, c.says)
+		}
+		if got := openssh.UsersByKind(&c.keys)["Ed25519"]; got != c.users {
+			t.Errorf("users %q, want %q", got, c.users)
+		}
 	}
 }
 

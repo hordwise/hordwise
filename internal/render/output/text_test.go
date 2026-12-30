@@ -785,7 +785,7 @@ func TestHostTrustStoreDifferences(t *testing.T) {
 func TestHostJavaTables(t *testing.T) {
 	checks := func(rsa string) []settingreport.Check {
 		return []settingreport.Check{{Name: "TLS 1.0", Status: "disabled"},
-			{Name: "RSA key establishment", Status: rsa}}
+			{Name: "RSA key transport", Status: rsa}}
 	}
 	report := &machinereport.Report{Problems: []string{}, Java: []javareport.Installation{
 		{Path: "/usr/lib/jvm/java-11", Version: "11.0.20", Providers: []string{"SUN", "SunEC"}, Checks: checks("allowed"),
@@ -794,7 +794,7 @@ func TestHostJavaTables(t *testing.T) {
 			FollowsCryptoPolicy: scalar.Unknown}},
 		Verdicts: judged(
 			[4]string{javareport.PartJava, "/usr/lib/jvm/java-11", "non-compliant", "Java-9-to-23: no post-quantum key establishment"},
-			[4]string{javareport.PartJavaCheck, settingreport.CheckItem("/usr/lib/jvm/java-11", "RSA key establishment"), "non-compliant"},
+			[4]string{javareport.PartJavaCheck, settingreport.CheckItem("/usr/lib/jvm/java-11", "RSA key transport"), "non-compliant"},
 			[4]string{javareport.PartJava, "/usr/lib/jvm/java-27", "compliant"}),
 		PQReadiness: &machinereport.PQReadiness{Parts: []machinereport.PQPart{
 			{Protocol: machinereport.AnswerTLS, What: "Java 11.0.20", Path: "/usr/lib/jvm/java-11", PostQuantum: machinereport.ReadyNo, Why: "X25519MLKEM768 is not in this Java's TLS code"},
@@ -808,7 +808,7 @@ func TestHostJavaTables(t *testing.T) {
 		"Post-quantum key establishment:  not ready\n", "Post-quantum key establishment:  ready\n",
 		"Reason:                          X25519MLKEM768 is not in this Java's TLS code\n",
 		"Policy compliance:               non-compliant\n", "Policy compliance:               compliant\n",
-		"Also allowed (non-compliant):    RSA key establishment\n",
+		"Also allowed (non-compliant):    RSA key transport\n",
 		"Security providers:              SUN, SunEC\n", "Trust store:                     (none)\n"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("missing %q in:\n%s", want, text)

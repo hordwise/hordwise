@@ -102,6 +102,7 @@ reason: Why, as the policy file puts it.
 == machinereport.PQReadiness: Whether a machine can use post-quantum cryptography.
 answers: One answer for each topic.
 parts: Each piece of software, setting, service, disk or certificate that the answers come from.
+not_checked: The topics that the scan cannot look into on this system, such as VPNs on Windows. Their answer is "none", which there does not mean that the machine has none. {tls|ssh|vpn|data_at_rest|certificates|ssh_keys}
 images: The container images, each judged on its own.
 
 == machinereport.TopicAnswer: The answer on one topic.
@@ -118,7 +119,7 @@ item: Which entry of the report it is, where the path does not say: a certificat
 what: What it is, in words for you to read.
 bundled: Whether this copy of a library came with other software rather than with the system.
 path: The file or folder.
-other_names: How many further names the file has.
+other_paths: Further names of the same file (hard links).
 post_quantum: Whether it can use post-quantum cryptography. {yes|no|partly|unknown}
 why: The reason, in words for you to read.
 use: Whether it was in use during the scan; empty if that is not known. {listening|running|linked|not seen|set to start|switched off}

@@ -204,7 +204,7 @@ func TestScanSampleRHEL8(t *testing.T) {
 		t.Errorf("Java: %+v", j)
 	}
 	// java.config replaces the TLS list, which no longer refuses TLS_RSA_*.
-	if !strings.Contains(all, "Java 17.0.21.1 (/"+jvm+") (Java-9-to-23: no post-quantum key establishment): allows RSA key establishment (TLS_RSA_* cipher suites)") {
+	if !strings.Contains(all, "Java 17.0.21.1 (/"+jvm+") (Java-9-to-23: no post-quantum key establishment): allows RSA key transport (TLS_RSA_* cipher suites)") {
 		t.Errorf("no TLS_RSA finding:\n%s", all)
 	}
 	for _, check := range j.Checks {

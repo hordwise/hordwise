@@ -52,6 +52,7 @@ const (
 	rdpKey       = `SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp`
 	httpKey      = `SYSTEM\CurrentControlSet\Services\HTTP\Parameters`
 	iisAppID     = "4dc3e181-e14b-4a21-b022-59fc669b0914"
+	sstpAppID    = "ba195980-cd49-458b-9e23-c84ee0adcd75" // Windows' own VPN server, over HTTPS
 	defaultRDP   = 3389
 	sha1HashSize = 20
 )
@@ -115,8 +116,11 @@ func httpService(registry ServiceRegistry, key string) string {
 	}
 	guid := fmt.Sprintf("%08x-%04x-%04x-%x-%x", binary.LittleEndian.Uint32(id[0:4]),
 		binary.LittleEndian.Uint16(id[4:6]), binary.LittleEndian.Uint16(id[6:8]), id[8:10], id[10:16])
-	if guid == iisAppID {
+	switch guid {
+	case iisAppID:
 		return "IIS (HTTP.sys)"
+	case sstpAppID:
+		return "SSTP VPN (Routing and Remote Access)"
 	}
 	return "HTTP.sys binding (application " + guid + ")"
 }

@@ -202,7 +202,7 @@ func TestBlobLimits(t *testing.T) {
 	filetime := binary.LittleEndian.AppendUint64(nil, uint64(1580601600+11_644_473_600)*10_000_000)
 	uses, _ := asn1.Marshal([]asn1.ObjectIdentifier{{1, 3, 6, 1, 4, 1, 311, 94, 1, 2}})
 	limits := describeLimits(map[int][]byte{propDisallowedTime: filetime, propDisallowedUsage: uses, propNotBeforeTime: filetime})
-	if strings.Join(limits, "|") != "not trusted for Microsoft use 1.3.6.1.4.1.311.94.1.2 since 2020-02-02|not trusted for any use in certificates issued after 2020-02-02" {
+	if strings.Join(limits, "|") != "not trusted for one of Microsoft's own uses (1.3.6.1.4.1.311.94.1.2) since 2020-02-02|not trusted for any use in certificates issued after 2020-02-02" {
 		t.Errorf("limits: %v", limits)
 	}
 	// A damaged Blob gives what could be read, without failing.

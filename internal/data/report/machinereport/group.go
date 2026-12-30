@@ -7,7 +7,10 @@ package machinereport
 
 import (
 	"fmt"
+	"slices"
 	"strings"
+
+	"github.com/dernspur/dernspur/internal/util/wording"
 )
 
 // PartGroup is a part, and the paths of other copies that say the same.
@@ -16,24 +19,28 @@ type PartGroup struct {
 	Others []string
 }
 
-// Copies is what else the part stands for: " (and 3 more copies)",
-// " (and 148 more names)", both, or "" for a part on its own.
-func (g PartGroup) Copies() string {
-	more := []string{}
-	add := func(count int, one, several string) {
-		switch {
-		case count == 1:
-			more = append(more, "1 more "+one)
-		case count > 1:
-			more = append(more, fmt.Sprintf("%d more %s", count, several))
-		}
+// Elsewhere is where else the part is: the paths of its copies, and further names of the
+// same file.
+func (g PartGroup) Elsewhere() []string { return slices.Concat(g.Others, g.OtherPaths) }
+
+// ElsewhereLabel says how many those are: "3 more copies", or "3 other paths" if any is
+// only another name of the same file.
+func (g PartGroup) ElsewhereLabel() string {
+	if len(g.OtherPaths) > 0 {
+		return wording.Count(len(g.Others)+len(g.OtherPaths), "other path")
 	}
-	add(len(g.Others), "copy", "copies")
-	add(g.OtherNames, "name", "names")
-	if len(more) == 0 {
+	if len(g.Others) == 1 {
+		return "1 more copy"
+	}
+	return fmt.Sprintf("%d more copies", len(g.Others))
+}
+
+// Copies is that after a path: " (and 3 more copies)", or "" for a part on its own.
+func (g PartGroup) Copies() string {
+	if len(g.Elsewhere()) == 0 {
 		return ""
 	}
-	return " (and " + strings.Join(more, " and ") + ")"
+	return " (and " + g.ElsewhereLabel() + ")"
 }
 
 // GroupParts merges parts that differ only in the folder they are in: the
@@ -53,6 +60,7 @@ func GroupParts(parts []PQPart) []PartGroup {
 		k := key{part.Protocol, part.Title(), strings.ToLower(file), part.PostQuantum, part.Why, part.Use, strings.Join(part.Programs, ", ") + "; " + fmt.Sprint(part.Ports, part.UDPPorts), part.In}
 		if i, seen := at[k]; seen && part.Path != "" {
 			groups[i].Others = append(groups[i].Others, part.Path)
+			groups[i].OtherPaths = slices.Concat(groups[i].OtherPaths, part.OtherPaths)
 			continue
 		}
 		at[k] = len(groups)

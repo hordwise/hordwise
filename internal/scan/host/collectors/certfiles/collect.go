@@ -53,6 +53,7 @@ import (
 	"github.com/dernspur/dernspur/internal/scan/host/keyfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
 	"github.com/dernspur/dernspur/internal/util/crash"
+	"github.com/dernspur/dernspur/internal/util/wording"
 )
 
 // Collector reads the certificate and key files, and the machine's other
@@ -472,12 +473,24 @@ func collectStoreCertificates(report *machinereport.Report, trusted *truststore.
 	report.Problems = append(report.Problems, problems...)
 }
 
+// storesNotRead is the problem for certificates in Windows' stores that could not be read.
+// The report lists each with its reason.
+func storesNotRead(n int) string {
+	return "Dernspur could not read " + wording.Count(n, "certificate") + " in Windows' certificate stores. The Windows certificate stores section gives the reason"
+}
+
 // addStoreCertificates turns what was read into report entries.
 func addStoreCertificates(report *machinereport.Report, found []certificates.StoreCertificate, trusted *truststore.Result, now time.Time) {
 	known := knownCertificates(report, trusted)
-	left := map[string]int{}
+	left, notRead := map[string]int{}, 0
+	defer func() {
+		if notRead > 0 {
+			report.Problems = append(report.Problems, storesNotRead(notRead))
+		}
+	}()
 	for _, s := range found {
 		if s.NotRead != "" {
+			notRead++
 			report.StoreCertificates = append(report.StoreCertificates, certreport.CertificateFile{
 				Path: s.Store, Owner: "machine", Format: "Windows certificate store", Store: s.Name, From: s.From,
 				NotRead: s.NotRead, Thumbprint: s.Thumbprint})

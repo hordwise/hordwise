@@ -286,7 +286,7 @@ func usages(data []byte) []string {
 		case known:
 			names = append(names, name)
 		case strings.HasPrefix(oid.String(), "1.3.6.1.4.1.311."):
-			names = append(names, "Microsoft use "+oid.String()) // not documented
+			names = append(names, "one of Microsoft's own uses ("+oid.String()+")") // not documented
 		default:
 			names = append(names, oid.String())
 		}

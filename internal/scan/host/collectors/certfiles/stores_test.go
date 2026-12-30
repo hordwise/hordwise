@@ -31,6 +31,9 @@ func TestStoreCertificates(t *testing.T) {
 	certfiles.AddStoreCertificates(report, found, trusted, time.Now())
 	report.Verdicts = policy.Default(list.All()).JudgeHost(report)
 
+	if len(report.Problems) != 1 || report.Problems[0] != certfiles.StoresNotRead(1) {
+		t.Errorf("problems: %q", report.Problems)
+	}
 	if len(report.StoreCertificates) != 2 || report.StoreCertificates[1].NotRead == "" {
 		t.Fatalf("listed: %+v", report.StoreCertificates)
 	}

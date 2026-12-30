@@ -92,7 +92,7 @@ func readAuthorizedKeys(root, setting, command string) (*opensshreport.Authorize
 	// Windows' own sshd_config sends administrators to one shared file,
 	// in a Match block (which is not read), so it is looked at directly.
 	if runtime.GOOS == "windows" && root == "" {
-		readFile("administrators", filepath.Join(os.Getenv("ProgramData"), "ssh", "administrators_authorized_keys"))
+		readFile(opensshreport.Administrators, filepath.Join(os.Getenv("ProgramData"), "ssh", "administrators_authorized_keys"))
 	}
 	result.Users, result.Keys, result.NotRead = len(users), len(all), len(notRead)
 	return result, all
