@@ -130,21 +130,19 @@ it can only sign with the key in it.
 
 ### Order of preference
 
-Under each list of cipher suites and key establishment groups, the report says who
-chooses:
+The report says who chooses the cipher suites and key establishment groups:
 
 | The server | The list shows |
 | --- | --- |
 | enforces its own order | what it prefers |
-| follows the client's order | the order Dernspur offered, best first. It says nothing about the server |
+| follows the client's order | the order Dernspur offered, best first |
 
-A TLS 1.3 client can also send a key for one group in advance. The server may
-then use that group to save time, even if it is lower in the server's own list.
+A TLS 1.3 client can send a key for one group in advance. The server may then
+use that group to save time.
 
-Watch for a server that ranks a classical group (such as x25519) above a
-post-quantum one. A client that offers both is given the classical one, and
-the post-quantum group protects nothing. The summary then says *Classical
-preferred*. Changing the order in the server's settings is usually enough.
+If a server ranks a classical group (such as x25519) above a post-quantum one,
+a client that offers both is given the classical one. The summary then says
+*Classical preferred*. The order is usually in the server's settings.
 
 The report shows no preference for SSH, as the client's list always decides.
 

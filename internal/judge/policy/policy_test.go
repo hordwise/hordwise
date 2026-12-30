@@ -926,10 +926,10 @@ func TestQuantumOnlyFindingsAreGrouped(t *testing.T) {
 	if strings.Contains(all, "X25519MLKEM768") {
 		t.Errorf("the hybrid group is listed:\n%s", all)
 	}
-	if !strings.Contains(all, "TLS 1.3 key establishment group: ffdhe1024 (FFDH-1024: Diffie-Hellman group too small)") {
+	if !strings.Contains(all, "TLS 1.3 key establishment group: ffdhe1024 (Diffie-Hellman group too small)") {
 		t.Errorf("a weak group must stay on its own line:\n%s", all)
 	}
-	if !strings.Contains(all, "TLS 1.2 DHE group: 2048-bit prime (FFDH-2048") {
+	if !strings.Contains(all, "TLS 1.2 DHE group: 2048-bit prime (quantum-vulnerable)") {
 		t.Errorf("a lone quantum-only finding keeps its own reason:\n%s", all)
 	}
 }
