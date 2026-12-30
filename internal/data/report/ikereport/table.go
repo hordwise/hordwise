@@ -97,13 +97,16 @@ var EncryptionAlgorithms = []Algorithm{
 	{ID: 5, Name: "IDEA", Primitives: p("IDEA")},
 }
 
-// PRFAlgorithms are the pseudo-random functions we test.
+// PRFAlgorithms are the pseudo-random functions we test. The two made from AES turn
+// whatever key they are given into one of 128 bits (RFC 8784, section 6), which counts here,
+// as the connection's keys come from them. In an integrity algorithm it does not: recorded
+// traffic cannot be read by breaking one later.
 var PRFAlgorithms = []Algorithm{
 	{ID: 7, Name: "HMAC-SHA2-512", Primitives: p("HMAC-SHA-512")},
 	{ID: 6, Name: "HMAC-SHA2-384", Primitives: p("HMAC-SHA-384")},
 	{ID: 5, Name: "HMAC-SHA2-256", Primitives: p("HMAC-SHA-256")},
-	{ID: 8, Name: "AES128-CMAC", Primitives: p("AES-CMAC")},
-	{ID: 4, Name: "AES128-XCBC", Primitives: p("AES-XCBC")},
+	{ID: 8, Name: "AES128-CMAC", Primitives: p("AES-CMAC", "AES-128")},
+	{ID: 4, Name: "AES128-XCBC", Primitives: p("AES-XCBC", "AES-128")},
 	{ID: 2, Name: "HMAC-SHA1", Primitives: p("HMAC-SHA-1")},
 	{ID: 1, Name: "HMAC-MD5", Primitives: p("HMAC-MD5")},
 	{ID: 3, Name: "HMAC-Tiger", Primitives: p("HMAC-Tiger")},

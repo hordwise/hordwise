@@ -54,7 +54,7 @@ quantum computer could break all of it, and a bigger key does not help.
 | Post-quantum certificates and keys (ML-DSA, SLH-DSA) | compliant | compliant |
 | Classical keys that sign software (packages, Secure Boot) | **non-compliant** | **non-compliant** |
 | Software with no ML-KEM (host scan) | **non-compliant** | **non-compliant** |
-| AES-128 | compliant; the policy prefers AES-256 | the same |
+| AES-128 | compliant; the policy prefers a 256-bit key | the same |
 | Deprecated or weak: SHA-1, SHA-224, 3DES, TLS 1.0, RSA key transport, RSA 1024 bits | **non-compliant** | **non-compliant** |
 
 The reasons:

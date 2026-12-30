@@ -6,7 +6,7 @@
 - **Protocol:** TLS
 - **Detection:** TLS, chosen with `--protocol`
 - **Scanned:** 2026-12-19 19:32:06 UTC, took 0.1 seconds
-- **Policy:** Dernspur standard policy, version 2026-12-29 (built-in)
+- **Policy:** Dernspur standard policy, version 2026-12-30 (built-in)
 
 - **Server name sent:** server.example.com
 
@@ -143,7 +143,7 @@ This server lets the client decide the priority. The list below is in Dernspur's
 | TLS_CHACHA20_POLY1305_SHA256 | 0x1303 | ✅ compliant |
 | TLS_AES_128_GCM_SHA256 | 0x1301 | ⚠️ compliant (AES-128: weaker against quantum computers) |
 
-A future quantum computer could weaken AES-128, which is why the policy prefers AES-256.
+A future quantum computer could weaken ciphers that have a 128-bit key, such as AES-128, which is why the policy prefers a 256-bit key.
 
 ### TLS 1.2
 

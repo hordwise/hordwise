@@ -210,7 +210,8 @@ DISK AND BOOT
       Cipher:      AES-128-XTS [compliant] (AES-128: weaker against quantum computers)
       Setting:     `XTS-AES 128`
       Key:         256 bits, as XTS uses two keys of 128 bits
-      A future quantum computer could weaken AES-128, which is why the policy prefers AES-256.
+      A future quantum computer could weaken ciphers that have a 128-bit key, such as AES-128, which is
+      why the policy prefers a 256-bit key.
       Unlocked by:
         METHOD     USES PUBLIC KEYS  POLICY COMPLIANCE
         clear key  no                not assessed (it uses no public-key cryptography)

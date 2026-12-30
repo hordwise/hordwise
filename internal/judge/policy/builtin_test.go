@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/dernspur/dernspur/internal/data/report/ikereport"
 	"github.com/dernspur/dernspur/internal/data/report/judgement"
 	"github.com/dernspur/dernspur/internal/data/report/netreport"
 	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
@@ -99,6 +100,34 @@ func TestTLS12Fallback(t *testing.T) {
 		}
 		if got := v.Of(tlsreport.PartTLS13Group, classicalGroup.Name); got.Classification != NotPreferred || got.Reasons[0].Text != FallbackReason {
 			t.Errorf("%s: x25519 in TLS 1.3 is %+v", pol.Name, got)
+		}
+	}
+}
+
+// TestRarelyUsedIsNoFault: only a weakness counts against an algorithm, and not that few
+// products use it or that NIST has not approved it. A 128-bit key is a weakness in
+// any cipher, and in what keys are derived with, but not in an integrity algorithm.
+func TestRarelyUsedIsNoFault(t *testing.T) {
+	for _, name := range []string{Standard, Strict} {
+		pol := BuiltIn(name, list.All())
+		for _, sound := range []string{"AES-192", "AES-XCBC", "AES-CMAC", "UMAC-128", "CCM", "Serpent", "Twofish", "ARIA-256", "Camellia-192", "Camellia-256"} {
+			if got := pol.Classify("ike", sound, []string{sound}); got.Classification != Compliant {
+				t.Errorf("%s: %s is %+v", name, sound, got)
+			}
+		}
+		for _, short := range []string{"AES-128", "ARIA-128", "Camellia-128"} {
+			if got := pol.Classify("ike", short, []string{short}); got.Classification != NotPreferred || got.Reasons[0].Text != "weaker against quantum computers" {
+				t.Errorf("%s: %s is %+v", name, short, got)
+			}
+		}
+		for want, algorithms := range map[string][]ikereport.Algorithm{NotPreferred: ikereport.PRFAlgorithms, Compliant: ikereport.IntegrityAlgorithms} {
+			for _, algorithm := range algorithms {
+				if strings.HasPrefix(algorithm.Name, "AES") {
+					if got := pol.Classify("ike", algorithm.Name, algorithm.Primitives); got.Classification != want {
+						t.Errorf("%s: %s is %+v, want %s", name, algorithm.Name, got, want)
+					}
+				}
+			}
 		}
 	}
 }

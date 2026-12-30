@@ -1041,7 +1041,7 @@ func TestClientFindingsAreBestFirst(t *testing.T) {
 	report := &ikereport.ClientReport{Version: "IKEv2", Proposals: []ikereport.ClientProposal{
 		{
 			Encryption: []ikereport.AlgorithmReport{algorithm("AES-CBC (256-bit key)", "AES-256", "CBC")},
-			PRF:        []ikereport.AlgorithmReport{algorithm("AES128-XCBC", "AES-XCBC")},
+			PRF:        []ikereport.AlgorithmReport{algorithm("AES128-XCBC", "AES-XCBC", "AES-128")},
 		},
 		{
 			Encryption: []ikereport.AlgorithmReport{
@@ -1054,11 +1054,11 @@ func TestClientFindingsAreBestFirst(t *testing.T) {
 	verdicts := judgeClient(Default(list.All()), &netreport.Client{IKE: report}, "ike")
 
 	want := []string{
-		"Encryption: AES-CCM-16 (256-bit key) (compliant-not-preferred; CCM: sound, but slower and less widely used than GCM)",
+		"Encryption: AES-CCM-16 (256-bit key) (compliant)",
 		"Encryption: AES-CCM-12 (256-bit key) (compliant-not-preferred; CCM-12: shorter integrity check than standard CCM)",
 		"Encryption: AES-CCM-8 (256-bit key) (compliant-not-preferred; CCM-8: short integrity check)",
 		"Encryption: AES-CBC (256-bit key) (compliant-not-preferred; CBC: no built-in integrity check)",
-		"PRF: AES128-XCBC (compliant-not-preferred; AES-XCBC: rarely used)",
+		"PRF: AES128-XCBC (compliant-not-preferred; AES-128: weaker against quantum computers)",
 	}
 	if !slices.Equal(verdicts.Compliant.Lines(), want) {
 		t.Errorf("findings:\n%s\nwant:\n%s", strings.Join(verdicts.Compliant.Lines(), "\n"), strings.Join(want, "\n"))

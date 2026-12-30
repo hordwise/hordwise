@@ -79,7 +79,8 @@ SSH
       ssh-ed25519        host-based login algorithm  non-compliant (Ed25519: quantum-vulnerable)
       aes128-cbc         cipher                      compliant (AES-128: weaker against quantum
                                                      computers; CBC: no built-in integrity check)
-      A future quantum computer could weaken AES-128, which is why the policy prefers AES-256.
+      A future quantum computer could weaken ciphers that have a 128-bit key, such as AES-128, which is
+      why the policy prefers a 256-bit key.
       GCM and ChaCha20-Poly1305 detect tampering by themselves. Other modes, such as CBC, rely on a
       separate integrity check.
 
