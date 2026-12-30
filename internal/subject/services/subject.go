@@ -11,7 +11,6 @@ package services
 
 import (
 	"cmp"
-	"path"
 	"slices"
 	"strconv"
 	"strings"
@@ -22,6 +21,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
 	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
 	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
 	"github.com/dernspur/dernspur/internal/data/servicerules"
@@ -317,7 +317,7 @@ func settingsOf(report *machinereport.Report, s servicereport.Service) ruling {
 		if len(r.Setting.Ports) > 0 && !slices.Contains(r.Setting.Ports, s.Port) {
 			continue
 		}
-		if r.Counts() && r.Setting.Container == s.Container && slices.ContainsFunc(r.Setting.Programs, func(p string) bool { return slices.Contains(s.Programs, path.Base(p)) }) {
+		if r.Counts() && r.Setting.Container == s.Container && slices.ContainsFunc(r.Setting.Programs, func(p string) bool { return slices.Contains(s.Programs, softwarereport.FileName(p)) }) {
 			found.causes = append(found.causes, machinereport.Cause{Item: servicerules.Key(r.Setting), Where: servicerules.Where(r.Setting)})
 			named = append(named, r.Setting)
 			fixes = append(fixes, r.Fix)

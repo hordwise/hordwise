@@ -9,7 +9,6 @@ package certfiles
 
 import (
 	"fmt"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -19,6 +18,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/judgement"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
 	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
 	"github.com/dernspur/dernspur/internal/subject"
 	"github.com/dernspur/dernspur/internal/subject/layout"
 )
@@ -319,7 +319,7 @@ func drawKeyFiles(keys []certreport.KeyFile, v *judgement.Report, d subject.Draw
 		key, verdict := keyFileCells(k, v, d)
 		from := ""
 		if k.DescribedFrom != "" {
-			from = filepath.Base(k.DescribedFrom) // the key file was not opened
+			from = softwarereport.FileName(k.DescribedFrom) // the key file was not opened
 		}
 		password := k.Encrypted.YesNo()
 		if k.Encrypted == scalar.Unknown {

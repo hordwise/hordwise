@@ -5,7 +5,6 @@ package readiness
 // explains what each mark means).
 
 import (
-	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
@@ -13,6 +12,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/catalogue"
 	"github.com/dernspur/dernspur/internal/data/containerpaths"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
 	"github.com/dernspur/dernspur/internal/subject"
 )
 
@@ -77,7 +77,7 @@ func replacedParts(subjects subject.Set, replaced []machinereport.ReplacedLibrar
 			if !ok {
 				continue
 			}
-			name, protocol, known := replacing.ReplacedStack(filepath.Base(was.Path))
+			name, protocol, known := replacing.ReplacedStack(softwarereport.FileName(was.Path))
 			if !known {
 				continue
 			}
@@ -120,7 +120,7 @@ func linkedBy(report *machinereport.Report, path string) []string {
 func namesOf(paths []string) []string {
 	names := map[string]bool{}
 	for _, path := range paths {
-		names[filepath.Base(path)] = true
+		names[softwarereport.FileName(path)] = true
 	}
 	return sortedNames(names)
 }

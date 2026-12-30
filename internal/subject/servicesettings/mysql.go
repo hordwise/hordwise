@@ -34,12 +34,12 @@ package servicesettings
 
 import (
 	"maps"
-	"path"
 	"slices"
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/opensslrules"
 	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
 	"github.com/dernspur/dernspur/internal/data/servicerules"
 	"github.com/dernspur/dernspur/internal/subject/cipherlists"
 	"github.com/dernspur/dernspur/internal/util/vercmp"
@@ -52,7 +52,7 @@ var mySQL = service{
 	remark:  mysqlRemark,
 	restriction: func(s servicereport.Setting, all []servicereport.Setting) (why, fix string) {
 		defer func() {
-			if why != "" && path.Base(s.File) == servicereport.MySQLSavedFile {
+			if why != "" && softwarereport.FileName(s.File) == servicereport.MySQLSavedFile {
 				fix = "as it was saved with `SET PERSIST`, run the SQL command `RESET PERSIST " + s.Name + "`, then restart MySQL"
 			}
 		}()

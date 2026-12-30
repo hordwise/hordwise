@@ -5,7 +5,7 @@
 package processreport
 
 import (
-	"path/filepath"
+	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
 	"strings"
 )
 
@@ -70,7 +70,7 @@ func (p Process) Called() string {
 	if p.JavaName != "" {
 		return p.JavaName
 	}
-	return filepath.Base(p.Program)
+	return softwarereport.FileName(p.Program)
 }
 
 // FileName is its file's name, in lower case, without the folder, as in Program.

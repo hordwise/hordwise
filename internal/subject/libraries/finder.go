@@ -12,7 +12,6 @@
 package libraries
 
 import (
-	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -148,7 +147,7 @@ func (f Finder) replacedCompliance(report *machinereport.Report, v *judgement.Re
 		return cells
 	}
 	for _, old := range report.Running.Replaced {
-		name, _, hasRow := f.ReplacedStack(filepath.Base(old.Path))
+		name, _, hasRow := f.ReplacedStack(softwarereport.FileName(old.Path))
 		if !hasRow {
 			continue
 		}
@@ -171,7 +170,7 @@ func (f Finder) findingsShown(report *machinereport.Report) []string {
 	}
 	if report.Running != nil {
 		for _, old := range report.Running.Replaced {
-			if _, _, hasRow := f.ReplacedStack(filepath.Base(old.Path)); hasRow {
+			if _, _, hasRow := f.ReplacedStack(softwarereport.FileName(old.Path)); hasRow {
 				items = append(items, replacedItem(old))
 			}
 		}

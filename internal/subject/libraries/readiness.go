@@ -20,7 +20,6 @@ package libraries
 // anywhere and a later version's better rules reach old results.
 
 import (
-	"path/filepath"
 	"slices"
 	"strings"
 
@@ -521,7 +520,7 @@ func usesFIPSProvider(report *machinereport.Report, openssl softwarereport.Libra
 // provider's version: ML-KEM came with OpenSSL 3.5's FIPS provider.
 func fipsProviderAnswer(report *machinereport.Report, openssl softwarereport.Library) (string, string) {
 	for _, library := range report.Libraries {
-		if library.Name != fipsProviderName || openssl.ProviderFolder == "" || filepath.Dir(library.Path) != filepath.Clean(openssl.ProviderFolder) {
+		if library.Name != fipsProviderName || openssl.ProviderFolder == "" || !softwarereport.InFolder(library.Path, openssl.ProviderFolder) {
 			continue
 		}
 		if !vercmp.Readable(library.UpstreamVersion) {
