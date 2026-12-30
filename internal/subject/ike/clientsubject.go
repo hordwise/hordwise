@@ -75,7 +75,8 @@ func (ClientSubject) Judge(report *netreport.Client, c subject.Classifier, f sub
 		}
 	}
 	if a := ike.KeyEstablishmentSent; a != nil {
-		classify(subject.UseKeyEstablishment, "Key establishment", ikereport.PartKeyEstablishmentSent, a.Name, a)
+		use := keyEstablishmentUse(sentOnlyWithPostQuantum(report.Trust, ike.Proposals, a.Name))
+		classify(use, "Key establishment", ikereport.PartKeyEstablishmentSent, a.Name, a)
 	}
 	for i := range ike.SignatureHashes {
 		a := &ike.SignatureHashes[i]
@@ -96,6 +97,24 @@ func requiresPostQuantum(trust judgement.Trust, proposal *ikereport.ClientPropos
 		slices.ContainsFunc(proposal.AdditionalKeyEstablishmentMethods, func(round ikereport.AdditionalKeyEstablishment) bool {
 			return !round.Optional && only(round.Algorithms)
 		})
+}
+
+// sentOnlyWithPostQuantum says whether the key that a client sends in advance is always
+// used together with ML-KEM: every proposal that offers its method requires it. The key
+// is for one of those proposals, and must be judged as the method is there. It is false
+// for a method that no proposal offers, as nothing then says what goes with it.
+func sentOnlyWithPostQuantum(trust judgement.Trust, proposals []ikereport.ClientProposal, method string) bool {
+	found := false
+	for i := range proposals {
+		if !slices.ContainsFunc(proposals[i].KeyEstablishment, func(a ikereport.AlgorithmReport) bool { return a.Name == method }) {
+			continue
+		}
+		if !requiresPostQuantum(trust, &proposals[i]) {
+			return false
+		}
+		found = true
+	}
+	return found
 }
 
 // offered counts every key exchange in a client's proposals, first or

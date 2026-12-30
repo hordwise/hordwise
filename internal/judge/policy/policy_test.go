@@ -502,6 +502,51 @@ func TestApplyIKEClient(t *testing.T) {
 	}
 }
 
+// TestIKEKeySentInAdvance: the key that a client sends in advance is judged as its method
+// is in the proposals that offer it. Where they all require ML-KEM, it is not a fallback,
+// and a policy that refuses fallback has nothing against it.
+func TestIKEKeySentInAdvance(t *testing.T) {
+	curve := ikereport.AlgorithmReport{Name: "ECP-384 (NIST P-384)", Primitives: []string{"P-384"}}
+	group := ikereport.AlgorithmReport{Name: "MODP-2048", Primitives: []string{"FFDH-2048"}}
+	proposal := func(number int, method ikereport.AlgorithmReport, rounds ...ikereport.AdditionalKeyEstablishment) ikereport.ClientProposal {
+		return ikereport.ClientProposal{Number: number, KeyEstablishment: []ikereport.AlgorithmReport{method}, AdditionalKeyEstablishmentMethods: rounds}
+	}
+	mlkem := func(optional bool) ikereport.AdditionalKeyEstablishment {
+		return ikereport.AdditionalKeyEstablishment{Round: 1, Optional: optional, Algorithms: []ikereport.AlgorithmReport{{Name: "ML-KEM-768", Primitives: []string{"ML-KEM-768"}}}}
+	}
+	path := filepath.Join(t.TempDir(), "policy.json")
+	if err := os.WriteFile(path, []byte(`{"name": "no fallback", "extends": "standard",
+		"uses": {"classical-fallback": {"P-384": {"classification": "non-compliant", "reason": "r"}}}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	noFallback, err := Load(path, list.All())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, c := range map[string]struct {
+		proposals        []ikereport.ClientProposal
+		standard, strict string // the verdict of the standard policy, and of the one that refuses fallback
+	}{
+		"ML-KEM required":                  {[]ikereport.ClientProposal{proposal(1, curve, mlkem(false))}, Compliant, Compliant},
+		"another method is the fallback":   {[]ikereport.ClientProposal{proposal(1, curve, mlkem(false)), proposal(2, group)}, Compliant, Compliant},
+		"ML-KEM optional":                  {[]ikereport.ClientProposal{proposal(1, curve, mlkem(true))}, judgement.NotPreferred, NonCompliant},
+		"offered again without ML-KEM":     {[]ikereport.ClientProposal{proposal(1, curve, mlkem(false)), proposal(2, curve)}, judgement.NotPreferred, NonCompliant},
+		"a method that no proposal offers": {[]ikereport.ClientProposal{proposal(1, group, mlkem(false))}, judgement.NotPreferred, NonCompliant},
+		"no ML-KEM in any proposal":        {[]ikereport.ClientProposal{proposal(1, curve)}, NonCompliant, NonCompliant},
+	} {
+		report := &netreport.Client{IKE: &ikereport.ClientReport{Version: "IKEv2", Proposals: c.proposals, KeyEstablishmentSent: &curve}}
+		for policy, want := range map[*Policy]string{Default(list.All()): c.standard, noFallback: c.strict} {
+			verdicts := judgeClient(policy, report, "ike")
+			if got := verdicts.Of(ikereport.PartKeyEstablishmentSent, curve.Name).Classification; got != want {
+				t.Errorf("%s, %s: %q, want %q", name, policy.Name, got, want)
+			}
+			if lines := strings.Join(append(verdicts.Compliant.Lines(), verdicts.NonCompliant.Lines()...), "\n"); c.standard == Compliant && strings.Count(lines, curve.Name) != 1 {
+				t.Errorf("%s, %s: not listed once:\n%s", name, policy.Name, lines)
+			}
+		}
+	}
+}
+
 // TestLooseNamesAreDistinct checks that no two primitives dernspur reports
 // have the same loose spelling, since policy files may spell names loosely
 // (see spellPrimitivesProperly) and two such names could not be told apart.
