@@ -36,6 +36,8 @@
 /* A button in a cell may be wider than its column. */
 .overview td button.more { white-space: normal; text-align: left; }
 .overview th { background: var(--head); }
+/* Two reasons in a cell, or a reason and a button, are set apart. */
+.overview td > div + div { margin-top: 5px; }
 .overview td ul { margin: 0; padding: 0; list-style: none; }
 .overview .answer { font-weight: 600; }
 .overview .no { color: var(--no); } .overview .partly { color: var(--partly); } .overview .unknown, .overview .none { color: var(--unknown); } .overview .yes { color: var(--yes); }
