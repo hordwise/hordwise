@@ -35,7 +35,7 @@ func TestReplyInWords(t *testing.T) {
 	if report.HostName != "ab~" || report.FirmwareRevision != "" || report.ServerReply != "answered with result code 9" || !report.ServerDetected {
 		t.Errorf("report %+v", report)
 	}
-	if len(report.Notes) != 3 {
+	if len(report.Notes) != 2 {
 		t.Errorf("notes %q", report.Notes)
 	}
 	request := string(<-received)

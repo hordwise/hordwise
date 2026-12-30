@@ -109,6 +109,10 @@ func (Subject) Readiness(report *netreport.Service) subject.Answer {
 // each under a banner saying which it is, with its own summary lines.
 // usual is the TLS subject's verdicts on the first report.
 func (Subject) Draw(report *netreport.Service, v *judgement.Report, all subject.Verdicts, d subject.Drawing) {
+	if report.TLS != nil && report.MSSQLStrict != nil {
+		d.Gap()
+		d.Note("SQL Server can start encryption in two ways, and the client chooses which. This report covers each in its own part.")
+	}
 	if report.TLS != nil {
 		d.Banner("SQL SERVER, USUAL ENCRYPTION (TDS 7.x: TLS INSIDE TDS PACKETS)", "SQL Server, usual encryption (TDS 7.x: TLS inside TDS packets)")
 		tls.DrawReport(d, report.TLS, all.Of(tls.Name), tlsanswer.Summarise(report.Trust, report.TLS))

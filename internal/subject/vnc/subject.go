@@ -61,10 +61,20 @@ func (Subject) Judge(report *netreport.Service, c subject.Classifier, f subject.
 		if len(t.Primitives) == 0 {
 			continue
 		}
-		verdict := c.ClassifyAs(Name, subject.UseEndEntity, t.Name, t.Primitives)
+		verdict := c.ClassifyAs(Name, useOf(t), t.Name, t.Primitives)
 		f.Judge(vncreport.PartSecurityType, t.Name, verdict)
 		f.Note("Security type", t.Name, verdict)
 	}
+}
+
+// useOf is the use that a security type is judged for. The RSA key of an RSA-AES type
+// encrypts the secrets that the session's keys are made from, and its hash is part of
+// that: nothing is signed.
+func useOf(t *vncreport.TypeReport) string {
+	if slices.Contains(t.Primitives, "RSA-key-transport") {
+		return subject.UseKeyEstablishment
+	}
+	return subject.UseEndEntity
 }
 
 // tlsNotRead is why nothing is known of the TLS a server offers, or "" if the
@@ -160,9 +170,14 @@ func (s Subject) Draw(report *netreport.Service, v *judgement.Report, all subjec
 	d.Findings(merged, problems)
 
 	d.Section("SECURITY TYPES", "")
+	// The key size has a column only if a type has a key.
+	sized := slices.ContainsFunc(vnc.SecurityTypes, vncreport.TypeReport.HasKey)
 	rows := [][]string{}
 	for _, t := range vnc.SecurityTypes {
 		size := ""
+		if t.HasKey() {
+			size = "not known"
+		}
 		if t.KeyBits > 0 {
 			size = itoa(int(t.KeyBits)) + " bits"
 		}
@@ -177,12 +192,20 @@ func (s Subject) Draw(report *netreport.Service, v *judgement.Report, all subjec
 		if judged := v.Of(vncreport.PartSecurityType, t.Name); judged.Classification != "" {
 			verdict = d.VerdictCell(judged)
 		}
-		rows = append(rows, []string{t.Name, size, verdict})
+		row := []string{t.Name, size, verdict}
+		if !sized {
+			row = []string{t.Name, verdict}
+		}
+		rows = append(rows, row)
 	}
-	d.NamedTable(2, []string{"NAME", "KEY SIZE", d.VerdictColumn()}, rows)
+	columns := []string{"NAME", "KEY SIZE", d.VerdictColumn()}
+	if !sized {
+		columns = []string{"NAME", d.VerdictColumn()}
+	}
+	d.NamedTable(2, columns, rows)
 
 	if tlsReport != nil {
-		layout.TLSDetails(d, tlsReport, tlsVerdicts)
+		layout.VNCDetails(d, tlsReport, tlsVerdicts)
 	}
 	d.Problems(problems)
 	d.Notes(notes, nil)

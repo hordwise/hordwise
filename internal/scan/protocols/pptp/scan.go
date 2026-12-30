@@ -31,6 +31,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/coverage"
 	"github.com/dernspur/dernspur/internal/data/report/pptpreport"
 	"github.com/dernspur/dernspur/internal/util/connect"
+	"github.com/dernspur/dernspur/internal/util/wording"
 )
 
 // Scanner holds the settings for checking one PPTP server.
@@ -78,13 +79,13 @@ func (s *Scanner) Scan() *pptpreport.Report {
 	if reply.firmware != 0 {
 		report.FirmwareRevision = fmt.Sprint(reply.firmware)
 	}
-	report.Security = "no public-key cryptography: MS-CHAPv2 login, MPPE (RC4) encryption"
+	report.Security = "MS-CHAPv2 login (usual), MPPE (RC4) encryption"
 	report.Primitives = append([]string{}, pptpreport.PPTPPrimitives...)
 	report.Notes = append(report.Notes,
 		// (MS-CHAPv2 comes down to a single DES key.)
 		"PPTP cannot be made post-quantum, as it has no public-key cryptography. "+
-			"Its logins use MS-CHAPv2, which has been broken since 2012. Its encryption (MPPE) uses RC4, which is broken too.",
-		"To reduce this risk: consider moving to IKEv2/IPsec or a TLS-based VPN.",
+			"PPTP logins usually use MS-CHAPv2, which has been broken since 2012. Its encryption (MPPE) uses RC4, which is broken too"+
+			wording.Advice+"consider moving to IKEv2/IPsec or a TLS-based VPN.",
 		"Dernspur only opened PPTP's control connection and closed it again. It did not try to log in.")
 	return report
 }

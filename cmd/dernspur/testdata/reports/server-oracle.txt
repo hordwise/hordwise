@@ -23,7 +23,7 @@ NON-COMPLIANT FINDINGS
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
   * Encryption: Oracle Net without TLS
-    - without TLS, connections use unauthenticated Diffie-Hellman, or no encryption at all
+    - not protected by TLS
 
 ORACLE NET LISTENER
 -------------------
@@ -31,8 +31,8 @@ ORACLE NET LISTENER
   Listener found:    yes
   Listener reply:    refused
   Listener version:  19.0.0.0.0
-  Encryption:        not known [non-compliant] (without TLS, connections use unauthenticated
-                     Diffie-Hellman, or no encryption at all)
+  Encryption:        not known [non-compliant] (not protected by TLS)
+  Without TLS, connections use unauthenticated Diffie-Hellman, or no encryption at all.
 
 PROBLEMS
 --------
@@ -65,14 +65,14 @@ NOTES
               "primitives": [
                 "Oracle-NNE"
               ],
-              "text": "without TLS, connections use unauthenticated Diffie-Hellman, or no encryption at all"
+              "text": "not protected by TLS"
             }
           ]
         }
       ],
       "compliant": [],
       "non_compliant": [
-        "Encryption: Oracle Net without TLS (without TLS, connections use unauthenticated Diffie-Hellman, or no encryption at all)"
+        "Encryption: Oracle Net without TLS (not protected by TLS)"
       ],
       "not_covered": [],
       "not_judged": [],

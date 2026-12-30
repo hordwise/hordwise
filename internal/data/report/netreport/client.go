@@ -95,6 +95,11 @@ func ChosenProtocol(protocol string) string {
 	return ProtocolLabel(protocol) + ", chosen with `--protocol`"
 }
 
+// ConfirmedFromPort replaces GuessedFromPort once the server has answered in the protocol.
+func ConfirmedFromPort(protocol string) string {
+	return ProtocolLabel(protocol) + ", tried because of the port number and confirmed by the server's reply"
+}
+
 // GuessedFromPort is the protocol detection of a service or client whose port number is
 // all there was to go by.
 func GuessedFromPort(protocol string) string {

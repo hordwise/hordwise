@@ -31,25 +31,26 @@ NON-COMPLIANT FINDINGS
     - the VNC session is not encrypted
   * Security type: RSA-AES
     - RSA key transport: recorded traffic is at risk
-    - SHA-1: no longer safe for signatures
+    - SHA-1: being phased out
   * Security type: VeNCrypt X509None
     - anyone can connect without a password
 
 SECURITY TYPES
 --------------
   This section lists the ways the server offers to log in and protect the session.
-  NAME               KEY SIZE  POLICY COMPLIANCE
-  None                         non-compliant (anyone can connect without a password; the VNC session is
-                               not encrypted)
-  VNC password                 non-compliant (the VNC session is not encrypted)
-  RSA-AES                      non-compliant (RSA key transport: recorded traffic is at risk; SHA-1: no
-                               longer safe for signatures)
-  VeNCrypt                     not assessed (its TLS was not read)
-  VeNCrypt X509None            non-compliant (anyone can connect without a password)
+  NAME               KEY SIZE   POLICY COMPLIANCE
+  None                          non-compliant (anyone can connect without a password; the VNC session is
+                                not encrypted)
+  VNC password                  non-compliant (the VNC session is not encrypted)
+  RSA-AES            not known  non-compliant (RSA key transport: recorded traffic is at risk; SHA-1:
+                                being phased out)
+  VeNCrypt                      not assessed (its TLS was not read)
+  VeNCrypt X509None             non-compliant (anyone can connect without a password)
+  VeNCrypt is how VNC uses TLS. The X509 types use a certificate, and the TLS types are anonymous.
   “Recorded traffic is at risk” means that anyone who obtains the private key, by theft or with a future
   quantum computer, can decrypt recorded traffic.
-  An attacker can create two different documents with the same SHA-1 hash, which means that a signature
-  on one is also valid for the other. SHA-1 is being phased out.
+  SHA-1 is no longer safe for signatures, and is being phased out for every use. The policy prefers a
+  method with SHA-256 or SHA-512.
 
 PROBLEMS
 --------
@@ -120,7 +121,7 @@ NOTES
               "primitives": [
                 "SHA-1"
               ],
-              "text": "no longer safe for signatures"
+              "text": "being phased out"
             }
           ]
         },
@@ -142,7 +143,7 @@ NOTES
       "non_compliant": [
         "Security type: None (anyone can connect without a password; the VNC session is not encrypted)",
         "Security type: VNC password (the VNC session is not encrypted)",
-        "Security type: RSA-AES (RSA key transport: recorded traffic is at risk; SHA-1: no longer safe for signatures)",
+        "Security type: RSA-AES (RSA key transport: recorded traffic is at risk; SHA-1: being phased out)",
         "Security type: VeNCrypt X509None (anyone can connect without a password)"
       ],
       "not_covered": [],

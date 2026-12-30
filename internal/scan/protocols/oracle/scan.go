@@ -35,6 +35,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/report/coverage"
 	"github.com/dernspur/dernspur/internal/data/report/oraclereport"
 	"github.com/dernspur/dernspur/internal/util/connect"
+	"github.com/dernspur/dernspur/internal/util/wording"
 )
 
 // Scanner holds the settings for checking one Oracle listener.
@@ -83,8 +84,8 @@ func (s *Scanner) Scan() *oraclereport.Report {
 		"This port does not use TLS. Oracle's Native Network Encryption (NNE) may protect its connections, "+
 			"or nothing may. Dernspur cannot tell which without a valid service name.",
 		"NNE agrees its keys with classical Diffie-Hellman, without certificates. An attacker on the network could intercept a connection, "+
-			"and a future quantum computer could decrypt recorded traffic. Oracle has no post-quantum option for NNE.",
-		"To reduce this risk: consider using TLS, which Oracle offers on a separate TCPS port, often 2484. "+
+			"and a future quantum computer could decrypt recorded traffic. Oracle has no post-quantum option for NNE"+
+			wording.Advice+"consider using TLS, which Oracle offers on a separate TCPS port, often 2484. "+
 			"Oracle 26ai supports post-quantum key establishment (ML-KEM) there. Scan that port too.",
 		"The listener's log shows one refused connection, as Dernspur asked for a made-up service name.")
 	return report

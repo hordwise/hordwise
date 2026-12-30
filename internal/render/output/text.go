@@ -28,6 +28,7 @@ import (
 	"github.com/dernspur/dernspur/internal/judge/policy"
 	"github.com/dernspur/dernspur/internal/render/mdtext"
 	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/dernspur/dernspur/internal/util/wording"
 )
 
 // WriteText writes the report as plain text.
@@ -137,7 +138,7 @@ type document struct {
 	// Markdown report (explainBelow).
 	explained map[string]bool
 
-	// sectionTitle is the title of the section being written, in capitals (helpEntry.section).
+	// sectionTitle is the title of the section being written, in capitals (helpEntry.sections).
 	sectionTitle string
 
 	// lastDetail, if set, writes one more section of details. The subject that draws
@@ -693,6 +694,10 @@ func bullet(text *document, line string) {
 func bulletAt(text *document, indent int, line string) {
 	if text.html {
 		htmlBullet(text, namesInSentenceCase(line))
+		return
+	}
+	if before, fix, found := strings.Cut(line, wording.Advice); found { // the advice has a line of its own
+		bulletLines(text, indent, before+".", adviceLabel+fix)
 		return
 	}
 	bulletLines(text, indent, line)

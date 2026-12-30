@@ -953,11 +953,16 @@ func TestWriteTextVNC(t *testing.T) {
 		"* Security type: VNC password",
 		"* Certificate key: RSA 2048 bits",
 		"SECURITY TYPES",
-		"VeNCrypt X509Plain            see the TLS sections below",
+		"VeNCrypt X509Plain  see the TLS sections below",
+		"RSA key transport  not tested",
+		"A VNC scan does not test signature schemes.",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("output is missing %q\n--- output ---\n%s", want, text)
 		}
+	}
+	if strings.Contains(text, "KEY SIZE") {
+		t.Errorf("a column for key sizes, and no type has a key:\n%s", text)
 	}
 	if strings.Count(text, "Key establishment:") != 1 || strings.Count(text, "NON-COMPLIANT FINDINGS") != 1 {
 		t.Errorf("expected one set of summary lines and findings:\n%s", text)

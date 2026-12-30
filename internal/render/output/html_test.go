@@ -597,11 +597,11 @@ func TestHelpButton(t *testing.T) {
 }
 
 // TestQuantumVulnerableHelp: "quantum-vulnerable" is explained in a table of key
-// establishment, and not in one of keys, where it is no fallback. "SHA-1: ..." is not
+// establishment or cipher suites, and not in one of keys, where it is no fallback. "SHA-1: ..." is not
 // looked for in "HMAC-SHA-1: ...".
 func TestQuantumVulnerableHelp(t *testing.T) {
 	rows := [][]string{{"NAME", "POLICY COMPLIANCE"}, {"x25519", "non-compliant (quantum-vulnerable)"}}
-	for title, want := range map[string]bool{"KEY ESTABLISHMENT": true, "HOST KEYS": false} {
+	for title, want := range map[string]bool{"KEY ESTABLISHMENT": true, "CIPHER SUITES": true, "HOST KEYS": false} {
 		page := &document{html: true, sectionTitle: title}
 		htmlTable(page, rows, true)
 		text := &document{sectionTitle: title}
@@ -612,8 +612,29 @@ func TestQuantumVulnerableHelp(t *testing.T) {
 			}
 		}
 	}
+	// VeNCrypt is explained after the whole name of a type, and not in the middle of it.
+	page := &document{html: true, sectionTitle: "SECURITY TYPES"}
+	htmlTable(page, [][]string{{"NAME", "POLICY COMPLIANCE"}, {"VeNCrypt X509Vnc", "compliant"}, {"None", "compliant"}}, true)
+	if got := page.String(); !strings.Contains(got, `VeNCrypt X509Vnc<button type="button" class="help"`) || strings.Count(got, `class="help"`) != 1 {
+		t.Errorf("VeNCrypt: %s", got)
+	}
 	if phraseAt("HMAC-SHA-1: being phased out", "SHA-1: being phased out") >= 0 || phraseAt("(SHA-1: being phased out", "SHA-1: being phased out") != 1 {
 		t.Error("SHA-1 is not told from HMAC-SHA-1")
+	}
+}
+
+// TestAdviceInABullet: the advice at the end of a note starts a line of its own.
+func TestAdviceInABullet(t *testing.T) {
+	const line = "PPTP is broken. To reduce this risk: consider another VPN."
+	for want, text := range map[string]*document{
+		"  * PPTP is broken.\n    To reduce this risk: consider another VPN.\n":                        {},
+		"- PPTP is broken.  \n  To reduce this risk: consider another VPN.\n":                          {markdown: true},
+		`PPTP is broken.<span class="fix">To reduce this risk: consider another VPN.</span></td></tr>`: {html: true},
+	} {
+		bullet(text, line)
+		if got := text.String(); !strings.Contains(got, want) {
+			t.Errorf("no %q in %q", want, got)
+		}
 	}
 }
 

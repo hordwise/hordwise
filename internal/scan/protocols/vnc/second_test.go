@@ -105,6 +105,10 @@ func TestSecondHandshake(t *testing.T) {
 			if report.TLS == nil {
 				t.Fatalf("no TLS result: %q", report.VNC.Problems)
 			}
+			// The certificate was sent in every version that a handshake used.
+			if got := strings.Join(report.TLS.Certificates[0].SeenDuring, ", "); len(report.TLS.Certificates) != 1 || strings.Count(got, " handshake") != len(strings.Fields(test.versions))/2 {
+				t.Errorf("certificates seen during %q, versions %s", got, test.versions)
+			}
 			if got := count.Load(); got != test.connections {
 				t.Errorf("%d connections, want %d", got, test.connections)
 			}

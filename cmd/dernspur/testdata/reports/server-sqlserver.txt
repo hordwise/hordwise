@@ -9,6 +9,9 @@ Detection:
 Scanned:    2026-01-02 03:04:05 UTC, took 0.0 seconds
 Policy:     Dernspur standard policy, version (date) (built-in)
 
+  SQL Server can start encryption in two ways, and the client chooses which. This report covers each in
+  its own part.
+
 ##################################################################
 # SQL SERVER, USUAL ENCRYPTION (TDS 7.x: TLS INSIDE TDS PACKETS) #
 ##################################################################

@@ -106,6 +106,9 @@ func TestScanSQLServerBothWays(t *testing.T) {
 			if strings.Contains(notes, "TDS 8.0") != (c.note != "") || !strings.Contains(notes, c.note) || strings.Contains(notes, "did not accept any TLS handshake") {
 				t.Errorf("notes %q", report.TLS.Notes)
 			}
+			if slices.Contains(report.TLS.Notes, plainNotTested) != c.tds7 {
+				t.Errorf("connections without encryption: notes %q", report.TLS.Notes)
+			}
 		})
 	}
 }

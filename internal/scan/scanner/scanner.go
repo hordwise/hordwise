@@ -205,6 +205,10 @@ func Scan(options Options) (*netreport.Service, error) {
 	if err != nil {
 		return nil, err
 	}
+	confirmGuess(report)
+	if report.StartTLS != "" && report.TLS != nil && acceptedAnyVersion(report.TLS) {
+		report.TLS.Notes = append(report.TLS.Notes, plainNotTested)
+	}
 	// A protocol that can use either (OpenVPN) has said which already.
 	report.Target.Transport = report.Transport()
 	report.NoteName()
@@ -217,6 +221,30 @@ func Scan(options Options) (*netreport.Service, error) {
 
 	report.ScanDurationSeconds = scalar.Seconds(time.Since(started))
 	return report, nil
+}
+
+// plainNotTested is the note of a service that starts without TLS and changes to it. The
+// scan always asks for TLS, and never tries to go on without.
+const plainNotTested = "Dernspur did not check whether the server also accepts connections without encryption."
+
+// confirmGuess rewords how the protocol was detected, if it was taken from the port
+// number and the server has answered in it since.
+func confirmGuess(report *netreport.Service) {
+	protocol, answered := report.Protocol, false
+	switch {
+	case report.StartTLS != "":
+		protocol = report.StartTLS
+		answered = report.TLS != nil && acceptedAnyVersion(report.TLS) || report.MSSQLStrict != nil
+	case report.PPTP != nil:
+		answered = report.PPTP.ServerDetected
+	case report.Oracle != nil:
+		answered = report.Oracle.ListenerDetected
+	case report.IKE != nil:
+		answered = report.IKE.IKEv2Supported || report.IKE.IKEv1Detected || report.IKE.IKEv2Refused
+	}
+	if answered && report.ProtocolDetection == netreport.GuessedFromPort(protocol) {
+		report.ProtocolDetection = netreport.ConfirmedFromPort(protocol)
+	}
 }
 
 // detectsByGreeting says whether chooseProtocol will find the protocol by

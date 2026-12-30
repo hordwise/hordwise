@@ -46,7 +46,7 @@ func TestReasonGiven(t *testing.T) {
 
 	server := &connecttest.Server{Says: []string{reply}}
 	report := scan(server)
-	if !report.Oracle.ListenerDetected || len(report.Oracle.Problems) != 0 || len(report.Oracle.Notes) != 4 {
+	if !report.Oracle.ListenerDetected || len(report.Oracle.Problems) != 0 || len(report.Oracle.Notes) != 3 {
 		t.Errorf("in full: %+v", report.Oracle)
 	}
 	if got := (oraclesubject.Subject{}).Readiness(report); got.Answer != machinereport.ReadyNo {

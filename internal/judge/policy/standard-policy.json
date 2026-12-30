@@ -18,8 +18,8 @@
     "DTLS-1.2":  { "classification": "non-compliant", "reason": "no post-quantum key establishment" },
     "DTLS-1.3":  { "classification": "compliant" },
     "IKEv1":     { "classification": "non-compliant", "reason": "deprecated by RFC 9395" },
-    "PPTP":      { "classification": "non-compliant", "reason": "its logins (MS-CHAPv2) and its encryption (RC4) are both broken" },
-    "Oracle-NNE": { "classification": "non-compliant", "reason": "without TLS, connections use unauthenticated Diffie-Hellman, or no encryption at all" },
+    "PPTP":      { "classification": "non-compliant", "reason": "broken login and encryption" },
+    "Oracle-NNE": { "classification": "non-compliant", "reason": "not protected by TLS" },
     "VNC-no-encryption": { "classification": "non-compliant", "reason": "the VNC session is not encrypted" },
     "VNC-no-password": { "classification": "non-compliant", "reason": "anyone can connect without a password" },
 

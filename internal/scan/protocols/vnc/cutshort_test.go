@@ -67,7 +67,7 @@ func TestHandshakeStops(t *testing.T) {
 		"cannot ask":     {Says: []string{list + "\x01"}, Writes: 3},
 		"hangs up on us": {Says: []string{list + "\x01"}},
 	} {
-		want := "EOF"
+		want := "failed, as the server closed the connection"
 		if server.Writes > 0 {
 			want = connecttest.ErrWrite.Error()
 		}
@@ -90,9 +90,9 @@ func TestSizes(t *testing.T) {
 		problem             string
 	}{
 		{"RSA key", offers + "\x05", offers + "\x05\x00\x00\x08\x00", 5, "RFB 003.008\n\x05", 2048, ""},
-		{"RSA key cut short", offers + "\x05", offers + "\x05\x00\x00\x08", 5, "RFB 003.008\n\x05", 0, "EOF"},
+		{"RSA key cut short", offers + "\x05", offers + "\x05\x00\x00\x08", 5, "RFB 003.008\n\x05", 0, ", as the server closed the connection"},
 		{"Apple's group", offers + "\x1e", offers + "\x1e\x00\x02\x00\x80", 30, "RFB 003.008\n\x1e", 1024, ""},
-		{"Apple's group cut short", offers + "\x1e", offers + "\x1e\x00\x02\x00", 30, "RFB 003.008\n\x1e", 0, "EOF"},
+		{"Apple's group cut short", offers + "\x1e", offers + "\x1e\x00\x02\x00", 30, "RFB 003.008\n\x1e", 0, ", as the server closed the connection"},
 		{"version 3.3, where the server has chosen", "RFB 003.003\n\x00\x00\x00\x05", "RFB 003.003\n\x00\x00\x00\x05\x00\x00\x0c\x00", 5, "RFB 003.003\n", 3072, ""},
 		{"second connection refused", offers + "\x05", "RFB 003.008\n\x00\x00\x00\x00\x04busy", 5, "RFB 003.008\n", 0, "refused the connection: busy"},
 	} {

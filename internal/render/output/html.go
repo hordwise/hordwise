@@ -692,7 +692,11 @@ func openList(text *document) {
 // reference, opening the table if needed. Consecutive items are one table.
 func htmlBullet(text *document, line string) {
 	openList(text)
-	fmt.Fprintf(text, "<tr><td class=\"ref\">%s</td><td>%s</td></tr>\n", nextRef(text), htmlText(line))
+	shown := htmlText(line)
+	if before, fix, found := strings.Cut(line, wording.Advice); found { // the advice has a line of its own
+		shown = htmlText(before+".") + `<span class="fix">` + htmlText(adviceLabel+fix) + `</span>`
+	}
+	fmt.Fprintf(text, "<tr><td class=\"ref\">%s</td><td>%s</td></tr>\n", nextRef(text), shown)
 }
 
 // htmlFindingBullet is htmlBullet for a finding, whose reference is

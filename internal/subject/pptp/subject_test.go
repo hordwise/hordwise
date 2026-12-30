@@ -22,10 +22,10 @@ func TestJudge(t *testing.T) {
 	found := &netreport.Service{PPTP: &pptpreport.Report{ServerDetected: true, Primitives: pptpreport.AllPrimitives()}}
 	verdicts := p.JudgeServer(found).Of("pptp")
 	verdict := verdicts.Of(pptpreport.PartPPTP, pptpreport.ItemPPTP)
-	if verdict.Classification != policy.NonCompliant || !strings.Contains(verdict.Reason(), "RC4") {
+	if verdict.Classification != policy.NonCompliant || !strings.Contains(verdict.Reason(), "broken login") {
 		t.Errorf("classification = %q (%q)", verdict.Classification, verdict.Reason())
 	}
-	if len(verdicts.NonCompliant) != 1 || !strings.HasPrefix(verdicts.NonCompliant.Lines()[0], "VPN protocol: PPTP (its logins ") {
+	if len(verdicts.NonCompliant) != 1 || !strings.HasPrefix(verdicts.NonCompliant.Lines()[0], "VPN protocol: PPTP (broken login ") {
 		t.Errorf("non-compliant = %v", verdicts.NonCompliant)
 	}
 

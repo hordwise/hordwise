@@ -247,7 +247,7 @@ func (s *Scanner) Scan() (*vncreport.Report, *tlsreport.Report) {
 			if slices.Contains(subtypes, wanted) {
 				usedSubtype = wanted
 				if throughTLS, err = s.handshake(conn, wanted); err != nil {
-					problem("the TLS handshake inside VeNCrypt failed: " + err.Error())
+					problem("the TLS handshake inside VeNCrypt failed" + because(err))
 				}
 				break
 			}
@@ -270,7 +270,7 @@ func (s *Scanner) Scan() (*vncreport.Report, *tlsreport.Report) {
 				askedRSA = true
 				bits, err := s.readNumber(number, readUint32)
 				if err != nil {
-					problem("could not read the " + entry.Name + " key: " + err.Error())
+					problem("could not read the " + entry.Name + " key" + because(err))
 				}
 				rsaBits = int(bits)
 			}
@@ -278,7 +278,7 @@ func (s *Scanner) Scan() (*vncreport.Report, *tlsreport.Report) {
 		case vncreport.TypeApple:
 			// A generator, then the length of the prime in bytes.
 			if length, err := s.readNumber(number, readAppleLength); err != nil {
-				problem("could not read the " + entry.Name + " group: " + err.Error())
+				problem("could not read the " + entry.Name + " group" + because(err))
 			} else {
 				bits := int(length) * 8
 				entry = withKeySize(entry, bits, []string{tlsreport.FFDHPrimitive(bits)})
@@ -415,15 +415,32 @@ func addHandshake(first, second *tlsreport.Report) {
 			}
 		}
 	}
+	first.KeyEstablishment.TLS12RSAKeyTransport = first.KeyEstablishment.TLS12RSAKeyTransport || second.KeyEstablishment.TLS12RSAKeyTransport
 	first.KeyEstablishment.TLS13Groups = append(first.KeyEstablishment.TLS13Groups, second.KeyEstablishment.TLS13Groups...)
 	first.KeyEstablishment.TLS12ECDHECurves = append(first.KeyEstablishment.TLS12ECDHECurves, second.KeyEstablishment.TLS12ECDHECurves...)
 	for _, certificate := range second.Certificates {
-		if !slices.ContainsFunc(first.Certificates, func(c tlsreport.CertificateReport) bool {
+		same := slices.IndexFunc(first.Certificates, func(c tlsreport.CertificateReport) bool {
 			return c.SHA256Fingerprint == certificate.SHA256Fingerprint
-		}) {
+		})
+		if same < 0 {
 			first.Certificates = append(first.Certificates, certificate)
+			continue
+		}
+		for _, seen := range certificate.SeenDuring {
+			if !slices.Contains(first.Certificates[same].SeenDuring, seen) {
+				first.Certificates[same].SeenDuring = append(first.Certificates[same].SeenDuring, seen)
+			}
 		}
 	}
+}
+
+// because says why something failed, to follow it in a problem: in plain words for the
+// usual reasons, and otherwise in the error's own.
+func because(err error) string {
+	if why := connect.WhyFailed(err, "the server"); why != "" {
+		return ", as " + why
+	}
+	return ": " + err.Error()
 }
 
 // readNumber chooses a security type and reads the number the server then

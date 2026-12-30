@@ -41,9 +41,9 @@ type helpEntry struct {
 	// in a column of its own ("SHA-224", "being phased out"). It is not looked for inside
 	// a longer reason.
 	alone bool
-	// section, if not empty, is the only section of a report that the entry is for, by its
-	// title: what is said there would be wrong in another.
-	section string
+	// sections, if not nil, are the only sections of a report that the entry is for, by
+	// their titles: what is said there would be wrong, or out of place, in another.
+	sections []string
 	// inText is the sentence that explains it under a table in text and
 	// Markdown (explainBelow), "" for a message that is clear enough there.
 	inText string
@@ -84,10 +84,29 @@ var helpEntries = []helpEntry{
 	},
 	{
 		// Of key establishment only: a certificate or key is quantum-vulnerable too, but is not a fallback.
-		shown:   "quantum-vulnerable", // policy.QuantumReason
-		section: "KEY ESTABLISHMENT",
-		help:    "A future quantum computer could break this. " + fallbackOnlyHelp,
-		inText:  "\u201cQuantum-vulnerable\u201d means that a future quantum computer could break it. " + fallbackOnlyHelp,
+		shown:    "quantum-vulnerable", // policy.QuantumReason
+		sections: []string{"KEY ESTABLISHMENT", "CIPHER SUITES"},
+		help:     "A future quantum computer could break this. " + fallbackOnlyHelp,
+		inText:   "\u201cQuantum-vulnerable\u201d means that a future quantum computer could break it. " + fallbackOnlyHelp,
+	},
+	{
+		// VNC's security types.
+		shown:    "VeNCrypt",
+		atEnd:    true,
+		sections: []string{"SECURITY TYPES"},
+		help:     veNCryptHelp,
+		inText:   veNCryptHelp,
+	},
+	{
+		// The reasons that the standard policy gives for PPTP, and for Oracle Net without TLS.
+		shown:  "broken login and encryption",
+		help:   pptpHelp,
+		inText: pptpHelp,
+	},
+	{
+		shown:  "not protected by TLS",
+		help:   oracleNetHelp,
+		inText: oracleNetHelp,
 	},
 	{
 		// The reason of key establishment without forward secrecy.
@@ -325,6 +344,12 @@ const (
 
 	sha1ExchangeHelp = "SHA-1 is no longer safe for signatures, and is being phased out for every use. The policy prefers a method with SHA-256 or SHA-512."
 
+	veNCryptHelp = "VeNCrypt is how VNC uses TLS. The X509 types use a certificate, and the TLS types are anonymous."
+
+	pptpHelp = "PPTP logins usually use MS-CHAPv2, and its encryption (MPPE) uses RC4. Both are broken."
+
+	oracleNetHelp = "Without TLS, connections use unauthenticated Diffie-Hellman, or no encryption at all."
+
 	key128Help = "A future quantum computer could weaken ciphers that have a 128-bit key, such as AES-128, which is why the policy prefers a 256-bit key."
 
 	aeadHelp = "GCM and ChaCha20-Poly1305 detect tampering by themselves. Other modes, such as CBC, rely on a separate integrity check."
@@ -375,7 +400,7 @@ const (
 func addHelp(value string) string {
 	explainedAtEnd := false
 	for _, entry := range helpEntries {
-		if entry.section != "" {
+		if entry.sections != nil {
 			continue // see addSectionHelp
 		}
 		if entry.atEnd {
@@ -439,10 +464,17 @@ func replacePhrase(text, phrase, mark string) string {
 }
 
 // addSectionHelp marks, in a table cell of a web page, the messages that are explained
-// only in the section being written (helpEntry.section).
+// only in the section being written (helpEntry.sections).
 func addSectionHelp(text *document, value string) string {
 	for _, entry := range helpEntries {
-		if entry.section != "" && entry.section == text.sectionTitle {
+		if !slices.Contains(entry.sections, text.sectionTitle) {
+			continue
+		}
+		if entry.atEnd {
+			if strings.Contains(value, entry.shown) {
+				value += helpStart + popupSplit + entry.help + helpEnd
+			}
+		} else {
 			value = replacePhrase(value, entry.shown, helpStart+entry.shown+popupSplit+entry.help+helpEnd)
 		}
 	}
@@ -457,7 +489,7 @@ func explainBelow(text *document, indent int, rows [][]string) {
 		return // which has the "?" buttons
 	}
 	for _, entry := range helpEntries {
-		if entry.inText == "" || text.explained[entry.inText] || (entry.section != "" && entry.section != text.sectionTitle) {
+		if entry.inText == "" || text.explained[entry.inText] || (entry.sections != nil && !slices.Contains(entry.sections, text.sectionTitle)) {
 			continue
 		}
 		looked := entry.shown

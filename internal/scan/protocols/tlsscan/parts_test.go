@@ -58,7 +58,7 @@ func TestOneHandshakeReport(t *testing.T) {
 	if len(report.KeyEstablishment.TLS12ECDHECurves) != 0 || !report.ProtocolVersions[0].Supported || report.ProtocolVersions[0].Version != "TLS 1.3" {
 		t.Errorf("report: %+v", report)
 	}
-	if len(report.Certificates) != 1 || !slices.Equal(report.Certificates[0].SeenDuring, []string{"one handshake"}) {
+	if len(report.Certificates) != 1 || !slices.Equal(report.Certificates[0].SeenDuring, []string{"TLS 1.3 handshake"}) {
 		t.Errorf("certificates: %+v", report.Certificates)
 	}
 	if report.SessionFeatures == nil || report.SessionFeatures.OCSPStapling == nil || !*report.SessionFeatures.OCSPStapling {

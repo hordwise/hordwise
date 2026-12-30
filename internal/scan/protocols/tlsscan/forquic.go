@@ -7,6 +7,7 @@ package tlsscan
 import (
 	"crypto/tls"
 	"crypto/x509"
+	"slices"
 
 	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
 )
@@ -81,6 +82,7 @@ func OneHandshakeReport(state tls.ConnectionState, serverName, hostName string) 
 			ID: tlsreport.HexID(suite.ID), Name: suite.Name, KeyEstablishment: suite.KeyEstablishment,
 			Authentication: suite.Authentication, Primitives: tlsreport.CipherSuitePrimitives(suite),
 		}}})
+		report.KeyEstablishment.TLS12RSAKeyTransport = slices.Contains(tlsreport.CipherSuitePrimitives(suite), tlsreport.RSAKeyTransport)
 	}
 	if group, known := DescribeTLS13Group(uint16(state.CurveID)); known {
 		if version == tlsreport.VersionTLS13 {
@@ -89,7 +91,7 @@ func OneHandshakeReport(state tls.ConnectionState, serverName, hostName string) 
 			report.KeyEstablishment.TLS12ECDHECurves = append(report.KeyEstablishment.TLS12ECDHECurves, group)
 		}
 	}
-	report.Certificates = DescribeChain(state.PeerCertificates, hostName, "", "one handshake")
+	report.Certificates = DescribeChain(state.PeerCertificates, hostName, "", tlsreport.VersionName(version)+" handshake")
 	report.SessionFeatures = OneHandshakeFeatures(state)
 	return report
 }

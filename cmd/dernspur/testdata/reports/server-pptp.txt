@@ -23,7 +23,7 @@ NON-COMPLIANT FINDINGS
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
   * VPN protocol: PPTP
-    - its logins (MS-CHAPv2) and its encryption (RC4) are both broken
+    - broken login and encryption
 
 PPTP VPN SERVER
 ---------------
@@ -34,8 +34,8 @@ PPTP VPN SERVER
   Host name:          pptp
   Vendor:             Example
   Firmware revision:  7
-  Security:           MS-CHAPv2 and RC4 [non-compliant] (its logins (MS-CHAPv2) and its encryption (RC4)
-                      are both broken)
+  Security:           MS-CHAPv2 and RC4 [non-compliant] (broken login and encryption)
+  PPTP logins usually use MS-CHAPv2, and its encryption (MPPE) uses RC4. Both are broken.
 
 PROBLEMS
 --------
@@ -68,14 +68,14 @@ NOTES
               "primitives": [
                 "PPTP"
               ],
-              "text": "its logins (MS-CHAPv2) and its encryption (RC4) are both broken"
+              "text": "broken login and encryption"
             }
           ]
         }
       ],
       "compliant": [],
       "non_compliant": [
-        "VPN protocol: PPTP (its logins (MS-CHAPv2) and its encryption (RC4) are both broken)"
+        "VPN protocol: PPTP (broken login and encryption)"
       ],
       "not_covered": [],
       "not_judged": [],

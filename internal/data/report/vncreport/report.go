@@ -28,3 +28,16 @@ type TypeReport struct {
 	KeyBits    scalar.Bits `json:"key_bits"`
 	Primitives []string    `json:"primitives"`
 }
+
+// HasKey says whether the server sends a key for this type, or a Diffie-Hellman group,
+// which has a size (KeyBits, 0 if the scan could not read it).
+func (t TypeReport) HasKey() bool {
+	if t.Subtype {
+		return false
+	}
+	switch t.ID {
+	case int(TypeRSAAES), int(TypeRSAAESne), int(TypeRSAAES256), int(TypeRSAAES256ne), int(TypeApple):
+		return true
+	}
+	return false
+}

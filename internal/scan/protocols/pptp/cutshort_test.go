@@ -46,7 +46,7 @@ func TestReasonGiven(t *testing.T) {
 
 	server := &connecttest.Server{Says: []string{reply}}
 	report := scan(server)
-	if !report.PPTP.ServerDetected || len(report.PPTP.Problems) != 0 || len(report.PPTP.Notes) != 3 {
+	if !report.PPTP.ServerDetected || len(report.PPTP.Problems) != 0 || len(report.PPTP.Notes) != 2 {
 		t.Errorf("in full: %+v", report.PPTP)
 	}
 	if got := (pptpsubject.Subject{}).Readiness(report); got.Answer != machinereport.ReadyNo {

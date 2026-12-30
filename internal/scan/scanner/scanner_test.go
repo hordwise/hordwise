@@ -14,6 +14,7 @@ import (
 	"io"
 	"math/big"
 	"net"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -201,6 +202,9 @@ func TestScanThroughSTARTTLS(t *testing.T) {
 	}
 	if len(report.TLS.Problems) != 0 {
 		t.Errorf("unexpected problems: %v", report.TLS.Problems)
+	}
+	if !slices.Contains(report.TLS.Notes, plainNotTested) {
+		t.Errorf("nothing about connections without encryption: %q", report.TLS.Notes)
 	}
 	if report.Target.Name != "mail.example" {
 		t.Errorf("the name asked for: %q", report.Target.Name)

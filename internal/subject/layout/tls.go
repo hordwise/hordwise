@@ -138,10 +138,7 @@ func tlsDetails(d subject.Drawing, report *tlsreport.Report, v *judgement.Report
 	d.NamedTable(4, []string{"SIZE", "TYPE", d.VerdictColumn()}, rows)
 
 	d.Subheading(older + ": other")
-	transport := v.Of(tlsreport.PartRSAKeyTransport, tlsreport.RSAKeyTransportItem)
-	d.NamedTable(4, []string{"NAME", "ACCEPTED", d.VerdictColumn()}, [][]string{
-		{tlsreport.RSAKeyTransportItem, d.YesNo(report.KeyEstablishment.TLS12RSAKeyTransport), d.VerdictCell(WithoutOwnName(transport, []string{tlsreport.RSAKeyTransport}))},
-	})
+	drawRSAKeyTransport(d, d.YesNo(report.KeyEstablishment.TLS12RSAKeyTransport), v)
 
 	drawSuites(d, report, v)
 
@@ -198,6 +195,56 @@ func QUICDetails(d subject.Drawing, report *tlsreport.Report, v *judgement.Repor
 	}
 	d.Note("A QUIC scan does not test signature schemes.")
 	drawCertificates(d, report, v, "")
+}
+
+// VNCDetails is TLSDetails for the TLS inside VNC. The scan makes one handshake or two, as
+// VNC servers block an address that keeps connecting. It sees what the server chose, and
+// what is not there was not tested, where TLSDetails would say that it is not accepted.
+func VNCDetails(d subject.Drawing, report *tlsreport.Report, v *judgement.Report) {
+	const notTested = "Not tested."
+	VersionsSection(d, "TLS", "the server chose", "TLS 1.3")
+	rows := [][]string{}
+	for _, version := range slices.Backward(report.ProtocolVersions) { // newest first
+		rows = append(rows, []string{version.Version, d.YesNo(version.Supported), d.VerdictCell(v.Of(tlsreport.PartVersion, version.Version))})
+	}
+	d.NamedTable(2, []string{"VERSION", "ACCEPTED", d.VerdictColumn()}, rows)
+
+	keys := report.KeyEstablishment
+	d.Section("KEY ESTABLISHMENT", "")
+	d.Subheading("TLS 1.3 groups")
+	if len(keys.TLS13Groups) > 0 {
+		GroupTable(d, keys.TLS13Groups, v, tlsreport.PartTLS13Group)
+	} else {
+		d.NoteAt(4, "The server did not choose TLS 1.3.")
+	}
+	d.Subheading("TLS 1.2 and older: ECDHE curves")
+	if len(keys.TLS12ECDHECurves) > 0 {
+		GroupTable(d, keys.TLS12ECDHECurves, v, tlsreport.PartECDHECurve)
+	} else {
+		d.NoteAt(4, notTested)
+	}
+	d.Subheading("TLS 1.2 and older: DHE prime sizes")
+	d.NoteAt(4, notTested)
+	d.Subheading("TLS 1.2 and older: other")
+	accepted := "not tested"
+	if keys.TLS12RSAKeyTransport {
+		accepted = d.YesNo(true)
+	}
+	drawRSAKeyTransport(d, accepted, v)
+
+	drawSuites(d, report, v)
+	d.Section("SIGNATURE SCHEMES", "")
+	if len(report.Certificates) > 0 {
+		d.Note(signatureNote(report.SignatureSchemes.TLS13))
+	}
+	d.Note("A VNC scan does not test signature schemes.")
+	drawCertificates(d, report, v, "")
+}
+
+// drawRSAKeyTransport writes the table that says whether RSA key transport is accepted.
+func drawRSAKeyTransport(d subject.Drawing, accepted string, v *judgement.Report) {
+	verdict := WithoutOwnName(v.Of(tlsreport.PartRSAKeyTransport, tlsreport.RSAKeyTransportItem), []string{tlsreport.RSAKeyTransport})
+	d.NamedTable(4, []string{"NAME", "ACCEPTED", d.VerdictColumn()}, [][]string{{tlsreport.RSAKeyTransportItem, accepted, d.VerdictCell(verdict)}})
 }
 
 // drawSuites writes the cipher suites, one table per version.
