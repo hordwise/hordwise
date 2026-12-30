@@ -78,10 +78,10 @@ CERTIFICATES AND KEYS
       PATH         BELONGS TO  SUBJECT        TYPE  KEY            VALID TO    POLICY COMPLIANCE
       C:\one.crt   machine     File Root One  root  RSA 4096 bits  2040-01-02  non-compliant
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  (quantum-vulnerable, and only the CA can replace the key)
+          Policy compliance:  (RSA: quantum-vulnerable, and only the CA can replace the key)
       C:\copy.crt  machine     File Root One  root  RSA 4096 bits  2040-01-02  non-compliant
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  (quantum-vulnerable, and only the CA can replace the key)
+          Policy compliance:  (RSA: quantum-vulnerable, and only the CA can replace the key)
 
   WINDOWS CERTIFICATE STORES
     This section lists the certificates in the machine's other certificate stores. They may not be in
@@ -92,10 +92,12 @@ CERTIFICATES AND KEYS
       STORE                  SUBJECT         TYPE              KEY            VALID TO
       LocalMachine\AuthRoot  Store Root One  root              RSA 4096 bits  2040-01-02
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  non-compliant (quantum-vulnerable, and only the CA can replace the key)
+          Policy compliance:  non-compliant (RSA: quantum-vulnerable, and only the CA can replace the
+                              key)
       LocalMachine\AuthRoot  Store Root Two  root              ECDSA P-256    2040-01-02
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  non-compliant (quantum-vulnerable, and only the CA can replace the key)
+          Policy compliance:  non-compliant (ECDSA, P-256: quantum-vulnerable, and only the CA can
+                              replace the key)
       LocalMachine\CA        Expired         not an authority  RSA 1024 bits  2021-01-02 (expired)
           Signed with:        RSA with SHA-1
           Private key:        in the store

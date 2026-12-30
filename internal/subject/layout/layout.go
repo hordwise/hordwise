@@ -61,10 +61,11 @@ func VersionsSection(d subject.Drawing, protocol, which, only string) {
 //
 // primitives are the row's. The hash that an SSH key exchange uses does not count as
 // one, but a reason about that hash still names it. A hybrid has two, so its
-// reasons say which half they are about.
+// reasons say which half they are about. So does a signature scheme with more than one
+// reason, as one can be about its hash: "DSA: no longer approved ...", "SHA-1: ...".
 func WithoutOwnName(verdict judgement.Verdict, primitives []string) judgement.Verdict {
 	own := primitives
-	if len(own) > 1 {
+	if len(own) > 1 && len(verdict.Reasons) == 1 {
 		own = slices.DeleteFunc(slices.Clone(own), func(p string) bool { return strings.HasPrefix(p, "SHA-") })
 	}
 	if len(own) != 1 {

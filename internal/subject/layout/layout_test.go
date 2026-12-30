@@ -23,6 +23,9 @@ func TestWithoutOwnName(t *testing.T) {
 		{[]string{"X25519", "ML-KEM-768"}, because("X25519"), "X25519: old"}, // half of a hybrid
 		{[]string{"AES-256", "CBC"}, because("CBC"), "CBC: old"},
 		{nil, because("P-256"), "P-256: old"},
+		// A signature scheme with a reason for each half: both are named.
+		{[]string{"DSA", "SHA-1"}, judgement.Verdict{Classification: "bad", Reasons: []judgement.Reason{
+			{Primitives: []string{"DSA"}, Text: "old"}, {Primitives: []string{"SHA-1"}, Text: "weak"}}}, "DSA: old; SHA-1: weak"},
 	} {
 		got := WithoutOwnName(c.verdict, c.primitives)
 		if got.Reason() != c.want || got.Classification != "bad" {

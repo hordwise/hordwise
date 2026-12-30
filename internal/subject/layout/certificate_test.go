@@ -32,8 +32,8 @@ func (drawn) ClassCell(class string, reasons []string) string {
 }
 func (drawn) CellList(items ...string) string { return strings.Join(items, " | ") }
 
-// TestKeyAndSignatureCell: a reason about the signature names the algorithm, and one that
-// the key's verdict gives already is not repeated.
+// TestKeyAndSignatureCell: each reason names its algorithm, unless its own words do, and one
+// that the key's verdict gives already is not repeated.
 func TestKeyAndSignatureCell(t *testing.T) {
 	verdict := func(class string, reasons ...judgement.Reason) judgement.Verdict {
 		return judgement.Verdict{Classification: class, Reasons: reasons}
@@ -42,12 +42,17 @@ func TestKeyAndSignatureCell(t *testing.T) {
 	old := judgement.Reason{Primitives: []string{"SHA-1"}, Text: "no longer safe for signatures"}
 	key := verdict("compliant", shared)
 	for want, signature := range map[string]judgement.Verdict{
-		"compliant (shared)": {},
-		"compliant (shared; SHA-1: no longer safe for signatures)":                                verdict("compliant", shared, old),
-		"key compliant (shared) | signature non-compliant (SHA-1: no longer safe for signatures)": verdict("non-compliant", old),
+		"compliant (RSA: shared)": {},
+		"compliant (RSA: shared; SHA-1: no longer safe for signatures)":                                verdict("compliant", shared, old),
+		"key compliant (RSA: shared) | signature non-compliant (SHA-1: no longer safe for signatures)": verdict("non-compliant", old),
 	} {
 		if got := KeyAndSignatureCell(key, signature, drawn{}); got != want {
 			t.Errorf("got %q, want %q", got, want)
 		}
+	}
+	dsa := verdict("non-compliant", judgement.Reason{Primitives: []string{"DSA"}, Text: "no longer approved"},
+		judgement.Reason{Primitives: []string{"RSA-1024"}, Text: "RSA key too small"})
+	if got, want := KeyAndSignatureCell(dsa, judgement.Verdict{}, drawn{}), "non-compliant (DSA: no longer approved; RSA key too small)"; got != want {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }

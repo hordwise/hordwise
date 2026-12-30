@@ -55,9 +55,9 @@ CERTIFICATES AND KEYS
 
       Certificate authorities above it
         NAME        TYPE          KEY            SIGNED WITH     POLICY COMPLIANCE
-        CN=Issuing  intermediate  RSA 1024 bits  RSA with SHA-1  non-compliant (quantum-vulnerable; RSA
-                                                                 key too small; SHA-1: no longer safe for
-                                                                 signatures, and being phased out)
+        CN=Issuing  intermediate  RSA 1024 bits  RSA with SHA-1  non-compliant (RSA: quantum-vulnerable;
+                                                                 RSA key too small; SHA-1: no longer safe
+                                                                 for signatures, and being phased out)
 
     CN=web.example
       File:                         /etc/ssl/b1.pem
@@ -74,12 +74,12 @@ CERTIFICATES AND KEYS
       Certificate authorities above it
         NAME                         TYPE          KEY            SIGNED WITH       POLICY COMPLIANCE
         CN=Issuing                   intermediate  RSA 1024 bits  RSA with SHA-1    non-compliant
-            Policy compliance:  (quantum-vulnerable; RSA key too small; SHA-1: no longer safe for
+            Policy compliance:  (RSA: quantum-vulnerable; RSA key too small; SHA-1: no longer safe for
                                 signatures, and being phased out)
         SHA-256 b300000000000000...  intermediate  ECDSA P-256    RSA with SHA-256  non-compliant
-            Policy compliance:  (quantum-vulnerable)
+            Policy compliance:  (ECDSA, P-256: quantum-vulnerable)
         CN=Root One                  root          RSA 4096 bits  RSA with SHA-256  non-compliant
-            Policy compliance:  (quantum-vulnerable, and only the CA can replace the key)
+            Policy compliance:  (RSA: quantum-vulnerable, and only the CA can replace the key)
 
     CN=old.example
       File:                         /etc/ssl/b4.pem
@@ -116,10 +116,10 @@ CERTIFICATES AND KEYS
       Certificate authorities above it
         NAME                         TYPE          KEY            SIGNED WITH       POLICY COMPLIANCE
         CN=Issuing                   intermediate  RSA 1024 bits  RSA with SHA-1    non-compliant
-            Policy compliance:  (quantum-vulnerable; RSA key too small; SHA-1: no longer safe for
+            Policy compliance:  (RSA: quantum-vulnerable; RSA key too small; SHA-1: no longer safe for
                                 signatures, and being phased out)
         SHA-256 b300000000000000...  intermediate  ECDSA P-256    RSA with SHA-256  non-compliant
-            Policy compliance:  (quantum-vulnerable)
+            Policy compliance:  (ECDSA, P-256: quantum-vulnerable)
 
     CN=self.example
       File:                         /etc/ssl/b6.pem
@@ -192,28 +192,32 @@ CERTIFICATES AND KEYS
       PATH              BELONGS TO  SUBJECT         TYPE              KEY            VALID TO
       /srv/one.crt      machine     File Root One   root              RSA 4096 bits  2040-01-02
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  non-compliant (quantum-vulnerable, and only the CA can replace the key)
+          Policy compliance:  non-compliant (RSA: quantum-vulnerable, and only the CA can replace the
+                              key)
       /srv/copy.crt     machine     File Root One   root              RSA 4096 bits  2040-01-02
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  non-compliant (quantum-vulnerable, and only the CA can replace the key)
+          Policy compliance:  non-compliant (RSA: quantum-vulnerable, and only the CA can replace the
+                              key)
       /srv/two.crt      machine     File Root Two   root              ECDSA P-256    2040-01-02
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  non-compliant (quantum-vulnerable, and only the CA can replace the key)
+          Policy compliance:  non-compliant (ECDSA, P-256: quantum-vulnerable, and only the CA can
+                              replace the key)
       /srv/weak.crt     machine     File Weak Root  root              RSA 1024 bits  2040-01-02
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  non-compliant (quantum-vulnerable, and only the CA can replace the key; RSA
-                              key too small)
+          Policy compliance:  non-compliant (RSA: quantum-vulnerable, and only the CA can replace the
+                              key; RSA key too small)
       /srv/issuing.crt  machine     Issuing         intermediate      RSA 4096 bits  2040-01-02
           Signed with:        RSA with SHA-1
-          Policy compliance:  non-compliant (quantum-vulnerable; SHA-1: no longer safe for signatures,
-                              and being phased out)
+          Policy compliance:  non-compliant (RSA: quantum-vulnerable; SHA-1: no longer safe for
+                              signatures, and being phased out)
       /srv/leaf.crt     machine     (no subject)    not an authority  ECDSA P-256    2040-01-02
-          Signed with: RSA with SHA-256   Policy compliance: non-compliant (quantum-vulnerable)
+          Signed with:        RSA with SHA-256
+          Policy compliance:  non-compliant (ECDSA, P-256: quantum-vulnerable)
       /srv/expired.crt  machine     Expired         not an authority  RSA 1024 bits  2021-01-02 (expired)
           Signed with: RSA with MD5   Policy compliance: not assessed (expired)
       /srv/self.crt     machine     Self            not an authority  RSA 1024 bits  2040-01-02
           Signed with:        RSA with MD5 (self-signed)
-          Policy compliance:  non-compliant (quantum-vulnerable; RSA key too small)
+          Policy compliance:  non-compliant (RSA: quantum-vulnerable; RSA key too small)
       /srv/nokey.crt    machine     No key read     not an authority                 2040-01-02
           Signed with:        RSA with SHA-256
       /srv/pq.crt       machine     PQ              not an authority  ML-DSA-65      2040-01-02
