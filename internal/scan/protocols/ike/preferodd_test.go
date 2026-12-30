@@ -62,7 +62,7 @@ func TestPreferenceAnswers(t *testing.T) {
 				}
 				return c.answers[number](request)
 			}}
-			s := &Scanner{Address: startServer(t, policy), Timeout: 300 * time.Millisecond}
+			s := &Scanner{Address: startServer(t, policy), Timeout: time.Second}
 			report := &ikereport.Report{
 				Encryption:                  []ikereport.AlgorithmReport{{ID: 20, KeyBits: 256}, {ID: 12, KeyBits: 256}},
 				PRF:                         []ikereport.AlgorithmReport{{ID: 5}},

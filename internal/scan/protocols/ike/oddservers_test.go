@@ -24,10 +24,16 @@ func plainPolicy() serverPolicy {
 	return serverPolicy{encryption: []transform{{transformEncryption, 20, 256}}, prf: []uint16{5}, groups: []uint16{19}}
 }
 
+// answerWait is how long a scan waits for a test server that does answer. A busy machine can
+// stop a test for a third of a second or more (GitHub's Windows one did), and an answer that
+// comes after the wait counts as lost. A test whose server is silent on purpose waits
+// for less, as it waits every time.
+const answerWait = 2 * time.Second
+
 // scanPolicy scans a stand-in with this policy.
 func scanPolicy(t *testing.T, policy serverPolicy) *ikereport.Report {
 	t.Helper()
-	return (&Scanner{Address: startServer(t, policy), Timeout: 300 * time.Millisecond}).Scan()
+	return (&Scanner{Address: startServer(t, policy), Timeout: answerWait}).Scan()
 }
 
 // wantProblem checks that one of the report's problems contains text.
@@ -320,7 +326,7 @@ func TestStatusIsNoError(t *testing.T) {
 	for number, problems := range map[uint16]int{16383: 1, 16384: 0} {
 		policy := plainPolicy()
 		policy.alter = func(request, _ []byte) []byte { return refusal(request, number) }
-		s := &Scanner{Address: startServer(t, policy), Timeout: 300 * time.Millisecond}
+		s := &Scanner{Address: startServer(t, policy), Timeout: answerWait}
 		if s.acceptsAsGiven(allProposals([]uint16{19}, nil), []uint16{19}) || len(s.problems) != problems {
 			t.Errorf("%d: problems %q", number, s.problems)
 		}
@@ -385,7 +391,7 @@ func TestAnnouncements(t *testing.T) {
 			}
 			return reply(request[:8], append([]payload{{payloadSA, buildSA([]proposal{*response.Chosen})}}, c.payloads...)...)
 		}
-		s := &Scanner{Address: startServer(t, policy), Timeout: 300 * time.Millisecond}
+		s := &Scanner{Address: startServer(t, policy), Timeout: answerWait}
 		report := &ikereport.Report{}
 		s.realOffer(report, []uint16{19})
 
@@ -532,17 +538,19 @@ func TestIKEv1AnswerLost(t *testing.T) {
 	}{{"packets are being lost", true, true}, {"nothing says so", false, false}} {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
-			var first atomic.Value // when the first message came: all its tries are lost
+			// When the first message came: all its tries are lost. They are sent at 0, 0.5
+			// and 1 second, which leaves a slow machine time to send the last.
+			var first atomic.Value
 			policy := serverPolicy{speaksIKEv1: true, acceptsIKEv1: true}
 			started := time.Now()
 			policy.alter = func(request, answer []byte) []byte {
 				first.CompareAndSwap(nil, time.Now())
-				if time.Since(first.Load().(time.Time)) < 280*time.Millisecond {
+				if time.Since(first.Load().(time.Time)) < 1400*time.Millisecond {
 					return nil
 				}
 				return answer
 			}
-			s := &Scanner{Address: startServer(t, policy), Timeout: 300 * time.Millisecond, resent: c.resent}
+			s := &Scanner{Address: startServer(t, policy), Timeout: 1500 * time.Millisecond, resent: c.resent}
 			if _, enabled := s.checkIKEv1(); enabled != c.want {
 				t.Errorf("enabled %v after %v, want %v", enabled, time.Since(started), c.want)
 			}
