@@ -25,8 +25,7 @@ COMPLIANT FINDINGS
   * Encryption: aes256-gcm@openssh.com
   * Integrity: hmac-sha2-256
   * Host key algorithm: ssh-ed25519
-    - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely
-      available
+    - classical, accepted for now
 
 NON-COMPLIANT FINDINGS
 ----------------------
@@ -80,9 +79,10 @@ HOST KEY ALGORITHMS
   This section lists the signature algorithms that the client accepts as proof of a server's identity, in
   its order of preference.
   NAME         ALGORITHM  POLICY COMPLIANCE
-  ssh-ed25519             compliant (classical, but accepted by the policy because post-quantum
-                          certificates and keys are not yet widely available)
+  ssh-ed25519             compliant (classical, accepted for now)
   ssh-rsa                 non-compliant (SHA-1: no longer safe for signatures, and being phased out)
+  “Classical, accepted for now” means that a future quantum computer could break the key. The policy
+  accepts it for now, because post-quantum certificates and keys are not yet widely available.
 
 PROTOCOL FEATURES SIGNALLED
 ---------------------------
@@ -142,7 +142,7 @@ NOTES
               "primitives": [
                 "Ed25519"
               ],
-              "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+              "text": "classical, accepted for now"
             }
           ]
         },
@@ -208,7 +208,7 @@ NOTES
         "Key establishment: mlkem768x25519-sha256 (compliant)",
         "Encryption: aes256-gcm@openssh.com (compliant)",
         "Integrity: hmac-sha2-256 (compliant)",
-        "Host key algorithm: ssh-ed25519 (compliant-not-preferred; classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available)"
+        "Host key algorithm: ssh-ed25519 (compliant-not-preferred; classical, accepted for now)"
       ],
       "non_compliant": [
         "Key establishment: diffie-hellman-group14-sha1 (SHA-1: no longer safe for signatures, and being phased out)",

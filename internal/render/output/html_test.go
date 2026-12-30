@@ -9,6 +9,7 @@ package output
 import (
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -531,7 +532,7 @@ func TestProgramsAndPortsShareAPopup(t *testing.T) {
 // TestHelpButton checks that a message with an explanation gets a "?"
 // button and popover in a web page, and that the explanation is escaped.
 func TestHelpButton(t *testing.T) {
-	entry := helpEntries[0]
+	entry := helpEntries[slices.IndexFunc(helpEntries, func(e helpEntry) bool { return strings.Contains(e.help, "NSS library") })]
 	for _, said := range []string{entry.shown, capitalise(entry.shown)} {
 		cell := htmlCell("it says: " + said + " (end)")
 		for _, want := range []string{"it says: " + entry.shown + `<button type="button" class="help"`, `class="popup tip"`, "NSS library", " (end)"} {

@@ -64,13 +64,11 @@ CERTIFICATES AND KEYS
     Certificates in files
       PATH         BELONGS TO  SUBJECT        TYPE  KEY            VALID TO    POLICY COMPLIANCE
       C:\one.crt   machine     File Root One  root  RSA 4096 bits  2040-01-02  compliant
-          Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  (classical, but accepted by the policy because post-quantum certificates
-                              and keys are not yet widely available)
+          Signed with: RSA with SHA-256 (self-signed)   Policy compliance: (classical, accepted for now)
       C:\copy.crt  machine     File Root One  root  RSA 4096 bits  2040-01-02  compliant
-          Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  (classical, but accepted by the policy because post-quantum certificates
-                              and keys are not yet widely available)
+          Signed with: RSA with SHA-256 (self-signed)   Policy compliance: (classical, accepted for now)
+      “Classical, accepted for now” means that a future quantum computer could break the key. The policy
+      accepts it for now, because post-quantum certificates and keys are not yet widely available.
 
   WINDOWS CERTIFICATE STORES
     This section lists the certificates in the machine's other certificate stores. They may not be in
@@ -81,12 +79,10 @@ CERTIFICATES AND KEYS
       STORE                  SUBJECT         TYPE              KEY            VALID TO
       LocalMachine\AuthRoot  Store Root One  root              RSA 4096 bits  2040-01-02
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available)
+          Policy compliance:  compliant (classical, accepted for now)
       LocalMachine\AuthRoot  Store Root Two  root              ECDSA P-256    2040-01-02
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available)
+          Policy compliance:  compliant (classical, accepted for now)
       LocalMachine\CA        Expired         not an authority  RSA 1024 bits  2021-01-02 (expired)
           Signed with:        RSA with SHA-1
           Private key:        in the store
@@ -133,7 +129,7 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -146,7 +142,7 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -160,7 +156,7 @@ PROBLEMS
             "ECDSA",
             "P-256"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -173,7 +169,7 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -186,7 +182,7 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -200,7 +196,7 @@ PROBLEMS
             "ECDSA",
             "P-256"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     }

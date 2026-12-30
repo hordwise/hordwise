@@ -44,8 +44,9 @@ SSH
 
     Algorithms that these settings allow
       NAME         TYPE                POLICY COMPLIANCE
-      ssh-ed25519  host key algorithm  compliant (classical, but accepted by the policy because
-                                       post-quantum certificates and keys are not yet widely available)
+      ssh-ed25519  host key algorithm  compliant (classical, accepted for now)
+      “Classical, accepted for now” means that a future quantum computer could break the key. The policy
+      accepts it for now, because post-quantum certificates and keys are not yet widely available.
 
     Host keys
       Some host keys may be missing from this report, as Dernspur could not read /etc/ssh/sshd_config.
@@ -97,7 +98,7 @@ PROBLEMS
           "primitives": [
             "Ed25519"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     }

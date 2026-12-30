@@ -126,6 +126,10 @@ type document struct {
 	// own (summaryLines), so that they are not taken to cover both.
 	http3 *netreport.Service
 
+	// explained are the messages already explained in this section of a text or
+	// Markdown report (explainBelow).
+	explained map[string]bool
+
 	// lastDetail, if set, writes one more section of details. The subject that draws
 	// a report ends it with its notes and problems, so this is called just before
 	// them, once (writeLastDetail).
@@ -418,6 +422,7 @@ func heading(text *document, title string) {
 
 // topLevelHeading starts a section of the report. Its title is in capitals.
 func topLevelHeading(text *document, title string) {
+	text.explained = nil // each section explains what its own tables say
 	if text.html {
 		htmlHeading(text, 2, title) // in sentence case there
 		return
@@ -459,9 +464,11 @@ func table(text *document, indent int, rows [][]string) {
 	}
 	if text.markdown {
 		mdTable(text, rows, false)
+		explainBelow(text, indent, rows)
 		return
 	}
 	plainTable(text, indent, rows, false, nil)
+	explainBelow(text, indent, rows)
 }
 
 // plainTable is table in plain text: lined up in columns if that fits the
@@ -516,9 +523,11 @@ func headedTable(text *document, indent int, rows [][]string) {
 	}
 	if text.markdown {
 		mdTable(text, rows, true)
+		explainBelow(text, indent, rows)
 		return
 	}
 	plainTable(text, indent, rows, true, nil)
+	explainBelow(text, indent, rows)
 }
 
 // namedTable is headedTable for rows with column names given apart from
@@ -543,6 +552,7 @@ func briefTable(text *document, indent int, names []string, rows [][]string, bri
 		return
 	}
 	plainTable(text, indent, append([][]string{names}, rows...), true, brief)
+	explainBelow(text, indent, rows)
 }
 
 // verdictColumn is the name of the column that holds the policy's verdict

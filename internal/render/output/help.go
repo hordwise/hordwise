@@ -6,8 +6,9 @@ package output
 // reader clicks the "?" (or reads it as a tooltip, by hovering over it).
 //
 // The short message is what every format shows, and what is saved: the
-// explanation lives here, in helpEntries, and is added by the web page
-// alone.
+// explanation lives here, in helpEntries, and is added by the web page.
+// Text and Markdown have no popups. There, a message that needs explaining
+// everywhere has a sentence of its own (inText), written under the table.
 //
 // To explain another message: say it briefly where it is made, then add an
 // entry here with the longer text. Write the text for someone who knows
@@ -21,6 +22,8 @@ import (
 	"html"
 	"slices"
 	"strings"
+
+	"github.com/dernspur/dernspur/internal/data/report/judgement"
 )
 
 // helpEntry is one explained message.
@@ -32,9 +35,26 @@ type helpEntry struct {
 	// is, and the "?" goes at its end. Only the first such entry that
 	// applies to a cell is used, so list the more particular ones first.
 	atEnd bool
+	// inText is the sentence that explains it under a table in text and
+	// Markdown (explainBelow), "" for a message that is clear enough there.
+	inText string
 }
 
 var helpEntries = []helpEntry{
+	{
+		shown: judgement.ClassicalCertificateReason,
+		help:  "A future quantum computer could break the key. The policy accepts it for now, because post-quantum certificates and keys are not yet widely available.",
+		inText: "\u201cClassical, accepted for now\u201d means that a future quantum computer could break the key. " +
+			"The policy accepts it for now, because post-quantum certificates and keys are not yet widely available.",
+	},
+	{
+		// The reason the standard policy gives for PKCS1-v1.5.
+		shown: "PKCS1-v1.5: older padding",
+		help: "PKCS1-v1.5 is an older way of preparing data for an RSA signature. " +
+			"RSA-PSS is preferred, but PKCS1-v1.5 is still widely used, above all in certificates.",
+		inText: "PKCS1-v1.5 is an older way of preparing data for an RSA signature. " +
+			"RSA-PSS is preferred, but PKCS1-v1.5 is still widely used, above all in certificates.",
+	},
 	{
 		shown: "in which Java does not support ML-KEM, ML-DSA, EdDSA or X25519",
 		help: "This machine is in FIPS mode, where Java takes its cryptography from the system's NSS library through a link called `SunPKCS11`. " +
@@ -226,6 +246,29 @@ func addHelp(value string) string {
 		}
 	}
 	return value
+}
+
+// explainBelow writes, under a table in text or Markdown, the sentence of each message
+// in it that has one (inText). Each is written once in a section of the report, under
+// the first table that needs it, as a section can have many tables.
+func explainBelow(text *document, indent int, rows [][]string) {
+	if text.html {
+		return // which has the "?" buttons
+	}
+	for _, entry := range helpEntries {
+		if entry.inText == "" || text.explained[entry.shown] {
+			continue
+		}
+		if slices.ContainsFunc(rows, func(row []string) bool {
+			return slices.ContainsFunc(row, func(cell string) bool { return strings.Contains(cell, entry.shown) })
+		}) {
+			if text.explained == nil {
+				text.explained = map[string]bool{}
+			}
+			text.explained[entry.shown] = true
+			noteAt(text, indent, entry.inText)
+		}
+	}
 }
 
 // phrases are the wordings of an entry to look for: also with a capital

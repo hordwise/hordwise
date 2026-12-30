@@ -30,12 +30,12 @@ This section lists everything that meets the policy. Where a reason is given, th
 - ⚠️ TLS 1.2 DHE group: 2048-bit prime
   - fallback for clients that do not support TLS 1.3
 - ⚠️ 3 TLS 1.3 signature schemes: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512
-  - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available
+  - classical, accepted for now
 - ⚠️ 3 TLS 1.2 signature schemes: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512
-  - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available
+  - classical, accepted for now
 - ⚠️ 3 TLS 1.2 signature schemes: rsa_pkcs1_sha256, rsa_pkcs1_sha384, rsa_pkcs1_sha512
-  - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available
-  - PKCS1-v1.5: older RSA signature padding, still widely used
+  - classical, accepted for now
+  - PKCS1-v1.5: older padding
 - ⚠️ TLS 1.3 cipher suite: TLS_AES_128_GCM_SHA256
   - AES-128: a future quantum computer could weaken it; AES-256 is preferred
 - ⚠️ 4 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256, TLS_DHE_RSA_WITH_AES_256_GCM_SHA384, TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256
@@ -51,7 +51,7 @@ This section lists everything that meets the policy. Where a reason is given, th
   - AES-128: a future quantum computer could weaken it; AES-256 is preferred
   - CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself
 - ⚠️ Certificate key: RSA 2048 bits in certificate CN=server.example.com
-  - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available
+  - classical, accepted for now
 
 ## Non-compliant findings
 
@@ -172,21 +172,25 @@ No post-quantum certificate was presented. This is a future risk: it does not pu
 
 | Name | ID | Policy compliance |
 |---|---|---|
-| rsa_pss_rsae_sha256 | 0x0804 | ⚠️ compliant (classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available) |
-| rsa_pss_rsae_sha384 | 0x0805 | ⚠️ compliant (classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available) |
-| rsa_pss_rsae_sha512 | 0x0806 | ⚠️ compliant (classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available) |
+| rsa_pss_rsae_sha256 | 0x0804 | ⚠️ compliant (classical, accepted for now) |
+| rsa_pss_rsae_sha384 | 0x0805 | ⚠️ compliant (classical, accepted for now) |
+| rsa_pss_rsae_sha512 | 0x0806 | ⚠️ compliant (classical, accepted for now) |
+
+“Classical, accepted for now” means that a future quantum computer could break the key. The policy accepts it for now, because post-quantum certificates and keys are not yet widely available.
 
 ### TLS 1.2
 
 | Name | ID | Policy compliance |
 |---|---|---|
-| rsa_pss_rsae_sha256 | 0x0804 | ⚠️ compliant (classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available) |
-| rsa_pss_rsae_sha384 | 0x0805 | ⚠️ compliant (classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available) |
-| rsa_pss_rsae_sha512 | 0x0806 | ⚠️ compliant (classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available) |
-| rsa_pkcs1_sha256 | 0x0401 | ⚠️ compliant (classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available; PKCS1-v1.5: older RSA signature padding, still widely used) |
-| rsa_pkcs1_sha384 | 0x0501 | ⚠️ compliant (classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available; PKCS1-v1.5: older RSA signature padding, still widely used) |
-| rsa_pkcs1_sha512 | 0x0601 | ⚠️ compliant (classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available; PKCS1-v1.5: older RSA signature padding, still widely used) |
+| rsa_pss_rsae_sha256 | 0x0804 | ⚠️ compliant (classical, accepted for now) |
+| rsa_pss_rsae_sha384 | 0x0805 | ⚠️ compliant (classical, accepted for now) |
+| rsa_pss_rsae_sha512 | 0x0806 | ⚠️ compliant (classical, accepted for now) |
+| rsa_pkcs1_sha256 | 0x0401 | ⚠️ compliant (classical, accepted for now; PKCS1-v1.5: older padding) |
+| rsa_pkcs1_sha384 | 0x0501 | ⚠️ compliant (classical, accepted for now; PKCS1-v1.5: older padding) |
+| rsa_pkcs1_sha512 | 0x0601 | ⚠️ compliant (classical, accepted for now; PKCS1-v1.5: older padding) |
 | rsa_pkcs1_sha224 | 0x0301 | ❌ **non-compliant** (SHA-224: not known to be broken, but being phased out; SHA-256 is preferred) |
+
+PKCS1-v1.5 is an older way of preparing data for an RSA signature. RSA-PSS is preferred, but PKCS1-v1.5 is still widely used, above all in certificates.
 
 ## Certificates
 
@@ -198,12 +202,14 @@ A certificate proves the server's identity. This section lists the certificates 
 - **Issuer:** CN=server.example.com
 - **Host names:** server.example.com
 - **Valid:** 2026-12-19 to 2027-03-19
-- **Public key:** RSA 2048 bits \[⚠️ compliant\] (classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available)
+- **Public key:** RSA 2048 bits \[⚠️ compliant\] (classical, accepted for now)
 - **Signed with:** RSA with SHA-256 \[not assessed against the policy\] (self-signed, which does not show who issued the certificate)
 - **SHA-256:** 5246a99a3cc3b64fbcdc231d4c55c4ead78caba914fe69574e6f390c98cca2f0
 - **Issuer found:** not applicable (self-signed)
 - **Trusted:** no. It does not lead to a certificate authority that the scanning machine trusts.
 - **Sent in:** TLS 1.2 (RSA authentication); TLS 1.3
+
+“Classical, accepted for now” means that a future quantum computer could break the key. The policy accepts it for now, because post-quantum certificates and keys are not yet widely available.
 
 ## HTTPS request
 

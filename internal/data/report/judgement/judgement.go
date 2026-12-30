@@ -36,8 +36,9 @@ const RootKeyReason = "quantum-vulnerable, and only the CA can replace the key"
 // ClassicalCertificateReason is the reason the standard policy gives for a
 // sound classical certificate, host key or signature: compliant, but not
 // preferred. It is true of every classical algorithm alike, so it is written without their names
-// (Reason.String).
-const ClassicalCertificateReason = "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+// (Reason.String). It is short, as it is repeated in many narrow cells: a "?" on the web page
+// and a sentence under the table elsewhere explain it (render/output/help.go).
+const ClassicalCertificateReason = "classical, accepted for now"
 
 // FallbackReason is the reason the standard policy gives for classical key establishment
 // that is only a fallback, and TLS12FallbackReason the one for TLS 1.2 that is, with the

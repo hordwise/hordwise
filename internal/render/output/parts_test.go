@@ -57,7 +57,7 @@ func TestClassicalReasonNamesNoAlgorithm(t *testing.T) {
 	classical := judgement.Reason{Primitives: []string{"RSA"}, Text: judgement.ClassicalCertificateReason}
 	padding := judgement.Reason{Primitives: []string{"PKCS1-v1.5"}, Text: "older"}
 	verdict := judgement.Verdict{Classification: judgement.NotPreferred, Reasons: []judgement.Reason{classical, padding}}
-	want := " [compliant] (classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available; PKCS1-v1.5: older)"
+	want := " [compliant] (classical, accepted for now; PKCS1-v1.5: older)"
 	if got := printable(plainVerdicts(withVerdict(verdict))); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}

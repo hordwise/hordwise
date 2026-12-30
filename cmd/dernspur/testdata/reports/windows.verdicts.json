@@ -173,7 +173,7 @@
           "primitives": [
             "RSA"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -186,13 +186,13 @@
           "primitives": [
             "RSA"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         },
         {
           "primitives": [
             "PKCS1-v1.5"
           ],
-          "text": "older RSA signature padding, still widely used"
+          "text": "older padding"
         }
       ]
     },
@@ -205,7 +205,7 @@
           "primitives": [
             "RSA"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     }

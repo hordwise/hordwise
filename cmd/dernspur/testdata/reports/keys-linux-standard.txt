@@ -43,9 +43,7 @@ CERTIFICATES AND KEYS
       File:                         /etc/ssl/b7.pem
       Issuer:                       CN=Issuing
       Valid:                        2020-01-02 to 2040-01-02
-      Public key:                   ECDSA P-256 [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available)
+      Public key:                   ECDSA P-256 [compliant] (classical, accepted for now)
       Signed with:                  RSA with SHA-1 [non-compliant] (SHA-1: no longer safe for signatures,
                                     and being phased out)
       Chain:                        incomplete, as the next issuer is not in this machine's stores
@@ -54,6 +52,8 @@ CERTIFICATES AND KEYS
       Reason:                       Its key, its signature, its issuer's key and its issuer's signature
                                     are classical; the issuer is not in the machine's stores, which means
                                     that the chain above is not known
+      “Classical, accepted for now” means that a future quantum computer could break the key. The policy
+      accepts it for now, because post-quantum certificates and keys are not yet widely available.
 
       Certificate authorities above it
         NAME        TYPE          KEY            SIGNED WITH     POLICY COMPLIANCE
@@ -65,9 +65,7 @@ CERTIFICATES AND KEYS
       File:                         /etc/ssl/b1.pem
       Issuer:                       CN=Issuing
       Valid:                        2020-01-02 to 2040-01-02
-      Public key:                   ECDSA P-256 [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available)
+      Public key:                   ECDSA P-256 [compliant] (classical, accepted for now)
       Signed with:                  RSA with SHA-1 [non-compliant] (SHA-1: no longer safe for signatures,
                                     and being phased out)
       Private key:                  /etc/ssl/b1.key
@@ -81,12 +79,11 @@ CERTIFICATES AND KEYS
             Policy compliance:  (RSA key too small; SHA-1: no longer safe for signatures, and being
                                 phased out)
         SHA-256 b300000000000000...  intermediate  ECDSA P-256    RSA with SHA-256  compliant
-            Policy compliance:  (classical, but accepted by the policy because post-quantum certificates
-                                and keys are not yet widely available; PKCS1-v1.5: older RSA signature
-                                padding, still widely used)
+            Policy compliance:  (classical, accepted for now; PKCS1-v1.5: older padding)
         CN=Root One                  root          RSA 4096 bits  RSA with SHA-256  compliant
-            Policy compliance:  (classical, but accepted by the policy because post-quantum certificates
-                                and keys are not yet widely available)
+            Policy compliance:  (classical, accepted for now)
+        PKCS1-v1.5 is an older way of preparing data for an RSA signature. RSA-PSS is preferred, but
+        PKCS1-v1.5 is still widely used, above all in certificates.
 
     CN=old.example
       File:                         /etc/ssl/b4.pem
@@ -126,17 +123,13 @@ CERTIFICATES AND KEYS
             Policy compliance:  (RSA key too small; SHA-1: no longer safe for signatures, and being
                                 phased out)
         SHA-256 b300000000000000...  intermediate  ECDSA P-256    RSA with SHA-256  compliant
-            Policy compliance:  (classical, but accepted by the policy because post-quantum certificates
-                                and keys are not yet widely available; PKCS1-v1.5: older RSA signature
-                                padding, still widely used)
+            Policy compliance:  (classical, accepted for now; PKCS1-v1.5: older padding)
 
     CN=self.example
       File:                         /etc/ssl/b6.pem
       Issuer:                       CN=self.example
       Valid:                        2020-01-02 to 2040-01-02
-      Public key:                   ECDSA P-256 [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available)
+      Public key:                   ECDSA P-256 [compliant] (classical, accepted for now)
       Signed with:                  RSA with SHA-1 [not assessed against the policy] (self-signed, which
                                     does not show who issued the certificate)
       Private key:                  /etc/ssl/b6.key
@@ -183,29 +176,23 @@ CERTIFICATES AND KEYS
       PATH              BELONGS TO  SUBJECT         TYPE              KEY            VALID TO
       /srv/one.crt      machine     File Root One   root              RSA 4096 bits  2040-01-02
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available)
+          Policy compliance:  compliant (classical, accepted for now)
       /srv/copy.crt     machine     File Root One   root              RSA 4096 bits  2040-01-02
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available)
+          Policy compliance:  compliant (classical, accepted for now)
       /srv/two.crt      machine     File Root Two   root              ECDSA P-256    2040-01-02
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available)
+          Policy compliance:  compliant (classical, accepted for now)
       /srv/weak.crt     machine     File Weak Root  root              RSA 1024 bits  2040-01-02
           Signed with:        RSA with SHA-256 (self-signed)
           Policy compliance:  non-compliant (RSA key too small)
       /srv/issuing.crt  machine     Issuing         intermediate      RSA 4096 bits  2040-01-02
           Signed with:        RSA with SHA-1
-          Policy compliance:  key compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available); signature
-                              non-compliant (SHA-1: no longer safe for signatures, and being phased out)
+          Policy compliance:  key compliant (classical, accepted for now); signature non-compliant
+                              (SHA-1: no longer safe for signatures, and being phased out)
       /srv/leaf.crt     machine     (no subject)    not an authority  ECDSA P-256    2040-01-02
           Signed with:        RSA with SHA-256
-          Policy compliance:  compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available; PKCS1-v1.5: older RSA
-                              signature padding, still widely used)
+          Policy compliance:  compliant (classical, accepted for now; PKCS1-v1.5: older padding)
       /srv/expired.crt  machine     Expired         not an authority  RSA 1024 bits  2021-01-02 (expired)
           Signed with: RSA with MD5   Policy compliance: not assessed (expired)
       /srv/self.crt     machine     Self            not an authority  RSA 1024 bits  2040-01-02
@@ -221,11 +208,9 @@ CERTIFICATES AND KEYS
     certificate is listed with it, under CERTIFICATE FILES. OpenSSH's host keys are under SSH.
     PATH                   BELONGS TO  KEY            FORMAT   PASSWORD-PROTECTED  POLICY COMPLIANCE
     /srv/leaf.key          machine     ECDSA P-256    PEM      no                  compliant
-        Policy compliance:  (classical, but accepted by the policy because post-quantum certificates and
-                            keys are not yet widely available)
+        Policy compliance:  (classical, accepted for now)
     /home/ann/.ssh/id_rsa  user ann    RSA 4096 bits  OpenSSH  yes                 compliant
-        Policy compliance:  (classical, but accepted by the policy because post-quantum certificates and
-                            keys are not yet widely available)
+        Policy compliance:  (classical, accepted for now)
 
   PACKAGE-SIGNING KEYS
     This section lists the keys that the package manager trusts to sign packages. A future quantum
@@ -493,7 +478,7 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -507,7 +492,7 @@ PROBLEMS
             "ECDSA",
             "P-256"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -520,7 +505,7 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -553,7 +538,7 @@ PROBLEMS
             "ECDSA",
             "P-256"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -567,7 +552,7 @@ PROBLEMS
             "ECDSA",
             "P-256"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -580,7 +565,7 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -594,7 +579,7 @@ PROBLEMS
             "ECDSA",
             "P-256"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -647,7 +632,7 @@ PROBLEMS
             "ECDSA",
             "P-256"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -674,7 +659,7 @@ PROBLEMS
             "ECDSA",
             "P-256"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -687,13 +672,13 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         },
         {
           "primitives": [
             "PKCS1-v1.5"
           ],
-          "text": "older RSA signature padding, still widely used"
+          "text": "older padding"
         }
       ]
     },
@@ -706,7 +691,7 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -739,7 +724,7 @@ PROBLEMS
             "ECDSA",
             "P-256"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -752,7 +737,7 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -766,7 +751,7 @@ PROBLEMS
             "ECDSA",
             "P-256"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -792,7 +777,7 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -819,7 +804,7 @@ PROBLEMS
             "ECDSA",
             "P-256"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -832,13 +817,13 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         },
         {
           "primitives": [
             "PKCS1-v1.5"
           ],
-          "text": "older RSA signature padding, still widely used"
+          "text": "older padding"
         }
       ]
     },
@@ -877,7 +862,7 @@ PROBLEMS
             "ECDSA",
             "P-256"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     },
@@ -890,7 +875,7 @@ PROBLEMS
           "primitives": [
             "RSA"
           ],
-          "text": "classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available"
+          "text": "classical, accepted for now"
         }
       ]
     }

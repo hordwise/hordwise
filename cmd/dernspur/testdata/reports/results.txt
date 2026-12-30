@@ -247,15 +247,12 @@ COMPLIANT FINDINGS
   * 3 TLS 1.2 ECDHE curves: secp384r1 (P-384), x25519, secp256r1 (P-256)
     - fallback for clients that do not support TLS 1.3
   * 3 TLS 1.3 signature schemes: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512
-    - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely
-      available
+    - classical, accepted for now
   * 3 TLS 1.2 signature schemes: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512
-    - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely
-      available
+    - classical, accepted for now
   * 3 TLS 1.2 signature schemes: rsa_pkcs1_sha256, rsa_pkcs1_sha384, rsa_pkcs1_sha512
-    - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely
-      available
-    - PKCS1-v1.5: older RSA signature padding, still widely used
+    - classical, accepted for now
+    - PKCS1-v1.5: older padding
   * TLS 1.3 cipher suite: TLS_AES_128_GCM_SHA256
     - AES-128: a future quantum computer could weaken it; AES-256 is preferred
   * TLS 1.2 cipher suite: TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
@@ -271,8 +268,7 @@ COMPLIANT FINDINGS
     - AES-128: a future quantum computer could weaken it; AES-256 is preferred
     - CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself
   * Certificate key: RSA 2048 bits in certificate CN=server2028.pqc.test
-    - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely
-      available
+    - classical, accepted for now
 
 NON-COMPLIANT FINDINGS
 ----------------------
@@ -398,31 +394,23 @@ SIGNATURE SCHEMES
   today at risk.
   TLS 1.3
     NAME                 ID      POLICY COMPLIANCE
-    rsa_pss_rsae_sha256  0x0804  compliant (classical, but accepted by the policy because post-quantum
-                                 certificates and keys are not yet widely available)
-    rsa_pss_rsae_sha384  0x0805  compliant (classical, but accepted by the policy because post-quantum
-                                 certificates and keys are not yet widely available)
-    rsa_pss_rsae_sha512  0x0806  compliant (classical, but accepted by the policy because post-quantum
-                                 certificates and keys are not yet widely available)
+    rsa_pss_rsae_sha256  0x0804  compliant (classical, accepted for now)
+    rsa_pss_rsae_sha384  0x0805  compliant (classical, accepted for now)
+    rsa_pss_rsae_sha512  0x0806  compliant (classical, accepted for now)
+    “Classical, accepted for now” means that a future quantum computer could break the key. The policy
+    accepts it for now, because post-quantum certificates and keys are not yet widely available.
   TLS 1.2
     NAME                 ID      POLICY COMPLIANCE
-    rsa_pss_rsae_sha256  0x0804  compliant (classical, but accepted by the policy because post-quantum
-                                 certificates and keys are not yet widely available)
-    rsa_pss_rsae_sha384  0x0805  compliant (classical, but accepted by the policy because post-quantum
-                                 certificates and keys are not yet widely available)
-    rsa_pss_rsae_sha512  0x0806  compliant (classical, but accepted by the policy because post-quantum
-                                 certificates and keys are not yet widely available)
-    rsa_pkcs1_sha256     0x0401  compliant (classical, but accepted by the policy because post-quantum
-                                 certificates and keys are not yet widely available; PKCS1-v1.5: older
-                                 RSA signature padding, still widely used)
-    rsa_pkcs1_sha384     0x0501  compliant (classical, but accepted by the policy because post-quantum
-                                 certificates and keys are not yet widely available; PKCS1-v1.5: older
-                                 RSA signature padding, still widely used)
-    rsa_pkcs1_sha512     0x0601  compliant (classical, but accepted by the policy because post-quantum
-                                 certificates and keys are not yet widely available; PKCS1-v1.5: older
-                                 RSA signature padding, still widely used)
+    rsa_pss_rsae_sha256  0x0804  compliant (classical, accepted for now)
+    rsa_pss_rsae_sha384  0x0805  compliant (classical, accepted for now)
+    rsa_pss_rsae_sha512  0x0806  compliant (classical, accepted for now)
+    rsa_pkcs1_sha256     0x0401  compliant (classical, accepted for now; PKCS1-v1.5: older padding)
+    rsa_pkcs1_sha384     0x0501  compliant (classical, accepted for now; PKCS1-v1.5: older padding)
+    rsa_pkcs1_sha512     0x0601  compliant (classical, accepted for now; PKCS1-v1.5: older padding)
     rsa_pkcs1_sha1       0x0201  non-compliant (SHA-1: no longer safe for signatures, and being phased
                                  out)
+    PKCS1-v1.5 is an older way of preparing data for an RSA signature. RSA-PSS is preferred, but
+    PKCS1-v1.5 is still widely used, above all in certificates.
 
 CERTIFICATES
 ------------
@@ -434,14 +422,15 @@ CERTIFICATES
     Issuer:        CN=server2028.pqc.test
     Host names:    server2028.pqc.test, server2028
     Valid:         2026-12-08 to 2027-06-08
-    Public key:    RSA 2048 bits [compliant] (classical, but accepted by the policy because post-quantum
-                   certificates and keys are not yet widely available)
+    Public key:    RSA 2048 bits [compliant] (classical, accepted for now)
     Signed with:   RSA with SHA-256 [not assessed against the policy] (self-signed, which does not show
                    who issued the certificate)
     SHA-256:       8e795fd2ade77c2ed32cfad611d929dbc694948f0100d9e63e8cdd0db3c5617c
     Issuer found:  not applicable (self-signed)
     Trusted:       no. It does not lead to a certificate authority that the scanning machine trusts.
     Sent in:       TLS 1.2 (RSA authentication); TLS 1.3
+    “Classical, accepted for now” means that a future quantum computer could break the key. The policy
+    accepts it for now, because post-quantum certificates and keys are not yet widely available.
 
 HTTPS REQUEST
 -------------
@@ -536,17 +525,14 @@ COMPLIANT FINDINGS
     diffie-hellman-group14-sha256
     - fallback for clients that do not support post-quantum
   * Host key algorithm: ecdsa-sha2-nistp256
-    - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely
-      available
+    - classical, accepted for now
   * 2 host key algorithms: rsa-sha2-512, rsa-sha2-256
-    - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely
-      available
-    - PKCS1-v1.5: older RSA signature padding, still widely used
+    - classical, accepted for now
+    - PKCS1-v1.5: older padding
   * 2 encryption algorithms: aes128-gcm@openssh.com, aes128-ctr
     - AES-128: a future quantum computer could weaken it; AES-256 is preferred
   * 2 host keys: RSA 3072 bits, ECDSA P-256
-    - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely
-      available
+    - classical, accepted for now
 
 NON-COMPLIANT FINDINGS
 ----------------------
@@ -612,31 +598,29 @@ HOST KEY ALGORITHMS
   This section lists the signature algorithms that the server can use with its host keys to prove its
   identity.
   NAME                 ALGORITHM              POLICY COMPLIANCE
-  rsa-sha2-512         RSA with SHA-512       compliant (classical, but accepted by the policy because
-                                              post-quantum certificates and keys are not yet widely
-                                              available; PKCS1-v1.5: older RSA signature padding, still
-                                              widely used)
-  rsa-sha2-256         RSA with SHA-256       compliant (classical, but accepted by the policy because
-                                              post-quantum certificates and keys are not yet widely
-                                              available; PKCS1-v1.5: older RSA signature padding, still
-                                              widely used)
-  ecdsa-sha2-nistp256  ECDSA with NIST P-256  compliant (classical, but accepted by the policy because
-                                              post-quantum certificates and keys are not yet widely
-                                              available)
+  rsa-sha2-512         RSA with SHA-512       compliant (classical, accepted for now; PKCS1-v1.5: older
+                                              padding)
+  rsa-sha2-256         RSA with SHA-256       compliant (classical, accepted for now; PKCS1-v1.5: older
+                                              padding)
+  ecdsa-sha2-nistp256  ECDSA with NIST P-256  compliant (classical, accepted for now)
+  “Classical, accepted for now” means that a future quantum computer could break the key. The policy
+  accepts it for now, because post-quantum certificates and keys are not yet widely available.
+  PKCS1-v1.5 is an older way of preparing data for an RSA signature. RSA-PSS is preferred, but PKCS1-v1.5
+  is still widely used, above all in certificates.
 
 HOST KEYS
 ---------
   Host keys are the server's own keys, which prove its identity to clients.
   Host key 1
     Type:         ssh-rsa
-    Key:          RSA 3072 bits [compliant] (classical, but accepted by the policy because post-quantum
-                  certificates and keys are not yet widely available)
+    Key:          RSA 3072 bits [compliant] (classical, accepted for now)
     Fingerprint:  SHA256:xos0AoXrE+oxx7l8l+WJbIW1Mb5rhzpL9GEYMB+8t8E
     Used with:    rsa-sha2-512, rsa-sha2-256
+    “Classical, accepted for now” means that a future quantum computer could break the key. The policy
+    accepts it for now, because post-quantum certificates and keys are not yet widely available.
   Host key 2
     Type:         ecdsa-sha2-nistp256
-    Key:          ECDSA P-256 [compliant] (classical, but accepted by the policy because post-quantum
-                  certificates and keys are not yet widely available)
+    Key:          ECDSA P-256 [compliant] (classical, accepted for now)
     Fingerprint:  SHA256:qlbOLp1WADILEYlWko89csZWLfbp9QLy3tdVLgKcHkw
     Used with:    ecdsa-sha2-nistp256
 
@@ -802,37 +786,26 @@ TLS
       mldsa44                 compliant (lowest ML-DSA security level)
       mldsa65                 compliant
       mldsa87                 compliant
-      ecdsa_secp256r1_sha256  compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available)
-      ecdsa_secp384r1_sha384  compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available)
-      ecdsa_secp521r1_sha512  compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available)
-      rsa_pss_pss_sha256      compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available)
-      rsa_pss_pss_sha384      compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available)
-      rsa_pss_pss_sha512      compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available)
-      rsa_pss_rsae_sha256     compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available)
-      rsa_pss_rsae_sha384     compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available)
-      rsa_pss_rsae_sha512     compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available)
-      rsa_pkcs1_sha256        compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available; PKCS1-v1.5: older RSA
-                              signature padding, still widely used)
-      rsa_pkcs1_sha384        compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available; PKCS1-v1.5: older RSA
-                              signature padding, still widely used)
-      rsa_pkcs1_sha512        compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available; PKCS1-v1.5: older RSA
-                              signature padding, still widely used)
+      ecdsa_secp256r1_sha256  compliant (classical, accepted for now)
+      ecdsa_secp384r1_sha384  compliant (classical, accepted for now)
+      ecdsa_secp521r1_sha512  compliant (classical, accepted for now)
+      rsa_pss_pss_sha256      compliant (classical, accepted for now)
+      rsa_pss_pss_sha384      compliant (classical, accepted for now)
+      rsa_pss_pss_sha512      compliant (classical, accepted for now)
+      rsa_pss_rsae_sha256     compliant (classical, accepted for now)
+      rsa_pss_rsae_sha384     compliant (classical, accepted for now)
+      rsa_pss_rsae_sha512     compliant (classical, accepted for now)
+      rsa_pkcs1_sha256        compliant (classical, accepted for now; PKCS1-v1.5: older padding)
+      rsa_pkcs1_sha384        compliant (classical, accepted for now; PKCS1-v1.5: older padding)
+      rsa_pkcs1_sha512        compliant (classical, accepted for now; PKCS1-v1.5: older padding)
       ecdsa_sha224            non-compliant (SHA-224: not known to be broken, but being phased out;
                               SHA-256 is preferred)
       rsa_pkcs1_sha224        non-compliant (SHA-224: not known to be broken, but being phased out;
                               SHA-256 is preferred)
+      “Classical, accepted for now” means that a future quantum computer could break the key. The policy
+      accepts it for now, because post-quantum certificates and keys are not yet widely available.
+      PKCS1-v1.5 is an older way of preparing data for an RSA signature. RSA-PSS is preferred, but
+      PKCS1-v1.5 is still widely used, above all in certificates.
 
     TLS groups (GnuTLS)
       NAME                POLICY COMPLIANCE
@@ -964,40 +937,24 @@ SSH
 
     SSH server host key algorithms (OpenSSH)
       NAME                                      POLICY COMPLIANCE
-      ecdsa-sha2-nistp256                       compliant (classical, but accepted by the policy because
-                                                post-quantum certificates and keys are not yet widely
-                                                available)
-      ecdsa-sha2-nistp256-cert-v01@openssh.com  compliant (classical, but accepted by the policy because
-                                                post-quantum certificates and keys are not yet widely
-                                                available)
-      ecdsa-sha2-nistp384                       compliant (classical, but accepted by the policy because
-                                                post-quantum certificates and keys are not yet widely
-                                                available)
-      ecdsa-sha2-nistp384-cert-v01@openssh.com  compliant (classical, but accepted by the policy because
-                                                post-quantum certificates and keys are not yet widely
-                                                available)
-      ecdsa-sha2-nistp521                       compliant (classical, but accepted by the policy because
-                                                post-quantum certificates and keys are not yet widely
-                                                available)
-      ecdsa-sha2-nistp521-cert-v01@openssh.com  compliant (classical, but accepted by the policy because
-                                                post-quantum certificates and keys are not yet widely
-                                                available)
-      rsa-sha2-256                              compliant (classical, but accepted by the policy because
-                                                post-quantum certificates and keys are not yet widely
-                                                available; PKCS1-v1.5: older RSA signature padding, still
-                                                widely used)
-      rsa-sha2-256-cert-v01@openssh.com         compliant (classical, but accepted by the policy because
-                                                post-quantum certificates and keys are not yet widely
-                                                available; PKCS1-v1.5: older RSA signature padding, still
-                                                widely used)
-      rsa-sha2-512                              compliant (classical, but accepted by the policy because
-                                                post-quantum certificates and keys are not yet widely
-                                                available; PKCS1-v1.5: older RSA signature padding, still
-                                                widely used)
-      rsa-sha2-512-cert-v01@openssh.com         compliant (classical, but accepted by the policy because
-                                                post-quantum certificates and keys are not yet widely
-                                                available; PKCS1-v1.5: older RSA signature padding, still
-                                                widely used)
+      ecdsa-sha2-nistp256                       compliant (classical, accepted for now)
+      ecdsa-sha2-nistp256-cert-v01@openssh.com  compliant (classical, accepted for now)
+      ecdsa-sha2-nistp384                       compliant (classical, accepted for now)
+      ecdsa-sha2-nistp384-cert-v01@openssh.com  compliant (classical, accepted for now)
+      ecdsa-sha2-nistp521                       compliant (classical, accepted for now)
+      ecdsa-sha2-nistp521-cert-v01@openssh.com  compliant (classical, accepted for now)
+      rsa-sha2-256                              compliant (classical, accepted for now; PKCS1-v1.5: older
+                                                padding)
+      rsa-sha2-256-cert-v01@openssh.com         compliant (classical, accepted for now; PKCS1-v1.5: older
+                                                padding)
+      rsa-sha2-512                              compliant (classical, accepted for now; PKCS1-v1.5: older
+                                                padding)
+      rsa-sha2-512-cert-v01@openssh.com         compliant (classical, accepted for now; PKCS1-v1.5: older
+                                                padding)
+      “Classical, accepted for now” means that a future quantum computer could break the key. The policy
+      accepts it for now, because post-quantum certificates and keys are not yet widely available.
+      PKCS1-v1.5 is an older way of preparing data for an RSA signature. RSA-PSS is preferred, but
+      PKCS1-v1.5 is still widely used, above all in certificates.
 
   SERVER SETTINGS
     This section shows how this machine's SSH server is set up: the algorithms it offers, and the host
@@ -1048,25 +1005,19 @@ SSH
       which means that a future quantum computer could forge them. A post-quantum type, such as OpenSSH's
       `ssh-mldsa44-ed25519`, protects against this.
       FILE                           KEY            POLICY COMPLIANCE
-      /etc/ssh/ssh_host_rsa_key      RSA 3072 bits  compliant
-          Policy compliance:  (classical, but accepted by the policy because post-quantum certificates
-                              and keys are not yet widely available)
+      /etc/ssh/ssh_host_rsa_key      RSA 3072 bits  compliant (classical, accepted for now)
           Fingerprint:        SHA256:xos0AoXrE+oxx7l8l+WJbIW1Mb5rhzpL9GEYMB+8t8E
-      /etc/ssh/ssh_host_ecdsa_key    ECDSA P-256    compliant
-          Policy compliance:  (classical, but accepted by the policy because post-quantum certificates
-                              and keys are not yet widely available)
+      /etc/ssh/ssh_host_ecdsa_key    ECDSA P-256    compliant (classical, accepted for now)
           Fingerprint:        SHA256:qlbOLp1WADILEYlWko89csZWLfbp9QLy3tdVLgKcHkw
       /etc/ssh/ssh_host_ed25519_key  Ed25519        compliant
-          Policy compliance:  (classical, but accepted by the policy because post-quantum certificates
-                              and keys are not yet widely available; not offered, because
-                              `HostKeyAlgorithms` leaves it out)
+          Policy compliance:  (classical, accepted for now; not offered, because `HostKeyAlgorithms`
+                              leaves it out)
           Fingerprint:        SHA256:k0f2zAsYByxnVG+4z/xAQb5UOnJPNx5BJYp4fvivaZ4
 
     SSH keys that users can log in with
       This table counts the keys by kind. Dernspur found 3 keys for 1 user, in `.ssh/authorized_keys`.
       KIND         KEYS  USERS  POLICY COMPLIANCE
-      ECDSA P-384  3     1      compliant (classical, but accepted by the policy because post-quantum
-                                certificates and keys are not yet widely available)
+      ECDSA P-384  3     1      compliant (classical, accepted for now)
 
   CLIENT SETTINGS
     This section shows how this machine's SSH client is set up: the algorithms it offers when it connects
@@ -1278,14 +1229,14 @@ CERTIFICATES AND KEYS
       File:                         /etc/pki/tls/certs/exim.pem
       Issuer:                       CN=exim.alma.test
       Valid:                        2026-12-09 to 2027-01-08
-      Public key:                   RSA 2048 bits [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available)
+      Public key:                   RSA 2048 bits [compliant] (classical, accepted for now)
       Signed with:                  RSA with SHA-256 [not assessed against the policy] (self-signed,
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/pki/tls/private/exim.pem)
       Post-quantum authentication:  not ready
       Reason:                       Its key is classical
+      “Classical, accepted for now” means that a future quantum computer could break the key. The policy
+      accepts it for now, because post-quantum certificates and keys are not yet widely available.
 
       Used by
         SERVICE  STATE                      NAMED IN
@@ -1297,16 +1248,14 @@ CERTIFICATES AND KEYS
                                     CN=localhost,OU=ca-6278912120436682787,O=Unspecified,C=US,emailAddress=root@localhost.localdomain
       Valid:                        2026-12-16 to 2027-12-16
       Uses:                         server authentication
-      Public key:                   RSA 2048 bits [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available)
-      Signed with:                  RSA with SHA-256 [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available; PKCS1-v1.5: older RSA signature padding, still widely
-                                    used)
+      Public key:                   RSA 2048 bits [compliant] (classical, accepted for now)
+      Signed with:                  RSA with SHA-256 [compliant] (classical, accepted for now;
+                                    PKCS1-v1.5: older padding)
       Private key:                  key file next to it (/etc/pki/tls/private/localhost.key)
       Post-quantum authentication:  not ready
       Reason:                       Its key, its signature and its issuer's key are classical
+      PKCS1-v1.5 is an older way of preparing data for an RSA signature. RSA-PSS is preferred, but
+      PKCS1-v1.5 is still widely used, above all in certificates.
 
       Used by
         SERVICE  STATE                       NAMED IN
@@ -1316,17 +1265,14 @@ CERTIFICATES AND KEYS
         NAME                                                TYPE  KEY            SIGNED WITH
         CN=localhost,OU=ca-6278912120436682787,O=Unspecified,C=US,emailAddress=root@localhost.localdomain
                                                             root  RSA 2048 bits  RSA with SHA-256
-            Policy compliance:  compliant (classical, but accepted by the policy because post-quantum
-                                certificates and keys are not yet widely available)
+            Policy compliance:  compliant (classical, accepted for now)
 
     CN=localhost.localdomain,OU=SomeOrganizationalUnit,O=SomeOrganization,L=SomeCity,ST=SomeState,C=--,emailAddress=root@localhost.localdomain
       File:                         /etc/pki/tls/certs/postfix.pem
       Issuer:
                                     CN=localhost.localdomain,OU=SomeOrganizationalUnit,O=SomeOrganization,L=SomeCity,ST=SomeState,C=--,emailAddress=root@localhost.localdomain
       Valid:                        2026-12-16 to 2027-12-16
-      Public key:                   RSA 4096 bits [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available)
+      Public key:                   RSA 4096 bits [compliant] (classical, accepted for now)
       Signed with:                  RSA with SHA-256 [not assessed against the policy] (self-signed,
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/pki/tls/private/postfix.key)
@@ -1337,9 +1283,7 @@ CERTIFICATES AND KEYS
       File:                         /etc/pki/cstest/cert.pem
       Issuer:                       CN=localhost.localdomain
       Valid:                        2026-12-16 to 2027-12-16
-      Public key:                   ECDSA P-256 [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available)
+      Public key:                   ECDSA P-256 [compliant] (classical, accepted for now)
       Signed with:                  ECDSA with SHA-256 [not assessed against the policy] (self-signed,
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/pki/cstest/key.pem)
@@ -1359,9 +1303,7 @@ CERTIFICATES AND KEYS
       Issuer:                       CN=imap.example.com,OU=IMAP
                                     server,emailAddress=postmaster@example.com
       Valid:                        2026-12-16 to 2027-12-16
-      Public key:                   RSA 3072 bits [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available)
+      Public key:                   RSA 3072 bits [compliant] (classical, accepted for now)
       Signed with:                  RSA with SHA-256 [not assessed against the policy] (self-signed,
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/pki/dovecot/private/dovecot.pem)
@@ -1376,9 +1318,7 @@ CERTIFICATES AND KEYS
       File:                         /srv/tls/ftp.pem
       Issuer:                       CN=ftp.example.test
       Valid:                        2026-12-09 to 2027-01-08
-      Public key:                   ECDSA P-256 [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available)
+      Public key:                   ECDSA P-256 [compliant] (classical, accepted for now)
       Signed with:                  ECDSA with SHA-256 [not assessed against the policy] (self-signed,
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/srv/tls/ftp.key)
@@ -1393,9 +1333,7 @@ CERTIFICATES AND KEYS
       File:                         /var/lib/pgsql/data/server.crt
       Issuer:                       CN=pg.alma.test
       Valid:                        2026-12-09 to 2027-01-08
-      Public key:                   RSA 2048 bits [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available)
+      Public key:                   RSA 2048 bits [compliant] (classical, accepted for now)
       Signed with:                  RSA with SHA-256 [not assessed against the policy] (self-signed,
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/var/lib/pgsql/data/server.key)
@@ -1410,9 +1348,7 @@ CERTIFICATES AND KEYS
       File:                         /etc/pki/tls/dbssl/db.pem
       Issuer:                       CN=db.alma.test
       Valid:                        2026-12-09 to 2027-01-08
-      Public key:                   RSA 2048 bits [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available)
+      Public key:                   RSA 2048 bits [compliant] (classical, accepted for now)
       Signed with:                  RSA with SHA-256 [not assessed against the policy] (self-signed,
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/pki/tls/dbssl/db.key)
@@ -1427,9 +1363,7 @@ CERTIFICATES AND KEYS
       File:                         /etc/openldap/certs/ldap.pem
       Issuer:                       CN=ldap.alma.test
       Valid:                        2026-12-09 to 2027-01-08
-      Public key:                   RSA 2048 bits [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available)
+      Public key:                   RSA 2048 bits [compliant] (classical, accepted for now)
       Signed with:                  RSA with SHA-256 [not assessed against the policy] (self-signed,
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/openldap/certs/ldap.key)
@@ -1444,9 +1378,7 @@ CERTIFICATES AND KEYS
       File:                         /etc/cockpit/ws-certs.d/20-site.cert
       Issuer:                       CN=cockpit.alma.test
       Valid:                        2026-12-09 to 2027-01-08
-      Public key:                   RSA 2048 bits [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available)
+      Public key:                   RSA 2048 bits [compliant] (classical, accepted for now)
       Signed with:                  RSA with SHA-256 [not assessed against the policy] (self-signed,
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/cockpit/ws-certs.d/20-site.cert)
@@ -1462,9 +1394,7 @@ CERTIFICATES AND KEYS
       Issuer:
                                     CN=localhost.localdomain,OU=SomeOrganizationalUnit,O=SomeOrganization,L=SomeCity,ST=SomeState,C=--,emailAddress=root@localhost.localdomain
       Valid:                        2026-12-09 to 2027-12-09
-      Public key:                   RSA 4096 bits [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available)
+      Public key:                   RSA 4096 bits [compliant] (classical, accepted for now)
       Signed with:                  RSA with SHA-256 [not assessed against the policy] (self-signed,
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/prosody/certs/localhost.key)
@@ -1479,9 +1409,7 @@ CERTIFICATES AND KEYS
       File:                         /etc/prosody/certs/xmpp2.example.test.crt
       Issuer:                       CN=xmpp2.example.test
       Valid:                        2026-12-09 to 2027-01-08
-      Public key:                   ECDSA P-256 [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available)
+      Public key:                   ECDSA P-256 [compliant] (classical, accepted for now)
       Signed with:                  ECDSA with SHA-256 [not assessed against the policy] (self-signed,
                                     which does not show who issued the certificate)
       Private key:                  key file next to it (/etc/prosody/certs/xmpp2.example.test.key)
@@ -1496,9 +1424,7 @@ CERTIFICATES AND KEYS
       File:                         /etc/prosody/certs/xmpp3.example.test/fullchain.pem
       Issuer:                       CN=xmpp3.example.test
       Valid:                        2026-12-09 to 2027-01-08
-      Public key:                   ECDSA P-256 [compliant] (classical, but accepted by the policy
-                                    because post-quantum certificates and keys are not yet widely
-                                    available)
+      Public key:                   ECDSA P-256 [compliant] (classical, accepted for now)
       Signed with:                  ECDSA with SHA-256 [not assessed against the policy] (self-signed,
                                     which does not show who issued the certificate)
       Private key:                  key file next to it
@@ -1543,25 +1469,19 @@ CERTIFICATES AND KEYS
       /etc/keys/ima/centosimarelease-10.der  machine     not an authority  ECDSA P-384    2038-01-18
           Subject:            CentOS IMA release key (for verification)
           Signed with:        RSA with SHA-256
-          Policy compliance:  compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available; PKCS1-v1.5: older RSA
-                              signature padding, still widely used)
+          Policy compliance:  compliant (classical, accepted for now; PKCS1-v1.5: older padding)
       /etc/keys/ima/redhatimarelease-10.der  machine     not an authority  ECDSA P-384    2038-01-18
           Subject:            Red Hat IMA release key (for verification)
           Signed with:        RSA with SHA-256
-          Policy compliance:  compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available; PKCS1-v1.5: older RSA
-                              signature padding, still widely used)
+          Policy compliance:  compliant (classical, accepted for now; PKCS1-v1.5: older padding)
       /etc/pki/tls/certs/localhost.crt       machine     root              RSA 2048 bits  2027-12-16
           Subject:            localhost
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available)
+          Policy compliance:  compliant (classical, accepted for now)
       /etc/unbound/icannbundle.pem           machine     root              RSA 2048 bits  2029-12-18
           Subject:            ICANN Root CA
           Signed with:        RSA with SHA-256 (self-signed)
-          Policy compliance:  compliant (classical, but accepted by the policy because post-quantum
-                              certificates and keys are not yet widely available)
+          Policy compliance:  compliant (classical, accepted for now)
 
   PACKAGE-SIGNING KEYS
     This section lists the keys that the package manager trusts to sign packages. A future quantum
@@ -1746,12 +1666,10 @@ COMPLIANT FINDINGS
   * 9 signature schemes: ecdsa_secp256r1_sha256, ecdsa_secp384r1_sha384, ecdsa_secp521r1_sha512,
     rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512, rsa_pss_pss_sha256,
     rsa_pss_pss_sha384, rsa_pss_pss_sha512
-    - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely
-      available
+    - classical, accepted for now
   * 3 signature schemes: rsa_pkcs1_sha256, rsa_pkcs1_sha384, rsa_pkcs1_sha512
-    - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely
-      available
-    - PKCS1-v1.5: older RSA signature padding, still widely used
+    - classical, accepted for now
+    - PKCS1-v1.5: older padding
 
 NON-COMPLIANT FINDINGS
 ----------------------
@@ -1860,37 +1778,26 @@ SIGNATURE SCHEMES
   mldsa44                 0x0904  compliant (ML-DSA-44: lowest ML-DSA security level)
   mldsa65                 0x0905  compliant
   mldsa87                 0x0906  compliant
-  ecdsa_secp256r1_sha256  0x0403  compliant (classical, but accepted by the policy because post-quantum
-                                  certificates and keys are not yet widely available)
-  ecdsa_secp384r1_sha384  0x0503  compliant (classical, but accepted by the policy because post-quantum
-                                  certificates and keys are not yet widely available)
-  ecdsa_secp521r1_sha512  0x0603  compliant (classical, but accepted by the policy because post-quantum
-                                  certificates and keys are not yet widely available)
-  rsa_pss_pss_sha256      0x0809  compliant (classical, but accepted by the policy because post-quantum
-                                  certificates and keys are not yet widely available)
-  rsa_pss_pss_sha384      0x080A  compliant (classical, but accepted by the policy because post-quantum
-                                  certificates and keys are not yet widely available)
-  rsa_pss_pss_sha512      0x080B  compliant (classical, but accepted by the policy because post-quantum
-                                  certificates and keys are not yet widely available)
-  rsa_pss_rsae_sha256     0x0804  compliant (classical, but accepted by the policy because post-quantum
-                                  certificates and keys are not yet widely available)
-  rsa_pss_rsae_sha384     0x0805  compliant (classical, but accepted by the policy because post-quantum
-                                  certificates and keys are not yet widely available)
-  rsa_pss_rsae_sha512     0x0806  compliant (classical, but accepted by the policy because post-quantum
-                                  certificates and keys are not yet widely available)
-  rsa_pkcs1_sha256        0x0401  compliant (classical, but accepted by the policy because post-quantum
-                                  certificates and keys are not yet widely available; PKCS1-v1.5: older
-                                  RSA signature padding, still widely used)
-  rsa_pkcs1_sha384        0x0501  compliant (classical, but accepted by the policy because post-quantum
-                                  certificates and keys are not yet widely available; PKCS1-v1.5: older
-                                  RSA signature padding, still widely used)
-  rsa_pkcs1_sha512        0x0601  compliant (classical, but accepted by the policy because post-quantum
-                                  certificates and keys are not yet widely available; PKCS1-v1.5: older
-                                  RSA signature padding, still widely used)
+  ecdsa_secp256r1_sha256  0x0403  compliant (classical, accepted for now)
+  ecdsa_secp384r1_sha384  0x0503  compliant (classical, accepted for now)
+  ecdsa_secp521r1_sha512  0x0603  compliant (classical, accepted for now)
+  rsa_pss_pss_sha256      0x0809  compliant (classical, accepted for now)
+  rsa_pss_pss_sha384      0x080A  compliant (classical, accepted for now)
+  rsa_pss_pss_sha512      0x080B  compliant (classical, accepted for now)
+  rsa_pss_rsae_sha256     0x0804  compliant (classical, accepted for now)
+  rsa_pss_rsae_sha384     0x0805  compliant (classical, accepted for now)
+  rsa_pss_rsae_sha512     0x0806  compliant (classical, accepted for now)
+  rsa_pkcs1_sha256        0x0401  compliant (classical, accepted for now; PKCS1-v1.5: older padding)
+  rsa_pkcs1_sha384        0x0501  compliant (classical, accepted for now; PKCS1-v1.5: older padding)
+  rsa_pkcs1_sha512        0x0601  compliant (classical, accepted for now; PKCS1-v1.5: older padding)
   ecdsa_sha224            0x0303  non-compliant (SHA-224: not known to be broken, but being phased out;
                                   SHA-256 is preferred)
   rsa_pkcs1_sha224        0x0301  non-compliant (SHA-224: not known to be broken, but being phased out;
                                   SHA-256 is preferred)
+  “Classical, accepted for now” means that a future quantum computer could break the key. The policy
+  accepts it for now, because post-quantum certificates and keys are not yet widely available.
+  PKCS1-v1.5 is an older way of preparing data for an RSA signature. RSA-PSS is preferred, but PKCS1-v1.5
+  is still widely used, above all in certificates.
 
 EXTENSIONS SENT
 ---------------
