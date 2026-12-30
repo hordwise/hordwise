@@ -60,9 +60,7 @@ KEY ESTABLISHMENT
     X25519MLKEM768  0x11EC        compliant
     x25519          0x001D        compliant (fallback for servers that do not support post-quantum)
   Key shares sent
-  The client sent a public key in advance for each of these groups, as it expects the server to choose
-  one of them. The server can still ask for any other group that the client offers.
-    None were found.
+  The client did not send a public key in advance. It waits for the server to choose a group.
 
 CIPHER SUITES
 -------------

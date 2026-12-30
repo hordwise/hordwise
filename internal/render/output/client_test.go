@@ -125,9 +125,9 @@ func TestWriteClientTextSSHAndFailure(t *testing.T) {
 		}
 	}
 
-	// Key establishment, encryption and integrity each say what order they are in.
-	if n := strings.Count(text.String(), "These are in the client's order of preference."); n != 3 {
-		t.Errorf("%d lists say that they are in the client's order, want 3:\n%s", n, text.String())
+	// Key establishment, encryption, integrity and the host keys each say what order they are in.
+	if n := strings.Count(text.String(), "These are in the client's order of preference."); n != 4 {
+		t.Errorf("%d lists say that they are in the client's order, want 4:\n%s", n, text.String())
 	}
 
 	// A STARTTLS client shows the conversation before TLS.
@@ -240,6 +240,45 @@ func TestWhereAClientConnected(t *testing.T) {
 	} {
 		if got := listeningOn(address); got != want {
 			t.Errorf("%q: %q, want %q", address, got, want)
+		}
+	}
+}
+
+// TestOlderClientText: a client without (D)TLS 1.3 is told nothing about key shares,
+// which only 1.3 has, and a DTLS report names the versions of DTLS throughout.
+func TestOlderClientText(t *testing.T) {
+	const scheme = "ecdsa_secp256r1_sha256 (TLS 1.2: ECDSA with SHA-256, on any curve)"
+	shown := func(shares []tlsreport.KeyShareReport, versions ...string) string {
+		tls := &tlsreport.ClientReport{KeyShares: shares, SignatureSchemes: []tlsreport.SchemeReport{{Name: scheme, ID: "0x0403", Primitives: []string{"ECDSA", "SHA-256"}}}}
+		for _, version := range versions {
+			tls.ProtocolVersions = append(tls.ProtocolVersions, tlsreport.VersionReport{Version: version})
+		}
+		var text bytes.Buffer
+		if err := WriteClientText(list.All(), &text, &netreport.Client{TLS: tls}); err != nil {
+			t.Fatal(err)
+		}
+		return strings.Join(strings.Fields(text.String()), " ")
+	}
+	const heading, sent, none = "Key shares sent", "sent a public key in advance for each", "did not send a public key in advance"
+	share := []tlsreport.KeyShareReport{{Name: "x25519", ID: "0x001D", KeyBytes: 32}}
+	for name, test := range map[string]struct {
+		page        string
+		has, hasNot []string
+	}{
+		"TLS 1.2":               {shown(nil, "TLS 1.2"), []string{"(TLS 1.2: ECDSA", "In TLS 1.3, those"}, []string{heading, "DTLS"}},
+		"DTLS 1.2":              {shown(nil, "DTLS 1.2"), []string{"(DTLS 1.2: ECDSA", "In DTLS 1.2 and older", "In DTLS 1.3, those"}, []string{heading, " TLS 1.", "(TLS 1."}},
+		"TLS 1.3":               {shown(share, "TLS 1.3"), []string{heading, sent, "32 bytes"}, []string{none}},
+		"TLS 1.3, sent no keys": {shown(nil, "TLS 1.3"), []string{heading, none}, []string{sent}},
+	} {
+		for _, want := range test.has {
+			if !strings.Contains(test.page, want) {
+				t.Errorf("%s: lacks %q:\n%s", name, want, test.page)
+			}
+		}
+		for _, not := range test.hasNot {
+			if strings.Contains(test.page, not) {
+				t.Errorf("%s: has %q:\n%s", name, not, test.page)
+			}
 		}
 	}
 }

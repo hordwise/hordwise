@@ -37,19 +37,19 @@ This section lists everything that meets the policy. Where a reason is given, th
   - classical, accepted for now
   - PKCS1-v1.5: older padding
 - ⚠️ TLS 1.3 cipher suite: TLS_AES_128_GCM_SHA256
-  - AES-128: a future quantum computer could weaken it; AES-256 is preferred
+  - AES-128: AES-256 is preferred
 - ⚠️ 4 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256, TLS_DHE_RSA_WITH_AES_256_GCM_SHA384, TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256
   - fallback for clients that do not support TLS 1.3
 - ⚠️ 2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_DHE_RSA_WITH_AES_128_GCM_SHA256
   - fallback for clients that do not support TLS 1.3
-  - AES-128: a future quantum computer could weaken it; AES-256 is preferred
+  - AES-128: AES-256 is preferred
 - ⚠️ 2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384, TLS_DHE_RSA_WITH_AES_256_CBC_SHA256
   - fallback for clients that do not support TLS 1.3
-  - CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself
+  - CBC: GCM or ChaCha20-Poly1305 is preferred
 - ⚠️ 2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256, TLS_DHE_RSA_WITH_AES_128_CBC_SHA256
   - fallback for clients that do not support TLS 1.3
-  - AES-128: a future quantum computer could weaken it; AES-256 is preferred
-  - CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself
+  - AES-128: AES-256 is preferred
+  - CBC: GCM or ChaCha20-Poly1305 is preferred
 - ⚠️ Certificate key: RSA 2048 bits in certificate CN=server.example.com
   - classical, accepted for now
 
@@ -60,11 +60,11 @@ This section lists everything that the policy does not accept, with the reason. 
 - ❌ TLS 1.2 signature scheme: rsa_pkcs1_sha224
   - SHA-224: not known to be broken, but being phased out; SHA-256 is preferred
 - ❌ 4 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_128_GCM_SHA256, TLS_RSA_WITH_AES_256_CBC_SHA256, TLS_RSA_WITH_AES_128_CBC_SHA256
-  - RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic
+  - RSA key transport: recorded traffic is at risk
 - ❌ 4 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA, TLS_DHE_RSA_WITH_AES_256_CBC_SHA, TLS_DHE_RSA_WITH_AES_128_CBC_SHA
   - HMAC-SHA-1: not known to be broken, but being phased out
 - ❌ 2 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_CBC_SHA, TLS_RSA_WITH_AES_128_CBC_SHA
-  - RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic
+  - RSA key transport: recorded traffic is at risk
   - HMAC-SHA-1: not known to be broken, but being phased out
 
 ## Protocol versions
@@ -119,7 +119,9 @@ This server lets the client decide the priority. The list below is in Dernspur's
 
 | Name | Accepted | Policy compliance |
 |---|---|---|
-| RSA key transport | yes | ❌ **non-compliant** (anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic) |
+| RSA key transport | yes | ❌ **non-compliant** (recorded traffic is at risk) |
+
+“Recorded traffic is at risk” means that anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic.
 
 ## Cipher suites
 
@@ -133,7 +135,9 @@ This server lets the client decide the priority. The list below is in Dernspur's
 |---|---|---|
 | TLS_AES_256_GCM_SHA384 | 0x1302 | ✅ compliant |
 | TLS_CHACHA20_POLY1305_SHA256 | 0x1303 | ✅ compliant |
-| TLS_AES_128_GCM_SHA256 | 0x1301 | ⚠️ compliant (AES-128: a future quantum computer could weaken it; AES-256 is preferred) |
+| TLS_AES_128_GCM_SHA256 | 0x1301 | ⚠️ compliant (AES-128: AES-256 is preferred) |
+
+A future quantum computer could weaken AES-128, which is why AES-256 is preferred.
 
 ### TLS 1.2
 
@@ -143,24 +147,28 @@ This server lets the client decide the priority. The list below is in Dernspur's
 |---|---|---|---|---|
 | TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 | 0xC030 | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3) |
 | TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 | 0xCCA8 | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3) |
-| TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 | 0xC02F | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3; AES-128: a future quantum computer could weaken it; AES-256 is preferred) |
+| TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 | 0xC02F | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3; AES-128: AES-256 is preferred) |
 | TLS_DHE_RSA_WITH_AES_256_GCM_SHA384 | 0x009F | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3) |
 | TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256 | 0xCCAA | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3) |
-| TLS_DHE_RSA_WITH_AES_128_GCM_SHA256 | 0x009E | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3; AES-128: a future quantum computer could weaken it; AES-256 is preferred) |
-| TLS_RSA_WITH_AES_256_GCM_SHA384 | 0x009D | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic) |
-| TLS_RSA_WITH_AES_128_GCM_SHA256 | 0x009C | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic) |
-| TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384 | 0xC028 | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3; CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself) |
-| TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 | 0xC027 | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3; AES-128: a future quantum computer could weaken it; AES-256 is preferred; CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself) |
-| TLS_DHE_RSA_WITH_AES_256_CBC_SHA256 | 0x006B | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3; CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself) |
-| TLS_DHE_RSA_WITH_AES_128_CBC_SHA256 | 0x0067 | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3; AES-128: a future quantum computer could weaken it; AES-256 is preferred; CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself) |
-| TLS_RSA_WITH_AES_256_CBC_SHA256 | 0x003D | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic) |
-| TLS_RSA_WITH_AES_128_CBC_SHA256 | 0x003C | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic) |
+| TLS_DHE_RSA_WITH_AES_128_GCM_SHA256 | 0x009E | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3; AES-128: AES-256 is preferred) |
+| TLS_RSA_WITH_AES_256_GCM_SHA384 | 0x009D | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk) |
+| TLS_RSA_WITH_AES_128_GCM_SHA256 | 0x009C | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk) |
+| TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384 | 0xC028 | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3; CBC: GCM or ChaCha20-Poly1305 is preferred) |
+| TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256 | 0xC027 | ECDHE | RSA | ⚠️ compliant (ECDHE: fallback for clients that do not support TLS 1.3; AES-128: AES-256 is preferred; CBC: GCM or ChaCha20-Poly1305 is preferred) |
+| TLS_DHE_RSA_WITH_AES_256_CBC_SHA256 | 0x006B | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3; CBC: GCM or ChaCha20-Poly1305 is preferred) |
+| TLS_DHE_RSA_WITH_AES_128_CBC_SHA256 | 0x0067 | DHE | RSA | ⚠️ compliant (DHE: fallback for clients that do not support TLS 1.3; AES-128: AES-256 is preferred; CBC: GCM or ChaCha20-Poly1305 is preferred) |
+| TLS_RSA_WITH_AES_256_CBC_SHA256 | 0x003D | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk) |
+| TLS_RSA_WITH_AES_128_CBC_SHA256 | 0x003C | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk) |
 | TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA | 0xC014 | ECDHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: not known to be broken, but being phased out) |
 | TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA | 0xC013 | ECDHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: not known to be broken, but being phased out) |
 | TLS_DHE_RSA_WITH_AES_256_CBC_SHA | 0x0039 | DHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: not known to be broken, but being phased out) |
 | TLS_DHE_RSA_WITH_AES_128_CBC_SHA | 0x0033 | DHE | RSA | ❌ **non-compliant** (HMAC-SHA-1: not known to be broken, but being phased out) |
-| TLS_RSA_WITH_AES_256_CBC_SHA | 0x0035 | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic; HMAC-SHA-1: not known to be broken, but being phased out) |
-| TLS_RSA_WITH_AES_128_CBC_SHA | 0x002F | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic; HMAC-SHA-1: not known to be broken, but being phased out) |
+| TLS_RSA_WITH_AES_256_CBC_SHA | 0x0035 | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk; HMAC-SHA-1: not known to be broken, but being phased out) |
+| TLS_RSA_WITH_AES_128_CBC_SHA | 0x002F | RSA key transport | RSA | ❌ **non-compliant** (RSA key transport: recorded traffic is at risk; HMAC-SHA-1: not known to be broken, but being phased out) |
+
+“Recorded traffic is at risk” means that anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic.
+
+GCM and ChaCha20-Poly1305 detect tampering by themselves. Other modes, such as CBC, rely on a separate integrity check.
 
 ## Signature schemes
 

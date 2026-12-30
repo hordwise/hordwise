@@ -78,14 +78,15 @@ SSH
       rsa-sha2-512       login key algorithm         compliant (classical, accepted for now; PKCS1-v1.5:
                                                      older padding)
       ssh-ed25519        host-based login algorithm  compliant (classical, accepted for now)
-      aes128-cbc         cipher                      compliant (AES-128: a future quantum computer could
-                                                     weaken it; AES-256 is preferred; CBC: GCM or
-                                                     ChaCha20-Poly1305 is preferred, as this does not
-                                                     detect tampering by itself)
+      aes128-cbc         cipher                      compliant (AES-128: AES-256 is preferred; CBC: GCM
+                                                     or ChaCha20-Poly1305 is preferred)
       “Classical, accepted for now” means that a future quantum computer could break the key. The policy
       accepts it for now, because post-quantum certificates and keys are not yet widely available.
       PKCS1-v1.5 is an older way of preparing data for an RSA signature. RSA-PSS is preferred, but
       PKCS1-v1.5 is still widely used, especially in certificates.
+      A future quantum computer could weaken AES-128, which is why AES-256 is preferred.
+      GCM and ChaCha20-Poly1305 detect tampering by themselves. Other modes, such as CBC, rely on a
+      separate integrity check.
 
     Host keys (/etc/ssh/sshd_config)
       Host keys prove to a client which server it has reached. RSA, ECDSA and Ed25519 keys are classical,
@@ -332,13 +333,13 @@ PROBLEMS
           "primitives": [
             "AES-128"
           ],
-          "text": "a future quantum computer could weaken it; AES-256 is preferred"
+          "text": "AES-256 is preferred"
         },
         {
           "primitives": [
             "CBC"
           ],
-          "text": "GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself"
+          "text": "GCM or ChaCha20-Poly1305 is preferred"
         }
       ]
     },

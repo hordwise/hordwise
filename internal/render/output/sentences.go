@@ -23,7 +23,6 @@ var sectionSentences = map[string]string{
 	// The detail sections, in the order they appear. PROTOCOL VERSIONS is not here, as
 	// its sentence names the protocol (layout.VersionsSection).
 	"KEY ESTABLISHMENT":           "Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic recorded today could be decrypted by a future quantum computer. This is known as \"harvest now, decrypt later\".",
-	"CIPHER SUITES":               "A cipher suite is a set of algorithms that protects a connection. In TLS 1.2 and older, it also decides how keys are established and which type of certificate key is used. In TLS 1.3, those are chosen separately.",
 	"SIGNATURE SCHEMES":           "Signature schemes are the algorithms that prove a server's identity. A server can only use one that matches the key in its certificate. They play no part in encrypting the traffic: see KEY ESTABLISHMENT and CIPHER SUITES for that.",
 	"CERTIFICATES":                "A certificate proves the server's identity. This section lists the certificates the server sent, and the certificate authorities above each one. If the server did not send the root authority, Dernspur looks for it in the scanning machine's trust store.",
 	"HOST KEY ALGORITHMS":         "This section lists the signature algorithms that the server can use with its host keys to prove its identity.",

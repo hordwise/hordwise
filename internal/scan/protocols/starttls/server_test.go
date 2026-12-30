@@ -106,7 +106,7 @@ func TestAcceptSMTPTranscript(t *testing.T) {
 		t.Fatal(err)
 	}
 	transcript := strings.Join(accepted.Transcript, "\n")
-	for _, want := range []string{"client: EHLO laptop.test", "server: 250 STARTTLS", "client: AUTH (hidden)", "server: 530", "server: 220 Ready to start TLS"} {
+	for _, want := range []string{"client: EHLO laptop.test", "Dernspur: 250 STARTTLS", "client: AUTH (hidden)", "Dernspur: 530", "Dernspur: 220 Ready to start TLS"} {
 		if !strings.Contains(transcript, want) {
 			t.Errorf("transcript lacks %q:\n%s", want, transcript)
 		}

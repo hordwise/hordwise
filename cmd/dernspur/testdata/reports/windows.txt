@@ -201,10 +201,10 @@ DISK AND BOOT
 
     C: (BitLocker)
       Protection:  off, which leaves the key on the disk for anyone to read
-      Cipher:      AES-128-XTS [compliant] (AES-128: a future quantum computer could weaken it; AES-256
-                   is preferred)
+      Cipher:      AES-128-XTS [compliant] (AES-128: AES-256 is preferred)
       Setting:     `XTS-AES 128`
       Key:         256 bits, as XTS uses two keys of 128 bits
+      A future quantum computer could weaken AES-128, which is why AES-256 is preferred.
       Unlocked by:
         METHOD     USES PUBLIC KEYS  POLICY COMPLIANCE
         clear key  no                not assessed (it uses no public-key cryptography)

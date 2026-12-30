@@ -186,6 +186,17 @@ func VersionsBetween(lowest, highest string) (names []string, primitives [][]str
 // says "(legacy)" after an old one, which the verdict's reason beside it explains.
 func SchemeLabel(name string) string { return strings.TrimSuffix(name, " (legacy)") }
 
+// SchemeLabelIn is SchemeLabel for a report on TLS or DTLS (family). A scheme's full
+// name says what it means "in TLS 1.2" (DescribeTLS12Scheme), which a DTLS report calls
+// DTLS 1.2. Only the words shown change: a policy file has one name for both.
+func SchemeLabelIn(family, name string) string {
+	label := SchemeLabel(name)
+	if family == "DTLS" {
+		label = strings.Replace(label, " (TLS 1.2: ", " (DTLS 1.2: ", 1)
+	}
+	return label
+}
+
 // shortName drops a note in brackets from a name: "secp256r1 (P-256)"
 // becomes "secp256r1", "rsa_pkcs1_sha1 (legacy)" becomes "rsa_pkcs1_sha1".
 func shortName(name string) string {

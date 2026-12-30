@@ -206,7 +206,7 @@ introduced: How the client introduced itself, in its own words: an SSH client's 
 starttls: For a client that started in plain text, the protocol it used to ask for TLS. {smtp|imap|pop3|ftp|ldap|rdp|postgres|mysql|mssql|xmpp|xmpp-server|nntp|managesieve|irc|lmtp|openvpn}
 protocol_detection: A sentence saying how Dernspur recognised the protocol.
 connected_at: When the client connected.
-starttls_transcript: The plain-text lines exchanged before TLS began.
+starttls_transcript: The plain-text lines exchanged before TLS began, each after "client: " or "Dernspur: ".
 tls: The client's TLS offer.
 ssh: The client's SSH offer.
 ike: The client's IKE offer.

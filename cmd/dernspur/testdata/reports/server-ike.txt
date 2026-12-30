@@ -33,9 +33,9 @@ NON-COMPLIANT FINDINGS
     - FFDH-1024: Diffie-Hellman group too small
   * Encryption: 3DES
     - 3DES: 64-bit block size; deprecated
-    - CBC: a weak MAC can be chosen with it
+    - CBC: can be used with a weak integrity algorithm
   * Encryption: AES-CBC, 256-bit key
-    - CBC: a weak MAC can be chosen with it
+    - CBC: can be used with a weak integrity algorithm
   * Integrity: HMAC-SHA-1
     - HMAC-SHA-1: not known to be broken, but being phased out
   * Signature hash: SHA-1
@@ -71,9 +71,11 @@ ENCRYPTION
   This section lists the ciphers that can encrypt the connection. Quantum computers are a much smaller
   threat to them than to key establishment, but 256-bit keys are preferred.
   NAME                  POLICY COMPLIANCE
-  AES-CBC, 256-bit key  non-compliant (CBC: a weak MAC can be chosen with it)
-  3DES                  non-compliant (3DES: 64-bit block size; deprecated; CBC: a weak MAC can be chosen
-                        with it)
+  AES-CBC, 256-bit key  non-compliant (CBC: can be used with a weak integrity algorithm)
+  3DES                  non-compliant (3DES: 64-bit block size; deprecated; CBC: can be used with a weak
+                        integrity algorithm)
+  CTR and CBC modes do not detect tampering by themselves, and rely on a separate integrity algorithm
+  (MAC). At least one of those on offer is weak.
 
 KEY DERIVATION (PRF)
 --------------------
@@ -187,7 +189,7 @@ NOTES
               "primitives": [
                 "CBC"
               ],
-              "text": "a weak MAC can be chosen with it"
+              "text": "can be used with a weak integrity algorithm"
             }
           ]
         },
@@ -206,7 +208,7 @@ NOTES
               "primitives": [
                 "CBC"
               ],
-              "text": "a weak MAC can be chosen with it"
+              "text": "can be used with a weak integrity algorithm"
             }
           ]
         },
@@ -258,8 +260,8 @@ NOTES
       "non_compliant": [
         "IKE version: IKEv1 (IKEv1: deprecated by RFC 9395)",
         "Key establishment: MODP-1024 (FFDH-1024: Diffie-Hellman group too small)",
-        "Encryption: 3DES (3DES: 64-bit block size; deprecated; CBC: a weak MAC can be chosen with it)",
-        "Encryption: AES-CBC, 256-bit key (CBC: a weak MAC can be chosen with it)",
+        "Encryption: 3DES (3DES: 64-bit block size; deprecated; CBC: can be used with a weak integrity algorithm)",
+        "Encryption: AES-CBC, 256-bit key (CBC: can be used with a weak integrity algorithm)",
         "Integrity: HMAC-SHA-1 (HMAC-SHA-1: not known to be broken, but being phased out)",
         "Signature hash: SHA-1 (SHA-1: no longer safe for signatures, and being phased out)"
       ],

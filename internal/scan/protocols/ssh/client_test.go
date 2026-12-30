@@ -77,7 +77,7 @@ func TestScanClientWithGoClient(t *testing.T) {
 	if strings.Join(names, ",") != "mlkem768x25519-sha256,curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group14-sha256" {
 		t.Errorf("key establishment = %v", names)
 	}
-	if report.KeyEstablishment[0].Type != sshreport.TypeHybridPQ {
+	if report.KeyEstablishment[0].Type != sshreport.TypeHybridMLKEM {
 		t.Errorf("type = %q", report.KeyEstablishment[0].Type)
 	}
 

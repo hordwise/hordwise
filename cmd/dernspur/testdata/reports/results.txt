@@ -254,19 +254,19 @@ COMPLIANT FINDINGS
     - classical, accepted for now
     - PKCS1-v1.5: older padding
   * TLS 1.3 cipher suite: TLS_AES_128_GCM_SHA256
-    - AES-128: a future quantum computer could weaken it; AES-256 is preferred
+    - AES-128: AES-256 is preferred
   * TLS 1.2 cipher suite: TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
     - ECDHE: fallback for clients that do not support TLS 1.3
   * TLS 1.2 cipher suite: TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
     - ECDHE: fallback for clients that do not support TLS 1.3
-    - AES-128: a future quantum computer could weaken it; AES-256 is preferred
+    - AES-128: AES-256 is preferred
   * TLS 1.2 cipher suite: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384
     - ECDHE: fallback for clients that do not support TLS 1.3
-    - CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself
+    - CBC: GCM or ChaCha20-Poly1305 is preferred
   * TLS 1.2 cipher suite: TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256
     - ECDHE: fallback for clients that do not support TLS 1.3
-    - AES-128: a future quantum computer could weaken it; AES-256 is preferred
-    - CBC: GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself
+    - AES-128: AES-256 is preferred
+    - CBC: GCM or ChaCha20-Poly1305 is preferred
   * Certificate key: RSA 2048 bits in certificate CN=server2028.pqc.test
     - classical, accepted for now
 
@@ -280,11 +280,9 @@ NON-COMPLIANT FINDINGS
     - HMAC-SHA-1: not known to be broken, but being phased out
   * 4 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_128_GCM_SHA256,
     TLS_RSA_WITH_AES_256_CBC_SHA256, TLS_RSA_WITH_AES_128_CBC_SHA256
-    - RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer,
-      can decrypt recorded traffic
+    - RSA key transport: recorded traffic is at risk
   * 2 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_CBC_SHA, TLS_RSA_WITH_AES_128_CBC_SHA
-    - RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer,
-      can decrypt recorded traffic
+    - RSA key transport: recorded traffic is at risk
     - HMAC-SHA-1: not known to be broken, but being phased out
 
 PROTOCOL VERSIONS
@@ -331,8 +329,9 @@ KEY ESTABLISHMENT
     None were found.
   TLS 1.2 and older: other
     NAME               ACCEPTED  POLICY COMPLIANCE
-    RSA key transport  yes       non-compliant (anyone who obtains the private key, by theft or with a
-                                 future quantum computer, can decrypt recorded traffic)
+    RSA key transport  yes       non-compliant (recorded traffic is at risk)
+    “Recorded traffic is at risk” means that anyone who obtains the private key, by theft or with a
+    future quantum computer, can decrypt recorded traffic.
 
 CIPHER SUITES
 -------------
@@ -343,47 +342,44 @@ CIPHER SUITES
   This server decides the priority, which is listed below.
     NAME                    ID      POLICY COMPLIANCE
     TLS_AES_256_GCM_SHA384  0x1302  compliant
-    TLS_AES_128_GCM_SHA256  0x1301  compliant (AES-128: a future quantum computer could weaken it;
-                                    AES-256 is preferred)
+    TLS_AES_128_GCM_SHA256  0x1301  compliant (AES-128: AES-256 is preferred)
+    A future quantum computer could weaken AES-128, which is why AES-256 is preferred.
   TLS 1.2
   This server decides the priority, which is listed below.
     NAME                                   ID      KEY ESTABLISHMENT  AUTHENTICATION  POLICY COMPLIANCE
     TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384  0xC030  ECDHE              RSA             compliant
         Policy compliance:  (ECDHE: fallback for clients that do not support TLS 1.3)
     TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256  0xC02F  ECDHE              RSA             compliant
-        Policy compliance:  (ECDHE: fallback for clients that do not support TLS 1.3; AES-128: a future
-                            quantum computer could weaken it; AES-256 is preferred)
+        Policy compliance:  (ECDHE: fallback for clients that do not support TLS 1.3; AES-128: AES-256 is
+                            preferred)
     TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384  0xC028  ECDHE              RSA             compliant
         Policy compliance:  (ECDHE: fallback for clients that do not support TLS 1.3; CBC: GCM or
-                            ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself)
+                            ChaCha20-Poly1305 is preferred)
     TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256  0xC027  ECDHE              RSA             compliant
-        Policy compliance:  (ECDHE: fallback for clients that do not support TLS 1.3; AES-128: a future
-                            quantum computer could weaken it; AES-256 is preferred; CBC: GCM or
-                            ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself)
+        Policy compliance:  (ECDHE: fallback for clients that do not support TLS 1.3; AES-128: AES-256 is
+                            preferred; CBC: GCM or ChaCha20-Poly1305 is preferred)
     TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA     0xC014  ECDHE              RSA             non-compliant
         Policy compliance:  (HMAC-SHA-1: not known to be broken, but being phased out)
     TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA     0xC013  ECDHE              RSA             non-compliant
         Policy compliance:  (HMAC-SHA-1: not known to be broken, but being phased out)
     TLS_RSA_WITH_AES_256_GCM_SHA384        0x009D  RSA key transport  RSA             non-compliant
-        Policy compliance:  (RSA key transport: anyone who obtains the private key, by theft or with a
-                            future quantum computer, can decrypt recorded traffic)
+        Policy compliance:  (RSA key transport: recorded traffic is at risk)
     TLS_RSA_WITH_AES_128_GCM_SHA256        0x009C  RSA key transport  RSA             non-compliant
-        Policy compliance:  (RSA key transport: anyone who obtains the private key, by theft or with a
-                            future quantum computer, can decrypt recorded traffic)
+        Policy compliance:  (RSA key transport: recorded traffic is at risk)
     TLS_RSA_WITH_AES_256_CBC_SHA256        0x003D  RSA key transport  RSA             non-compliant
-        Policy compliance:  (RSA key transport: anyone who obtains the private key, by theft or with a
-                            future quantum computer, can decrypt recorded traffic)
+        Policy compliance:  (RSA key transport: recorded traffic is at risk)
     TLS_RSA_WITH_AES_128_CBC_SHA256        0x003C  RSA key transport  RSA             non-compliant
-        Policy compliance:  (RSA key transport: anyone who obtains the private key, by theft or with a
-                            future quantum computer, can decrypt recorded traffic)
+        Policy compliance:  (RSA key transport: recorded traffic is at risk)
     TLS_RSA_WITH_AES_256_CBC_SHA           0x0035  RSA key transport  RSA             non-compliant
-        Policy compliance:  (RSA key transport: anyone who obtains the private key, by theft or with a
-                            future quantum computer, can decrypt recorded traffic; HMAC-SHA-1: not known
-                            to be broken, but being phased out)
+        Policy compliance:  (RSA key transport: recorded traffic is at risk; HMAC-SHA-1: not known to be
+                            broken, but being phased out)
     TLS_RSA_WITH_AES_128_CBC_SHA           0x002F  RSA key transport  RSA             non-compliant
-        Policy compliance:  (RSA key transport: anyone who obtains the private key, by theft or with a
-                            future quantum computer, can decrypt recorded traffic; HMAC-SHA-1: not known
-                            to be broken, but being phased out)
+        Policy compliance:  (RSA key transport: recorded traffic is at risk; HMAC-SHA-1: not known to be
+                            broken, but being phased out)
+    “Recorded traffic is at risk” means that anyone who obtains the private key, by theft or with a
+    future quantum computer, can decrypt recorded traffic.
+    GCM and ChaCha20-Poly1305 detect tampering by themselves. Other modes, such as CBC, rely on a
+    separate integrity check.
 
 SIGNATURE SCHEMES
 -----------------
@@ -530,7 +526,7 @@ COMPLIANT FINDINGS
     - classical, accepted for now
     - PKCS1-v1.5: older padding
   * 2 encryption algorithms: aes128-gcm@openssh.com, aes128-ctr
-    - AES-128: a future quantum computer could weaken it; AES-256 is preferred
+    - AES-128: AES-256 is preferred
   * 2 host keys: RSA 3072 bits, ECDSA P-256
     - classical, accepted for now
 
@@ -576,12 +572,11 @@ ENCRYPTION
       Algorithm:          AES-256 in GCM mode, which also checks integrity
   aes256-ctr              compliant
       Algorithm:          AES-256 in CTR mode
-  aes128-gcm@openssh.com  compliant
+  aes128-gcm@openssh.com  compliant (AES-128: AES-256 is preferred)
       Algorithm:          AES-128 in GCM mode, which also checks integrity
-      Policy compliance:  (AES-128: a future quantum computer could weaken it; AES-256 is preferred)
-  aes128-ctr              compliant
+  aes128-ctr              compliant (AES-128: AES-256 is preferred)
       Algorithm:          AES-128 in CTR mode
-      Policy compliance:  (AES-128: a future quantum computer could weaken it; AES-256 is preferred)
+  A future quantum computer could weaken AES-128, which is why AES-256 is preferred.
 
 INTEGRITY (MAC)
 ---------------
@@ -991,14 +986,13 @@ SSH
       NAME                           TYPE    POLICY COMPLIANCE
       aes256-gcm@openssh.com         cipher  compliant
       aes256-ctr                     cipher  compliant
-      aes128-gcm@openssh.com         cipher  compliant (AES-128: a future quantum computer could weaken
-                                             it; AES-256 is preferred)
-      aes128-ctr                     cipher  compliant (AES-128: a future quantum computer could weaken
-                                             it; AES-256 is preferred)
+      aes128-gcm@openssh.com         cipher  compliant (AES-128: AES-256 is preferred)
+      aes128-ctr                     cipher  compliant (AES-128: AES-256 is preferred)
       hmac-sha2-256-etm@openssh.com  MAC     compliant
       hmac-sha2-512-etm@openssh.com  MAC     compliant
       hmac-sha2-256                  MAC     compliant
       hmac-sha2-512                  MAC     compliant
+      A future quantum computer could weaken AES-128, which is why AES-256 is preferred.
 
     Host keys
       Host keys prove to a client which server it has reached. RSA, ECDSA and Ed25519 keys are classical,
@@ -1047,10 +1041,8 @@ SSH
       NAME                           TYPE    POLICY COMPLIANCE
       aes256-gcm@openssh.com         cipher  compliant
       aes256-ctr                     cipher  compliant
-      aes128-gcm@openssh.com         cipher  compliant (AES-128: a future quantum computer could weaken
-                                             it; AES-256 is preferred)
-      aes128-ctr                     cipher  compliant (AES-128: a future quantum computer could weaken
-                                             it; AES-256 is preferred)
+      aes128-gcm@openssh.com         cipher  compliant (AES-128: AES-256 is preferred)
+      aes128-ctr                     cipher  compliant (AES-128: AES-256 is preferred)
       hmac-sha2-256-etm@openssh.com  MAC     compliant
       hmac-sha2-512-etm@openssh.com  MAC     compliant
       hmac-sha2-256                  MAC     compliant
@@ -1640,9 +1632,9 @@ COMPLIANT FINDINGS
   * Protocol version: TLS 1.2
     - fallback for servers that do not support TLS 1.3
   * Cipher suite: TLS_AES_128_GCM_SHA256
-    - AES-128: a future quantum computer could weaken it; AES-256 is preferred
+    - AES-128: AES-256 is preferred
   * Cipher suite: TLS_AES_128_CCM_SHA256
-    - AES-128: a future quantum computer could weaken it; AES-256 is preferred
+    - AES-128: AES-256 is preferred
     - CCM: sound, but slower and less widely used than GCM
   * 3 cipher suites: TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
     TLS_DHE_RSA_WITH_AES_256_GCM_SHA384
@@ -1653,10 +1645,10 @@ COMPLIANT FINDINGS
   * 3 cipher suites: TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
     TLS_DHE_RSA_WITH_AES_128_GCM_SHA256
     - fallback for servers that do not support TLS 1.3
-    - AES-128: a future quantum computer could weaken it; AES-256 is preferred
+    - AES-128: AES-256 is preferred
   * 2 cipher suites: TLS_ECDHE_ECDSA_WITH_AES_128_CCM, TLS_DHE_RSA_WITH_AES_128_CCM
     - fallback for servers that do not support TLS 1.3
-    - AES-128: a future quantum computer could weaken it; AES-256 is preferred
+    - AES-128: AES-256 is preferred
     - CCM: sound, but slower and less widely used than GCM
   * 8 key establishment groups: secp256r1 (P-256), secp384r1 (P-384), secp521r1 (P-521), ffdhe2048,
     ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192
@@ -1733,11 +1725,10 @@ CIPHER SUITES
   TLS_AES_256_GCM_SHA384                   0x1302  chosen separately  chosen separately
       Policy compliance:  compliant
   TLS_AES_128_GCM_SHA256                   0x1301  chosen separately  chosen separately
-      Policy compliance:  compliant (AES-128: a future quantum computer could weaken it; AES-256 is
-                          preferred)
+      Policy compliance:  compliant (AES-128: AES-256 is preferred)
   TLS_AES_128_CCM_SHA256                   0x1304  chosen separately  chosen separately
-      Policy compliance:  compliant (AES-128: a future quantum computer could weaken it; AES-256 is
-                          preferred; CCM: sound, but slower and less widely used than GCM)
+      Policy compliance:  compliant (AES-128: AES-256 is preferred; CCM: sound, but slower and less
+                          widely used than GCM)
   TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384  0xC02C  ECDHE              ECDSA
       Policy compliance:  compliant (ECDHE: fallback for servers that do not support TLS 1.3)
   TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384    0xC030  ECDHE              RSA
@@ -1746,27 +1737,26 @@ CIPHER SUITES
       Policy compliance:  compliant (ECDHE: fallback for servers that do not support TLS 1.3; CCM: sound,
                           but slower and less widely used than GCM)
   TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256  0xC02B  ECDHE              ECDSA
-      Policy compliance:  compliant (ECDHE: fallback for servers that do not support TLS 1.3; AES-128: a
-                          future quantum computer could weaken it; AES-256 is preferred)
+      Policy compliance:  compliant (ECDHE: fallback for servers that do not support TLS 1.3; AES-128:
+                          AES-256 is preferred)
   TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256    0xC02F  ECDHE              RSA
-      Policy compliance:  compliant (ECDHE: fallback for servers that do not support TLS 1.3; AES-128: a
-                          future quantum computer could weaken it; AES-256 is preferred)
+      Policy compliance:  compliant (ECDHE: fallback for servers that do not support TLS 1.3; AES-128:
+                          AES-256 is preferred)
   TLS_ECDHE_ECDSA_WITH_AES_128_CCM         0xC0AC  ECDHE              ECDSA
-      Policy compliance:  compliant (ECDHE: fallback for servers that do not support TLS 1.3; AES-128: a
-                          future quantum computer could weaken it; AES-256 is preferred; CCM: sound, but
-                          slower and less widely used than GCM)
+      Policy compliance:  compliant (ECDHE: fallback for servers that do not support TLS 1.3; AES-128:
+                          AES-256 is preferred; CCM: sound, but slower and less widely used than GCM)
   TLS_DHE_RSA_WITH_AES_256_GCM_SHA384      0x009F  DHE                RSA
       Policy compliance:  compliant (DHE: fallback for servers that do not support TLS 1.3)
   TLS_DHE_RSA_WITH_AES_256_CCM             0xC09F  DHE                RSA
       Policy compliance:  compliant (DHE: fallback for servers that do not support TLS 1.3; CCM: sound,
                           but slower and less widely used than GCM)
   TLS_DHE_RSA_WITH_AES_128_GCM_SHA256      0x009E  DHE                RSA
-      Policy compliance:  compliant (DHE: fallback for servers that do not support TLS 1.3; AES-128: a
-                          future quantum computer could weaken it; AES-256 is preferred)
+      Policy compliance:  compliant (DHE: fallback for servers that do not support TLS 1.3; AES-128:
+                          AES-256 is preferred)
   TLS_DHE_RSA_WITH_AES_128_CCM             0xC09E  DHE                RSA
-      Policy compliance:  compliant (DHE: fallback for servers that do not support TLS 1.3; AES-128: a
-                          future quantum computer could weaken it; AES-256 is preferred; CCM: sound, but
-                          slower and less widely used than GCM)
+      Policy compliance:  compliant (DHE: fallback for servers that do not support TLS 1.3; AES-128:
+                          AES-256 is preferred; CCM: sound, but slower and less widely used than GCM)
+  A future quantum computer could weaken AES-128, which is why AES-256 is preferred.
 
 SIGNATURE SCHEMES
 -----------------

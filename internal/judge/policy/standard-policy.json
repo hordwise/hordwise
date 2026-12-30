@@ -111,9 +111,9 @@
 
     "ECDHE":             { "classification": "non-compliant", "reason": "quantum-vulnerable" },
     "DHE":               { "classification": "non-compliant", "reason": "quantum-vulnerable" },
-    "RSA-key-transport": { "classification": "non-compliant", "reason": "anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic" },
+    "RSA-key-transport": { "classification": "non-compliant", "reason": "recorded traffic is at risk" },
     "PSK":               { "classification": "compliant-not-preferred",    "reason": "pre-shared key, no forward secrecy unless ECDHE or DHE is used too" },
-    "ECDH-static":       { "classification": "non-compliant", "reason": "anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic" },
+    "ECDH-static":       { "classification": "non-compliant", "reason": "recorded traffic is at risk" },
     "EXPORT":            { "classification": "non-compliant", "reason": "deliberately weakened export cryptography" },
     "anonymous":         { "classification": "non-compliant", "reason": "no server authentication" },
 
@@ -165,12 +165,12 @@
     "DES-MAC":      { "classification": "non-compliant", "reason": "obsolete; deprecated" },
     "KPDK-MD5":     { "classification": "non-compliant", "reason": "obsolete; deprecated" },
     "HMAC-RIPEMD-160": { "classification": "non-compliant", "reason": "obsolete" },
-    "UMAC-64":      { "classification": "compliant-not-preferred", "reason": "64-bit tag; HMAC-SHA-256 is preferred" },
+    "UMAC-64":      { "classification": "compliant-not-preferred", "reason": "short 64-bit integrity check; HMAC-SHA-256 is preferred" },
     "UMAC-128":     { "classification": "compliant-not-preferred", "reason": "not NIST-approved; HMAC-SHA-256 is preferred" },
     "NULL-MAC":     { "classification": "non-compliant", "reason": "no integrity check at all" },
 
-    "AES-128":           { "classification": "compliant-not-preferred", "reason": "a future quantum computer could weaken it; AES-256 is preferred" },
-    "AES-192":           { "classification": "compliant-not-preferred", "reason": "rarely used; AES-128 or AES-256 are preferred" },
+    "AES-128":           { "classification": "compliant-not-preferred", "reason": "AES-256 is preferred" },
+    "AES-192":           { "classification": "compliant-not-preferred", "reason": "rarely used; AES-128 or AES-256 is preferred" },
     "AES-256":           { "classification": "compliant" },
     "XTS":               { "classification": "compliant" },
     "CBC-plain":         { "classification": "non-compliant", "reason": "disk encryption that lets planted data be recognised" },
@@ -198,8 +198,8 @@
     "CCM":    { "classification": "compliant-not-preferred", "reason": "sound, but slower and less widely used than GCM" },
     "CCM-12": { "classification": "compliant-not-preferred", "reason": "shorter integrity check than standard CCM" },
     "CCM-8":  { "classification": "compliant-not-preferred", "reason": "short integrity check" },
-    "CBC":    { "classification": "compliant-not-preferred", "reason": "GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself" },
-    "CTR":    { "classification": "compliant-not-preferred", "reason": "GCM or ChaCha20-Poly1305 is preferred, as this does not detect tampering by itself" }
+    "CBC":    { "classification": "compliant-not-preferred", "reason": "GCM or ChaCha20-Poly1305 is preferred" },
+    "CTR":    { "classification": "compliant-not-preferred", "reason": "GCM or ChaCha20-Poly1305 is preferred" }
   },
   "uses": {
     "strong-mac": {
@@ -207,8 +207,8 @@
       "CTR":             { "classification": "compliant" }
     },
     "weak-mac": {
-      "CBC":             { "classification": "non-compliant", "reason": "a weak MAC can be chosen with it" },
-      "CTR":             { "classification": "non-compliant", "reason": "a weak MAC can be chosen with it" }
+      "CBC":             { "classification": "non-compliant", "reason": "can be used with a weak integrity algorithm" },
+      "CTR":             { "classification": "non-compliant", "reason": "can be used with a weak integrity algorithm" }
     },
     "end-entity": {
       "RSA":             { "classification": "compliant-not-preferred", "reason": "classical, accepted for now" },

@@ -53,8 +53,11 @@ func TestExplainedBelowTheTable(t *testing.T) {
 // TestShortReasonsAreThePolicys: the "?" is found by the policy's own words, so a reason
 // that is reworded there and not here would lose its explanation.
 func TestShortReasonsAreThePolicys(t *testing.T) {
-	rule := policy.BuiltIn(policy.Standard, list.All()).Primitives["PKCS1-v1.5"]
-	for _, said := range []string{"PKCS1-v1.5: " + rule.Reason, judgement.ClassicalCertificateReason} {
+	standard := policy.BuiltIn(policy.Standard, list.All())
+	of := func(primitive string) string { return primitive + ": " + standard.Primitives[primitive].Reason }
+	for _, said := range []string{of("PKCS1-v1.5"), of("AES-128"), standard.Primitives["CBC"].Reason, standard.Primitives["CTR"].Reason,
+		standard.Uses["weak-mac"]["CBC"].Reason, standard.Uses["weak-mac"]["CTR"].Reason,
+		standard.Primitives["RSA-key-transport"].Reason, standard.Primitives["ECDH-static"].Reason, judgement.ClassicalCertificateReason} {
 		if !slices.ContainsFunc(helpEntries, func(e helpEntry) bool { return e.shown == said && e.inText != "" }) {
 			t.Errorf("%q has no explanation", said)
 		}

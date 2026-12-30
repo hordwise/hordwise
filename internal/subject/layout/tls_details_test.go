@@ -217,7 +217,7 @@ func TestSuiteTables(t *testing.T) {
 // "(legacy)" is not shown after a scheme's name; anything else in brackets is.
 func TestLegacySchemeName(t *testing.T) {
 	d := newLines()
-	SchemeTable(d, 0, []tlsreport.SchemeReport{{Name: "rsa_pkcs1_sha1 (legacy)", ID: "1"}, {Name: "a (TLS 1.2: b)", ID: "2"}}, nil, "p")
+	SchemeTable(d, 0, "TLS", []tlsreport.SchemeReport{{Name: "rsa_pkcs1_sha1 (legacy)", ID: "1"}, {Name: "a (TLS 1.2: b)", ID: "2"}}, nil, "p")
 	if got, want := d.text.String(), "row|rsa_pkcs1_sha1|1|<>\nrow|a (TLS 1.2: b)|2|<>\n"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}

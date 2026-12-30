@@ -12,7 +12,9 @@ import "strings"
 // Key exchange types: the values of AlgorithmReport.Type for a key
 // exchange (see KeyEstablishmentType).
 const (
-	TypeHybridPQ      = "hybrid post-quantum (post-quantum + elliptic curve)"
+	TypeHybridMLKEM   = "hybrid post-quantum (ML-KEM + elliptic curve)"
+	TypeHybridNTRU    = "hybrid post-quantum (NTRU Prime + elliptic curve)"
+	TypeHybridKyber   = "hybrid post-quantum (Kyber + elliptic curve)" // the drafts of ML-KEM
 	TypePostQuantum   = "post-quantum"
 	TypeEllipticCurve = "elliptic curve Diffie-Hellman"
 	TypeFiniteField   = "finite-field Diffie-Hellman"
@@ -66,10 +68,15 @@ var extensionMarkers = map[string]string{
 func KeyEstablishmentType(name string) string {
 	switch {
 	case strings.Contains(name, "mlkem") || strings.Contains(name, "sntrup") || strings.Contains(name, "kyber"):
-		if strings.Contains(name, "x25519") || strings.Contains(name, "nistp") {
-			return TypeHybridPQ
+		switch {
+		case !strings.Contains(name, "x25519") && !strings.Contains(name, "nistp"):
+			return TypePostQuantum
+		case strings.Contains(name, "sntrup"):
+			return TypeHybridNTRU
+		case strings.Contains(name, "kyber"):
+			return TypeHybridKyber
 		}
-		return TypePostQuantum
+		return TypeHybridMLKEM
 	case strings.HasPrefix(name, "curve25519") || strings.HasPrefix(name, "curve448") || strings.HasPrefix(name, "ecdh-"):
 		return TypeEllipticCurve
 	case strings.HasPrefix(name, "diffie-hellman-group-exchange"):
@@ -113,8 +120,8 @@ var hostKeyAlgorithmDetails = map[string]string{
 	"ssh-mldsa-44":                       "ML-DSA-44 (post-quantum)",
 	"ssh-mldsa-65":                       "ML-DSA-65 (post-quantum)",
 	"ssh-mldsa-87":                       "ML-DSA-87 (post-quantum)",
-	"sk-ssh-ed25519@openssh.com":         "Ed25519 on a hardware security key",
-	"sk-ecdsa-sha2-nistp256@openssh.com": "ECDSA P-256 on a hardware security key",
+	"sk-ssh-ed25519@openssh.com":         "Ed25519, on a hardware security key",
+	"sk-ecdsa-sha2-nistp256@openssh.com": "ECDSA with NIST P-256, on a hardware security key",
 }
 
 // hostKeyBaseName removes the OpenSSH certificate suffix from a host key

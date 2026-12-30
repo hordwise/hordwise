@@ -34,7 +34,7 @@ NON-COMPLIANT FINDINGS
   that should be assessed.
   * Encryption: 3DES
     - 3DES: 64-bit block size; deprecated
-    - CBC: a weak MAC can be chosen with it
+    - CBC: can be used with a weak integrity algorithm
   * PRF: HMAC-MD5
     - HMAC-MD5: broken
   * Key establishment: MODP-1024
@@ -60,10 +60,12 @@ PROPOSALS
   Proposal 2
     PART                  ALGORITHM  POLICY COMPLIANCE
     Key establishment     MODP-1024  non-compliant (Diffie-Hellman group too small)
-    Encryption            3DES       non-compliant (3DES: 64-bit block size; deprecated; CBC: a weak MAC
-                                     can be chosen with it)
+    Encryption            3DES       non-compliant (3DES: 64-bit block size; deprecated; CBC: can be used
+                                     with a weak integrity algorithm)
     Key derivation (PRF)  HMAC-MD5   non-compliant (broken)
     Integrity (MAC)       HMAC-MD5   non-compliant (broken)
+    CTR and CBC modes do not detect tampering by themselves, and rely on a separate integrity algorithm
+    (MAC). At least one of those on offer is weak.
 
 AUTHENTICATION
 --------------
@@ -164,7 +166,7 @@ NOTES
               "primitives": [
                 "CBC"
               ],
-              "text": "a weak MAC can be chosen with it"
+              "text": "can be used with a weak integrity algorithm"
             }
           ]
         },
@@ -241,7 +243,7 @@ NOTES
         "Key establishment: ECP-384 (NIST P-384) (compliant-not-preferred; P-384: fallback for servers that do not support post-quantum)"
       ],
       "non_compliant": [
-        "Encryption: 3DES (3DES: 64-bit block size; deprecated; CBC: a weak MAC can be chosen with it)",
+        "Encryption: 3DES (3DES: 64-bit block size; deprecated; CBC: can be used with a weak integrity algorithm)",
         "PRF: HMAC-MD5 (HMAC-MD5: broken)",
         "Key establishment: MODP-1024 (FFDH-1024: Diffie-Hellman group too small)",
         "Integrity: HMAC-MD5 (HMAC-MD5: broken)",

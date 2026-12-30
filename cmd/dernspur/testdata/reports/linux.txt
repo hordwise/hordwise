@@ -248,9 +248,12 @@ SSH
                                                  support post-quantum)
       ssh-ed25519            host key algorithm  compliant (classical, accepted for now)
       ssh-rsa                host key algorithm  non-compliant (RSA-1024: RSA key too small)
-      aes256-ctr             cipher              non-compliant (CTR: a weak MAC can be chosen with it)
+      aes256-ctr             cipher              non-compliant (CTR: can be used with a weak integrity
+                                                 algorithm)
       3des-cbc               cipher              non-compliant (3DES: 64-bit block size; deprecated; CBC:
-                                                 a weak MAC can be chosen with it)
+                                                 can be used with a weak integrity algorithm)
+      CTR and CBC modes do not detect tampering by themselves, and rely on a separate integrity algorithm
+      (MAC). At least one of those on offer is weak.
 
     Host keys (/etc/ssh/sshd_config)
       Host keys prove to a client which server it has reached. RSA, ECDSA and Ed25519 keys are classical,

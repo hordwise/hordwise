@@ -37,7 +37,7 @@ NON-COMPLIANT FINDINGS
     - SHA-1: no longer safe for signatures, and being phased out
   * Encryption: 3des-cbc
     - 3DES: 64-bit block size; deprecated
-    - CBC: a weak MAC can be chosen with it
+    - CBC: can be used with a weak integrity algorithm
   * Integrity: hmac-md5
     - HMAC-MD5: broken
 
@@ -49,7 +49,7 @@ KEY ESTABLISHMENT
   These are in the client's order of preference.
   NAME                         ALGORITHM  POLICY COMPLIANCE
   mlkem768x25519-sha256                   compliant
-      Type:               Hybrid post-quantum (post-quantum + elliptic curve)
+      Type:               Hybrid post-quantum (ML-KEM + elliptic curve)
   diffie-hellman-group14-sha1             non-compliant
       Type:               Finite-field Diffie-Hellman
       Policy compliance:  (SHA-1: no longer safe for signatures, and being phased out)
@@ -62,8 +62,10 @@ ENCRYPTION
   NAME                    ALGORITHM                                 POLICY COMPLIANCE
   aes256-gcm@openssh.com  AES-256 in GCM mode                       compliant
   3des-cbc                3DES in CBC mode (server to client only)  non-compliant (3DES: 64-bit block
-                                                                    size; deprecated; CBC: a weak MAC can
-                                                                    be chosen with it)
+                                                                    size; deprecated; CBC: can be used
+                                                                    with a weak integrity algorithm)
+  CTR and CBC modes do not detect tampering by themselves, and rely on a separate integrity algorithm
+  (MAC). At least one of those on offer is weak.
 
 INTEGRITY (MAC)
 ---------------
@@ -76,8 +78,8 @@ INTEGRITY (MAC)
 
 HOST KEY ALGORITHMS
 -------------------
-  This section lists the signature algorithms that the client accepts as proof of a server's identity, in
-  its order of preference.
+  This section lists the signature algorithms that the client accepts as proof of a server's identity.
+  These are in the client's order of preference.
   NAME         ALGORITHM  POLICY COMPLIANCE
   ssh-ed25519             compliant (classical, accepted for now)
   ssh-rsa                 non-compliant (SHA-1: no longer safe for signatures, and being phased out)
@@ -180,7 +182,7 @@ NOTES
               "primitives": [
                 "CBC"
               ],
-              "text": "a weak MAC can be chosen with it"
+              "text": "can be used with a weak integrity algorithm"
             }
           ]
         },
@@ -213,7 +215,7 @@ NOTES
       "non_compliant": [
         "Key establishment: diffie-hellman-group14-sha1 (SHA-1: no longer safe for signatures, and being phased out)",
         "Host key algorithm: ssh-rsa (SHA-1: no longer safe for signatures, and being phased out)",
-        "Encryption: 3des-cbc (3DES: 64-bit block size; deprecated; CBC: a weak MAC can be chosen with it)",
+        "Encryption: 3des-cbc (3DES: 64-bit block size; deprecated; CBC: can be used with a weak integrity algorithm)",
         "Integrity: hmac-md5 (HMAC-MD5: broken)"
       ],
       "not_covered": [],

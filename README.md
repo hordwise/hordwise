@@ -51,8 +51,7 @@ NON-COMPLIANT FINDINGS
   ...
   * 4 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_128_GCM_SHA256,
     TLS_RSA_WITH_AES_256_CBC_SHA256, TLS_RSA_WITH_AES_128_CBC_SHA256
-    - RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer,
-      can decrypt recorded traffic
+    - RSA key transport: recorded traffic is at risk
 ```
 
 "Key establishment" says whether a client that prefers post-quantum cryptography

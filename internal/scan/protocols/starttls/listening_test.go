@@ -39,10 +39,10 @@ func rdpRequest(cookie string, methods byte) string {
 }
 
 // What ManageSieve clients are greeted with, and IRC clients told in the end.
-var sieveGreeting = []string{`server: "IMPLEMENTATION" "dernspur"`, `server: "SASL" ""`, `server: "SIEVE" "fileinto"`,
-	`server: "STARTTLS"`, `server: "VERSION" "1.0"`, `server: OK "dernspur ready"`}
+var sieveGreeting = []string{`Dernspur: "IMPLEMENTATION" "dernspur"`, `Dernspur: "SASL" ""`, `Dernspur: "SIEVE" "fileinto"`,
+	`Dernspur: "STARTTLS"`, `Dernspur: "VERSION" "1.0"`, `Dernspur: OK "dernspur ready"`}
 
-const ircGoAhead = "server: :dernspur 670 * :STARTTLS successful, go ahead with TLS handshake"
+const ircGoAhead = "Dernspur: :dernspur 670 * :STARTTLS successful, go ahead with TLS handshake"
 
 // TestConversations checks the whole of what is said and recorded for each
 // thing a client may do before it asks for TLS.
@@ -54,56 +54,56 @@ func TestConversations(t *testing.T) {
 		transcript     []string // what the client said, and the last answer
 	}{
 		"SMTP": {"smtp", "HELO a\r\nEHLO a\r\nNOOP\r\nRSET\r\nMAIL FROM:<a>\r\nstarttls\r\n", "", []string{
-			"server: 220 dernspur ESMTP ready", "client: HELO a", "server: 250 dernspur", "client: EHLO a", "server: 250-dernspur", "server: 250 STARTTLS",
-			"client: NOOP", "server: 250 OK", "client: RSET", "server: 250 OK", "client: MAIL FROM:<a>", "server: 530 5.7.0 Must issue a STARTTLS command first",
-			"client: starttls", "server: 220 Ready to start TLS"}},
+			"Dernspur: 220 dernspur ESMTP ready", "client: HELO a", "Dernspur: 250 dernspur", "client: EHLO a", "Dernspur: 250-dernspur", "Dernspur: 250 STARTTLS",
+			"client: NOOP", "Dernspur: 250 OK", "client: RSET", "Dernspur: 250 OK", "client: MAIL FROM:<a>", "Dernspur: 530 5.7.0 Must issue a STARTTLS command first",
+			"client: starttls", "Dernspur: 220 Ready to start TLS"}},
 		"IMAP": {"imap", "1 capability\r\n2 NOOP\r\n3 SELECT inbox\r\n4 STARTTLS\r\n", "", []string{
-			"server: * OK [CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED] dernspur ready", "client: 1 capability",
-			"server: * CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED", "server: 1 OK CAPABILITY completed", "client: 2 NOOP", "server: 2 OK NOOP completed",
-			"client: 3 SELECT inbox", "server: 3 BAD Use STARTTLS first", "client: 4 STARTTLS", "server: 4 OK Begin TLS negotiation now"}},
+			"Dernspur: * OK [CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED] dernspur ready", "client: 1 capability",
+			"Dernspur: * CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED", "Dernspur: 1 OK CAPABILITY completed", "client: 2 NOOP", "Dernspur: 2 OK NOOP completed",
+			"client: 3 SELECT inbox", "Dernspur: 3 BAD Use STARTTLS first", "client: 4 STARTTLS", "Dernspur: 4 OK Begin TLS negotiation now"}},
 		"IMAP leaving": {"imap", "1 LOGOUT\r\n", "the IMAP client said goodbye without asking for TLS", []string{
-			"server: * OK [CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED] dernspur ready", "client: 1 LOGOUT", "server: * BYE dernspur logging out", "server: 1 OK LOGOUT completed"}},
+			"Dernspur: * OK [CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED] dernspur ready", "client: 1 LOGOUT", "Dernspur: * BYE dernspur logging out", "Dernspur: 1 OK LOGOUT completed"}},
 		"POP3": {"pop3", "CAPA\r\nNOOP\r\nPASS secret\r\nSTLS\r\n", "", []string{
-			"server: +OK dernspur ready", "client: CAPA", "server: +OK Capability list follows", "server: STLS", "server: .", "client: NOOP", "server: +OK",
-			"client: PASS (hidden)", "server: -ERR Command not permitted before STLS", "client: STLS", "server: +OK Begin TLS negotiation"}},
-		"POP3 leaving": {"pop3", "QUIT\r\n", "said goodbye", []string{"server: +OK dernspur ready", "client: QUIT", "server: +OK Bye"}},
+			"Dernspur: +OK dernspur ready", "client: CAPA", "Dernspur: +OK Capability list follows", "Dernspur: STLS", "Dernspur: .", "client: NOOP", "Dernspur: +OK",
+			"client: PASS (hidden)", "Dernspur: -ERR Command not permitted before STLS", "client: STLS", "Dernspur: +OK Begin TLS negotiation"}},
+		"POP3 leaving": {"pop3", "QUIT\r\n", "said goodbye", []string{"Dernspur: +OK dernspur ready", "client: QUIT", "Dernspur: +OK Bye"}},
 		"FTP": {"ftp", "FEAT\r\nNOOP\r\nUSER me\r\nAUTH TLS-C\r\n", "", []string{
-			"server: 220 dernspur FTP ready", "client: FEAT", "server: 211-Features:", "server:  AUTH TLS", "server: 211 End", "client: NOOP", "server: 200 OK",
-			"client: USER me", "server: 530 Please use AUTH TLS first", "client: AUTH TLS-C", "server: 234 AUTH TLS successful"}},
-		"FTP the old way": {"ftp", "AUTH SSL\r\n", "", []string{"server: 220 dernspur FTP ready", "client: AUTH SSL", "server: 234 AUTH TLS successful"}},
-		"FTP leaving":     {"ftp", "QUIT\r\n", "said goodbye", []string{"server: 220 dernspur FTP ready", "client: QUIT", "server: 221 Bye"}},
+			"Dernspur: 220 dernspur FTP ready", "client: FEAT", "Dernspur: 211-Features:", "Dernspur:  AUTH TLS", "Dernspur: 211 End", "client: NOOP", "Dernspur: 200 OK",
+			"client: USER me", "Dernspur: 530 Please use AUTH TLS first", "client: AUTH TLS-C", "Dernspur: 234 AUTH TLS successful"}},
+		"FTP the old way": {"ftp", "AUTH SSL\r\n", "", []string{"Dernspur: 220 dernspur FTP ready", "client: AUTH SSL", "Dernspur: 234 AUTH TLS successful"}},
+		"FTP leaving":     {"ftp", "QUIT\r\n", "said goodbye", []string{"Dernspur: 220 dernspur FTP ready", "client: QUIT", "Dernspur: 221 Bye"}},
 		"LMTP": {"lmtp", "EHLO a\r\nLHLO a\r\nSTARTTLS\r\n", "", []string{
-			"server: 220 dernspur LMTP ready", "client: EHLO a", "server: 530 5.7.0 Must issue a STARTTLS command first",
-			"client: LHLO a", "server: 250-dernspur", "server: 250 STARTTLS", "client: STARTTLS", "server: 220 Ready to start TLS"}},
+			"Dernspur: 220 dernspur LMTP ready", "client: EHLO a", "Dernspur: 530 5.7.0 Must issue a STARTTLS command first",
+			"client: LHLO a", "Dernspur: 250-dernspur", "Dernspur: 250 STARTTLS", "client: STARTTLS", "Dernspur: 220 Ready to start TLS"}},
 		"NNTP": {"nntp", "MODE READER\r\nCAPABILITIES\r\nAUTHINFO USER me\r\nAUTHINFO SASL PLAIN c2VjcmV0\r\nstarttls\r\n", "", []string{
-			"server: 200 dernspur ready", "client: MODE READER", "server: 200 dernspur ready",
-			"client: CAPABILITIES", "server: 101 Capability list:", "server: VERSION 2", "server: READER", "server: STARTTLS", "server: .",
-			"client: AUTHINFO (hidden)", "server: 483 Use STARTTLS first", "client: AUTHINFO (hidden)", "server: 483 Use STARTTLS first",
-			"client: starttls", "server: 382 Continue with TLS negotiation"}},
-		"NNTP leaving": {"nntp", "QUIT\r\n", "said goodbye", []string{"server: 200 dernspur ready", "client: QUIT", "server: 205 Bye"}},
+			"Dernspur: 200 dernspur ready", "client: MODE READER", "Dernspur: 200 dernspur ready",
+			"client: CAPABILITIES", "Dernspur: 101 Capability list:", "Dernspur: VERSION 2", "Dernspur: READER", "Dernspur: STARTTLS", "Dernspur: .",
+			"client: AUTHINFO (hidden)", "Dernspur: 483 Use STARTTLS first", "client: AUTHINFO (hidden)", "Dernspur: 483 Use STARTTLS first",
+			"client: starttls", "Dernspur: 382 Continue with TLS negotiation"}},
+		"NNTP leaving": {"nntp", "QUIT\r\n", "said goodbye", []string{"Dernspur: 200 dernspur ready", "client: QUIT", "Dernspur: 205 Bye"}},
 		"ManageSieve": {"managesieve", "NOOP\r\nLISTSCRIPTS\r\nSTARTTLS\r\n", "", append(slices.Clone(sieveGreeting),
-			"client: NOOP", `server: OK "NOOP completed"`, "client: LISTSCRIPTS", `server: NO "Use STARTTLS first"`,
-			"client: STARTTLS", `server: OK "Begin TLS negotiation now"`)},
+			"client: NOOP", `Dernspur: OK "NOOP completed"`, "client: LISTSCRIPTS", `Dernspur: NO "Use STARTTLS first"`,
+			"client: STARTTLS", `Dernspur: OK "Begin TLS negotiation now"`)},
 		"ManageSieve login": {"managesieve", "AUTHENTICATE \"PLAIN\" {6+}\r\nsecret\r\nPUTSCRIPT {3+}\r\na\r\n {4}\r\nb\r\nc\r\nSTARTTLS\r\n", "", append(slices.Clone(sieveGreeting),
-			"client: AUTHENTICATE (hidden)", `server: NO "Use STARTTLS first"`, "client: PUTSCRIPT {3+}", `server: NO "Use STARTTLS first"`,
-			"client: STARTTLS", `server: OK "Begin TLS negotiation now"`)},
+			"client: AUTHENTICATE (hidden)", `Dernspur: NO "Use STARTTLS first"`, "client: PUTSCRIPT {3+}", `Dernspur: NO "Use STARTTLS first"`,
+			"client: STARTTLS", `Dernspur: OK "Begin TLS negotiation now"`)},
 		"ManageSieve, much to skip": {"managesieve", "AUTHENTICATE \"PLAIN\" {99999999+}\r\nsecret\r\n", errTooLong.Error(), append(slices.Clone(sieveGreeting),
 			"client: AUTHENTICATE (hidden)")},
 		"ManageSieve, only a brace": {"managesieve", "HAVESPACE a}\r\nLOGOUT\r\n", "said goodbye", append(slices.Clone(sieveGreeting),
-			"client: HAVESPACE a}", `server: NO "Use STARTTLS first"`, "client: LOGOUT", `server: OK "Logout completed"`)},
+			"client: HAVESPACE a}", `Dernspur: NO "Use STARTTLS first"`, "client: LOGOUT", `Dernspur: OK "Logout completed"`)},
 		"IRC at once": {"irc", "STARTTLS\r\n", "", []string{"client: STARTTLS", ircGoAhead}},
 		"IRC by capability": {"irc", "CAP LS 302\r\nPASS secret\r\nNICK me\r\nUSER me 0 * :Me\r\nCAP REQ :sasl\r\nCAP REQ :tls\r\nPING 5\r\nJOIN #a\r\nSTARTTLS\r\n", "", []string{
-			"client: CAP LS 302", "server: :dernspur CAP * LS :tls", "client: PASS (hidden)", "client: NICK me", "client: USER me 0 * :Me",
-			"client: CAP REQ :sasl", "server: :dernspur CAP * NAK :sasl", "client: CAP REQ :tls", "server: :dernspur CAP * ACK :tls",
-			"client: PING 5", "server: :dernspur PONG dernspur 5", "client: JOIN #a", "server: :dernspur 451 * :Use STARTTLS first",
+			"client: CAP LS 302", "Dernspur: :dernspur CAP * LS :tls", "client: PASS (hidden)", "client: NICK me", "client: USER me 0 * :Me",
+			"client: CAP REQ :sasl", "Dernspur: :dernspur CAP * NAK :sasl", "client: CAP REQ :tls", "Dernspur: :dernspur CAP * ACK :tls",
+			"client: PING 5", "Dernspur: :dernspur PONG dernspur 5", "client: JOIN #a", "Dernspur: :dernspur 451 * :Use STARTTLS first",
 			"client: STARTTLS", ircGoAhead}},
 		"IRC login": {"irc", "NICK me\r\nUSER me 0 * :Me\r\n", "did not ask for TLS", []string{
-			"client: NICK me", "client: USER me 0 * :Me", "server: ERROR :Use STARTTLS first"}},
+			"client: NICK me", "client: USER me 0 * :Me", "Dernspur: ERROR :Use STARTTLS first"}},
 		"IRC, not interested": {"irc", "CAP LS\r\nNICK me\r\nUSER me 0 * :Me\r\nCAP END\r\n", "did not ask for TLS", []string{
-			"client: CAP LS", "server: :dernspur CAP * LS :tls", "client: NICK me", "client: USER me 0 * :Me", "client: CAP END", "server: ERROR :Use STARTTLS first"}},
-		"IRC leaving": {"irc", "QUIT\r\n", "said goodbye", []string{"client: QUIT", "server: ERROR :Bye"}},
+			"client: CAP LS", "Dernspur: :dernspur CAP * LS :tls", "client: NICK me", "client: USER me 0 * :Me", "client: CAP END", "Dernspur: ERROR :Use STARTTLS first"}},
+		"IRC leaving": {"irc", "QUIT\r\n", "said goodbye", []string{"client: QUIT", "Dernspur: ERROR :Bye"}},
 		"XMPP leaving": {"xmpp", "<?xml version='1.0'?><stream:stream xmlns='jabber:client' version='1.0'></stream:stream>", "said goodbye", []string{
-			"client: opened an XMPP stream for domain (none)", "server: opened its stream, offering only STARTTLS (required)", "client: closed the stream"}},
+			"client: opened an XMPP stream for domain (none)", "Dernspur: opened its stream, offering only STARTTLS (required)", "client: closed the stream"}},
 		"LDAP login":             {"ldap", ldap(ber(0x60, 2, 1, 3)), "LDAP bind (login) request instead of StartTLS", []string{"client: LDAP bind (login) request"}},
 		"LDAP, something else":   {"ldap", ldap(ber(0x4a, 1)), "request (tag 0x4a) instead", []string{"client: LDAP request (tag 0x4a)"}},
 		"LDAP, another extended": {"ldap", ldap(ber(0x77, []byte(ber(0x80, '1', '.', '2'))...)), "extended request instead", []string{"client: LDAP extended request"}},
@@ -111,22 +111,22 @@ func TestConversations(t *testing.T) {
 		"LDAP with no number":    {"ldap", ber(berSequence, 4, 1, 1), "no message number", nil},
 		"LDAP with no request":   {"ldap", ldap(""), "has no request", nil},
 		"RDP": {"rdp", rdpRequest("Cookie: mstshash=me\r\n", 1), "", []string{
-			"client: RDP connection request, offering security methods 0x1", "server: RDP connection confirm, choosing " + rdpSecurityNames[rdpTLS]}},
+			"client: RDP connection request, offering security methods 0x1", "Dernspur: RDP connection confirm, choosing " + rdpSecurityNames[rdpTLS]}},
 		"RDP with network login": {"rdp", rdpRequest("", 3), "", []string{
-			"client: RDP connection request, offering security methods 0x3", "server: RDP connection confirm, choosing " + rdpSecurityNames[rdpCredSSP]}},
+			"client: RDP connection request, offering security methods 0x3", "Dernspur: RDP connection confirm, choosing " + rdpSecurityNames[rdpCredSSP]}},
 		"RDP without TLS": {"rdp", rdpRequest("", 0), "only standard RDP security", []string{
-			"client: RDP connection request, offering security methods 0x0", "server: RDP negotiation failure: TLS required"}},
+			"client: RDP connection request, offering security methods 0x0", "Dernspur: RDP negotiation failure: TLS required"}},
 		"RDP, not a request": {"rdp", "\x03\x00\x00\x0b\x06\xd0\x00\x00\x00\x00\x00", "did not send an RDP", nil},
 		"RDP, wrong version": {"rdp", "\x04\x00\x00\x0b\x06\xe0\x00\x00\x00\x00\x00", "did not send an RDP", nil},
 		"RDP, too short":     {"rdp", "\x03\x00\x00\x0a\x06\xe0\x00\x00\x00\x00", "did not send an RDP", nil},
 		"PostgreSQL, Kerberos first": {"postgres", postgresRequest(8, 80877104) + postgresRequest(8, 80877103), "", []string{
-			"client: PostgreSQL GSSENCRequest (Kerberos encryption)", "server: N (no Kerberos encryption here)", "client: PostgreSQL SSLRequest", "server: S (go ahead with TLS)"}},
+			"client: PostgreSQL GSSENCRequest (Kerberos encryption)", "Dernspur: N (no Kerberos encryption here)", "client: PostgreSQL SSLRequest", "Dernspur: S (go ahead with TLS)"}},
 		"PostgreSQL login": {"postgres", postgresRequest(20, 3<<16), "without asking for TLS", []string{"client: PostgreSQL login (StartupMessage) without asking for TLS"}},
 		"PostgreSQL 18 login": {"postgres", postgresRequest(20, 3<<16+2), "without asking for TLS", []string{
 			"client: PostgreSQL login (StartupMessage) without asking for TLS"}},
 		"PostgreSQL, unknown": {"postgres", postgresRequest(9, 80877103), "unknown PostgreSQL request", nil},
 		"PostgreSQL, only Kerberos": {"postgres", strings.Repeat(postgresRequest(8, 80877104), 3), "did not ask for TLS", slices.Repeat([]string{
-			"client: PostgreSQL GSSENCRequest (Kerberos encryption)", "server: N (no Kerberos encryption here)"}, 3)},
+			"client: PostgreSQL GSSENCRequest (Kerberos encryption)", "Dernspur: N (no Kerberos encryption here)"}, 3)},
 	} {
 		accepted, err, told := playClient(t, test.protocol, test.says)
 		if test.wantError == "" && err != nil || test.wantError != "" && (err == nil || !strings.Contains(err.Error(), test.wantError)) {
@@ -139,7 +139,7 @@ func TestConversations(t *testing.T) {
 		if slices.Contains([]string{"smtp", "lmtp", "imap", "pop3", "ftp", "nntp", "managesieve", "irc"}, test.protocol) {
 			said := ""
 			for _, line := range accepted.Transcript {
-				if text, server := strings.CutPrefix(line, "server: "); server {
+				if text, server := strings.CutPrefix(line, "Dernspur: "); server {
 					said += text + "\r\n"
 				}
 			}

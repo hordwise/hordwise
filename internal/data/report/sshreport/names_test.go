@@ -8,10 +8,10 @@ import (
 // TestKeyEstablishmentType has names from real servers, and some made up.
 func TestKeyEstablishmentType(t *testing.T) {
 	for name, want := range map[string]string{
-		"mlkem768x25519-sha256":                TypeHybridPQ,
-		"mlkem1024nistp384-sha384":             TypeHybridPQ,
-		"sntrup761x25519-sha512@openssh.com":   TypeHybridPQ,
-		"x25519-kyber-512r3-sha256-d00@amazon": TypeHybridPQ,
+		"mlkem768x25519-sha256":                TypeHybridMLKEM,
+		"mlkem1024nistp384-sha384":             TypeHybridMLKEM,
+		"sntrup761x25519-sha512@openssh.com":   TypeHybridNTRU,
+		"x25519-kyber-512r3-sha256-d00@amazon": TypeHybridKyber,
 		"mlkem1024-sha384":                     TypePostQuantum,
 		"kyber-512":                            TypePostQuantum,
 		"sntrup761-sha512":                     TypePostQuantum,

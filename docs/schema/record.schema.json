@@ -4211,7 +4211,7 @@
           "type": "string"
         },
         "starttls_transcript": {
-          "description": "The plain-text lines exchanged before TLS began.",
+          "description": "The plain-text lines exchanged before TLS began, each after \"client: \" or \"Dernspur: \".",
           "items": {
             "type": "string"
           },

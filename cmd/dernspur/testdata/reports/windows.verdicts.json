@@ -9,7 +9,7 @@
           "primitives": [
             "AES-128"
           ],
-          "text": "a future quantum computer could weaken it; AES-256 is preferred"
+          "text": "AES-256 is preferred"
         }
       ]
     },

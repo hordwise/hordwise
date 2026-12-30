@@ -149,7 +149,7 @@ func TestScanFindsCapabilities(t *testing.T) {
 	for _, kex := range report.KeyEstablishment {
 		kexNames[kex.Name] = kex.Type
 	}
-	if kexNames["mlkem768x25519-sha256"] != sshreport.TypeHybridPQ {
+	if kexNames["mlkem768x25519-sha256"] != sshreport.TypeHybridMLKEM {
 		t.Errorf("mlkem768x25519-sha256 missing or wrongly typed: %v", kexNames)
 	}
 	if kexNames["curve25519-sha256"] != sshreport.TypeEllipticCurve {

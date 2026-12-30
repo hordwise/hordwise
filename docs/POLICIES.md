@@ -189,15 +189,15 @@ No policy can make classical key establishment count as ready.
 
 ### ECDSA names in TLS 1.2
 
-In TLS 1.2, `ecdsa_secp256r1_sha256` and its two siblings only mean "ECDSA with
-this hash"; the curve comes from the certificate. The report says so:
+In TLS 1.2, `ecdsa_secp256r1_sha256` and its siblings only mean "ECDSA with
+this hash"; the curve comes from the certificate. A report shows:
 
 ```text
 ecdsa_secp256r1_sha256 (TLS 1.2: ECDSA with SHA-256, using the server's P-384 key)
 ```
 
-For a listening-mode client without TLS 1.3 it says "on any curve". An
-`algorithms` rule must use the whole name as shown.
+For a client without TLS 1.3 it says "on any curve". An
+`algorithms` rule needs the whole name, with "TLS 1.2" for DTLS too.
 
 ### RSA signatures: PKCS1-v1.5 and RSA-PSS
 

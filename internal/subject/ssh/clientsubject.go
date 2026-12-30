@@ -96,7 +96,8 @@ func (s ClientSubject) Draw(report *netreport.Client, v *judgement.Report, d sub
 
 	layout.SSHSymmetric(d, ssh.Encryption, ssh.MAC, v, orderNote)
 
-	d.Section("HOST KEY ALGORITHMS", "This section lists the signature algorithms that the client accepts as proof of a server's identity, in its order of preference.")
+	d.Section("HOST KEY ALGORITHMS", "This section lists the signature algorithms that the client accepts as proof of a server's identity.")
+	d.Note(orderNote)
 	layout.SSHHostKeyAlgorithms(d, ssh.HostKeyAlgorithms, v)
 
 	d.Section("PROTOCOL FEATURES SIGNALLED", "")

@@ -50,7 +50,7 @@ type Accepted struct {
 	Protocol string
 
 	// Transcript lists what each side said, in order, for example
-	// "client: EHLO laptop" and "server: 250 STARTTLS". Binary messages
+	// "client: EHLO laptop" and "Dernspur: 250 STARTTLS". Binary messages
 	// are described in words.
 	Transcript []string
 
@@ -62,7 +62,7 @@ type Accepted struct {
 
 // transcript records the conversation.
 func (a *Accepted) client(text string) { a.Transcript = append(a.Transcript, "client: "+text) }
-func (a *Accepted) server(text string) { a.Transcript = append(a.Transcript, "server: "+text) }
+func (a *Accepted) server(text string) { a.Transcript = append(a.Transcript, "Dernspur: "+text) }
 
 // Accept plays the server's side of a protocol's plain-text start, up to
 // the point where the client is about to send its TLS ClientHello. reader

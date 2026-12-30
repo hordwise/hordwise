@@ -383,7 +383,7 @@
           "primitives": [
             "CTR"
           ],
-          "text": "a weak MAC can be chosen with it"
+          "text": "can be used with a weak integrity algorithm"
         }
       ]
     },
@@ -402,7 +402,7 @@
           "primitives": [
             "CBC"
           ],
-          "text": "a weak MAC can be chosen with it"
+          "text": "can be used with a weak integrity algorithm"
         }
       ]
     },
@@ -858,8 +858,8 @@
     "Trusted root CA CN=Company Root (RSA 1024 bits key) in /etc/ssl/certs/ca-certificates.crt (RSA-1024: RSA key too small)",
     "Crypto policy DEFAULT: allows Kerberos encryption type aes128-cts-hmac-sha1-96 (HMAC-SHA-1: not known to be broken, but being phased out); NSS group secp384r1, SSH client key establishment curve25519-sha256 (quantum-vulnerable)",
     "/etc/ssh/sshd_config allows SSH server host key algorithm: ssh-rsa (RSA-1024: RSA key too small)",
-    "/etc/ssh/sshd_config allows SSH server cipher: aes256-ctr (CTR: a weak MAC can be chosen with it)",
-    "/etc/ssh/sshd_config allows SSH server cipher: 3des-cbc (3DES: 64-bit block size; deprecated; CBC: a weak MAC can be chosen with it)",
+    "/etc/ssh/sshd_config allows SSH server cipher: aes256-ctr (CTR: can be used with a weak integrity algorithm)",
+    "/etc/ssh/sshd_config allows SSH server cipher: 3des-cbc (3DES: 64-bit block size; deprecated; CBC: can be used with a weak integrity algorithm)",
     "SSH server host key /etc/ssh/ssh_host_rsa_key: RSA 1024 bits (RSA-1024: RSA key too small)",
     "SSH authorized keys of ben in /home/ben/.ssh/authorized_keys: key RSA 1024 bits (RSA-1024: RSA key too small)",
     " allows Libreswan key establishment: MODP-1024 (FFDH-1024: Diffie-Hellman group too small)",

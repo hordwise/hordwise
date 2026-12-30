@@ -72,13 +72,13 @@ func (ClientSubject) Judge(report *netreport.Client, c subject.Classifier, f sub
 	for i := range tls.SignatureSchemes {
 		s := &tls.SignatureSchemes[i]
 		verdict := c.ClassifyAs(Name, subject.UseEndEntity, s.Name, s.Primitives)
-		f.Note("Signature scheme", tlsreport.SchemeLabel(s.Name), verdict)
+		f.Note("Signature scheme", tlsreport.SchemeLabelIn(family(tls), s.Name), verdict)
 		f.Judge(tlsreport.PartSignatureScheme, s.Name, verdict)
 	}
 	for i := range tls.CertificateSignatureSchemes {
 		s := &tls.CertificateSignatureSchemes[i]
 		verdict := c.ClassifyAs(Name, subject.UseCertificateAuthority, s.Name, s.Primitives)
-		f.Note("Certificate signature scheme", tlsreport.SchemeLabel(s.Name), verdict)
+		f.Note("Certificate signature scheme", tlsreport.SchemeLabelIn(family(tls), s.Name), verdict)
 		f.Judge(tlsreport.PartCertificateSignatureScheme, s.Name, verdict)
 	}
 }
@@ -89,11 +89,15 @@ func (ClientSubject) Judge(report *netreport.Client, c subject.Classifier, f sub
 // is a fact about TLS, not an answer: whether a group that stays counts is for
 // the policy's Trust to say.
 func usableGroups(tls *tlsreport.ClientReport) []tlsreport.GroupReport {
-	is13 := func(v tlsreport.VersionReport) bool { return strings.HasSuffix(v.Version, " 1.3") }
-	if len(tls.ProtocolVersions) == 0 || slices.ContainsFunc(tls.ProtocolVersions, is13) {
+	if len(tls.ProtocolVersions) == 0 || offers13(tls) {
 		return tls.Groups
 	}
 	return slices.DeleteFunc(slices.Clone(tls.Groups), func(g tlsreport.GroupReport) bool { return slices.ContainsFunc(g.Primitives, catalogue.IsKEMOrDraft) })
+}
+
+// offers13 says whether the client offers TLS 1.3 or DTLS 1.3.
+func offers13(tls *tlsreport.ClientReport) bool {
+	return slices.ContainsFunc(tls.ProtocolVersions, func(v tlsreport.VersionReport) bool { return strings.HasSuffix(v.Version, " 1.3") })
 }
 
 // whyNone is why the client has no post-quantum key exchange: the usual words,
@@ -190,16 +194,9 @@ func (s ClientSubject) Draw(report *netreport.Client, v *judgement.Report, d sub
 	d.Subheading("Groups")
 	d.Note(orderNote)
 	layout.GroupTable(d, tls.Groups, v, tlsreport.PartGroup)
-	d.Subheading("Key shares sent")
-	d.Note("The client sent a public key in advance for each of these groups, as it expects the server to choose one of them. " +
-		"The server can still ask for any other group that the client offers.")
-	rows = [][]string{}
-	for _, share := range tls.KeyShares {
-		rows = append(rows, []string{share.Name, share.ID, fmt.Sprintf("%d bytes", share.KeyBytes)})
-	}
-	d.NamedTable(4, []string{"NAME", "ID", "KEY SIZE"}, rows)
+	drawKeyShares(d, tls)
 
-	d.Section("CIPHER SUITES", "")
+	layout.CipherSuitesSection(d, family(tls))
 	d.Note(orderNote)
 	rows = [][]string{}
 	for _, suite := range tls.CipherSuites {
@@ -215,12 +212,12 @@ func (s ClientSubject) Draw(report *netreport.Client, v *judgement.Report, d sub
 	// Most clients do not send a separate list for certificates. Only a client
 	// that did needs headings to tell its two lists apart.
 	if len(tls.CertificateSignatureSchemes) == 0 {
-		layout.SchemeTable(d, 2, tls.SignatureSchemes, v, tlsreport.PartSignatureScheme)
+		layout.SchemeTable(d, 2, family(tls), tls.SignatureSchemes, v, tlsreport.PartSignatureScheme)
 	} else {
 		d.Subheading("For the server's signature on the connection")
-		layout.SchemeTable(d, 4, tls.SignatureSchemes, v, tlsreport.PartSignatureScheme)
+		layout.SchemeTable(d, 4, family(tls), tls.SignatureSchemes, v, tlsreport.PartSignatureScheme)
 		d.Subheading("For the signatures in certificates")
-		layout.SchemeTable(d, 4, tls.CertificateSignatureSchemes, v, tlsreport.PartCertificateSignatureScheme)
+		layout.SchemeTable(d, 4, family(tls), tls.CertificateSignatureSchemes, v, tlsreport.PartCertificateSignatureScheme)
 	}
 
 	// One thing per line, so a list rather than a table of one column.
@@ -236,6 +233,26 @@ func (s ClientSubject) Draw(report *netreport.Client, v *judgement.Report, d sub
 	drawTranscript(d, report)
 	d.Problems(tls.Problems)
 	d.Notes(tls.Notes, v)
+}
+
+// drawKeyShares writes the public keys that the client sent in advance. They came with
+// (D)TLS 1.3, so a client that does not offer it has nothing to say here.
+func drawKeyShares(d subject.Drawing, tls *tlsreport.ClientReport) {
+	if len(tls.KeyShares) == 0 && !offers13(tls) {
+		return
+	}
+	d.Subheading("Key shares sent")
+	if len(tls.KeyShares) == 0 {
+		d.Note("The client did not send a public key in advance. It waits for the server to choose a group.")
+		return
+	}
+	d.Note("The client sent a public key in advance for each of these groups, as it expects the server to choose one of them. " +
+		"The server can still ask for any other group that the client offers.")
+	rows := [][]string{}
+	for _, share := range tls.KeyShares {
+		rows = append(rows, []string{share.Name, share.ID, fmt.Sprintf("%d bytes", share.KeyBytes)})
+	}
+	d.NamedTable(4, []string{"NAME", "ID", "KEY SIZE"}, rows)
 }
 
 // orderNote says, under a list, that it is in the client's order. Clients

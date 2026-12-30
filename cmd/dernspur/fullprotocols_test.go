@@ -29,7 +29,7 @@ func sshAlgorithm(name, description string, primitives ...string) sshreport.Algo
 // The SSH lists the server and the client below have in common.
 var (
 	sshKex = []sshreport.AlgorithmReport{
-		{Name: "mlkem768x25519-sha256", Type: sshreport.TypeHybridPQ, Primitives: []string{"ML-KEM-768", "X25519", "SHA-256"}},
+		{Name: "mlkem768x25519-sha256", Type: sshreport.TypeHybridMLKEM, Primitives: []string{"ML-KEM-768", "X25519", "SHA-256"}},
 		{Name: "diffie-hellman-group14-sha1", Type: sshreport.TypeFiniteField, Primitives: []string{"FFDH-2048", "SHA-1"}}}
 	sshHostAlgorithms = []sshreport.AlgorithmReport{sshAlgorithm("ssh-ed25519", "", "Ed25519"), sshAlgorithm("ssh-rsa", "", "RSA", "SHA-1")}
 	sshCiphers        = []sshreport.AlgorithmReport{sshAlgorithm("aes256-gcm@openssh.com", "AES-256 in GCM mode", "AES-256", "GCM"),

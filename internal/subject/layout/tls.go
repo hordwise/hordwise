@@ -40,6 +40,22 @@ func isDTLS(report *tlsreport.Report) bool {
 	return false
 }
 
+// family is "DTLS" for a report made by the DTLS scanner, or else "TLS".
+func family(report *tlsreport.Report) string {
+	if isDTLS(report) {
+		return "DTLS"
+	}
+	return "TLS"
+}
+
+// CipherSuitesSection starts the CIPHER SUITES section of a report on TLS or DTLS
+// (family), with the sentence that says what a cipher suite is.
+func CipherSuitesSection(d subject.Drawing, family string) {
+	d.Section("CIPHER SUITES", "A cipher suite is a set of algorithms that protects a connection. "+
+		"In "+family+" 1.2 and older, it also decides how keys are established and which type of certificate key is used. "+
+		"In "+family+" 1.3, those are chosen separately.")
+}
+
 // TLSIdentity writes the identity rows of a TLS report: the server
 // name sent, if any, and any rows of another protocol around it (more).
 func TLSIdentity(d subject.Drawing, report *tlsreport.Report, more [][]string) {
@@ -122,10 +138,10 @@ func TLSDetails(d subject.Drawing, report *tlsreport.Report, v *judgement.Report
 	}
 	if !dtls || len(report.SignatureSchemes.TLS13) > 0 {
 		d.Subheading(name + " 1.3")
-		d.NamedTable(4, []string{"NAME", "ID", d.VerdictColumn()}, schemeRows(d, report.SignatureSchemes.TLS13, v, tlsreport.PartTLS13SignatureScheme))
+		d.NamedTable(4, []string{"NAME", "ID", d.VerdictColumn()}, schemeRows(d, family(report), report.SignatureSchemes.TLS13, v, tlsreport.PartTLS13SignatureScheme))
 	}
 	d.Subheading(name + " 1.2")
-	d.NamedTable(4, []string{"NAME", "ID", d.VerdictColumn()}, schemeRows(d, report.SignatureSchemes.TLS12, v, tlsreport.PartTLS12SignatureScheme))
+	d.NamedTable(4, []string{"NAME", "ID", d.VerdictColumn()}, schemeRows(d, family(report), report.SignatureSchemes.TLS12, v, tlsreport.PartTLS12SignatureScheme))
 
 	drawCertificates(d, report, v)
 }
@@ -168,7 +184,7 @@ func QUICDetails(d subject.Drawing, report *tlsreport.Report, v *judgement.Repor
 
 // drawSuites writes the cipher suites, one table per version.
 func drawSuites(d subject.Drawing, report *tlsreport.Report, v *judgement.Report) {
-	d.Section("CIPHER SUITES", "")
+	CipherSuitesSection(d, family(report))
 	if len(report.CipherSuites) == 0 {
 		d.Note("None were found.")
 	}
@@ -402,10 +418,10 @@ func signatureNote(tls13 []tlsreport.SchemeReport) string {
 
 // schemeRows makes the rows of a table of signature schemes, with their
 // verdicts from v, judged in the given part.
-func schemeRows(d subject.Drawing, schemes []tlsreport.SchemeReport, v *judgement.Report, part string) [][]string {
+func schemeRows(d subject.Drawing, family string, schemes []tlsreport.SchemeReport, v *judgement.Report, part string) [][]string {
 	rows := [][]string{}
 	for _, scheme := range schemes {
-		rows = append(rows, []string{tlsreport.SchemeLabel(scheme.Name), scheme.ID, d.VerdictCell(v.Of(part, scheme.Name))})
+		rows = append(rows, []string{tlsreport.SchemeLabelIn(family, scheme.Name), scheme.ID, d.VerdictCell(v.Of(part, scheme.Name))})
 	}
 	return rows
 }
@@ -423,7 +439,7 @@ func orderNote(d subject.Drawing, preference string) {
 }
 
 // SchemeTable writes a table of signature schemes, with their verdicts
-// from v, judged in the given part.
-func SchemeTable(d subject.Drawing, indent int, schemes []tlsreport.SchemeReport, v *judgement.Report, part string) {
-	d.NamedTable(indent, []string{"NAME", "ID", d.VerdictColumn()}, schemeRows(d, schemes, v, part))
+// from v, judged in the given part. family is "TLS" or "DTLS".
+func SchemeTable(d subject.Drawing, indent int, family string, schemes []tlsreport.SchemeReport, v *judgement.Report, part string) {
+	d.NamedTable(indent, []string{"NAME", "ID", d.VerdictColumn()}, schemeRows(d, family, schemes, v, part))
 }

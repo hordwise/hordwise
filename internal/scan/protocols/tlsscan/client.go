@@ -63,6 +63,7 @@ var extensionNames = map[uint16]string{
 	57:     "quic_transport_parameters",
 	0x4469: "application_settings",
 	0x44CD: "application_settings",
+	0xCA34: "trust_anchors", // a draft (draft-ietf-tls-trust-anchor-ids), which Chrome sends
 	0xFE0D: "encrypted_client_hello",
 	0xFF01: "renegotiation_info",
 }
@@ -317,10 +318,10 @@ func parseClientHello(body []byte, report *tlsreport.ClientReport) error {
 	// Encrypted Client Hello hides the real server name. Browsers also send
 	// a dummy one, which looks the same, so we cannot say which this is.
 	if slices.Contains(report.Extensions, extensionName(0xFE0D)) {
-		report.Signals = append(report.Signals, "encrypted_client_hello: this either hides the real server name, or is the dummy that browsers send. Dernspur cannot tell which")
+		report.Signals = append(report.Signals, "encrypted_client_hello: this either hides the real server name, or is the dummy that browsers send. Dernspur cannot tell which.")
 	}
 	if sawGREASE {
-		report.Signals = append(report.Signals, "GREASE: the client mixes random values into its lists (RFC 8701), to check that servers ignore what they do not know. This report leaves them out")
+		report.Signals = append(report.Signals, "GREASE: the client mixes random values into its lists (RFC 8701), to check that servers ignore what they do not know. This report leaves them out.")
 	}
 	return nil
 }

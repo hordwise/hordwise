@@ -56,6 +56,30 @@ var helpEntries = []helpEntry{
 			"RSA-PSS is preferred, but PKCS1-v1.5 is still widely used, especially in certificates.",
 	},
 	{
+		// The reason of key establishment without forward secrecy.
+		shown: judgement.RecordedTrafficReason,
+		help:  "Anyone who obtains the private key, by theft or with a future quantum computer, can decrypt recorded traffic.",
+		inText: "\u201cRecorded traffic is at risk\u201d means that anyone who obtains the private key, by theft or with a future quantum computer, " +
+			"can decrypt recorded traffic.",
+	},
+	{
+		// The reasons that the standard policy gives for AES-128, for CBC and CTR, and for
+		// those two in SSH and IKE where a weak MAC is on offer.
+		shown:  "AES-128: AES-256 is preferred",
+		help:   aes128Help,
+		inText: aes128Help,
+	},
+	{
+		shown:  "GCM or ChaCha20-Poly1305 is preferred",
+		help:   aeadHelp,
+		inText: aeadHelp,
+	},
+	{
+		shown:  "can be used with a weak integrity algorithm",
+		help:   weakMACHelp,
+		inText: weakMACHelp,
+	},
+	{
 		shown: "in which Java does not support ML-KEM, ML-DSA, EdDSA or X25519",
 		help: "This machine is in FIPS mode, where Java takes its cryptography from the system's NSS library through a link called `SunPKCS11`. " +
 			"That link could not use ML-KEM, ML-DSA, EdDSA or X25519 in the versions tested (Java 21 and 25 with NSS 3.124), even if NSS itself supports them. " +
@@ -196,6 +220,18 @@ var helpEntries = []helpEntry{
 			"Dernspur judges those separately, in the software tables.",
 	},
 }
+
+// The explanations of the standard policy's reasons for ciphers. They serve as the popup
+// and as the sentence under a table. Each says which algorithm it is about, as a reason
+// can be shared by more than one.
+const (
+	aes128Help = "A future quantum computer could weaken AES-128, which is why AES-256 is preferred."
+
+	aeadHelp = "GCM and ChaCha20-Poly1305 detect tampering by themselves. Other modes, such as CBC, rely on a separate integrity check."
+
+	weakMACHelp = "CTR and CBC modes do not detect tampering by themselves, and rely on a separate integrity algorithm (MAC). " +
+		"At least one of those on offer is weak."
+)
 
 // The explanations of the Reason column's library messages (the phrases are
 // made in subject/libraries/readiness.go). They are written for someone who

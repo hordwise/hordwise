@@ -61,7 +61,7 @@ func acceptTLS(in io.Reader, out io.Writer) (said []string, err error) {
 	if _, err := io.WriteString(out, greeting); err != nil {
 		return said, err
 	}
-	said = append(said, "server: "+strings.TrimSpace(greeting))
+	said = append(said, "Dernspur: "+strings.TrimSpace(greeting))
 	answer, err := readBytes(in, len(greeting))
 	if err != nil {
 		return said, fmt.Errorf("the client sent no VNC version: %w", err)
@@ -78,7 +78,7 @@ func acceptTLS(in io.Reader, out io.Writer) (said []string, err error) {
 	if _, err := out.Write([]byte{1, vncreport.TypeVeNCrypt}); err != nil {
 		return said, err
 	}
-	said = append(said, "server: security types: VeNCrypt")
+	said = append(said, "Dernspur: security types: VeNCrypt")
 	chosen, err := readBytes(in, 1)
 	if err != nil {
 		return said, errors.New("the client left when it was offered only VeNCrypt, which is VNC's TLS. It does not support it, or is set not to use it")
@@ -107,7 +107,7 @@ func acceptTLS(in io.Reader, out io.Writer) (said []string, err error) {
 	if _, err := out.Write(offer); err != nil {
 		return said, err
 	}
-	said = append(said, "server: "+strings.Join(names, ", "))
+	said = append(said, "Dernspur: "+strings.Join(names, ", "))
 	subtype, err := readUint32(in)
 	if err != nil {
 		return said, errors.New("the client left when it was offered VeNCrypt's kinds of TLS, which means it accepts none of them")
