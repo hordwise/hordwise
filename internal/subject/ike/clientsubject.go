@@ -200,7 +200,7 @@ func (s ClientSubject) Draw(report *netreport.Client, v *judgement.Report, d sub
 	// PRF and integrity.
 	if len(ike.Proposals) > 0 {
 		d.Section("PROPOSALS", "")
-		d.Note("These are in the client's order of preference.")
+		d.Note(orderNote)
 	}
 	for _, proposal := range ike.Proposals {
 		d.Subheading(fmt.Sprintf("Proposal %d", proposal.Number))
@@ -234,7 +234,7 @@ func (s ClientSubject) Draw(report *netreport.Client, v *judgement.Report, d sub
 	// IKEv1: one row per transform.
 	if len(ike.IKEv1Transforms) > 0 {
 		d.Section("IKEv1 TRANSFORMS", "")
-		d.Note("These are in the client's order of preference.")
+		d.Note(orderNote)
 		if rows := ike.SplitTransforms(); rows != nil {
 			d.NamedTable(2, []string{"ENCRYPTION", "HASH", "AUTHENTICATION", "GROUP"}, rows)
 		} else {
@@ -361,3 +361,7 @@ func onlyOnce(list []ikereport.AlgorithmReport, items []ikereport.AlgorithmRepor
 	}
 	return list
 }
+
+// orderNote says whose order the client's proposals and transforms are in, and what a
+// server does with it: strongSwan goes by its own order, and FortiOS by the client's.
+const orderNote = "The client sent this list in its own order of preference. A server can follow that order or use its own."

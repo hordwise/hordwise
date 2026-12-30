@@ -47,7 +47,8 @@ NON-COMPLIANT FINDINGS
 PROPOSALS
 ---------
   A proposal is a set of algorithms that the client offered. The server picks one.
-  These are in the client's order of preference.
+  The client sent this list in its own order of preference. A server can follow that order or use its
+  own.
   Proposal 1
     PART                                       ALGORITHM             POLICY COMPLIANCE
     Additional key establishment 1 (optional)  ML-KEM-768            compliant

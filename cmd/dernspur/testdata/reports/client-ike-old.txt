@@ -34,7 +34,8 @@ NON-COMPLIANT FINDINGS
 IKEv1 TRANSFORMS
 ----------------
   A transform is a set of algorithms that the client offered for IKEv1.
-  These are in the client's order of preference.
+  The client sent this list in its own order of preference. A server can follow that order or use its
+  own.
   ENCRYPTION  HASH   AUTHENTICATION  GROUP
   3DES-CBC    SHA-1  pre-shared key  MODP-1024
 
