@@ -46,7 +46,8 @@ KEY ESTABLISHMENT
   Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic
   recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
   later".
-  These are in the client's order of preference.
+  The client sent this list in its own order of preference. The connection uses the first one that the
+  server also supports.
   NAME                         ALGORITHM  POLICY COMPLIANCE
   mlkem768x25519-sha256                   compliant
       Type:               Hybrid post-quantum (ML-KEM + elliptic curve)
@@ -58,7 +59,8 @@ ENCRYPTION
 ----------
   This section lists the ciphers that can encrypt the connection. Quantum computers are a much smaller
   threat to them than to key establishment, but 256-bit keys are preferred.
-  These are in the client's order of preference.
+  The client sent this list in its own order of preference. The connection uses the first one that the
+  server also supports.
   NAME                    ALGORITHM                                 POLICY COMPLIANCE
   aes256-gcm@openssh.com  AES-256 in GCM mode                       compliant
   3des-cbc                3DES in CBC mode (server to client only)  non-compliant (3DES: 64-bit block
@@ -71,7 +73,8 @@ INTEGRITY (MAC)
 ---------------
   This section lists the algorithms that check each message for tampering. Some ciphers do this
   themselves, and do not need one.
-  These are in the client's order of preference.
+  The client sent this list in its own order of preference. The connection uses the first one that the
+  server also supports.
   NAME           ALGORITHM     POLICY COMPLIANCE
   hmac-sha2-256  HMAC-SHA-256  compliant
   hmac-md5       HMAC-MD5      non-compliant (HMAC-MD5: broken)
@@ -79,7 +82,8 @@ INTEGRITY (MAC)
 HOST KEY ALGORITHMS
 -------------------
   This section lists the signature algorithms that the client accepts as proof of a server's identity.
-  These are in the client's order of preference.
+  The client sent this list in its own order of preference. The connection uses the first one that the
+  server also supports.
   NAME         ALGORITHM  POLICY COMPLIANCE
   ssh-ed25519             compliant (classical, accepted for now)
   ssh-rsa                 non-compliant (SHA-1: no longer safe for signatures, and being phased out)

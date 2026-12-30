@@ -269,8 +269,8 @@ func drawKeyShares(d subject.Drawing, tls *tlsreport.ClientReport) {
 
 // orderNote says, under a list, that it is in the client's order. Clients
 // always list best first as they see it, so the order is the client's
-// preference.
-const orderNote = "These are in the client's order of preference."
+// preference. It does not say what a connection uses: in TLS the server chooses.
+const orderNote = "The client sent this list in its own order of preference. A server can follow that order or use its own."
 
 // signatureSentence says what the signature schemes of a client are. A service's
 // report has its own sentence, as there they prove the server's own identity.

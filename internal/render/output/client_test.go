@@ -69,7 +69,7 @@ func TestWriteClientTextTLS(t *testing.T) {
 		"ed25519",
 		"GREASE",
 		"server_name (0), key_share (51)",
-		"client's order of preference",
+		"A server can follow that order or use its own.",
 		"Key establishment:  PQ only (X25519MLKEM768)",
 		"Authentication:     Classical (accepts only classical certificates from a server)",
 		"PQ readiness:       Ready",
@@ -126,7 +126,7 @@ func TestWriteClientTextSSHAndFailure(t *testing.T) {
 	}
 
 	// Key establishment, encryption, integrity and the host keys each say what order they are in.
-	if n := strings.Count(text.String(), "These are in the client's order of preference."); n != 4 {
+	if n := strings.Count(text.String(), "The connection uses the first one that the server also supports."); n != 4 {
 		t.Errorf("%d lists say that they are in the client's order, want 4:\n%s", n, text.String())
 	}
 

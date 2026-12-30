@@ -1686,7 +1686,8 @@ KEY ESTABLISHMENT
   recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
   later".
   Groups
-  These are in the client's order of preference.
+  The client sent this list in its own order of preference. A server can follow that order or use its
+  own.
     NAME                ID      POLICY COMPLIANCE
     SecP256r1MLKEM768   0x11EB  compliant
         Type:               Hybrid post-quantum (elliptic curve + ML-KEM)
@@ -1722,7 +1723,8 @@ CIPHER SUITES
   A cipher suite is a set of algorithms that protects a connection. In TLS 1.2 and older, it also decides
   how keys are established and which type of certificate key is used. In TLS 1.3, those are chosen
   separately.
-  These are in the client's order of preference.
+  The client sent this list in its own order of preference. A server can follow that order or use its
+  own.
   NAME                                     ID      KEY ESTABLISHMENT  AUTHENTICATION
   TLS_AES_256_GCM_SHA384                   0x1302  chosen separately  chosen separately
       Policy compliance:  compliant
@@ -1765,7 +1767,8 @@ SIGNATURE SCHEMES
   Signature schemes are the algorithms that the client accepts as proof of a server's identity. They play
   no part in encrypting the traffic: see KEY ESTABLISHMENT and CIPHER SUITES for that.
   The client accepts both post-quantum and classical certificates.
-  These are in the client's order of preference.
+  The client sent this list in its own order of preference. A server can follow that order or use its
+  own.
   NAME                    ID      POLICY COMPLIANCE
   mldsa44                 0x0904  compliant (ML-DSA-44: lowest ML-DSA security level)
   mldsa65                 0x0905  compliant

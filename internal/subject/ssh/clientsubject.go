@@ -109,7 +109,7 @@ func (s ClientSubject) Draw(report *netreport.Client, v *judgement.Report, d sub
 
 // orderNote says, under a list, that it is in the client's order, which decides what an
 // SSH connection uses.
-const orderNote = "These are in the client's order of preference."
+const orderNote = "The client sent this list in its own order of preference. The connection uses the first one that the server also supports."
 
 // AddToCBOM adds one protocol component for SSH, pointing at the key
 // exchange methods and host key algorithms the client offered.
