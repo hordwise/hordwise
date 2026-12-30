@@ -65,6 +65,8 @@ func (Subject) Draw(report *machinereport.Report, _ *judgement.Report, _ *machin
 	d.NamedTable(4, []string{"FILE", "VERSION", "ROLE"}, rows)
 
 	d.Subheading("Public-key algorithms that CNG offers")
+	d.NoteAt(4, "Any program can use these algorithms. For TLS connections, SChannel uses only those that are also on its own lists, which are in the SChannel part of this report. "+
+		"An algorithm can therefore be available in Windows without being available for TLS.")
 	byLabel := map[string][]string{}
 	for _, a := range w.CNGAlgorithms {
 		label := kindLabels[a.Kind]
@@ -79,14 +81,10 @@ func (Subject) Draw(report *machinereport.Report, _ *judgement.Report, _ *machin
 			rows = append(rows, []string{label + ":", strings.Join(names, ", ")})
 		}
 	}
-	can := Capabilities(w.CNGAlgorithms)
-	if len(can) > 0 {
+	if can := Capabilities(w.CNGAlgorithms); len(can) > 0 {
 		rows = append(rows, []string{"Post-quantum:", strings.Join(can, ", ")})
 	}
 	d.Table(4, rows)
-	if len(can) > 0 {
-		d.NoteAt(4, "SChannel uses only what its own lists name, which are shown under SChannel.")
-	}
 }
 
 // kindLabels name CNG's kinds of algorithm in the report's words. Both ways of agreeing

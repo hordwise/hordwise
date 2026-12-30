@@ -116,10 +116,12 @@ PLATFORMS
       bcryptprimitives.dll  10.0.26100.1  CNG
 
     Public-key algorithms that CNG offers
+      Any program can use these algorithms. For TLS connections, SChannel uses only those that are also
+      on its own lists, which are in the SChannel part of this report. An algorithm can therefore be
+      available in Windows without being available for TLS.
       Key establishment:  ML-KEM
       Encryption:         RSA
       Post-quantum:       ML-KEM
-      SChannel uses only what its own lists name, which are shown under SChannel.
 
   KERBEROS
     Many networks use Kerberos for logging in. This section lists the encryption types that its own
