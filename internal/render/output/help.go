@@ -221,6 +221,24 @@ var helpEntries = []helpEntry{
 	},
 }
 
+// labelHelp explains labels in a table of details, on a web page: the "?" goes beside the
+// label, as the explanation is the same whatever the value.
+var labelHelp = map[string]string{
+	"Host name requested:": "A client can name the host that it wants to reach, as one server may serve several. " +
+		"This is called SNI (Server Name Indication).",
+	"Application protocols:": "A client can list the protocols that it wants to use inside the encrypted connection, such as `h2` for HTTP/2. " +
+		"This is called ALPN (Application-Layer Protocol Negotiation).",
+}
+
+// helpForLabel is the "?" button of a label, or "" for one that needs none.
+func helpForLabel(label string) string {
+	help, found := labelHelp[label]
+	if !found {
+		return ""
+	}
+	return helpHTML(strings.TrimSuffix(label, ":"), help)
+}
+
 // The explanations of the standard policy's reasons for ciphers. They serve as the popup
 // and as the sentence under a table. Each says which algorithm it is about, as a reason
 // can be shared by more than one.

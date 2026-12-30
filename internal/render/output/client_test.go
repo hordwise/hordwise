@@ -282,3 +282,33 @@ func TestOlderClientText(t *testing.T) {
 		}
 	}
 }
+
+// TestWhatTheClientDidNotState: what a client left out of its message is not "none", and
+// is not known if the message was not read. On a web page both labels are explained.
+func TestWhatTheClientDidNotState(t *testing.T) {
+	tls := &tlsreport.ClientReport{ProtocolVersions: []tlsreport.VersionReport{{Version: "TLS 1.3"}}, ALPNProtocols: []string{"h2", "http/1.1"}}
+	shown := func() string {
+		var text bytes.Buffer
+		if err := WriteClientText(list.All(), &text, &netreport.Client{TLS: tls}); err != nil {
+			t.Fatal(err)
+		}
+		return strings.Join(strings.Fields(text.String()), " ")
+	}
+	check := func(want string) {
+		t.Helper()
+		if got := shown(); !strings.Contains(got, want) {
+			t.Errorf("lacks %q:\n%s", want, got)
+		}
+	}
+	check("Host name requested: not stated by the client Application protocols: h2, http/1.1")
+	tls.ALPNProtocols = nil
+	check("Application protocols: not stated by the client")
+	tls.ProtocolVersions = nil
+	check("Host name requested: not known Application protocols: not known")
+
+	page := &document{html: true}
+	table(page, 0, [][]string{{"Host name requested:", "a.test"}, {"Application protocols:", "h2"}, {"Client:", "b"}})
+	if got := page.String(); strings.Count(got, `class="help"`) != 2 || !strings.Contains(got, "Server Name Indication") || !strings.Contains(got, "<code>h2</code> for HTTP/2") {
+		t.Errorf("the two labels are not explained:\n%s", got)
+	}
+}

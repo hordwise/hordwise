@@ -177,8 +177,8 @@ func (s ClientSubject) Draw(report *netreport.Client, v *judgement.Report, d sub
 	tls := report.TLS
 	d.Gap()
 	d.Table(0, [][]string{
-		{"Host name requested:", d.NoneIfEmpty(tls.ServerNameRequested)},
-		{"Application protocols:", d.NoneIfEmpty(strings.Join(tls.ALPNProtocols, ", "))},
+		{"Host name requested:", stated(tls, tls.ServerNameRequested)},
+		{"Application protocols:", stated(tls, strings.Join(tls.ALPNProtocols, ", "))},
 	})
 	d.Summary(s.Summary(report))
 	d.Findings(v, tls.Problems)
@@ -233,6 +233,18 @@ func (s ClientSubject) Draw(report *netreport.Client, v *judgement.Report, d sub
 	drawTranscript(d, report)
 	d.Problems(tls.Problems)
 	d.Notes(tls.Notes, v)
+}
+
+// stated is something optional that a client can say in its first message, or words for a
+// client that left it out. If the message could not be read, neither is known.
+func stated(tls *tlsreport.ClientReport, value string) string {
+	switch {
+	case value != "":
+		return value
+	case len(tls.ProtocolVersions) == 0:
+		return "not known"
+	}
+	return "not stated by the client"
 }
 
 // drawKeyShares writes the public keys that the client sent in advance. They came with
