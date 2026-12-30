@@ -235,8 +235,8 @@ HTTP/3:             Unknown (a separate service: see the QUIC report below)
 
 COMPLIANT FINDINGS
 ------------------
-  This section lists everything that meets the policy. Where a reason is given, the policy accepts it but
-  would prefer something better.
+  This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
+  a reason is given, the policy accepts it but would prefer something better.
   * Protocol version: TLS 1.3
   * 3 TLS 1.3 key establishment groups: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024
   * TLS 1.3 cipher suite: TLS_AES_256_GCM_SHA384
@@ -246,11 +246,13 @@ COMPLIANT FINDINGS
     - fallback for clients that do not support post-quantum
   * 3 TLS 1.2 ECDHE curves: secp384r1 (P-384), x25519, secp256r1 (P-256)
     - fallback for clients that do not support TLS 1.3
-  * 3 TLS 1.3 signature schemes: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512
+  * 3 TLS 1.3 signature schemes for authentication: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384,
+    rsa_pss_rsae_sha512
     - classical, accepted for now
-  * 3 TLS 1.2 signature schemes: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512
+  * 3 TLS 1.2 signature schemes for authentication: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384,
+    rsa_pss_rsae_sha512
     - classical, accepted for now
-  * 3 TLS 1.2 signature schemes: rsa_pkcs1_sha256, rsa_pkcs1_sha384, rsa_pkcs1_sha512
+  * 3 TLS 1.2 signature schemes for authentication: rsa_pkcs1_sha256, rsa_pkcs1_sha384, rsa_pkcs1_sha512
     - classical, accepted for now
     - PKCS1-v1.5: older padding
   * TLS 1.3 cipher suite: TLS_AES_128_GCM_SHA256
@@ -274,7 +276,7 @@ NON-COMPLIANT FINDINGS
 ----------------------
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
-  * TLS 1.2 signature scheme: rsa_pkcs1_sha1
+  * TLS 1.2 signature scheme for authentication: rsa_pkcs1_sha1
     - SHA-1: no longer safe for signatures, and being phased out
   * 2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA
     - HMAC-SHA-1: not known to be broken, but being phased out
@@ -470,8 +472,8 @@ PQ readiness:       Unknown
 
 COMPLIANT FINDINGS
 ------------------
-  This section lists everything that meets the policy. Where a reason is given, the policy accepts it but
-  would prefer something better.
+  This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
+  a reason is given, the policy accepts it but would prefer something better.
   None were found, but the scan had problems and may have missed some. See the PROBLEMS section below.
 
 NON-COMPLIANT FINDINGS
@@ -510,8 +512,8 @@ PQ readiness:       Ready
 
 COMPLIANT FINDINGS
 ------------------
-  This section lists everything that meets the policy. Where a reason is given, the policy accepts it but
-  would prefer something better.
+  This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
+  a reason is given, the policy accepts it but would prefer something better.
   * 2 key establishment methods: mlkem768nistp256-sha256, mlkem1024nistp384-sha384
   * 2 encryption algorithms: aes256-gcm@openssh.com, aes256-ctr
   * 4 integrity algorithms: hmac-sha2-512-etm@openssh.com, hmac-sha2-256-etm@openssh.com, hmac-sha2-512,
@@ -1623,12 +1625,12 @@ PQ readiness:       Ready
 
 COMPLIANT FINDINGS
 ------------------
-  This section lists everything that meets the policy. Where a reason is given, the policy accepts it but
-  would prefer something better.
+  This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
+  a reason is given, the policy accepts it but would prefer something better.
   * Protocol version: TLS 1.3
   * Cipher suite: TLS_AES_256_GCM_SHA384
   * 3 key establishment groups: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024
-  * 2 signature schemes: mldsa65, mldsa87
+  * 2 signature schemes for authentication: mldsa65, mldsa87
   * Protocol version: TLS 1.2
     - fallback for servers that do not support TLS 1.3
   * Cipher suite: TLS_AES_128_GCM_SHA256
@@ -1653,13 +1655,13 @@ COMPLIANT FINDINGS
   * 8 key establishment groups: secp256r1 (P-256), secp384r1 (P-384), secp521r1 (P-521), ffdhe2048,
     ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192
     - fallback for servers that do not support post-quantum
-  * Signature scheme: mldsa44
+  * Signature scheme for authentication: mldsa44
     - ML-DSA-44: lowest ML-DSA security level
-  * 9 signature schemes: ecdsa_secp256r1_sha256, ecdsa_secp384r1_sha384, ecdsa_secp521r1_sha512,
-    rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512, rsa_pss_pss_sha256,
-    rsa_pss_pss_sha384, rsa_pss_pss_sha512
+  * 9 signature schemes for authentication: ecdsa_secp256r1_sha256, ecdsa_secp384r1_sha384,
+    ecdsa_secp521r1_sha512, rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512,
+    rsa_pss_pss_sha256, rsa_pss_pss_sha384, rsa_pss_pss_sha512
     - classical, accepted for now
-  * 3 signature schemes: rsa_pkcs1_sha256, rsa_pkcs1_sha384, rsa_pkcs1_sha512
+  * 3 signature schemes for authentication: rsa_pkcs1_sha256, rsa_pkcs1_sha384, rsa_pkcs1_sha512
     - classical, accepted for now
     - PKCS1-v1.5: older padding
 
@@ -1667,7 +1669,7 @@ NON-COMPLIANT FINDINGS
 ----------------------
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
-  * 2 signature schemes: rsa_pkcs1_sha224, ecdsa_sha224
+  * 2 signature schemes for authentication: rsa_pkcs1_sha224, ecdsa_sha224
     - SHA-224: not known to be broken, but being phased out; SHA-256 is preferred
 
 PROTOCOL VERSIONS

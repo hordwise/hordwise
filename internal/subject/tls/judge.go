@@ -21,6 +21,10 @@ import (
 // the name a policy file gives its algorithm rules under.
 const Name = "tls"
 
+// forAuthentication ends the kind of a finding on a signature scheme, as its reader may
+// take it for a finding on key establishment, which is judged apart.
+const forAuthentication = " for authentication"
+
 // BestFirst is the order the findings are listed in where the server has no order of
 // its own (see ServerOrder).
 func BestFirst() []string { return tlsreport.BestFirst() }
@@ -170,7 +174,7 @@ func JudgeWith(report *tlsreport.Report, fallback subject.Fallback, c subject.Cl
 	for i := range report.SignatureSchemes.TLS13 {
 		s := &report.SignatureSchemes.TLS13[i]
 		verdict := c.ClassifyAs(Name, subject.UseEndEntity, s.Name, s.Primitives)
-		f.Note(name+" 1.3 signature scheme", tlsreport.SchemeLabel(s.Name), verdict)
+		f.Note(name+" 1.3 signature scheme"+forAuthentication, tlsreport.SchemeLabel(s.Name), verdict)
 		f.Judge(tlsreport.PartTLS13SignatureScheme, s.Name, verdict)
 	}
 	for i := range report.SignatureSchemes.TLS12 {
@@ -183,7 +187,7 @@ func JudgeWith(report *tlsreport.Report, fallback subject.Fallback, c subject.Cl
 		// scheme's own name only.
 		verdict := c.ClassifyAs(Name, subject.UseEndEntity, s.Name, s.Primitives)
 		shortName, _, _ := strings.Cut(s.Name, " (TLS 1.2:")
-		f.Note(name+" 1.2 signature scheme", tlsreport.SchemeLabel(shortName), verdict)
+		f.Note(name+" 1.2 signature scheme"+forAuthentication, tlsreport.SchemeLabel(shortName), verdict)
 		f.Judge(tlsreport.PartTLS12SignatureScheme, s.Name, verdict)
 	}
 

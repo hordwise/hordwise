@@ -20,8 +20,8 @@ PQ readiness:       Ready (authentication not checked)
 
 COMPLIANT FINDINGS
 ------------------
-  This section lists everything that meets the policy. Where a reason is given, the policy accepts it but
-  would prefer something better.
+  This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
+  a reason is given, the policy accepts it but would prefer something better.
   * Encryption: AES-GCM, 256-bit key
   * PRF: HMAC-SHA-256
   * Additional key establishment: ML-KEM-768

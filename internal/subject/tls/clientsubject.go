@@ -72,7 +72,7 @@ func (ClientSubject) Judge(report *netreport.Client, c subject.Classifier, f sub
 	for i := range tls.SignatureSchemes {
 		s := &tls.SignatureSchemes[i]
 		verdict := c.ClassifyAs(Name, subject.UseEndEntity, s.Name, s.Primitives)
-		f.Note("Signature scheme", tlsreport.SchemeLabelIn(family(tls), s.Name), verdict)
+		f.Note("Signature scheme"+forAuthentication, tlsreport.SchemeLabelIn(family(tls), s.Name), verdict)
 		f.Judge(tlsreport.PartSignatureScheme, s.Name, verdict)
 	}
 	for i := range tls.CertificateSignatureSchemes {

@@ -15,8 +15,8 @@ PQ readiness:       Ready (authentication not checked)
 
 COMPLIANT FINDINGS
 ------------------
-  This section lists everything that meets the policy. Where a reason is given, the policy accepts it but
-  would prefer something better.
+  This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
+  a reason is given, the policy accepts it but would prefer something better.
   * Post-quantum key establishment: ML-KEM-768
   * PRF: HMAC-SHA-256
   * Signature hash: SHA-256

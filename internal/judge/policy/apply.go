@@ -298,7 +298,12 @@ func pluralCategory(category string) string {
 	if plural, found := irregular[category]; found {
 		return plural
 	}
-	plural := category + "s"
+	// "Signature scheme for authentication": the thing counted comes before "for".
+	thing, purpose, found := strings.Cut(category, " for ")
+	plural := thing + "s"
+	if found {
+		plural += " for " + purpose
+	}
 	// "Cipher suite" starts with a capital followed by a small letter, so
 	// it is an ordinary word; "TLS ..." and "PRF" are abbreviations.
 	if len(plural) >= 2 && plural[1] >= 'a' && plural[1] <= 'z' {

@@ -16,7 +16,7 @@
 
 ## Compliant findings
 
-This section lists everything that meets the policy. Where a reason is given, the policy accepts it but would prefer something better.
+This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where a reason is given, the policy accepts it but would prefer something better.
 
 - ✅ Protocol version: TLS 1.3
 - ✅ TLS 1.3 key establishment group: X25519MLKEM768
@@ -29,11 +29,11 @@ This section lists everything that meets the policy. Where a reason is given, th
   - fallback for clients that do not support TLS 1.3
 - ⚠️ TLS 1.2 DHE group: 2048-bit prime
   - fallback for clients that do not support TLS 1.3
-- ⚠️ 3 TLS 1.3 signature schemes: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512
+- ⚠️ 3 TLS 1.3 signature schemes for authentication: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512
   - classical, accepted for now
-- ⚠️ 3 TLS 1.2 signature schemes: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512
+- ⚠️ 3 TLS 1.2 signature schemes for authentication: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512
   - classical, accepted for now
-- ⚠️ 3 TLS 1.2 signature schemes: rsa_pkcs1_sha256, rsa_pkcs1_sha384, rsa_pkcs1_sha512
+- ⚠️ 3 TLS 1.2 signature schemes for authentication: rsa_pkcs1_sha256, rsa_pkcs1_sha384, rsa_pkcs1_sha512
   - classical, accepted for now
   - PKCS1-v1.5: older padding
 - ⚠️ TLS 1.3 cipher suite: TLS_AES_128_GCM_SHA256
@@ -57,7 +57,7 @@ This section lists everything that meets the policy. Where a reason is given, th
 
 This section lists everything that the policy does not accept, with the reason. Each is a security risk that should be assessed.
 
-- ❌ TLS 1.2 signature scheme: rsa_pkcs1_sha224
+- ❌ TLS 1.2 signature scheme for authentication: rsa_pkcs1_sha224
   - SHA-224: not known to be broken, but being phased out; SHA-256 is preferred
 - ❌ 4 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_128_GCM_SHA256, TLS_RSA_WITH_AES_256_CBC_SHA256, TLS_RSA_WITH_AES_128_CBC_SHA256
   - RSA key transport: recorded traffic is at risk

@@ -19,8 +19,8 @@ PQ readiness:       Key establishment not ready
 
 COMPLIANT FINDINGS
 ------------------
-  This section lists everything that meets the policy. Where a reason is given, the policy accepts it but
-  would prefer something better.
+  This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
+  a reason is given, the policy accepts it but would prefer something better.
   None were found.
 
 NON-COMPLIANT FINDINGS
@@ -96,8 +96,8 @@ PQ readiness:       Unknown
 
 COMPLIANT FINDINGS
 ------------------
-  This section lists everything that meets the policy. Where a reason is given, the policy accepts it but
-  would prefer something better.
+  This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
+  a reason is given, the policy accepts it but would prefer something better.
   * Protocol version: TLS 1.3
 
 NON-COMPLIANT FINDINGS

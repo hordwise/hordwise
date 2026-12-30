@@ -754,7 +754,7 @@ func TestLoadChecksAlgorithmNames(t *testing.T) {
 
 // Findings for a DTLS report say "DTLS", for a TLS report "TLS".
 func TestApplyTLSFindingsNameDTLS(t *testing.T) {
-	for _, tc := range []struct{ version, want string }{{"DTLS 1.2", "DTLS 1.2 signature scheme: "}, {"TLS 1.2", "TLS 1.2 signature scheme: "}} {
+	for _, tc := range []struct{ version, want string }{{"DTLS 1.2", "DTLS 1.2 signature scheme for authentication: "}, {"TLS 1.2", "TLS 1.2 signature scheme for authentication: "}} {
 		report := &tlsreport.Report{
 			ProtocolVersions: []tlsreport.VersionReport{{Version: tc.version, Supported: true}},
 			SignatureSchemes: tlsreport.SignatureReport{TLS12: []tlsreport.SchemeReport{
@@ -1013,15 +1013,16 @@ func TestVersionReasonDoesNotRepeatItsName(t *testing.T) {
 // abbreviations keeping their capitals and the irregular plurals right.
 func TestPluralCategory(t *testing.T) {
 	for category, want := range map[string]string{
-		"Key establishment":               "key establishment methods",
-		"Additional key establishment":    "additional key establishment methods",
-		"Post-quantum key establishment":  "post-quantum key establishment methods",
-		"TLS 1.3 key establishment group": "TLS 1.3 key establishment groups",
-		"PRF":                             "PRFs",
-		"IKE version":                     "IKE versions",
-		"Integrity":                       "integrity algorithms",
-		"Encryption":                      "encryption algorithms",
-		"Signature hash":                  "signature hashes",
+		"Key establishment":                   "key establishment methods",
+		"Additional key establishment":        "additional key establishment methods",
+		"Post-quantum key establishment":      "post-quantum key establishment methods",
+		"TLS 1.3 key establishment group":     "TLS 1.3 key establishment groups",
+		"PRF":                                 "PRFs",
+		"IKE version":                         "IKE versions",
+		"Integrity":                           "integrity algorithms",
+		"Encryption":                          "encryption algorithms",
+		"Signature hash":                      "signature hashes",
+		"Signature scheme for authentication": "signature schemes for authentication",
 	} {
 		if got := pluralCategory(category); got != want {
 			t.Errorf("pluralCategory(%q) = %q, want %q", category, got, want)

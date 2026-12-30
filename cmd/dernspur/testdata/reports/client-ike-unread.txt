@@ -19,8 +19,8 @@ PQ readiness:       Unknown
 
 COMPLIANT FINDINGS
 ------------------
-  This section lists everything that meets the policy. Where a reason is given, the policy accepts it but
-  would prefer something better.
+  This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
+  a reason is given, the policy accepts it but would prefer something better.
   None were found, but the scan had problems and may have missed some. See the PROBLEMS section below.
 
 NON-COMPLIANT FINDINGS

@@ -20,12 +20,12 @@ PQ readiness:       Ready
 
 COMPLIANT FINDINGS
 ------------------
-  This section lists everything that meets the policy. Where a reason is given, the policy accepts it but
-  would prefer something better.
+  This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
+  a reason is given, the policy accepts it but would prefer something better.
   * Protocol version: TLS 1.3
   * Cipher suite: TLS_AES_256_GCM_SHA384
   * Key establishment group: X25519MLKEM768
-  * Signature scheme: mldsa65
+  * Signature scheme for authentication: mldsa65
   * Key establishment group: x25519
     - X25519: fallback for servers that do not support post-quantum
   * Certificate signature scheme: rsa_pkcs1_sha256
@@ -38,7 +38,7 @@ NON-COMPLIANT FINDINGS
   that should be assessed.
   * Protocol version: TLS 1.0
     - deprecated by RFC 8996
-  * Signature scheme: rsa_pkcs1_sha1
+  * Signature scheme for authentication: rsa_pkcs1_sha1
     - SHA-1: no longer safe for signatures, and being phased out
 
 PROTOCOL VERSIONS
@@ -206,13 +206,13 @@ NOTES
         "Protocol version: TLS 1.3 (compliant)",
         "Cipher suite: TLS_AES_256_GCM_SHA384 (compliant)",
         "Key establishment group: X25519MLKEM768 (compliant)",
-        "Signature scheme: mldsa65 (compliant)",
+        "Signature scheme for authentication: mldsa65 (compliant)",
         "Key establishment group: x25519 (compliant-not-preferred; X25519: fallback for servers that do not support post-quantum)",
         "Certificate signature scheme: rsa_pkcs1_sha256 (compliant-not-preferred; classical, accepted for now; PKCS1-v1.5: older padding)"
       ],
       "non_compliant": [
         "Protocol version: TLS 1.0 (deprecated by RFC 8996)",
-        "Signature scheme: rsa_pkcs1_sha1 (SHA-1: no longer safe for signatures, and being phased out)"
+        "Signature scheme for authentication: rsa_pkcs1_sha1 (SHA-1: no longer safe for signatures, and being phased out)"
       ],
       "not_covered": [],
       "not_judged": [],
