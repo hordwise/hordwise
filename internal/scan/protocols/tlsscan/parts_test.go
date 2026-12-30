@@ -335,19 +335,25 @@ func TestCertificateNameAndRoot(t *testing.T) {
 	t.Cleanup(func() { trustStore = previous })
 
 	for host, trusted := range map[string]bool{"leaf.test": true, "": true, "other.test": false} {
-		report := DescribeChain([]*x509.Certificate{leaf}, host, "x")[0]
+		report := DescribeChain([]*x509.Certificate{leaf}, host, "", "x")[0]
 		if report.TrustedBySystem != trusted || (report.VerificationError == "") != trusted {
 			t.Errorf("host %q: trusted %v, error %q", host, report.TrustedBySystem, report.VerificationError)
+		}
+		if (report.NameNotCovered == host) != (host == "other.test" || host == "") {
+			t.Errorf("host %q: not covered %q", host, report.NameNotCovered)
+		}
+		if byAddress := DescribeChain([]*x509.Certificate{leaf}, "", "192.0.2.1", "x")[0]; !byAddress.TrustedBySystem || byAddress.NameNotCovered != "192.0.2.1" {
+			t.Errorf("by address: trusted %v, not covered %q", byAddress.TrustedBySystem, byAddress.NameNotCovered)
 		}
 		if len(report.Chain) != 1 || !report.Chain[0].FromTrustStore {
 			t.Errorf("host %q: chain %+v", host, report.Chain)
 		}
 	}
 	// A root the server sent is not added again.
-	if chain := DescribeChain([]*x509.Certificate{leaf, root}, "", "x")[0].Chain; len(chain) != 1 || chain[0].FromTrustStore {
+	if chain := DescribeChain([]*x509.Certificate{leaf, root}, "", "", "x")[0].Chain; len(chain) != 1 || chain[0].FromTrustStore {
 		t.Errorf("root sent by the server: %+v", chain)
 	}
-	if names := DescribeChain([]*x509.Certificate{root}, "", "x")[0].DNSNames; names == nil {
+	if names := DescribeChain([]*x509.Certificate{root}, "", "", "x")[0].DNSNames; names == nil {
 		t.Error("no names gives null, not an empty list")
 	}
 }

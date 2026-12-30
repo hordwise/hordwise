@@ -9,6 +9,7 @@ package scanner
 
 import (
 	"crypto/tls"
+	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/report/netreport"
 	"github.com/dernspur/dernspur/internal/data/tlsport"
@@ -18,18 +19,31 @@ import (
 // webService is the name of a web server, as for port 443.
 const webService = "HTTPS (TLS)"
 
+// answeredHTTPS is added to how the protocol was found, once the web request was answered.
+const answeredHTTPS = ". The server also answered an HTTPS request."
+
 // nameWebServer names a TLS server as a web server if its port does not say
 // what it is and it shows that it serves HTTP. A server too old for this
 // handshake, or one that does not choose a protocol, stays "TLS".
 func nameWebServer(report *netreport.Service, options Options, address string) {
+	// The web request, where one was made, has answered already.
+	answered := report.HTTPS != nil && report.HTTPS.Status != ""
+	if answered && report.ProtocolName == webService {
+		// It is known now, not assumed from the port.
+		report.ProtocolDetection = strings.TrimSuffix(report.ProtocolDetection, assumedFrom(webService, options.Port)) + answeredHTTPS
+		return
+	}
 	if tlsport.Lookup(options.Port).Service != "" || tlsport.Lookup(options.Port).NeverHTTP {
 		return
 	}
-	// The web request, where one was made, has answered already.
-	if !(report.HTTPS != nil && report.HTTPS.Status != "") && !picksHTTP(address, scannedName(options), options) {
+	if !answered && !picksHTTP(address, scannedName(options), options) {
 		return
 	}
 	report.ProtocolName = webService
+	if answered {
+		report.ProtocolDetection += answeredHTTPS
+		return
+	}
 	report.ProtocolDetection += "; named HTTPS because it serves HTTP"
 }
 

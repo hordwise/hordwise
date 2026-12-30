@@ -151,7 +151,7 @@ func TestProtocolChosen(t *testing.T) {
 		want, startTLS, how, service string
 	}{
 		{"tls", "1234", "tls", "", "TLS, chosen with `--protocol`", "TLS"},
-		{"tls", "443", "tls", "", "TLS, chosen with `--protocol`. The name HTTPS is a guess from the port number", "HTTPS (TLS)"},
+		{"tls", "443", "tls", "", "TLS, chosen with `--protocol`. HTTPS is assumed, as 443 is its usual port.", "HTTPS (TLS)"},
 		{"smtp", "25", "tls", "smtp", "SMTP, chosen with `--protocol`", "SMTP (STARTTLS)"},
 		{"ssh", "1194", "ssh", "", "SSH, chosen with `--protocol`", "SSH"},
 		{"quic", "443", "quic", "", "QUIC, chosen with `--protocol`", "QUIC"},
@@ -383,7 +383,7 @@ func TestLateGreetingLeftAlone(t *testing.T) {
 func TestWebNameFromTheRequest(t *testing.T) {
 	for _, c := range []struct {
 		port, status, want string
-	}{{"7443", "200 OK", webService}, {"7443", "", "TLS"}, {"6514", "200 OK", ""}} {
+	}{{"7443", "200 OK", webService}, {"443", "200 OK", webService}, {"7443", "", "TLS"}, {"6514", "200 OK", ""}} {
 		report := &netreport.Service{Protocol: ProtocolTLS, HTTPS: &httpreport.Report{Status: c.status}}
 		nameService(report, c.port)
 		before, how := report.ProtocolName, report.ProtocolDetection
@@ -393,6 +393,9 @@ func TestWebNameFromTheRequest(t *testing.T) {
 		}
 		if report.ProtocolName != c.want || (report.ProtocolDetection != how) != (c.want == webService) {
 			t.Errorf("%+v: %q, %q", c, report.ProtocolName, report.ProtocolDetection)
+		}
+		if strings.HasSuffix(report.ProtocolDetection, answeredHTTPS) != (c.want == webService) || c.want == webService && strings.Contains(report.ProtocolDetection, "assumed") {
+			t.Errorf("%+v: %q", c, report.ProtocolDetection)
 		}
 	}
 }

@@ -169,7 +169,7 @@ func (s *Scanner) Scan() *tlsreport.Report {
 
 	report := tlsscan.NewTLS13Report(s.ServerName, true)
 	report.CipherSuites = append(report.CipherSuites, tlsscan.TLS13SuiteListing(state.CipherSuite))
-	report.Certificates = tlsscan.DescribeChain(state.PeerCertificates, s.ServerName, "QUIC handshake")
+	report.Certificates = tlsscan.DescribeChain(state.PeerCertificates, s.ServerName, hostname.AddressToCheck(s.Host), "QUIC handshake")
 	report.SessionFeatures = tlsscan.OneHandshakeFeatures(state)
 
 	// Which services are there? Ask for one at a time: a port can be shared
@@ -190,7 +190,7 @@ func (s *Scanner) Scan() *tlsreport.Report {
 		s.Applications = append(s.Applications, application)
 		if len(other.PeerCertificates) > 0 && len(state.PeerCertificates) > 0 && !other.PeerCertificates[0].Equal(state.PeerCertificates[0]) {
 			report.Certificates = append(report.Certificates,
-				tlsscan.DescribeChain(other.PeerCertificates, s.ServerName, "QUIC handshake for "+application)...)
+				tlsscan.DescribeChain(other.PeerCertificates, s.ServerName, hostname.AddressToCheck(s.Host), "QUIC handshake for "+application)...)
 		}
 	}
 

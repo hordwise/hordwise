@@ -450,7 +450,11 @@ func (p *Policy) JudgeServer(report *netreport.Service) *judgement.Verdicts {
 		if s.Present(report) {
 			f := &findings{judged: &judgement.Report{}}
 			if ranked, ok := s.(subject.Ranked); ok {
-				f = rankedFindings(ranked.BestFirst())
+				names := ranked.BestFirst()
+				if own, ok := s.(subject.ServerOrdered); ok {
+					names = append(own.ServerOrder(report), names...)
+				}
+				f = rankedFindings(names)
 			}
 			f.trust = p.trust
 			s.Judge(report, p, subjectFindings{f})

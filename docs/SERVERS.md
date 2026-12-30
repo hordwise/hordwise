@@ -138,6 +138,9 @@ chooses:
 | enforces its own order | what it prefers |
 | follows the client's order | the order Dernspur offered, best first. It says nothing about the server |
 
+A TLS 1.3 client can also send a key for one group in advance. The server may
+then use that group to save time, even if it is lower in the server's own list.
+
 Watch for a server that ranks a classical group (such as x25519) above a
 post-quantum one. A client that offers both is given the classical one, and
 the post-quantum group protects nothing. The summary then says *Classical

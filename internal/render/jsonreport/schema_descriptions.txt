@@ -271,6 +271,7 @@ issuer_match: How Dernspur matched the issuer's certificate. {signature checked|
 seen_during: Which of the scan's connections received this certificate.
 trusted_by_system_roots: Whether it chains to a root the scanning machine trusts.
 verification_error: A sentence saying why the certificate did not verify.
+name_not_covered: The host name or address asked for, if the certificate is not issued for it.
 chain: The certificates above it.
 
 == tlsreport.ChainCertReport: A certificate in a server certificate's chain.

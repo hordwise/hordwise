@@ -46,6 +46,7 @@ var (
 		meets[subject.Certificated]("Certificated"),
 		meets[subject.Conditional]("Conditional"),
 		meets[subject.Ranked]("Ranked"),
+		meets[subject.ServerOrdered]("ServerOrdered"),
 		meets[subject.OwnProtocol]("OwnProtocol"),
 	}
 	clientOptions = []offers{
@@ -88,8 +89,8 @@ var (
 var offered = map[string]map[string][]string{
 	"servers": {
 		"vnc":          {"Embedding", "OwnProtocol"},
-		"mssql_strict": {"Embedding", "Certificated", "Conditional", "Ranked"},
-		"tls":          {"Certificated", "Ranked"},
+		"mssql_strict": {"Embedding", "Certificated", "Conditional", "Ranked", "ServerOrdered"},
+		"tls":          {"Certificated", "Ranked", "ServerOrdered"},
 		"ssh":          {"Ranked", "OwnProtocol"},
 		"ike":          {"Ranked", "OwnProtocol"},
 		"oracle":       {"OwnProtocol"},

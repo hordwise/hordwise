@@ -242,9 +242,9 @@ COMPLIANT FINDINGS
   * TLS 1.3 cipher suite: TLS_AES_256_GCM_SHA384
   * Protocol version: TLS 1.2
     - fallback for clients that do not support TLS 1.3
-  * 3 TLS 1.3 key establishment groups: x25519, secp256r1 (P-256), secp384r1 (P-384)
+  * 3 TLS 1.3 key establishment groups: secp384r1 (P-384), x25519, secp256r1 (P-256)
     - fallback for clients that do not support post-quantum
-  * 3 TLS 1.2 ECDHE curves: x25519, secp256r1 (P-256), secp384r1 (P-384)
+  * 3 TLS 1.2 ECDHE curves: secp384r1 (P-384), x25519, secp256r1 (P-256)
     - fallback for clients that do not support TLS 1.3
   * 3 TLS 1.3 signature schemes: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512
     - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely
@@ -280,12 +280,12 @@ NON-COMPLIANT FINDINGS
   that should be assessed.
   * TLS 1.2 signature scheme: rsa_pkcs1_sha1
     - SHA-1: no longer safe for signatures, and being phased out
+  * 2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA
+    - HMAC-SHA-1: not known to be broken, but being phased out
   * 4 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_128_GCM_SHA256,
     TLS_RSA_WITH_AES_256_CBC_SHA256, TLS_RSA_WITH_AES_128_CBC_SHA256
     - RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer,
       can decrypt recorded traffic
-  * 2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA
-    - HMAC-SHA-1: not known to be broken, but being phased out
   * 2 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_CBC_SHA, TLS_RSA_WITH_AES_128_CBC_SHA
     - RSA key transport: anyone who obtains the private key, by theft or with a future quantum computer,
       can decrypt recorded traffic
@@ -307,7 +307,8 @@ KEY ESTABLISHMENT
   recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
   later".
   TLS 1.3 groups
-  This server decides the priority, which is listed below.
+  This is the server's order of priority. A client can send a key for one group in advance, and the
+  server may then use that group to save time.
     NAME                ID      POLICY COMPLIANCE
     X25519MLKEM768      0x11EC  compliant
         Type:               Hybrid post-quantum (elliptic curve + ML-KEM)
@@ -426,22 +427,21 @@ SIGNATURE SCHEMES
 CERTIFICATES
 ------------
   A certificate proves the server's identity. This section lists the certificates the server sent, and
-  the certificate authorities above each one. Dernspur looks for the root authority in the scanning
-  machine's trust store, as a server does not usually send it.
+  the certificate authorities above each one. If the server did not send the root authority, Dernspur
+  looks for it in the scanning machine's trust store.
   Certificate 1
-    Subject:          CN=server2028.pqc.test
-    Issuer:           CN=server2028.pqc.test
-    Host names:       server2028.pqc.test, server2028
-    Valid:            2026-12-08 to 2027-06-08
-    Public key:       RSA 2048 bits [compliant] (classical, but accepted by the policy because
-                      post-quantum certificates and keys are not yet widely available)
-    Signed with:      RSA with SHA-256 [not assessed against the policy] (self-signed, which does not
-                      show who issued the certificate)
-    SHA-256:          8e795fd2ade77c2ed32cfad611d929dbc694948f0100d9e63e8cdd0db3c5617c
-    Issuer found:     not applicable (self-signed)
-    Key identifiers:  subject 5708ccd5de2cbf7fc61c4f652816d2ed00903e9c, authority (none)
-    Trusted:          no. It does not lead to a certificate authority that the scanning machine trusts.
-    Sent in:          TLS 1.2 (RSA authentication); TLS 1.3
+    Subject:       CN=server2028.pqc.test
+    Issuer:        CN=server2028.pqc.test
+    Host names:    server2028.pqc.test, server2028
+    Valid:         2026-12-08 to 2027-06-08
+    Public key:    RSA 2048 bits [compliant] (classical, but accepted by the policy because post-quantum
+                   certificates and keys are not yet widely available)
+    Signed with:   RSA with SHA-256 [not assessed against the policy] (self-signed, which does not show
+                   who issued the certificate)
+    SHA-256:       8e795fd2ade77c2ed32cfad611d929dbc694948f0100d9e63e8cdd0db3c5617c
+    Issuer found:  not applicable (self-signed)
+    Trusted:       no. It does not lead to a certificate authority that the scanning machine trusts.
+    Sent in:       TLS 1.2 (RSA authentication); TLS 1.3
 
 HTTPS REQUEST
 -------------

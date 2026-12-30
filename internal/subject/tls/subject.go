@@ -32,9 +32,10 @@ import (
 type Subject struct{}
 
 var (
-	_ subject.Server       = Subject{}
-	_ subject.Ranked       = Subject{}
-	_ subject.Certificated = Subject{}
+	_ subject.Server        = Subject{}
+	_ subject.Ranked        = Subject{}
+	_ subject.ServerOrdered = Subject{}
+	_ subject.Certificated  = Subject{}
 )
 
 func (Subject) Name() string { return Name }
@@ -54,6 +55,9 @@ func (Subject) Judge(report *netreport.Service, c subject.Classifier, f subject.
 func (Subject) Summary(report *netreport.Service) subject.Summary {
 	return tlsanswer.Summarise(report.Trust, report.TLS)
 }
+
+// ServerOrder is the server's own order of groups, curves and cipher suites.
+func (Subject) ServerOrder(report *netreport.Service) []string { return ServerOrder(report.TLS) }
 
 // Readiness answers whether the server accepts a post-quantum key exchange.
 func (Subject) Readiness(report *netreport.Service) subject.Answer {

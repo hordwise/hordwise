@@ -194,13 +194,16 @@ type CertificateReport struct {
 	// identifiers in hex: its own key's, and its issuer's. The
 	// environment CBOM uses them to find the root of a chain the
 	// scanning machine did not trust among the roots host scans found.
-	SubjectKeyID      string            `json:"subject_key_id,omitempty"`
-	AuthorityKeyID    string            `json:"authority_key_id,omitempty"`
-	SHA256Fingerprint string            `json:"sha256_fingerprint"`
-	SeenDuring        []string          `json:"seen_during"`
-	TrustedBySystem   bool              `json:"trusted_by_system_roots"`
-	VerificationError string            `json:"verification_error,omitempty"`
-	Chain             []ChainCertReport `json:"chain"`
+	SubjectKeyID      string   `json:"subject_key_id,omitempty"`
+	AuthorityKeyID    string   `json:"authority_key_id,omitempty"`
+	SHA256Fingerprint string   `json:"sha256_fingerprint"`
+	SeenDuring        []string `json:"seen_during"`
+	TrustedBySystem   bool     `json:"trusted_by_system_roots"`
+	VerificationError string   `json:"verification_error,omitempty"`
+	// NameNotCovered is the host name or address that a client would look for, if the
+	// certificate is not issued for it. VerificationError may give another reason.
+	NameNotCovered string            `json:"name_not_covered,omitempty"`
+	Chain          []ChainCertReport `json:"chain"`
 
 	// Details is everything else the certificate says, the certificate
 	// itself included (see certinfo/details.go).

@@ -21,9 +21,38 @@ import (
 // the name a policy file gives its algorithm rules under.
 const Name = "tls"
 
-// BestFirst is the order the findings are listed in, whatever order the
-// server sent its lists in.
+// BestFirst is the order the findings are listed in where the server has no order of
+// its own (see ServerOrder).
 func BestFirst() []string { return tlsreport.BestFirst() }
+
+// ServerOrder lists the groups, curves and cipher suites that the server puts in an
+// order of its own, in that order. The findings then follow the report's tables.
+func ServerOrder(report *tlsreport.Report) []string {
+	names := []string{}
+	if report == nil {
+		return names
+	}
+	kex := report.KeyEstablishment
+	if kex.TLS13GroupsPreference == tlsreport.PreferenceServer {
+		for _, group := range kex.TLS13Groups {
+			names = append(names, group.Name)
+		}
+	}
+	if kex.TLS12ECDHECurvesPreference == tlsreport.PreferenceServer {
+		for _, curve := range kex.TLS12ECDHECurves {
+			names = append(names, curve.Name)
+		}
+	}
+	for _, listing := range report.CipherSuites {
+		if listing.Preference != tlsreport.PreferenceServer {
+			continue
+		}
+		for _, suite := range listing.Suites {
+			names = append(names, suite.Name)
+		}
+	}
+	return names
+}
 
 // JudgeReport classifies everything in a TLS report: c classifies, f
 // records. It never changes the report.
@@ -95,7 +124,11 @@ func JudgeWith(report *tlsreport.Report, fallback subject.Fallback, c subject.Cl
 		if category == "Protocol version" {
 			verdict = withoutOwnName(verdict, primitives)
 		}
-		f.Note(category, item, verdict)
+		noted := verdict
+		if use == subject.UseKeyEstablishment { // a curve or a Diffie-Hellman size, which the finding names
+			noted = withoutOwnName(verdict, primitives)
+		}
+		f.Note(category, item, noted)
 		return verdict
 	}
 
@@ -112,7 +145,7 @@ func JudgeWith(report *tlsreport.Report, fallback subject.Fallback, c subject.Cl
 	for i := range report.KeyEstablishment.TLS13Groups {
 		g := &report.KeyEstablishment.TLS13Groups[i]
 		verdict := fallback.Classify(c, Name, subject.UseKeyEstablishment, g.Name, g.Primitives)
-		f.Note(name+" 1.3 key establishment group", g.Name, verdict)
+		f.Note(name+" 1.3 key establishment group", g.Name, withoutOwnName(verdict, g.Primitives))
 		f.Judge(tlsreport.PartTLS13Group, g.Name, verdict)
 		failed[g.Name] = verdict.Classification == judgement.NonCompliant
 	}

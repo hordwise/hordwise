@@ -495,7 +495,7 @@ func (s *Scanner) readCertificates(report *tlsreport.Report, certificates *certi
 	}
 	// The certificate must be for the name asked for, as a client would check:
 	// with --sni that is not the host connected to.
-	report.Certificates = certificates.reports(s.nameToCheck)
+	report.Certificates = certificates.reports(s.nameToCheck, hostname.AddressToCheck(s.Host))
 	if err != nil && err != errSkipped && s.blocked == nil { // (a block has already been reported)
 		// The earlier handshakes may have collected a certificate anyway,
 		// for example when the server demands one from the client.
@@ -996,7 +996,7 @@ func listGroups(known []tlsreport.GroupInfo, supported map[uint16]bool, picked [
 // signatureNote says how the TLS 1.3 signature schemes were found. A DTLS report
 // changes the name of the version in it (see dtls.go).
 const signatureNote = "The TLS 1.3 signature schemes listed are those the server accepted when Dernspur offered them. " +
-	"Dernspur did not check the signature itself, as TLS 1.3 encrypts it."
+	"Dernspur did not validate the server's signatures."
 
 // curvesHiddenNote is for a server that prefers its certificate's curve and
 // refuses an offer without it, as OpenSSL's do.

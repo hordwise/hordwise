@@ -156,3 +156,18 @@ func TestReasonWithoutOwnName(t *testing.T) {
 		t.Errorf("two primitives: %+v", got)
 	}
 }
+
+// TestServerOrder: only the lists that the server decides are in its order.
+func TestServerOrder(t *testing.T) {
+	report := &tlsreport.Report{KeyEstablishment: tlsreport.KeyEstablishmentReport{
+		TLS13Groups: []tlsreport.GroupReport{{Name: "b"}, {Name: "a"}}, TLS13GroupsPreference: tlsreport.PreferenceServer,
+		TLS12ECDHECurves: []tlsreport.GroupReport{{Name: "curve"}}, TLS12ECDHECurvesPreference: tlsreport.PreferenceClient},
+		CipherSuites: []tlsreport.CipherSuiteListing{{Preference: tlsreport.PreferenceClient, Suites: []tlsreport.CipherSuiteReport{{Name: "not this"}}},
+			{Preference: tlsreport.PreferenceServer, Suites: []tlsreport.CipherSuiteReport{{Name: "d"}, {Name: "c"}}}}}
+	if got := strings.Join(ServerOrder(report), " "); got != "b a d c" {
+		t.Errorf("got %q", got)
+	}
+	if got := ServerOrder(nil); len(got) != 0 {
+		t.Errorf("no report: %q", got)
+	}
+}

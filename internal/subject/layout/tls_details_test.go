@@ -113,6 +113,22 @@ func TestDTLSNames(t *testing.T) {
 		"ECDHE curves\nnote|This server decides the priority", "row|2048 bits|Finite-field Diffie-Hellman|<>"}, nil)
 }
 
+// TestNotTrusted: a certificate for another name is said to be so, whatever else is wrong.
+func TestNotTrusted(t *testing.T) {
+	const unknown, names = "x509: certificate signed by unknown authority", "x509: certificate is valid for a.test, not b.test"
+	for _, c := range []struct{ goError, name, want string }{
+		{"", "", "no"},
+		{unknown, "", "no. It does not lead to a certificate authority that the scanning machine trusts."},
+		{unknown, "192.0.2.1", "no. It does not lead to a certificate authority that the scanning machine trusts. It is not issued for 192.0.2.1."},
+		{names, "b.test", "no. It is issued for a.test, not b.test."},
+		{"x509: cannot validate certificate for 192.0.2.1 because it doesn't contain any IP SANs", "192.0.2.1", "no. It is not issued for 192.0.2.1."},
+	} {
+		if got := notTrusted(c.goError, c.name); got != c.want {
+			t.Errorf("%q, %q: %q, want %q", c.goError, c.name, got, c.want)
+		}
+	}
+}
+
 func TestCertificateDetails(t *testing.T) {
 	date := time.Date(2026, 12, 23, 0, 0, 0, 0, time.UTC)
 	key := certinfo.PublicKeyReport{Algorithm: "ECDSA", Curve: "P-256", Bits: 256}
@@ -161,8 +177,8 @@ func TestWhyNotTrusted(t *testing.T) {
 			t.Errorf("%q: %q, want %q", goError, got, want)
 		}
 	}
-	if got := notTrusted("x509: something new"); got != "no. Something new." || notTrusted("") != "no" {
-		t.Errorf("got %q and %q", got, notTrusted(""))
+	if got := notTrusted("x509: something new", ""); got != "no. Something new." || notTrusted("", "") != "no" {
+		t.Errorf("got %q and %q", got, notTrusted("", ""))
 	}
 	for _, test := range []struct {
 		match string

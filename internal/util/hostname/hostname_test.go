@@ -20,3 +20,12 @@ func TestNames(t *testing.T) {
 		}
 	}
 }
+
+// An address is looked for in a certificate, but not this machine's own.
+func TestAddressToCheck(t *testing.T) {
+	for host, want := range map[string]string{"192.0.2.10": "192.0.2.10", "fe80::1%eth0": "fe80::1", "127.0.0.1": "", "::1": "", "www.example.com": "", "": ""} {
+		if got := AddressToCheck(host); got != want {
+			t.Errorf("%q: %q, want %q", host, got, want)
+		}
+	}
+}

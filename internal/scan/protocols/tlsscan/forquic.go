@@ -58,11 +58,12 @@ func TLS13SuiteListing(id uint16) tlsreport.CipherSuiteListing {
 }
 
 // DescribeChain describes the certificate chain a server sent. hostName is
-// the name to check the certificate against, or "" for none.
-func DescribeChain(chain []*x509.Certificate, hostName string, seenDuring string) []tlsreport.CertificateReport {
+// the name to check the certificate against, or "" for none, and address the address
+// scanned, or "" (see hostname.AddressToCheck).
+func DescribeChain(chain []*x509.Certificate, hostName, address, seenDuring string) []tlsreport.CertificateReport {
 	certificates := newCertificateCollection()
 	certificates.add(chain, seenDuring)
-	return certificates.reports(hostName)
+	return certificates.reports(hostName, address)
 }
 
 // OneHandshakeReport describes a single completed handshake, for services
@@ -88,7 +89,7 @@ func OneHandshakeReport(state tls.ConnectionState, serverName, hostName string) 
 			report.KeyEstablishment.TLS12ECDHECurves = append(report.KeyEstablishment.TLS12ECDHECurves, group)
 		}
 	}
-	report.Certificates = DescribeChain(state.PeerCertificates, hostName, "one handshake")
+	report.Certificates = DescribeChain(state.PeerCertificates, hostName, "", "one handshake")
 	report.SessionFeatures = OneHandshakeFeatures(state)
 	return report
 }

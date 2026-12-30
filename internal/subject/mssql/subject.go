@@ -33,11 +33,12 @@ const Name = "mssql_strict"
 type Subject struct{}
 
 var (
-	_ subject.Server       = Subject{}
-	_ subject.Ranked       = Subject{}
-	_ subject.Conditional  = Subject{}
-	_ subject.Embedding    = Subject{}
-	_ subject.Certificated = Subject{}
+	_ subject.Server        = Subject{}
+	_ subject.Ranked        = Subject{}
+	_ subject.ServerOrdered = Subject{}
+	_ subject.Conditional   = Subject{}
+	_ subject.Embedding     = Subject{}
+	_ subject.Certificated  = Subject{}
 )
 
 func (Subject) Name() string { return Name }
@@ -64,6 +65,11 @@ func (Subject) Judges(report *netreport.Service) bool { return report.MSSQLStric
 
 // BestFirst is the order the TLS findings are listed in.
 func (Subject) BestFirst() []string { return tls.BestFirst() }
+
+// ServerOrder is the server's own order in the second TLS report.
+func (Subject) ServerOrder(report *netreport.Service) []string {
+	return tls.ServerOrder(report.MSSQLStrict)
+}
 
 // Judge judges the second TLS report (the first is the TLS subject's).
 func (Subject) Judge(report *netreport.Service, c subject.Classifier, f subject.ServerFindings) {

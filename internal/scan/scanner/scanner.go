@@ -282,9 +282,14 @@ func nameService(report *netreport.Service, port string) {
 	service, guessedFromPort := serviceLabel(report.Protocol, report.StartTLS, port)
 	report.ProtocolName = service
 	if guessedFromPort && !strings.Contains(report.ProtocolDetection, "port number") {
-		name, _, _ := strings.Cut(service, " (")
-		report.ProtocolDetection += ". The name " + name + " is a guess from the port number"
+		report.ProtocolDetection += assumedFrom(service, port)
 	}
+}
+
+// assumedFrom is the sentence that says that a service is known only by its port.
+func assumedFrom(service, port string) string {
+	name, _, _ := strings.Cut(service, " (")
+	return ". " + name + " is assumed, as " + port + " is its usual port."
 }
 
 // guessedByProbePort says whether the protocol was taken from the port

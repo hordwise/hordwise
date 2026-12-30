@@ -90,6 +90,12 @@ type Ranked interface {
 	BestFirst() []string
 }
 
+// ServerOrdered is a Ranked subject whose server may have an order of its own. The names
+// it gives go before those of BestFirst, for the findings to follow the report's tables.
+type ServerOrdered interface {
+	ServerOrder(report *netreport.Service) []string
+}
+
 // OwnProtocol is a Server subject that is a protocol of its own, with rules of its own in the
 // policy file. One that is only a part of another's report would not have it. How a server of
 // the protocol is found and scanned is for the scanner to know (package scan/protocol).

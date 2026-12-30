@@ -80,7 +80,7 @@ func TestChainRootAndIssuerKeys(t *testing.T) {
 	// The host name does not match: the certificate is not trusted, but
 	// the root is still found.
 	for _, hostName := range []string{"www.test", "other.test"} {
-		reports := collection.reports(hostName)
+		reports := collection.reports(hostName, "")
 		if len(reports) != 1 {
 			t.Fatalf("got %d reports", len(reports))
 		}
@@ -131,7 +131,7 @@ func TestChainRootNotTrusted(t *testing.T) {
 
 	collection := newCertificateCollection()
 	collection.add([]*x509.Certificate{leaf, intermediate}, "test")
-	report := collection.reports("www.test")[0]
+	report := collection.reports("www.test", "")[0]
 	if report.TrustedBySystem || len(report.Chain) != 1 {
 		t.Errorf("trusted = %v, chain = %+v; want untrusted, intermediate only", report.TrustedBySystem, report.Chain)
 	}

@@ -84,7 +84,14 @@ func TLSDetails(d subject.Drawing, report *tlsreport.Report, v *judgement.Report
 	d.Section("KEY ESTABLISHMENT", "")
 	if !dtls || len(report.KeyEstablishment.TLS13Groups) > 0 {
 		d.Subheading(name + " 1.3 groups")
-		orderNote(d, report.KeyEstablishment.TLS13GroupsPreference)
+		if report.KeyEstablishment.TLS13GroupsPreference == tlsreport.PreferenceServer {
+			// Unlike the other lists, the server's order may not decide: OpenSSL 3.5, for
+			// one, uses a group lower down if the client sent a key for that one only.
+			d.Note("This is the server's order of priority. A client can send a key for one group in advance, " +
+				"and the server may then use that group to save time.")
+		} else {
+			orderNote(d, report.KeyEstablishment.TLS13GroupsPreference)
+		}
 		GroupTable(d, report.KeyEstablishment.TLS13Groups, v, tlsreport.PartTLS13Group)
 	}
 
@@ -229,7 +236,7 @@ func writeCertificate(d subject.Drawing, number int, certificate tlsreport.Certi
 
 	trusted := "yes"
 	if !certificate.TrustedBySystem {
-		trusted = notTrusted(certificate.VerificationError)
+		trusted = notTrusted(certificate.VerificationError, certificate.NameNotCovered)
 	}
 	d.Table(4, [][]string{
 		{"Subject:", d.NoneIfEmpty(certificate.Subject)},
@@ -241,7 +248,6 @@ func writeCertificate(d subject.Drawing, number int, certificate tlsreport.Certi
 			v.Of(tlsreport.PartEndEntitySignature, certificate.SHA256Fingerprint))},
 		{"SHA-256:", certificate.SHA256Fingerprint},
 		{"Issuer found:", issuerFound(certificate.IssuerMatch, certificate.Subject == certificate.Issuer)},
-		{"Key identifiers:", keyIdentifiers(d, certificate.SubjectKeyID, certificate.AuthorityKeyID)},
 		{"Trusted:", trusted},
 		{"Sent in:", strings.Join(sentIn(certificate.SeenDuring), "; ")},
 	})
@@ -285,13 +291,34 @@ func signatureDescription(d subject.Drawing, algorithm string, issuerKey *certin
 
 // notTrusted is the "Trusted" answer for a certificate that failed the check: "no",
 // and the reason as a sentence of its own.
-func notTrusted(goError string) string {
-	reason := untrustedReason(goError)
+//
+// name is the name or address that the certificate is not issued for, "" if it is. Go
+// stops at the first fault, and looks at the name last, which is why it is given apart.
+func notTrusted(goError, name string) string {
+	reason, notFor := untrustedReason(goError), ""
+	if name != "" {
+		notFor = "it is not issued for " + name
+	}
+	switch {
+	case notFor == "":
+	case reason == "" || aboutName(goError):
+		reason = notFor // in place of Go's words
+	case !strings.HasPrefix(reason, "it is issued for "): // (that says which names, and which is not one)
+		reason += ". It" + strings.TrimPrefix(notFor, "it")
+	}
 	if reason == "" {
 		return "no"
 	}
 	first, size := utf8.DecodeRuneInString(reason)
 	return "no. " + string(unicode.ToUpper(first)) + reason[size:] + "."
+}
+
+// aboutName says whether Go's error is only that the certificate has no names, or no
+// addresses, to compare with.
+func aboutName(goError string) bool {
+	return strings.HasPrefix(goError, "x509: cannot validate certificate for ") ||
+		strings.HasPrefix(goError, "x509: certificate is not valid for any names") ||
+		strings.HasPrefix(goError, "x509: certificate relies on legacy Common Name")
 }
 
 // untrustedReason says in plain words why a certificate is not trusted.
@@ -354,11 +381,6 @@ func sentIn(seenDuring []string) []string {
 	return slices.DeleteFunc(slices.Clone(sent), func(name string) bool {
 		return slices.ContainsFunc(sent, func(other string) bool { return strings.HasPrefix(other, name+" (") })
 	})
-}
-
-// keyIdentifiers shows a certificate's key identifiers (hex).
-func keyIdentifiers(d subject.Drawing, subject, authority string) string {
-	return "subject " + d.NoneIfEmpty(subject) + ", authority " + d.NoneIfEmpty(authority)
 }
 
 // signatureNote says in one sentence what the signature schemes mean. A

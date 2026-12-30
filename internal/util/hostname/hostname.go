@@ -24,6 +24,17 @@ func ToAskFor(host string) string {
 	return strings.TrimSuffix(host, ".")
 }
 
+// AddressToCheck is the address to look for in a certificate: the host if it is an
+// address, and "" for a name. It is "" for this machine's own (127.0.0.1) too, which no
+// certificate is expected to be issued for.
+func AddressToCheck(host string) string {
+	address, err := netip.ParseAddr(host)
+	if err != nil || address.Unmap().IsLoopback() {
+		return ""
+	}
+	return address.WithZone("").String()
+}
+
 // WithoutZone is an address without its zone, which means something only on
 // this machine and has no place in a web address. A name is left as it is.
 func WithoutZone(host string) string {

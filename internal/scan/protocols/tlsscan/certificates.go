@@ -19,6 +19,7 @@ package tlsscan
 
 import (
 	"bytes"
+	"cmp"
 	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
@@ -88,8 +89,10 @@ func (c *certificateCollection) add(chain []*x509.Certificate, when string) {
 
 // reports describes every collected certificate for the final report.
 // hostName is used to check that the certificate matches the host; pass
-// an empty string to skip that check.
-func (c *certificateCollection) reports(hostName string) []tlsreport.CertificateReport {
+// an empty string to skip that check. address is the address scanned, for when there
+// is no name: a certificate that is not issued for it is said to be so, but that
+// alone does not make it untrusted, as an address is often all that a list has.
+func (c *certificateCollection) reports(hostName, address string) []tlsreport.CertificateReport {
 	reports := []tlsreport.CertificateReport{}
 	for _, fingerprint := range c.order {
 		chain := c.chains[fingerprint]
@@ -122,6 +125,9 @@ func (c *certificateCollection) reports(hostName string) []tlsreport.Certificate
 			report.VerificationError = err.Error()
 		} else {
 			report.TrustedBySystem = true
+		}
+		if asked := cmp.Or(hostName, address); asked != "" && leaf.VerifyHostname(asked) != nil {
+			report.NameNotCovered = asked
 		}
 		known := chain[1:]
 		rootFromStore := root != nil && !containsCertificate(chain, root)

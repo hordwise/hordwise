@@ -7017,6 +7017,10 @@
           "description": "The fingerprint of that authority's certificate.",
           "type": "string"
         },
+        "name_not_covered": {
+          "description": "The host name or address asked for, if the certificate is not issued for it.",
+          "type": "string"
+        },
         "not_after": {
           "description": "When the certificate stops being valid.",
           "format": "date-time",

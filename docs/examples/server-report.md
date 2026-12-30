@@ -23,12 +23,12 @@ This section lists everything that meets the policy. Where a reason is given, th
 - ✅ 2 TLS 1.3 cipher suites: TLS_AES_256_GCM_SHA384, TLS_CHACHA20_POLY1305_SHA256
 - ⚠️ Protocol version: TLS 1.2
   - fallback for clients that do not support TLS 1.3
-- ⚠️ 7 TLS 1.3 key establishment groups: x25519, x448, secp256r1 (P-256), secp384r1 (P-384), secp521r1 (P-521), ffdhe2048, ffdhe3072
+- ⚠️ 7 TLS 1.3 key establishment groups: x25519, secp256r1 (P-256), x448, secp384r1 (P-384), secp521r1 (P-521), ffdhe2048, ffdhe3072
   - fallback for clients that do not support post-quantum
-- ⚠️ 5 TLS 1.2 ECDHE curves: x25519, x448, secp256r1 (P-256), secp384r1 (P-384), secp521r1 (P-521)
+- ⚠️ 5 TLS 1.2 ECDHE curves: x25519, secp256r1 (P-256), x448, secp384r1 (P-384), secp521r1 (P-521)
   - fallback for clients that do not support TLS 1.3
 - ⚠️ TLS 1.2 DHE group: 2048-bit prime
-  - FFDH-2048: fallback for clients that do not support TLS 1.3
+  - fallback for clients that do not support TLS 1.3
 - ⚠️ 3 TLS 1.3 signature schemes: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512
   - classical, but accepted by the policy because post-quantum certificates and keys are not yet widely available
 - ⚠️ 3 TLS 1.2 signature schemes: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512
@@ -84,7 +84,7 @@ Key establishment is how two parties agree their encryption keys. If it is not p
 
 ### TLS 1.3 groups
 
-This server decides the priority, which is listed below.
+This is the server's order of priority. A client can send a key for one group in advance, and the server may then use that group to save time.
 
 | Name | ID | Type | Policy compliance |
 |---|---|---|---|
@@ -190,7 +190,7 @@ No post-quantum certificate was presented. This is a future risk: it does not pu
 
 ## Certificates
 
-A certificate proves the server's identity. This section lists the certificates the server sent, and the certificate authorities above each one. Dernspur looks for the root authority in the scanning machine's trust store, as a server does not usually send it.
+A certificate proves the server's identity. This section lists the certificates the server sent, and the certificate authorities above each one. If the server did not send the root authority, Dernspur looks for it in the scanning machine's trust store.
 
 ### Certificate 1
 
@@ -202,7 +202,6 @@ A certificate proves the server's identity. This section lists the certificates 
 - **Signed with:** RSA with SHA-256 \[not assessed against the policy\] (self-signed, which does not show who issued the certificate)
 - **SHA-256:** 5246a99a3cc3b64fbcdc231d4c55c4ead78caba914fe69574e6f390c98cca2f0
 - **Issuer found:** not applicable (self-signed)
-- **Key identifiers:** subject 361fec57adb15c948039dc7ab2db742ab1f140f3, authority 361fec57adb15c948039dc7ab2db742ab1f140f3
 - **Trusted:** no. It does not lead to a certificate authority that the scanning machine trusts.
 - **Sent in:** TLS 1.2 (RSA authentication); TLS 1.3
 
