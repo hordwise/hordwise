@@ -329,7 +329,7 @@ func probeSites(service *collecting.ProbeTarget, names []string, already string,
 			service.NotChecked = ""
 			probeNamed(service, name)
 			if service.TLS == nil {
-				unanswered = append(unanswered, "no answer for "+name+": "+service.NotChecked)
+				unanswered = append(unanswered, noAnswerFor(name, service.NotChecked))
 			}
 			continue
 		}
@@ -338,7 +338,7 @@ func probeSites(service *collecting.ProbeTarget, names []string, already string,
 		probeNamed(&other, name)
 		switch {
 		case other.TLS == nil:
-			unanswered = append(unanswered, "no answer for "+name+": "+other.NotChecked)
+			unanswered = append(unanswered, noAnswerFor(name, other.NotChecked))
 		case !sameAnswer(service.TLS, other.TLS):
 			service.Sites = append(service.Sites, servicereport.SiteResult{Name: name, TLS: other.TLS})
 		}
@@ -426,6 +426,9 @@ func attempt(service *collecting.ProbeTarget, name string) (done bool, failure s
 		// Not a second try either: that is one more counted connection.
 		service.NotChecked = err.Error()
 		return true, ""
+	case errors.As(err, new(*scanner.GreetingError)): // the same whatever name is sent
+		service.NotChecked = servicereport.UnknownProtocol
+		return true, ""
 	case err != nil:
 		return false, err.Error()
 	case result.TLS == nil:
@@ -466,4 +469,9 @@ func refused(result *netreport.Service) string {
 		return text + ": " + seen
 	}
 	return text
+}
+
+// noAnswerFor says that a port gave no result for one of its names, and why.
+func noAnswerFor(name, why string) string {
+	return "there was no result for " + name + " (" + why + ")"
 }

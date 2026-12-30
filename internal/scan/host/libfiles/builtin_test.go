@@ -191,6 +191,7 @@ func TestStaticWolfSSLAndMbedTLS(t *testing.T) {
 func TestMarks(t *testing.T) {
 	for _, test := range []struct{ name, contents, want string }{
 		{"Mbed TLS", "plain mbed tls", ""}, {"Mbed TLS", "x ML-KEM y", "ML-KEM"}, {"Mbed TLS", "MLDSA", "ML-DSA"},
+		{"liboqs", "Kyber768 Dilithium3", ""}, {"liboqs", "ML-KEM-512 ML-DSA-44 SLH-DSA-SHA2-128f", "ML-KEM,ML-DSA,SLH-DSA"},
 		{"Botan", "x25519/ML-KEM-768", "ML-KEM"}, {"Botan", "nothing", ""},
 		{"wolfSSL", "wolfSSL 5.7.2", ""}, {"wolfSSL", "x wc_MlKemKey_Init y", "ML-KEM"}, {"wolfSSL", "wolfSSL 5.7.6 wc_KyberKey_Init", ""},
 		{"GnuTLS", "...X25519-MLKEM768\x00", "ML-KEM"}, {"GnuTLS", "ML-DSA-65", ""},

@@ -22,3 +22,11 @@ func NotTried(why string) bool {
 // NoneAccepted starts the reason for a port that was tried, and accepted no TLS. What the
 // scan saw can follow, after a colon.
 const NoneAccepted = "no TLS connection was accepted"
+
+// UnknownProtocol is the reason for a port whose greeting did not say which protocol is
+// spoken there.
+const UnknownProtocol = "the protocol was not recognised"
+
+// NamesThatAre starts a reason in NamesSkipped that is a kind of name: "names that are
+// wildcards".
+const NamesThatAre = "names that are "

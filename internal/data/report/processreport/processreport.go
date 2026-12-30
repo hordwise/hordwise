@@ -14,6 +14,11 @@ type Process struct {
 	Program string   // the program file's full path
 	Files   []string // the files it has loaded (not always the program itself)
 
+	// ProgramGone means the program file was deleted, or replaced by another,
+	// after the program started, so that Program is only where it was. It is told
+	// on FreeBSD alone: Linux still lets the running copy be read.
+	ProgramGone bool
+
 	// Replaced lists files it has loaded that have since been replaced or
 	// removed on disk (by an update): it runs the old copy until restarted.
 	// Linux only.
@@ -115,7 +120,7 @@ type Result struct {
 
 	// Refused names the program files (without their folders) of the
 	// processes counted in Hidden and Protected, where the system says
-	// (Windows).
+	// (Windows and FreeBSD).
 	Refused []string
 
 	// Containers counts processes with their own filesystem (containers,

@@ -71,7 +71,7 @@ func linuxServices() *machinereport.Report {
 	}
 	sites := service(443, "nginx", answeredWith(tls13, "X25519MLKEM768", "x25519"))
 	sites.Sites = []servicereport.SiteResult{{Name: "old.example", TLS: answeredWith(tls12)}}
-	sites.NamesSkipped = []string{"*.example: a wildcard", "more: too many names"}
+	sites.NamesSkipped = []string{servicereport.NamesThatAre + "wildcards", "Dernspur tried only the first 10 names"}
 	container := service(8080, "nginx", answeredWith(tls13, "x25519"))
 	container.Container = "Podman container web"
 	silent := service(8081, "nginx", nil)

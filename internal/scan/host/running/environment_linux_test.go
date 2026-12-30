@@ -3,6 +3,8 @@
 package running
 
 import (
+	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
@@ -34,8 +36,13 @@ func TestEnvironmentIsReadOnlyWhenWanted(t *testing.T) {
 	if err := os.Remove(environment); err != nil {
 		t.Fatal(err)
 	}
-	if p := read("/usr/bin/tool"); !p.EnvironmentUnread {
-		t.Errorf("an environment that cannot be opened: %+v", p)
+	if p := read("/usr/bin/tool"); p.EnvironmentUnread {
+		t.Errorf("a program that has ended kept nothing from us: %+v", p)
+	}
+	refused := Process{Program: "/usr/bin/tool"}
+	describeStart(&refused, "/usr/bin/tool", func() []string { return nil }, func() (io.Reader, func(), error) { return nil, nil, fs.ErrPermission }, false, "", testSettings)
+	if !refused.EnvironmentUnread {
+		t.Errorf("an environment that cannot be opened: %+v", refused)
 	}
 	if p := read("/none/exe"); p.EnvironmentUnread {
 		t.Errorf("nothing was to be read: %+v", p)

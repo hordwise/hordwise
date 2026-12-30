@@ -123,7 +123,7 @@ func TestWildFlyBindingsAndNames(t *testing.T) {
 		"the offset":           {server(file, "c", `port="8443"`), "8543:" + javaNames},
 		"a fixed port":         {server(file, "c", `port="8443" fixed-port="true"`), "8443:" + javaNames},
 		"not fixed":            {server(file, "c", `port="8443" fixed-port="false"`), "8543:" + javaNames},
-		"contexts by name":     {server(file, "s", `port="8443"`), "8543:" + javaNames + " one.test | skipped: a name that is a regular expression"},
+		"contexts by name":     {server(file, "s", `port="8443"`), "8543:" + javaNames + " one.test | skipped: names that are regular expressions"},
 		"an unknown folder":    {server("${other.dir}/application.keystore", "c", `port="8443"`), "8543: "},
 		"an unknown path":      {server("${other}", "c", `port="8443"`), "8543: "},
 		"a default for a path": {server("${other:/opt/wildfly/standalone/configuration/application.keystore}", "c", `port="8443"`), "8543:" + javaNames},

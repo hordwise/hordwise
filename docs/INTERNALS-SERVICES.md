@@ -39,7 +39,9 @@ and connection tables. Command lines (`procstat -ac` on FreeBSD) are read for Ja
 [the guide lists](HOST.md), of which only settings about TLS or SSH are kept. Windows protects some
 processes even from an administrator: the files they have loaded are not
 known, but their names and ports are. A scan without root still lists every
-listening port. FreeBSD names the program of each; Linux does not say which
+listening port. On FreeBSD, `procstat` leaves out a program whose file was deleted or replaced
+after it started, as an update does. Dernspur then takes its path from its command line, and says
+under PROBLEMS that it could not read the file. FreeBSD names the program of each; Linux does not say which
 process another user's port belongs to. Such a port is shown as "unknown program"
 and is connected to only if its number is well known.
 

@@ -60,6 +60,9 @@ type TPM struct {
 	Firmware     string `json:"firmware,omitempty"`
 	// Note says why details are missing.
 	Note string `json:"note,omitempty"`
+	// Problem says why nothing is known of the chip, and what to do about it. The scan
+	// moves it to the report's problems.
+	Problem string `json:"-"`
 }
 
 // String is the TPM on one line, for example

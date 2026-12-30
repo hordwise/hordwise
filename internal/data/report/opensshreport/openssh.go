@@ -60,15 +60,27 @@ type UserKey struct {
 }
 
 // PoorKeys gives the keys the policy called poor: those of UserKeys with a
-// verdict under PartPoorAuthorized.
+// verdict under PartWeakAuthorized. Those that could not be read are left to
+// UnreadKeys.
 func (a *AuthorizedKeys) PoorKeys(v *judgement.Report) []UserKey {
-	poor := []UserKey{}
+	return a.judgedKeys(v, false)
+}
+
+// UnreadKeys gives the keys that Dernspur could not read, of which it knows at most
+// the name of the kind. The policy has nothing to say about them.
+func (a *AuthorizedKeys) UnreadKeys(v *judgement.Report) []UserKey {
+	return a.judgedKeys(v, true)
+}
+
+func (a *AuthorizedKeys) judgedKeys(v *judgement.Report, unread bool) []UserKey {
+	keys := []UserKey{}
 	for _, k := range a.UserKeys {
-		if v.Of(PartWeakAuthorized, k.Key).Classification != "" {
-			poor = append(poor, k)
+		verdict := v.Of(PartWeakAuthorized, k.Key).Classification
+		if verdict != "" && unread == (verdict == judgement.NotCovered && k.Bits == 0 && k.Curve == "") {
+			keys = append(keys, k)
 		}
 	}
-	return poor
+	return keys
 }
 
 // AuthorizedAuthority is a "cert-authority" line: the user lets in

@@ -30,7 +30,7 @@ func TestTomcatPorts(t *testing.T) {
 </Server>
 `)
 	got := describe(TomcatPorts(root, "/srv/tomcat"))
-	want := []string{"8443: shop.example.com blog.example.com | skipped: a wildcard name", "9443: "}
+	want := []string{"8443: shop.example.com blog.example.com | skipped: names that are wildcards", "9443: "}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got  %q\nwant %q", got, want)
 	}

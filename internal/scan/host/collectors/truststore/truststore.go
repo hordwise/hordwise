@@ -29,6 +29,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"sort"
 	"strings"
@@ -124,7 +125,7 @@ func (r *Result) AddNodeLists(root string, paths []string) {
 // images more than on a normal machine.
 func (r *Result) AddGoLists(root string, paths []string) {
 	r.addEmbeddedLists(root, paths, "built into this Go program (x509roots/fallback), which uses it only when the machine has no root "+
-		"certificates of its own; it also marks some roots as not trusted after a date, which is not read here")
+		"certificates of its own. It also stops trusting some roots after a date, which Dernspur does not read")
 }
 
 // AddChromiumLists reads the list of root certificates built into Chromium
@@ -362,6 +363,13 @@ type systemStore struct {
 	note string
 }
 
+// certPemNotes say what /etc/ssl/cert.pem is, by the system that was scanned.
+var certPemNotes = map[string]string{
+	"freebsd": "this is the base system's store, which `certctl` makes",
+	"darwin":  "this is the list that macOS's curl and openssl use, not the keychain that Safari and most apps use",
+	"linux":   "this is usually a link to the system store",
+}
+
 // systemStores are the system stores of each family; whichever exist are
 // read. Several names for the same file (links) end up as one store.
 var systemStores = []systemStore{
@@ -372,7 +380,7 @@ var systemStores = []systemStore{
 	{"/var/lib/ca-certificates/ca-bundle.pem",
 		"on SUSE, `update-ca-certificates` makes this file"},
 	{"/etc/ssl/cert.pem",
-		"on FreeBSD, this is the base system's store, which `certctl` makes; on macOS, it is the list that its curl and openssl use, not the keychain that Safari and most apps use; on Linux, it is usually a link to the system store"},
+		certPemNotes[runtime.GOOS]},
 	{"/usr/local/share/certs/ca-root-nss.crt",
 		"on FreeBSD, this is the list of the `ca_root_nss` package, which software from packages uses"},
 }

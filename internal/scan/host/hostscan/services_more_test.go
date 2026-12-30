@@ -168,3 +168,29 @@ func TestOneServiceDoesNotEndTheCheck(t *testing.T) {
 		t.Errorf("no programs: %+v, %q", report.ServiceCheck, report.Problems)
 	}
 }
+
+// TestUnknownGreeting: a greeting that names no protocol is said to be that, without the
+// advice about an option that only "scan" has.
+func TestUnknownGreeting(t *testing.T) {
+	t.Parallel()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	go func() {
+		for {
+			conn, err := listener.Accept()
+			if err != nil {
+				return
+			}
+			conn.Write([]byte("\x05\x00\x00\x00\v\b\x05\x1a\x00")) // MySQL's X Protocol
+			io.CopyN(io.Discard, conn, 8)
+			conn.Close()
+		}
+	}()
+	service := tcpService(listener.Addr().String())
+	if probeService(service, "test-machine") || service.TLS != nil || service.NotChecked != servicereport.UnknownProtocol {
+		t.Errorf("%+v", service)
+	}
+}

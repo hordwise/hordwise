@@ -131,7 +131,7 @@ var libraries = []libraryInfo{
 
 	// liboqs (Open Quantum Safe): post-quantum algorithms. (No version
 	// pattern checked yet; the package gives the version.)
-	{Name: "liboqs", Files: []string{"liboqs.so.*"}},
+	{Name: catalogue.LibOQS, Files: []string{"liboqs.so.*"}},
 }
 
 // providerNames name the OpenSSL 3 provider modules (in the "MODULESDIR"
@@ -176,6 +176,10 @@ var marks = map[string]map[string][]string{
 
 	// BoringSSL's list has the TLS group.
 	"BoringSSL": {catalogue.MLKEM: {catalogue.HybridGroup}},
+
+	// liboqs has the names of the algorithms it was built with (seen in FreeBSD's
+	// 0.16.0). The draft's are "Kyber768", "Dilithium3" and "SPHINCS+".
+	catalogue.LibOQS: {catalogue.MLKEM: {"ML-KEM-"}, catalogue.MLDSA: {"ML-DSA-"}, catalogue.SLHDSA: {"SLH-DSA-", "SLH_DSA_"}},
 
 	"Mbed TLS": {catalogue.MLKEM: {"ML-KEM", "MLKEM"}, catalogue.MLDSA: {"ML-DSA", "MLDSA"}},
 }

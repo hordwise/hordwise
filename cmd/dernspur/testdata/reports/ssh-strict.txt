@@ -165,6 +165,9 @@ SSH
       MACs
           Value:   not set, which means that sshd uses its own default
 
+    Host keys (/usr/local/etc/ssh/sshd_config)
+      None were found.
+
     Authorized keys, not accepted (/usr/local/etc/ssh/sshd_config)
       The server does not let anybody log in with a key, because of `PubkeyAuthentication` and
       `AuthenticationMethods`. These keys would work again if that setting changed.

@@ -107,7 +107,7 @@ func TestCipherSettings(t *testing.T) {
 		{"ejabberd", "listen.ciphers", list, bad},
 		{"ejabberd", "listen.protocol_options", list, ""},
 		{"nginx", "ssl_ciphers", "ECDHE+AES128+SHA1:!aECDSA:AES128-SHA",
-			"allows cipher suite AES128-SHA (RSA key transport: bad); allows 2 cipher suites, such as AES128-SHA (HMAC-SHA-1: bad)"},
+			"allows cipher suite AES128-SHA (RSA key transport: bad); allows 2 cipher suites, such as ECDHE-RSA-AES128-SHA (HMAC-SHA-1: bad)"},
 		{"nginx", "ssl_ciphers", "ECDHE-RSA-RC4-SHA:!SHA256",
 			"allows cipher suite ECDHE-RSA-RC4-SHA, if its TLS library still has it (RC4: bad)"},
 		{"nginx", "ssl_ciphers", "DES-CBC3-SHA:AES128-SHA", // each apart, though both have SHA-1

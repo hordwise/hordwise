@@ -151,6 +151,8 @@ server addresses.
 ## The TPM
 
 The TPM is the security chip. The report gives its version, maker and firmware.
+If FreeBSD has not loaded its `tpm` driver, the version is shown as "unknown", and
+PROBLEMS says how to load it.
 It is for information only and changes no answer.
 
 | System | Needs |

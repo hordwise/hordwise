@@ -102,3 +102,32 @@ func TestFreeBSDRecognisesJavaServers(t *testing.T) {
 		t.Errorf("unknown java: %+v", p)
 	}
 }
+
+// A program whose file is gone has no line in "procstat -ab", but is still running. Its
+// path is from its command line, or from another process of the same name.
+func TestParseFreeBSDProgramGone(t *testing.T) {
+	programs := "  PID COMM  OSREL PATH\n 1 init 1501000 /sbin/init\n"
+	mappings := " 1 0x1 0x2 r-x 1 1 1 0 CN--- vn /sbin/init\n" +
+		" 50 0x1 0x2 r-x 1 1 1 0 CN--- vn \n 50 0x3 0x4 r-x 1 1 1 0 CN--- vn /usr/lib/libssl.so.35\n" +
+		" 51 0x3 0x4 r-x 1 1 1 0 CN--- vn /lib/libcrypto.so.35\n" +
+		" 52 0x3 0x4 r-x 1 1 1 0 CN--- vn /lib/libc.so.7\n" +
+		" 53 0x3 0x4 r-x 1 1 1 0 CN--- vn /usr/bin/new\n" +
+		" 54 0x3 0x4 r-x 1 1 1 0 CN--- vn /usr/bin/procstat\n"
+	after := programs + " 53 new 1501000 /usr/bin/new\n"
+	sockets := "USER COMMAND PID FD PROTO LOCAL FOREIGN\npostgres postgres 50 6 tcp4 *:5432 *:*\n"
+	arguments := "  PID COMM ARGS\n 1 init /sbin/init\n 9 kernel -\n 50 postgres /usr/local/bin/postgres -D /data\n 51 postgres postgres: checkpointer\n" +
+		" 52 httpd httpd -k start\n 53 new /usr/bin/new\n"
+	result := parseFreeBSDWithArguments(programs, mappings, after, sockets, "", arguments, nil, nil, 99)
+	if len(result.Processes) != 3 || result.Hidden != 1 || !slices.Equal(result.Refused, []string{"httpd"}) || len(result.Unread) != 0 {
+		t.Fatalf("%+v", result)
+	}
+	for i, files := range []string{"/usr/lib/libssl.so.35", "/lib/libcrypto.so.35"} {
+		p := result.Processes[i+1]
+		if !p.ProgramGone || p.Program != "/usr/local/bin/postgres" || !slices.Equal(p.Files, []string{files}) {
+			t.Errorf("%+v", p)
+		}
+	}
+	if result.Processes[0].ProgramGone || !slices.Equal(result.Processes[1].Ports, []int{5432}) {
+		t.Errorf("%+v", result.Processes)
+	}
+}

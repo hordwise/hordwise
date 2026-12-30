@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
@@ -79,10 +80,13 @@ func TestAuthorizedKeys(t *testing.T) {
 	want := []string{
 		"alice|RSA 1024 bits|/home/alice/.ssh/authorized_keys|[1 4]",
 		"bob|DSA|/etc/ssh/keys/bob|[1]",
-		"carol|not understood|/home/carol/.ssh/authorized_keys|[2]",
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("poor keys:\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	// A line that is no key is not the policy's to reject.
+	if unread := a.UnreadKeys(report.Verdicts); len(unread) != 1 || unread[0].User != "carol" || unread[0].Key != "not understood" || !slices.Equal(unread[0].Lines, []int{2}) {
+		t.Errorf("keys not read: %+v", unread)
 	}
 	// Every key is recorded, so that another policy can find its own poor
 	// ones.

@@ -60,7 +60,7 @@ server {
 `)
 	// The conf.d file is included at the top of http, so its sites come first.
 	want := []string{
-		"443: shop.example.com example.org www.example.com example.com | skipped: a name that is a regular expression; a wildcard name; a name made from a variable; an IP address, which cannot be sent as a name",
+		"443: shop.example.com example.org www.example.com example.com | skipped: names that are regular expressions; names that are wildcards; names that are made from a variable; names that are IP addresses",
 		"8443: ",
 	}
 	if got := describe(WebHosts(root, nil)); !reflect.DeepEqual(got, want) {
@@ -111,7 +111,7 @@ func TestWebHostsLimit(t *testing.T) {
 	write(t, root, "/etc/nginx/nginx.conf", "http {\nserver {\nlisten 443 ssl;\nserver_name "+strings.Join(names, " ")+";\n}\n}\n")
 	ports := WebHosts(root, nil)
 	if len(ports) != 1 || len(ports[0].Names) != maxWebNames || ports[0].Names[0] != "h0.example.com" ||
-		!strings.Contains(strings.Join(ports[0].Skipped, ";"), "more than 10 names") {
+		!strings.Contains(strings.Join(ports[0].Skipped, ";"), "only the first 10 names") {
 		t.Errorf("got %+v", ports)
 	}
 }
@@ -183,7 +183,7 @@ http://plain.example.com {
 }
 `)
 	want := []string{
-		"443: example.com www.example.com | skipped: a wildcard name",
+		"443: example.com www.example.com | skipped: names that are wildcards",
 		"8443: shop.example.com",
 		"9443: ",
 	}
@@ -233,7 +233,7 @@ listen plain
     acl x ssl_fc_sni -i plain.example.com
 `)
 	// The names belong to the frontend, so each of its TLS ports gets them all.
-	names := "list.example.com shop.example.com tail.example.com blog.example.com news.example.com | skipped: a wildcard name; a name that is a regular expression"
+	names := "list.example.com shop.example.com tail.example.com blog.example.com news.example.com | skipped: names that are wildcards; names that are regular expressions"
 	want := []string{"443: " + names, "8443: " + names, "9000: " + names}
 	if got := describe(WebHosts(root, nil)); !reflect.DeepEqual(got, want) {
 		t.Errorf("got  %q\nwant %q", got, want)
@@ -255,8 +255,8 @@ providers:
 	write(t, root, "/srv/traefik/sites.yml", "http:\n  routers:\n    shop:\n      rule: \"Host(`shop.example.com`) || Host(`www.example.com`, `example.com`)\"\n      tls: {}\n    wild:\n      rule: HostRegexp(`{sub:.+}.example.com`)\n")
 	write(t, root, "/etc/traefik/dynamic/tcp.toml", "[tcp.routers.mail]\n  rule = \"HostSNI(`mail.example.com`)\"\n[tcp.routers.any]\n  rule = \"HostSNI(`*`)\"\n")
 	want := []string{
-		"80: shop.example.com www.example.com example.com mail.example.com | skipped: a wildcard name",
-		"443: shop.example.com www.example.com example.com mail.example.com | skipped: a wildcard name",
+		"80: shop.example.com www.example.com example.com mail.example.com | skipped: names that are wildcards",
+		"443: shop.example.com www.example.com example.com mail.example.com | skipped: names that are wildcards",
 	}
 	if got := describe(WebHosts(root, nil)); !reflect.DeepEqual(got, want) {
 		t.Errorf("got  %q\nwant %q", got, want)
@@ -285,7 +285,7 @@ admin:
   address:
     socket_address: { address: 127.0.0.1, port_value: 9901 }
 `)
-	names := "shop.example.com blog.example.com api.example.com list.example.com other.example.com | skipped: a wildcard name"
+	names := "shop.example.com blog.example.com api.example.com list.example.com other.example.com | skipped: names that are wildcards"
 	want := []string{"8443: " + names, "9901: " + names}
 	if got := describe(WebHosts(root, nil)); !reflect.DeepEqual(got, want) {
 		t.Errorf("got  %q\nwant %q", got, want)

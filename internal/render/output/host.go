@@ -61,6 +61,10 @@ func writeHostReport(text *document, report *machinereport.Report) {
 	if packageManager == "" {
 		packageManager = "(none)"
 	}
+	fips := report.FIPSText()
+	if fips == "none" {
+		fips += " (FreeBSD has no system-wide FIPS mode)"
+	}
 	rows := [][]string{{"Machine:", m.HostName}}
 	if machineID != "" {
 		rows = append(rows, []string{"Machine ID:", machineID})
@@ -70,7 +74,7 @@ func writeHostReport(text *document, report *machinereport.Report) {
 		[]string{"Architecture:", m.Architecture},
 		[]string{"Addresses:", noneIfEmpty(addressText(m))},
 		[]string{"Run as " + machinereport.AdministratorOf(m.OS) + ":", m.Administrator.YesNo()},
-		[]string{"FIPS mode:", report.FIPSMode.OnOff()},
+		[]string{"FIPS mode:", fips},
 		[]string{"Packages from:", packageManager},
 	)
 	if chip := report.TPM; chip != nil {

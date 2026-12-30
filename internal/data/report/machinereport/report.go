@@ -323,3 +323,12 @@ type DiskSearch struct {
 	LinkSeconds float64 `json:"link_seconds"` // finding the libraries, after the search
 	WholeDisk   bool    `json:"whole_disk"`
 }
+
+// FIPSText says whether the system runs in FIPS mode: "on", "off", "unknown", or "none"
+// on FreeBSD, which has no such mode for the whole system.
+func (r *Report) FIPSText() string {
+	if r.FIPSMode == scalar.Unknown && r.Machine.OS == "freebsd" {
+		return "none"
+	}
+	return r.FIPSMode.OnOff()
+}

@@ -8,6 +8,7 @@ import (
 
 	"github.com/dernspur/dernspur/internal/data/report/goreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
 )
 
@@ -44,7 +45,8 @@ func TestMergeNames(t *testing.T) {
 			library(first, "OpenSSL"), library(first, "BoringSSL"), library(namesake, "OpenSSL"),
 			library(separate, "OpenSSL"), needed,
 		},
-		GoPrograms: []goreport.Program{{Path: first}, {Path: third}},
+		OpenSSLConfigs: []opensslreport.Config{{Libraries: []string{"/lib/libcrypto.so.3", first, namesake, third, separate}}},
+		GoPrograms:     []goreport.Program{{Path: first}, {Path: third}},
 		ReadinessFacts: &machinereport.ReadinessFacts{Files: []machinereport.FileUse{
 			{Path: third, Programs: []string{"sh"}, Ports: []int{22}},
 			{Path: separate, Programs: []string{"copy"}},
@@ -59,6 +61,9 @@ func TestMergeNames(t *testing.T) {
 	want := []string{"OpenSSL " + namesake, "BoringSSL " + first, "OpenSSL " + separate}
 	if !slices.Equal(got, want) {
 		t.Fatalf("libraries = %q, want %q", got, want)
+	}
+	if read := report.OpenSSLConfigs[0].Libraries; !slices.Equal(read, []string{"/lib/libcrypto.so.3", namesake, separate}) {
+		t.Errorf("libraries that read openssl.cnf = %q", read)
 	}
 	kept := report.Libraries[0]
 	if !slices.Equal(kept.OtherPaths, []string{first, third}) {

@@ -233,7 +233,7 @@ CERTIFICATES AND KEYS
     dpkg     Partly read    ABCD               never                non-compliant
         Key: RSA 4096 bits (one subkey is damaged)   Policy compliance: (quantum-vulnerable signing key)
     pkg                     fedcba9876543210…           /keys/one   not assessed
-        Key: not known   Policy compliance: (pkg keeps only its fingerprint)
+        Key: not known   Reason: Pkg keeps only its fingerprint
     “Quantum-vulnerable signing key” means that a future quantum computer could break the key. Only the
     publisher can replace it.
 

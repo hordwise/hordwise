@@ -134,8 +134,10 @@ func TestNotAccepted(t *testing.T) {
 		"Protocol version TLS 1.2 (why)":                    "The policy does not accept TLS 1.2 (why).",
 		"Protocol version TLS 1.0 (a); version TLS 1.1 (b)": "The policy does not accept TLS 1.0 (a). The policy does not accept TLS 1.1 (b).",
 		"allows cipher suite RC4-SHA (a; b)":                "The policy does not accept cipher suite RC4-SHA (a; b).",
-		"allows 6 cipher suites, such as X (a); 4 cipher suites, such as Y, if its TLS library still has it (b)": "The policy does not accept 6 of its cipher suites, such as X (a). " +
-			"The policy does not accept 4 of its cipher suites, such as Y, if its TLS library still has it (b).",
+		"allows 6 cipher suites, such as X (a); 4 cipher suites, such as Y, if its TLS library still has it (b)": "The policy does not accept 6 of its cipher suites, such as X (a), " +
+			"and 4, such as Y, if its TLS library still has it (b).",
+		"allows cipher suite A (a); 3 cipher suites, such as B (b); 2 cipher suites, such as C (c)": "The policy does not accept cipher suite A (a), " +
+			"3 of its cipher suites, such as B (b), and 2, such as C (c).",
 	} {
 		if got := notAccepted(finding); got != want {
 			t.Errorf("%q: got %q, want %q", finding, got, want)

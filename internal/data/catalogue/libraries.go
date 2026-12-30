@@ -188,6 +188,9 @@ var products = map[string]product{
 		with: erlangWith, without: erlangWithout},
 	ErlangSSH: {can: []ability{{name: MLKEM, since: []int{5, 5}, inFile: true}}},
 
+	// liboqs can be built without any of its algorithms, so its file tells.
+	LibOQS: {byFile: true, can: []ability{{name: MLKEM, inFile: true}, {name: MLDSA, inFile: true}, {name: SLHDSA, inFile: true}}},
+
 	// The provider that gives OpenSSL 3 liboqs's algorithms.
 	OQSProvider: {byFile: true, can: []ability{{name: MLKEM}, {name: MLDSA}}},
 
@@ -206,6 +209,8 @@ var products = map[string]product{
 
 // Names that other packages use too.
 const (
+	// LibOQS is the Open Quantum Safe project's library.
+	LibOQS = "liboqs"
 	// OQSProvider is the Open Quantum Safe provider for OpenSSL 3.
 	OQSProvider = "Open Quantum Safe provider (oqsprovider)"
 

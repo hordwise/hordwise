@@ -575,7 +575,7 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 	// What the table leaves out is said above it, to be read before it.
 	for _, s := range check.Services {
 		if len(s.NamesSkipped) > 0 {
-			d.Note("Not tried as host names on port " + strconv.Itoa(s.Port) + ": " + strings.Join(s.NamesSkipped, "; ") + ".")
+			d.Note(namesLeftOut(s.Port, s.NamesSkipped))
 		}
 	}
 	for _, reason := range reasons {
@@ -647,6 +647,9 @@ func noResult(reason string, ports []string) string {
 			text += " (" + seen + ")"
 		}
 		return text + "."
+	}
+	if reason == servicereport.UnknownProtocol {
+		return "Dernspur did not recognise the protocol on p" + strings.TrimPrefix(which, "P") + "."
 	}
 	return strings.Replace(which, "Port", "There is no result for port", 1) + ": " + reason + "."
 }
@@ -768,3 +771,25 @@ func labelled(label string, lines []string) []string {
 
 // Section says where in the host report the part is drawn (see subject.Sectioned).
 func (Subject) Section() subject.Section { return subject.SectionTLS }
+
+// namesLeftOut says which of the names in a web server's settings were not tried on a
+// port. The reasons that are a kind of name (servicereport.NamesThatAre) share a sentence.
+func namesLeftOut(port int, reasons []string) string {
+	kinds, others := []string{}, []string{}
+	for _, reason := range reasons {
+		if kind, found := strings.CutPrefix(reason, servicereport.NamesThatAre); found {
+			kinds = append(kinds, kind)
+		} else {
+			others = append(others, reason)
+		}
+	}
+	on := "On port " + strconv.Itoa(port) + ", "
+	sentences := []string{}
+	if len(kinds) > 0 {
+		sentences = append(sentences, on+"Dernspur left out any names in the settings that are "+wording.ListOr(kinds)+".")
+	}
+	for _, other := range others {
+		sentences = append(sentences, on+other+".")
+	}
+	return strings.Join(sentences, " ")
+}

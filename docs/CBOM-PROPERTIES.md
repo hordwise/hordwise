@@ -115,7 +115,7 @@ For a server the values are `yes` or `no`, and for a client `offered` or
 | `administrator` | whether the scan ran as root or administrator, and could see everything |
 | `disk-search` | the folders searched, how long that took and what could not be read |
 | `package-manager` | what installs software there, such as `rpm` |
-| `fips-mode` | whether the system allows only FIPS-approved cryptography |
+| `fips-mode` | whether the system allows only FIPS-approved cryptography; `none` on FreeBSD, which has no such mode |
 | `crypto-policy` | the system-wide cryptography policy (Red Hat family) |
 | `container-crypto-policy` | the policy of an image or a container, and whether OpenSSL follows it there |
 | `crypto-policy-in` | on a component of such a policy, each image or container that it is for |
@@ -195,6 +195,7 @@ For a server the values are `yes` or `no`, and for a client `offered` or
 | `secure-boot`, `secure-boot-key` | whether Secure Boot is on, and what it trusts |
 | `ssh-authorized-keys` | how many SSH keys can log in, for how many users |
 | `ssh-weak-authorized-keys` | a weak key among them |
+| `ssh-unread-authorized-keys` | a line among them that Dernspur could not read as a key |
 | `ssh-authorized-authority` | an authority trusted to let SSH users in |
 
 ## Next

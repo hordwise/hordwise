@@ -60,6 +60,15 @@ func List(names []string) string {
 	return strings.Join(names[:last], ", ") + " and " + names[last]
 }
 
+// ListOr is List with "or": "a, b or c".
+func ListOr(names []string) string {
+	if len(names) < 2 {
+		return strings.Join(names, "")
+	}
+	last := len(names) - 1
+	return strings.Join(names[:last], ", ") + " or " + names[last]
+}
+
 // CompareNames says which of two names a list gives first, as cmp.Compare
 // does: in any case, and with the numbers in them compared as numbers, so that
 // port 443 comes before port 8443, and 192.0.2.9 before 192.0.2.10.

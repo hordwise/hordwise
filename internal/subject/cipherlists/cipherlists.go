@@ -107,7 +107,8 @@ func Judge(suites []Suite, part, title string, c subject.Classifier, f subject.H
 type weakness struct {
 	reason    judgement.Reason
 	suites    []string
-	mayBeGone bool // all of them are suites that many builds of the library leave out
+	example   string // the suite to name
+	mayBeGone bool   // all of them are suites that many builds of the library leave out
 }
 
 // weaknesses groups the suites that the policy fails by the reason. A suite with two reasons
@@ -146,6 +147,14 @@ func weaknesses(suites []Suite, part string, c subject.Classifier, f subject.Hos
 		}
 		return -1
 	})
+	// Each names a suite that those before it did not, if it has one: the same example
+	// twice looks like the same weakness said twice.
+	named := []string{}
+	for i, w := range found {
+		at := slices.IndexFunc(w.suites, func(suite string) bool { return !slices.Contains(named, suite) })
+		found[i].example = w.suites[max(0, at)]
+		named = append(named, found[i].example)
+	}
 	return found
 }
 
@@ -169,9 +178,9 @@ func reasonsFor(suite Suite, verdict judgement.Verdict) []judgement.Reason {
 
 // String says what a list allows: "19 cipher suites, such as AES128-SHA".
 func (w weakness) String() string {
-	text := "cipher suite " + w.suites[0]
+	text := "cipher suite " + w.example
 	if len(w.suites) > 1 {
-		text = fmt.Sprintf("%d cipher suites, such as %s", len(w.suites), w.suites[0])
+		text = fmt.Sprintf("%d cipher suites, such as %s", len(w.suites), w.example)
 	}
 	if w.mayBeGone {
 		text += ", if its TLS library still has it"

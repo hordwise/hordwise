@@ -159,7 +159,7 @@ func linuxMachine() *machinereport.Report {
 	}
 	hybrid := tlsreport.GroupReport{Name: "X25519MLKEM768", Primitives: []string{"X25519", "ML-KEM-768"}}
 	r.ServiceCheck = &servicereport.Check{Services: []servicereport.Service{
-		{Port: 443, Address: "127.0.0.1", Programs: []string{"nginx"}, Protocol: "tls", ProtocolName: "HTTPS (TLS)", TLS: accepts("TLS 1.3", hybrid), Sites: []servicereport.SiteResult{{Name: "old.example", TLS: accepts("TLS 1.2")}}, NamesSkipped: []string{"*.example"}},
+		{Port: 443, Address: "127.0.0.1", Programs: []string{"nginx"}, Protocol: "tls", ProtocolName: "HTTPS (TLS)", TLS: accepts("TLS 1.3", hybrid), Sites: []servicereport.SiteResult{{Name: "old.example", TLS: accepts("TLS 1.2")}}, NamesSkipped: []string{servicereport.NamesThatAre + "wildcards"}},
 		{Port: 8443, Address: "127.0.0.1", Programs: []string{"java"}, Application: "Tomcat", Container: "web", ProtocolName: "HTTPS (TLS)", TLS: accepts("TLS 1.2")},
 		{Port: 3306, Address: "127.0.0.1", Programs: []string{"mysqld"}, NotChecked: "the server is MySQL"},
 		{Port: 3307, Address: "127.0.0.1", Programs: []string{"mysqld"}, NotChecked: "the server is MySQL"},

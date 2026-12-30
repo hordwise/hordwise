@@ -369,3 +369,33 @@ func TestOwnProgramIsLeftOut(t *testing.T) {
 		t.Errorf("not read: %d", d.archivesNotRead)
 	}
 }
+
+// TestNamesUnread: the programs that could not be read are named once each, and a long
+// list is cut short.
+func TestNamesUnread(t *testing.T) {
+	for want, result := range map[string]*running.Result{
+		"":                              {Hidden: 2},
+		" (httpd and postgres)":         {Refused: []string{"postgres", "postgres"}, Processes: []running.Process{{Program: "/usr/sbin/httpd", EnvironmentUnread: true}, {Program: "/bin/sh"}}},
+		" (a, b, c, d, e and 2 others)": {Refused: []string{"a", "b", "c", "d", "e", "f", "g"}},
+	} {
+		if got := namesUnread(result); got != want {
+			t.Errorf("got %q, want %q", got, want)
+		}
+	}
+}
+
+// TestProgramsGone: programs whose files were deleted while they ran are a problem.
+func TestProgramsGone(t *testing.T) {
+	postgres := running.Process{Program: "/usr/local/bin/postgres", ProgramGone: true}
+	for want, processes := range map[string][]running.Process{
+		"": {{Program: "/bin/sh"}},
+		"The program file of postgres was deleted or replaced after it started. Dernspur could not read that file, which means that this report may leave out cryptography that is built into it.":                      {postgres, postgres},
+		"The program files of mariadbd and postgres were deleted or replaced after they started. Dernspur could not read those files, which means that this report may leave out cryptography that is built into them.": {postgres, {Program: "/x/mariadbd", ProgramGone: true}},
+	} {
+		report := &machinereport.Report{}
+		noteProgramsGone(report, &running.Result{Processes: processes})
+		if got := strings.Join(report.Problems, "|"); got != want {
+			t.Errorf("got %q, want %q", got, want)
+		}
+	}
+}

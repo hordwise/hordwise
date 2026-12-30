@@ -129,7 +129,13 @@ func Scan(options Options) *machinereport.Report {
 	collectAll(afterSearch)
 	// The security chip, only on the real machine.
 	if options.root == "/" || options.root == "" {
-		step("reading the security chip", func() { report.TPM = tpm.Read(options.root) })
+		step("reading the security chip", func() {
+			report.TPM = tpm.Read(options.root)
+			if report.TPM != nil && report.TPM.Problem != "" {
+				report.Problems = append(report.Problems, report.TPM.Problem)
+				report.TPM.Problem = ""
+			}
+		})
 	}
 	// What is running (inuse.go). Not when the tests scan sample files.
 	progress.Stage("Checking running programs")

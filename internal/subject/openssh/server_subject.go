@@ -371,16 +371,14 @@ func (Server) Draw(report *machinereport.Report, v *judgement.Report, readiness 
 		}
 		// What the list is, and what it lacks, is said above it, to be read
 		// before it.
-		if len(rows) > 0 || server.HostKeysUnreadable != "" {
-			d.Subheading(partTitle(report, server, "Host keys"))
-		}
+		d.Subheading(partTitle(report, server, "Host keys"))
 		if len(rows) > 0 {
 			d.NoteAt(4, hostKeysSentence)
 		}
 		if server.HostKeysUnreadable != "" {
 			d.NoteAt(4, "Some host keys may be missing from this report, as Dernspur could not read "+server.HostKeysUnreadable+".")
 		}
-		if len(rows) > 0 {
+		if len(rows) > 0 || server.HostKeysUnreadable == "" {
 			d.NamedTable(4, []string{"FILE", "KEY", d.VerdictColumn(), "FINGERPRINT"}, rows)
 		}
 
@@ -434,6 +432,15 @@ func drawHostCertificates(d subject.Drawing, v *judgement.Report, report *machin
 	}
 }
 
+// keyPlace says where a user's keys are: the file and the lines.
+func keyPlace(k opensshreport.UserKey) string {
+	lines := []string{}
+	for _, n := range k.Lines {
+		lines = append(lines, fmt.Sprint(n))
+	}
+	return k.File + " (line " + strings.Join(lines, ", ") + ")"
+}
+
 // versionedProgram is the sshd program with its version, if known.
 func versionedProgram(server opensshreport.Server) string {
 	if server.Version == "" {
@@ -480,6 +487,10 @@ func drawAuthorizedKeys(d subject.Drawing, report *machinereport.Report, server 
 	if len(a.PoorKeys(v)) > 0 {
 		notes = append(notes, "Keys that the policy rejects for another reason are also listed by user.")
 	}
+	unread := a.UnreadKeys(v)
+	if len(unread) > 0 {
+		notes = append(notes, "Keys that Dernspur could not read are also listed by user.")
+	}
 	if a.NotRead > 0 {
 		notes = append(notes, "The key files of "+wording.Count(a.NotRead, "user")+" could not be read. To read them, run Dernspur as root or administrator.")
 	}
@@ -493,16 +504,20 @@ func drawAuthorizedKeys(d subject.Drawing, report *machinereport.Report, server 
 	if poor := a.PoorKeys(v); len(poor) > 0 {
 		rows := [][]string{}
 		for _, k := range poor {
-			lines := []string{}
-			for _, n := range k.Lines {
-				lines = append(lines, fmt.Sprint(n))
-			}
 			judged := v.Of(opensshreport.PartWeakAuthorized, k.Key)
 			rows = append(rows, []string{k.User, fmt.Sprintf("%d × %s", len(k.Lines), k.Key),
-				k.File + " (line " + strings.Join(lines, ", ") + ")", d.ExtraReasonsCell(judged)})
+				keyPlace(k), d.ExtraReasonsCell(judged)})
 		}
 		d.Label(4, "Keys the policy rejects for another reason, by user:")
 		d.NamedTable(6, []string{"USER", "POOR KEYS", "WHERE", d.VerdictColumn()}, rows)
+	}
+	if len(unread) > 0 {
+		rows := [][]string{}
+		for _, k := range unread {
+			rows = append(rows, []string{k.User, fmt.Sprint(len(k.Lines)), k.Key, keyPlace(k)})
+		}
+		d.Label(4, "Keys that Dernspur could not read, by user:")
+		d.NamedTable(6, []string{"USER", "KEYS", "KIND", "WHERE"}, rows)
 	}
 	if len(a.Authorities) > 0 {
 		rows := [][]string{}
@@ -690,6 +705,10 @@ func authorizedKeyProperties(a *opensshreport.AuthorizedKeys, verdicts *judgemen
 	properties := []subject.Property{{Name: "dernspur:ssh-authorized-keys", Value: summary}}
 	for _, k := range a.PoorKeys(verdicts) {
 		properties = append(properties, subject.Property{Name: "dernspur:ssh-weak-authorized-keys",
+			Value: fmt.Sprintf("%s: %d %s in %s", k.User, len(k.Lines), k.Key, k.File)})
+	}
+	for _, k := range a.UnreadKeys(verdicts) {
+		properties = append(properties, subject.Property{Name: "dernspur:ssh-unread-authorized-keys",
 			Value: fmt.Sprintf("%s: %d %s in %s", k.User, len(k.Lines), k.Key, k.File)})
 	}
 	for _, k := range a.Authorities {

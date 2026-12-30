@@ -339,7 +339,7 @@ func TestProbeServicesRefusingDefault(t *testing.T) {
 		t.Errorf("sites: %+v", service.Sites)
 	}
 	// The name tried before one was answered is said, not dropped.
-	if len(service.NamesSkipped) != 1 || !strings.HasPrefix(service.NamesSkipped[0], "no answer for gone.example.com: ") {
+	if len(service.NamesSkipped) != 1 || !strings.HasPrefix(service.NamesSkipped[0], "there was no result for gone.example.com (") {
 		t.Errorf("skipped: %q", service.NamesSkipped)
 	}
 
@@ -379,7 +379,7 @@ func TestProbeServicesSaysWhichNamesFailed(t *testing.T) {
 	}
 	probeServices(report, t.TempDir(), processes)
 	service := report.ServiceCheck.Services[0]
-	if len(service.NamesSkipped) != 1 || !strings.Contains(service.NamesSkipped[0], "no answer for bad.example.com") {
+	if len(service.NamesSkipped) != 1 || !strings.Contains(service.NamesSkipped[0], "there was no result for bad.example.com") {
 		t.Errorf("skipped: %q", service.NamesSkipped)
 	}
 }

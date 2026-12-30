@@ -178,7 +178,8 @@ TLS
     This table shows what each service accepted when Dernspur connected to it from this machine. The
     result may be different from another machine, as a firewall, gateway or load balancer can be in
     between.
-    Not tried as host names on port 443: *.example: a wildcard; more: too many names.
+    On port 443, Dernspur left out any names in the settings that are wildcards. On port 443, Dernspur
+    tried only the first 10 names.
     There is no result for ports 8081 in Podman container web (nginx) and 9000: no answer.
     Some programs have no name here, as Dernspur was not run as root. It connects to those only on
     well-known ports.

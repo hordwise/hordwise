@@ -5,8 +5,11 @@ package running
 // command line.
 
 import (
+	"errors"
 	"io"
+	"io/fs"
 	"strings"
+	"syscall"
 	"unicode"
 
 	"github.com/dernspur/dernspur/internal/data/report/processreport"
@@ -40,9 +43,13 @@ func describeStart(process *Process, file string, arguments func() []string, ope
 	values := map[string]string{}
 	if len(variables) > 0 {
 		environment, done, err := open()
-		if err != nil {
+		switch {
+		case errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ESRCH):
+			// It has ended, so nothing was kept from us. On FreeBSD that is
+			// always so of the procstat that listed the programs.
+		case err != nil:
 			process.EnvironmentUnread = true
-		} else {
+		default:
 			values = environmentValues(io.LimitReader(environment, maxEnvironment), anyCase, variables)
 			done()
 		}

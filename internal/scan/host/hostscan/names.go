@@ -22,6 +22,7 @@ import (
 	"github.com/dernspur/dernspur/internal/data/containerpaths"
 	"github.com/dernspur/dernspur/internal/data/report/goreport"
 	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
 	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
 )
 
@@ -45,6 +46,7 @@ func mergeNames(report *machinereport.Report, root string) {
 				kept.TLSUnused = kept.TLSUnused && other.TLSUnused
 			}
 			shareUse(report, kept.Path, kept.OtherPaths)
+			nameOnce(report.OpenSSLConfigs, kept.Path, kept.OtherPaths)
 		},
 	})
 	report.GoPrograms = listedOnce(root, report.GoPrograms, entry[goreport.Program]{
@@ -58,6 +60,23 @@ func mergeNames(report *machinereport.Report, root string) {
 			shareUse(report, kept.Path, kept.OtherPaths)
 		},
 	})
+}
+
+// nameOnce puts the name that was kept for a library in place of its others, in the lists
+// of the libraries that read each openssl.cnf.
+func nameOnce(configs []opensslreport.Config, kept string, others []string) {
+	for i := range configs {
+		names := []string{}
+		for _, name := range configs[i].Libraries {
+			if slices.Contains(others, name) {
+				name = kept
+			}
+			if !slices.Contains(names, name) {
+				names = append(names, name)
+			}
+		}
+		configs[i].Libraries = names
+	}
 }
 
 // entry says what listedOnce needs to know about one kind of find.

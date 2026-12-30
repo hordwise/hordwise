@@ -75,6 +75,27 @@ func startedContainers(report *machinereport.Report) []collecting.StartedContain
 	return found
 }
 
+// namesUnread names the programs that could not be read, in brackets, or gives "" if
+// the system does not name them. A long list is cut short.
+func namesUnread(result *running.Result) string {
+	const most = 5
+	names := slices.Clone(result.Refused)
+	for _, process := range result.Processes {
+		if process.EnvironmentUnread && process.FileName() != "" {
+			names = append(names, process.FileName())
+		}
+	}
+	slices.Sort(names)
+	names = slices.Compact(names)
+	if len(names) == 0 {
+		return ""
+	}
+	if len(names) > most {
+		names = append(names[:most:most], wording.Count(len(names)-most, "other"))
+	}
+	return " (" + wording.List(names) + ")"
+}
+
 // noteSettingsUnread says, once, that some programs' settings may have been
 // missed. what names them, for the software this machine has: a program, or a variable
 // (in backticks) that many programs read.
@@ -87,7 +108,7 @@ func noteSettingsUnread(report *machinereport.Report, result *running.Result, wh
 	case !report.Machine.Administrator.IsYes():
 		why, advice = "Dernspur was not run as "+problem.Administrator(), " To include them, run Dernspur as "+problem.Administrator()+"."
 	case result.Hidden > 0 || slices.ContainsFunc(result.Processes, func(p running.Process) bool { return p.EnvironmentUnread }):
-		why = "Dernspur could not read some running programs"
+		why = "Dernspur could not read some running programs" + namesUnread(result)
 	default:
 		return
 	}

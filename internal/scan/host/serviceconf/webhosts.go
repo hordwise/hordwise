@@ -28,6 +28,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/dernspur/dernspur/internal/data/report/servicereport"
 )
 
 // maxWebNames is the most names given for one port; the rest are noted in
@@ -119,7 +121,7 @@ func (p *WebPort) Add(names []string) {
 		case usable == "": // "_" and the like: nothing to send, nothing to say
 		case slices.Contains(p.Names, usable):
 		case len(p.Names) >= maxWebNames:
-			p.skip("more than " + strconv.Itoa(maxWebNames) + " names on the port, the rest were not tried")
+			p.skip("Dernspur tried only the first " + strconv.Itoa(maxWebNames) + " names")
 		default:
 			p.Names = append(p.Names, usable)
 		}
@@ -149,20 +151,20 @@ func usableName(name string) (usable, skipped string) {
 	case name == "" || name == "_" || name == `""`:
 		return "", ""
 	case strings.HasPrefix(name, "~"):
-		return "", "a name that is a regular expression"
+		return "", servicereport.NamesThatAre + "regular expressions"
 	case strings.Contains(name, "*"):
-		return "", "a wildcard name"
+		return "", servicereport.NamesThatAre + "wildcards"
 	case strings.Contains(name, "$"):
-		return "", "a name made from a variable"
+		return "", servicereport.NamesThatAre + "made from a variable"
 	}
 	name = strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(name, "."), "."))
 	switch {
 	case name == "":
 		return "", ""
 	case net.ParseIP(strings.Trim(name, "[]")) != nil:
-		return "", "an IP address, which cannot be sent as a name"
+		return "", servicereport.NamesThatAre + "IP addresses"
 	case strings.ContainsAny(name, "/: \t\"'"):
-		return "", "a name that is not a host name"
+		return "", servicereport.NamesThatAre + "not host names"
 	}
 	return name, ""
 }

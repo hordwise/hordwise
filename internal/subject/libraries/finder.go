@@ -227,7 +227,7 @@ const fipsProviderName = "OpenSSL FIPS provider"
 var purposes = map[string]string{
 	"Libgcrypt":               "cryptography for GnuPG and other programs",
 	"Nettle":                  "cryptography for GnuTLS and other programs",
-	"liboqs":                  "post-quantum algorithms for other libraries",
+	catalogue.LibOQS:          "post-quantum algorithms for other libraries",
 	"OpenSSL legacy provider": "older algorithms for OpenSSL, such as MD4 and RC4",
 	fipsProviderName:          "algorithms for OpenSSL's FIPS mode",
 	catalogue.OQSProvider:     "post-quantum algorithms for OpenSSL",

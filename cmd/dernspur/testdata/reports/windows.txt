@@ -101,8 +101,7 @@ PLATFORMS
       Diffie-Hellman, as a client         1024 bits  non-compliant (Diffie-Hellman group too small)
           Setting:            Windows default (build 26100)
       RSA key establishment, as a client  1024 bits  not assessed
-          Setting:            Windows default (build 26100)
-          Policy compliance:  (no cipher suite that uses it is enabled)
+          Setting: Windows default (build 26100)   Reason: No cipher suite that uses it is enabled
 
     Other SChannel settings
       Dernspur does not take these settings into account in the lists above.

@@ -155,7 +155,7 @@ func TestApacheSites(t *testing.T) {
 		"Listen alone":      {"Listen 443\nListen 8443\nListen\n" + host("8443", ""), []string{}},
 		"for all":           {"SSLEngine On\n" + host("8443", "") + host("8444", "SSLEngine off"), []string{"8443: a.test"}},
 		"inside IfModule":   {"<IfModule mod_ssl.c>\n" + host("8443", "<IfModule x>\nServerAlias b.test\nSSLEngine on\n</IfModule>") + "</IfModule>\n", []string{"8443: a.test b.test"}},
-		"with a scheme":     {"<VirtualHost *:443>\nServerName https://a.test:443\nServerAlias b.test:x [::1]\n</VirtualHost>\n", []string{"443: a.test | skipped: a name that is not a host name; an IP address, which cannot be sent as a name"}},
+		"with a scheme":     {"<VirtualHost *:443>\nServerName https://a.test:443\nServerAlias b.test:x [::1]\n</VirtualHost>\n", []string{"443: a.test | skipped: names that are not host names; names that are IP addresses"}},
 		"odd ports":         {"<VirtualHost *:0 *:65536 *:x * *:8444 b:8444 *:8443>\nSSLEngine on\n</VirtualHost>\n", []string{"8443: ", "8444: "}},
 		"no value":          {host("8443", "SSLEngine"), []string{}},
 	} {
@@ -193,7 +193,7 @@ func TestCaddySites(t *testing.T) {
 // TestHAProxySites: rules on the name sent. Converters and "-m end" were tried
 // with HAProxy 3.0.5 and 3.4.4.
 func TestHAProxySites(t *testing.T) {
-	const pattern = " | skipped: a name that is a regular expression"
+	const pattern = " | skipped: names that are regular expressions"
 	for name, c := range map[string]struct {
 		text string // after "frontend f"
 		want []string
@@ -253,7 +253,7 @@ func TestMergeAndNames(t *testing.T) {
 		t.Errorf("%+v", p)
 	}
 	for name, want := range map[string][2]string{
-		"": {}, "_": {}, `""`: {}, ".": {}, "A.Test.": {"a.test", ""}, "[::1]": {"", "an IP address, which cannot be sent as a name"}, "a/b": {"", "a name that is not a host name"},
+		"": {}, "_": {}, `""`: {}, ".": {}, "A.Test.": {"a.test", ""}, "[::1]": {"", "names that are IP addresses"}, "a/b": {"", "names that are not host names"},
 	} {
 		if usable, why := usableName(name); usable != want[0] || why != want[1] {
 			t.Errorf("%q: %q, %q", name, usable, why)

@@ -22,6 +22,7 @@ import (
 	"errors"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 
@@ -32,6 +33,7 @@ import (
 	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
 	"github.com/dernspur/dernspur/internal/scan/host/problem"
 	"github.com/dernspur/dernspur/internal/scan/host/running"
+	"github.com/dernspur/dernspur/internal/util/wording"
 )
 
 // collectRunning reads the running programs. It returns nil if they could
@@ -46,7 +48,30 @@ func collectRunning(report *machinereport.Report) *running.Result {
 		report.Problems = append(report.Problems, what+". All the software found therefore counts towards the PQ readiness answer.")
 		return nil
 	}
+	noteProgramsGone(report, &result)
 	return &result
+}
+
+// noteProgramsGone says which running programs no longer have the file they were
+// started from: what is built into them cannot be read.
+func noteProgramsGone(report *machinereport.Report, result *running.Result) {
+	names := []string{}
+	for _, process := range result.Processes {
+		if name := process.FileName(); process.ProgramGone && !slices.Contains(names, name) {
+			names = append(names, name)
+		}
+	}
+	if len(names) == 0 {
+		return
+	}
+	sort.Strings(names)
+	files, were, those := "The program file of ", " was", "that file"
+	if len(names) > 1 {
+		files, were, those = "The program files of ", " were", "those files"
+	}
+	report.Problems = append(report.Problems, files+wording.List(names)+were+" deleted or replaced after "+
+		map[bool]string{true: "they", false: "it"}[len(names) > 1]+" started. Dernspur could not read "+those+
+		", which means that this report may leave out cryptography that is built into "+map[bool]string{true: "them", false: "it"}[len(names) > 1]+".")
 }
 
 // samePath puts a path in a form that can be compared: links followed,

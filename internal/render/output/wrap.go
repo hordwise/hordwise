@@ -290,8 +290,12 @@ func records(text *document, indent int, rows [][]string, headed bool, brief fun
 		for n, i := range cells {
 			label := ""
 			if i < len(names) {
-				label = allowsLabel
-				if i != allowsDetail {
+				switch i {
+				case allowsDetail:
+					label = allowsLabel
+				case reasonDetail:
+					label = "Reason:"
+				default:
 					label = sentenceCase(names[i]) + ":"
 				}
 				together = append(together, label+" "+values[n])
@@ -338,6 +342,11 @@ func records(text *document, indent int, rows [][]string, headed bool, brief fun
 			also := ""
 			if i == verdictAt {
 				value, also = splitAllows(value)
+				if why, found := strings.CutPrefix(value, "("); found && row[i] != value && strings.HasPrefix(row[i], notAssessed("")) && !slices.Contains(names, "REASON") {
+					// No verdict, only why there is none.
+					cells, values = append(cells, reasonDetail), append(values, capitalise(strings.TrimSuffix(why, ")")))
+					value = ""
+				}
 			}
 			if value != "" {
 				cells, values = append(cells, i), append(values, value)
@@ -365,11 +374,12 @@ func splitVerdict(cell string) (verdict, more string) {
 
 // allowsMark starts what a program allows that the policy does not, in the verdict's
 // cell (policyColumn), allowsLabel is the same as a label of its own, and allowsDetail stands for it where wideTable otherwise has
-// the number of a column.
+// the number of a column, as reasonDetail does for why something was not assessed.
 const (
 	allowsMark   = "also allowed (non-compliant): "
 	allowsLabel  = "Also allowed (non-compliant):"
 	allowsDetail = -1
+	reasonDetail = -2
 )
 
 // splitAllows parts the verdict's reasons from what the program also allows:

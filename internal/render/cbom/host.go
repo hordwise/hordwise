@@ -78,7 +78,7 @@ func hostComponent(subjects subject.Set, report *machinereport.Report) *Componen
 		{"dernspur:os", m.OS},
 		{"dernspur:architecture", m.Architecture},
 		{"dernspur:administrator", m.Administrator.YesNo()},
-		{"dernspur:fips-mode", report.FIPSMode.OnOff()},
+		{"dernspur:fips-mode", report.FIPSText()},
 	}
 	if m.OSID != "" {
 		properties = append(properties, Property{"dernspur:os-id", m.OSID})

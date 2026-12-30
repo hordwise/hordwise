@@ -157,7 +157,7 @@ TLS
     This table shows what each service accepted when Dernspur connected to it from this machine. The
     result may be different from another machine, as a firewall, gateway or load balancer can be in
     between.
-    Not tried as host names on port 443: *.example.
+    On port 443, Dernspur left out any names in the settings that are wildcards.
     There is no result for ports 3306 (mysqld) and 3307 (mysqld): the server is MySQL.
     There is no result for port 500 (charon): UDP.
     PORT                 PROGRAM       PROTOCOL     TLS VERSIONS  TLS 1.3 KEY ESTABLISHMENT  POST-QUANTUM
@@ -314,6 +314,9 @@ SSH
       HostKeyAlgorithms  not set, which means that sshd uses its own default
       Ciphers            not set, which means that sshd uses its own default
       MACs               not set, which means that sshd uses its own default
+
+    Host keys (/opt/sshd_config)
+      None were found.
 
   CLIENT SETTINGS
     This section shows how this machine's SSH client is set up: the algorithms it offers when it connects

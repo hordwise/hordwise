@@ -56,7 +56,10 @@ func parseFreeBSDWithArguments(programs, mappings, after, sockets, datagrams, ar
 
 	argumentsOf := freebsdArguments(arguments)
 	result := Result{}
-	for _, line := range strings.Split(programs, "\n") {
+	gone, unnamed := gonePrograms(programs, after, files, arguments, self)
+	result.Hidden += len(unnamed)
+	result.Refused = append(result.Refused, unnamed...)
+	for _, line := range append(strings.Split(programs, "\n"), gone...) {
 		fields := strings.Fields(line)
 		if len(fields) < 4 || !strings.HasPrefix(fields[3], "/") { // the heading and kernel threads
 			continue
@@ -68,11 +71,12 @@ func parseFreeBSDWithArguments(programs, mappings, after, sockets, datagrams, ar
 		if len(files[pid]) == 0 {
 			if stillThere[fields[0]] {
 				result.Hidden++
+				result.Refused = append(result.Refused, path.Base(fields[3]))
 			}
 			continue
 		}
 		process := Process{
-			Program: strings.Join(fields[3:], " "), Files: files[pid], Ports: ports[pid], Addresses: addresses[pid], UDPPorts: udpPorts[pid]}
+			Program: strings.Join(fields[3:], " "), ProgramGone: slices.Contains(gone, line), Files: files[pid], Ports: ports[pid], Addresses: addresses[pid], UDPPorts: udpPorts[pid]}
 		if strings.HasPrefix(path.Base(process.Program), "java") {
 			process.Application, process.Home = javaFromArguments(argumentsOf[pid], readJar)
 			name := nameJavaProgram(argumentsOf[pid], process.Application, process.Home, sameFile)
@@ -91,6 +95,49 @@ func parseFreeBSDWithArguments(programs, mappings, after, sockets, datagrams, ar
 		result.Unread = append(result.Unread, Process{Program: commands[pid], Ports: ports[pid], Addresses: addresses[pid], UDPPorts: udpPorts[pid]})
 	}
 	return result
+}
+
+// gonePrograms finds the running programs whose file was deleted, or replaced by
+// another, since they started (an update does so). "procstat -ab" leaves them out, as
+// they have no path any more, though the other listings have them. lines are what it
+// would have printed for each.
+//
+// The path is the one the program was started with. A process that has written a title
+// over that, as PostgreSQL's helpers do ("postgres: checkpointer"), has the path of
+// another of the same name. unnamed are the names of those that no path is known for.
+func gonePrograms(programs, after string, files map[int][]string, arguments string, self int) (lines, unnamed []string) {
+	listed := map[string]bool{strconv.Itoa(self): true} // process numbers
+	for _, line := range strings.Split(programs+"\n"+after, "\n") {
+		if fields := strings.Fields(line); len(fields) > 3 {
+			listed[fields[0]] = true
+		}
+	}
+	type process struct{ pid, name string }
+	found, paths := []process{}, map[string]string{}
+	for _, line := range strings.Split(arguments, "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 3 || listed[fields[0]] {
+			continue
+		}
+		// One that has loaded nothing is a kernel thread. One that still has its
+		// file loaded under its own path started while the lists were read.
+		pid, err := strconv.Atoi(fields[0])
+		if err != nil || len(files[pid]) == 0 || slices.Contains(files[pid], fields[2]) {
+			continue
+		}
+		found = append(found, process{fields[0], fields[1]})
+		if strings.HasPrefix(fields[2], "/") && paths[fields[1]] == "" {
+			paths[fields[1]] = fields[2]
+		}
+	}
+	for _, p := range found {
+		if paths[p.name] == "" {
+			unnamed = append(unnamed, p.name)
+			continue
+		}
+		lines = append(lines, p.pid+" "+p.name+" - "+paths[p.name])
+	}
+	return lines, unnamed
 }
 
 // tail gives a command line without the program.

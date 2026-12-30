@@ -369,15 +369,37 @@ func (Subject) Section() subject.Section { return subject.SectionTLS }
 // reason: "Protocol version TLS 1.2 (why)" becomes "The policy does not accept TLS 1.2
 // (why).". A finding has its problems on one line, "a (why); b (why)", and says once a
 // first word that all of them share ("Protocol version TLS 1.0 (why); version TLS 1.1 (why)").
+// The cipher suites share a sentence: "6 of its cipher suites, such as A (why), and 4,
+// such as B (why)."
 func notAccepted(finding string) string {
 	const between = "); "
-	sentences := []string{}
-	for _, problem := range strings.Split(finding, between) {
+	const manySuites = " cipher suites, such as "
+	sentences, suites := []string{}, []string{}
+	problems := strings.Split(finding, between)
+	for i, problem := range problems {
 		for _, start := range []string{"Protocol ", "version ", "allows "} {
 			problem = strings.TrimPrefix(problem, start)
 		}
-		problem = strings.Replace(problem, " cipher suites, such as ", " of its cipher suites, such as ", 1)
-		sentences = append(sentences, "The policy does not accept "+problem)
+		if i < len(problems)-1 {
+			problem += ")" // which the split took
+		}
+		if count, rest, many := strings.Cut(problem, manySuites); many {
+			if !slices.ContainsFunc(suites, func(s string) bool { return strings.Contains(s, " of its"+manySuites) }) {
+				count += " of its cipher suites"
+			}
+			suites = append(suites, count+", such as "+rest)
+			continue
+		} else if strings.HasPrefix(problem, "cipher suite ") {
+			suites = append(suites, problem)
+			continue
+		}
+		sentences = append(sentences, "The policy does not accept "+problem+".")
 	}
-	return strings.Join(sentences, "). ") + "."
+	if last := len(suites) - 1; last > 0 {
+		suites[last] = "and " + suites[last]
+	}
+	if len(suites) > 0 {
+		sentences = append(sentences, "The policy does not accept "+strings.Join(suites, ", ")+".")
+	}
+	return strings.Join(sentences, " ")
 }

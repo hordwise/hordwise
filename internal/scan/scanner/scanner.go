@@ -523,10 +523,16 @@ func classifyGreeting(buffer []byte, port string) (string, string, string, error
 	case known:
 		return ProtocolTLS, startTLS.Name, netreport.ProtocolLabel(startTLS.Name) + fromGreeting, nil
 	case strings.HasPrefix(greeting, "220"):
-		return "", "", "", fmt.Errorf("the server greeted with %q, which could be SMTP, LMTP or FTP. To choose one, use `--protocol` with smtp, lmtp or ftp", firstLine)
+		return "", "", "", &GreetingError{fmt.Sprintf("the server greeted with %q, which could be SMTP, LMTP or FTP. To choose one, use `--protocol` with smtp, lmtp or ftp", firstLine)}
 	}
-	return "", "", "", fmt.Errorf("Dernspur did not recognise the server's greeting, %q. Use `--protocol` to name the protocol, such as smtp", firstLine)
+	return "", "", "", &GreetingError{fmt.Sprintf("Dernspur did not recognise the server's greeting, %q. Use `--protocol` to name the protocol, such as smtp", firstLine)}
 }
+
+// GreetingError is that a server's greeting does not say which protocol it speaks. Its
+// words advise an option of "scan", so the machine scan has words of its own.
+type GreetingError struct{ words string }
+
+func (e *GreetingError) Error() string { return e.words }
 
 // mysqlDetection explains a MySQL/MariaDB detection, including the server
 // version the greeting announced (MariaDB puts "MariaDB" in it).
