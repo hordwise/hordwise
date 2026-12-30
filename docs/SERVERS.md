@@ -144,7 +144,7 @@ If a server ranks a classical group (such as x25519) above a post-quantum one,
 a client that offers both is given the classical one. The summary then says
 *Classical preferred*. The order is usually in the server's settings.
 
-The report shows no preference for SSH, as the client's list always decides.
+For SSH, the client's list always decides.
 
 ### IKE (IPsec VPNs)
 
