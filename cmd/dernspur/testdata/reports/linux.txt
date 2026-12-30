@@ -585,7 +585,7 @@ CERTIFICATES AND KEYS
 
     Certificates that could not be read
       PATH             BELONGS TO  REASON               POLICY COMPLIANCE
-      /srv/locked.p12  machine     it needs a password  not assessed (could not be read)
+      /srv/locked.p12  machine     It needs a password  not assessed (could not be read)
 
   PRIVATE KEY FILES
     This section lists the private keys that the disk search found in files. Dernspur reads only enough
