@@ -118,8 +118,8 @@ func TestRefusingServer(t *testing.T) {
 			return c.answer
 		}}
 		report := server.scan(t)
-		if len(report.Problems) != 2 || !strings.HasPrefix(report.Problems[0], "the server did not accept any TLS handshake") ||
-			!strings.HasPrefix(report.Problems[1], "an ordinary TLS connection failed, and the report has no certificate") {
+		if len(report.Problems) < 2 || !strings.HasPrefix(report.Problems[0], "the server did not accept any TLS handshake") ||
+			slices.ContainsFunc(report.Problems[1:], func(problem string) bool { return !IsPossibleCause(problem) }) {
 			t.Errorf("%s: problems %q", name, report.Problems)
 		}
 		if report.AnsweredWithAlert != c.alert || !slices.Equal(report.Incomplete, []string{coverage.NoHandshake, coverage.CertificateNotRead}) || report.SessionFeatures != nil || len(report.Certificates) != 0 {

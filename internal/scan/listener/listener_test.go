@@ -140,7 +140,7 @@ func TestServeDetectsEachClient(t *testing.T) {
 
 	// 4. Neither: no protocol report, and a problem saying why.
 	r = reports[3]
-	if r.TLS != nil || r.SSH != nil || len(r.Problems) != 1 || !strings.Contains(r.Problems[0], "does not recognise") {
+	if r.TLS != nil || r.SSH != nil || len(r.Problems) != 1 || !strings.Contains(r.Problems[0], "a web request without TLS") {
 		t.Errorf("client 4: %+v", r)
 	}
 }

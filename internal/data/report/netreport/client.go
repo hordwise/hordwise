@@ -1,6 +1,7 @@
 package netreport
 
 import (
+	"slices"
 	"strings"
 	"time"
 
@@ -104,4 +105,28 @@ func GuessedFromPort(protocol string) string {
 type ClientAddress struct {
 	IPAddress string      `json:"ip_address"`
 	Port      scalar.Port `json:"port"`
+}
+
+// WebRequestWithoutTLS is the problem of a client that asked for a web page without TLS.
+const WebRequestWithoutTLS = "the client sent a web request without TLS. If it should use HTTPS, check that its address starts with `https://`"
+
+// WhyNoOffer says in a few words why nothing was read of what the client offers. The
+// problems have the full account.
+func (c *Client) WhyNoOffer() string {
+	if len(c.Problems) == 0 {
+		return ""
+	}
+	problem := c.Problems[0]
+	has := func(texts ...string) bool {
+		return slices.ContainsFunc(texts, func(text string) bool { return strings.Contains(problem, text) })
+	}
+	switch {
+	case has("the client left without sending anything", "the client sent nothing"):
+		return "the client sent nothing"
+	case problem == WebRequestWithoutTLS, has("without asking for TLS", "before it asked for TLS", "did not ask for TLS"):
+		return "the client did not ask for TLS"
+	case has("the client sent something that Dernspur does not recognise"):
+		return "the client sent something that Dernspur does not recognise"
+	}
+	return "the client's offer could not be read"
 }

@@ -7,6 +7,7 @@ package ssh
 // layout).
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/dernspur/dernspur/internal/data/report/judgement"
@@ -58,7 +59,18 @@ func (ClientSubject) Summary(report *netreport.Client) subject.Summary {
 	for _, cipher := range ssh.Encryption {
 		keys.AddProtection(cipher.Primitives)
 	}
-	return report.Trust.Summarise(keyEstablishmentLine(subject.ClientKeyEstablishmentLine, keys, keys.InOrder(), len(ssh.KeyEstablishment), "no post-quantum key establishment offered"), subject.ClientProof(hostKeys, "host keys"))
+	line := keyEstablishmentLine(subject.ClientKeyEstablishmentLine, keys, keys.InOrder(), len(ssh.KeyEstablishment), "no post-quantum key establishment offered")
+	if len(ssh.KeyEstablishment) == 0 {
+		switch {
+		case onlyVersion1(ssh.Problems):
+			line.Reason = version1Reason
+		case slices.Contains(ssh.Problems, sshreport.ClientSentOthers):
+			line.Reason = "the client did not send an SSH greeting"
+		case slices.Contains(ssh.Problems, sshreport.ClientClosed), slices.Contains(ssh.Problems, sshreport.ClientSilent):
+			line.Reason = "the client sent nothing"
+		}
+	}
+	return report.Trust.Summarise(line, subject.ClientProof(hostKeys, "host keys"))
 }
 
 // Readiness answers from the key exchange list the client offered, and

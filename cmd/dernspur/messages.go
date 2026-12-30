@@ -10,6 +10,8 @@ import (
 	"io"
 	"os"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/dernspur/dernspur/internal/render/output"
 	"golang.org/x/term"
@@ -30,6 +32,15 @@ func asTyped(err error) string { return strings.ReplaceAll(err.Error(), "`", "")
 // full stop. The errors themselves have none, as Go's do not: they are often quoted
 // inside other sentences.
 func complain(kind, text string) { fmt.Fprintln(stderr, kind+":", withFullStop(text)) }
+
+// startSentence gives an error's words a capital, to follow a full stop.
+func startSentence(text string) string {
+	first, size := utf8.DecodeRuneInString(text)
+	if size == 0 || first == utf8.RuneError {
+		return text
+	}
+	return string(unicode.ToUpper(first)) + text[size:]
+}
 
 // withFullStop ends a message with a full stop, unless it has one, or its last line is a
 // command to type (indented, on a line of its own), where a full stop would be typed too.

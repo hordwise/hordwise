@@ -98,7 +98,7 @@ func loadTargetKeys(targets []target, name string) error {
 			var err error
 			key, err = openvpn.LoadKey(t.OpenVPNKeyFile)
 			if err != nil {
-				return fmt.Errorf("%s, line %d, openvpn-key: %v", name, t.Line, err)
+				return fmt.Errorf("line %d of %s has an openvpn-key= that cannot be used. %s", t.Line, name, startSentence(err.Error()))
 			}
 			loaded[t.OpenVPNKeyFile] = key
 		}
@@ -137,7 +137,7 @@ func parseTargets(reader io.Reader, name string) ([]target, error) {
 		// list that was joined from several.
 		fields, err := splitFields(strings.TrimPrefix(lines.Text(), "\uFEFF"))
 		if err != nil {
-			return nil, fmt.Errorf("%s, line %d: %v", name, number, err)
+			return nil, fmt.Errorf("there is a mistake in line %d of %s. %s", number, name, startSentence(err.Error()))
 		}
 		if len(fields) == 0 {
 			continue
@@ -155,7 +155,7 @@ func parseTargets(reader io.Reader, name string) ([]target, error) {
 				// Checked now, so that a misspelling is not found only when
 				// this line's turn comes, after the lines before it.
 				if value != "" && !slices.Contains(scanner.AllProtocols(), value) {
-					return nil, fmt.Errorf("%s, line %d has the unknown protocol %q. Use one of %s", name, number, value, strings.Join(scanner.AllProtocols(), ", "))
+					return nil, fmt.Errorf("line %d of %s has the unknown protocol %q. Use one of %s", number, name, value, strings.Join(scanner.AllProtocols(), ", "))
 				}
 				t.Protocol = value
 			case setting == "sni":
@@ -164,13 +164,13 @@ func parseTargets(reader io.Reader, name string) ([]target, error) {
 				t.Site = value
 			case setting == "openvpn-key":
 				if value == "" {
-					return nil, fmt.Errorf("%s, line %d has openvpn-key= without a file name", name, number)
+					return nil, fmt.Errorf("line %d of %s has openvpn-key= without a file name", number, name)
 				}
 				t.OpenVPNKeyFile = value
 			case setting == "timeout":
 				timeout, err := time.ParseDuration(value)
 				if err != nil || timeout <= 0 {
-					return nil, fmt.Errorf("%s, line %d has timeout=%s. Use a length of time above zero, such as 10s or 1m30s", name, number, value)
+					return nil, fmt.Errorf("line %d of %s has timeout=%s. Use a length of time above zero, such as 10s or 1m30s", number, name, value)
 				}
 				t.Timeout = timeout
 			case setting == "redirect-check":
@@ -178,26 +178,26 @@ func parseTargets(reader io.Reader, name string) ([]target, error) {
 				case scanner.RedirectAuto, scanner.RedirectOn, scanner.RedirectOff:
 					t.RedirectCheck = value
 				default:
-					return nil, fmt.Errorf("%s, line %d has redirect-check=%s. Use auto, on or off", name, number, value)
+					return nil, fmt.Errorf("line %d of %s has redirect-check=%s. Use auto, on or off", number, name, value)
 				}
 			case setting == "quic-check":
 				switch value {
 				case scanner.QUICCheckOn, scanner.QUICCheckOff:
 					t.QUICCheck = value
 				default:
-					return nil, fmt.Errorf("%s, line %d has quic-check=%s. Use on or off", name, number, value)
+					return nil, fmt.Errorf("line %d of %s has quic-check=%s. Use on or off", number, name, value)
 				}
 			default:
-				return nil, fmt.Errorf("%s, line %d has the unknown setting %q. The settings protocol=, sni=, site=, openvpn-key=, timeout=, redirect-check= and quic-check= can follow a port", name, number, setting)
+				return nil, fmt.Errorf("line %d of %s has the unknown setting %q. The settings protocol=, sni=, site=, openvpn-key=, timeout=, redirect-check= and quic-check= can follow a port", number, name, setting)
 			}
 		}
 		// A key does nothing for any other protocol: say so, as a typo.
 		if t.OpenVPNKeyFile != "" && t.Protocol != "" && t.Protocol != openvpn.Name {
-			return nil, fmt.Errorf("%s, line %d has both openvpn-key=, which is for OpenVPN servers, and protocol=%s. Keep one of them", name, number, t.Protocol)
+			return nil, fmt.Errorf("line %d of %s has both openvpn-key=, which is for OpenVPN servers, and protocol=%s. Keep one of them", number, name, t.Protocol)
 		}
 		host, port, err := hostAndPort(address)
 		if err != nil {
-			return nil, fmt.Errorf("%s, line %d: %v", name, number, err)
+			return nil, fmt.Errorf("there is a mistake in line %d of %s. %s", number, name, startSentence(err.Error()))
 		}
 		t.Host, t.Port = host, port
 		targets = append(targets, t)

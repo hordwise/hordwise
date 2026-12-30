@@ -63,11 +63,8 @@ func writeClientReport(text *document, report *netreport.Client) {
 		}
 	}
 	if !drawn {
-		// The client could not be read at all. The answers do not say why, as the
-		// problem does so just below them.
-		summary := clientSummary(text.subjects, report)
-		summary.KeyEstablishment.Reason = ""
-		summaryLines(text, summary)
+		// The client could not be read at all.
+		summaryLines(text, clientSummary(text.subjects, report))
 		writeTranscript(text, report)
 		writeList(text, "PROBLEMS", "", scanSentences(report.Problems))
 	}

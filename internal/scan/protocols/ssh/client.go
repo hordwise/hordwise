@@ -14,6 +14,7 @@ package ssh
 import (
 	"bufio"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"strings"
@@ -56,7 +57,7 @@ func ScanClient(reader *bufio.Reader, writer io.Writer) *sshreport.ClientReport 
 	}
 	report.ClientBanner = banner
 	if !strings.HasPrefix(banner, "SSH-2.0-") && !strings.HasPrefix(banner, "SSH-1.99-") {
-		report.Problems = append(report.Problems, "the client supports only SSH version 1 (its banner is "+banner+"), which Dernspur does not read")
+		report.Problems = append(report.Problems, fmt.Sprintf("the client supports only SSH version 1 (its banner is %q), which Dernspur does not read", banner))
 		return report
 	}
 

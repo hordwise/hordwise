@@ -216,5 +216,5 @@ func TestResultsOfAnOlderVersion(t *testing.T) {
 	if o.code != 1 {
 		t.Errorf("another program's file: exit code %d, want 1", o.code)
 	}
-	wantAll(t, "another program's file", o.message, "was skipped, as it is damaged or is not a Dernspur result (line 1)")
+	wantAll(t, "another program's file", o.message, "has no Dernspur results")
 }

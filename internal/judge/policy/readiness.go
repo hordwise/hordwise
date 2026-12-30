@@ -62,7 +62,7 @@ func (p *Policy) checkClassicalAuthentication() error {
 	case "", CertificatesAllowed, CertificatesRefused:
 		return nil
 	default:
-		return fmt.Errorf(`"readiness", "classical_authentication" is %q, but it can only be %q or %q`, value, CertificatesAllowed, CertificatesRefused)
+		return fmt.Errorf(`"classical_authentication", under "readiness", is %q. Use %s or %s`, value, CertificatesAllowed, CertificatesRefused)
 	}
 }
 

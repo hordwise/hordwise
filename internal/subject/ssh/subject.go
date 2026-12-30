@@ -141,7 +141,18 @@ func (Subject) Summary(report *netreport.Service) subject.Summary {
 	if len(ssh.KeyEstablishment) == 0 && slices.ContainsFunc(ssh.Problems, func(problem string) bool { return strings.HasPrefix(problem, sshreport.RefusedProblem) }) {
 		line.Reason = "the server refused the connection. Scan again in a few minutes"
 	}
+	if len(ssh.KeyEstablishment) == 0 && onlyVersion1(ssh.Problems) {
+		line.Reason = version1Reason
+	}
 	return report.Trust.Summarise(line, subject.Proof(hostKeys))
+}
+
+// version1Reason is why nothing was read of a server or client that is too old.
+const version1Reason = "only SSH version 1 is supported"
+
+// onlyVersion1 says whether the scan found that the other side has no later version.
+func onlyVersion1(problems []string) bool {
+	return slices.ContainsFunc(problems, func(problem string) bool { return strings.Contains(problem, "supports only SSH version 1 ") })
 }
 
 // keyEstablishmentLine words the key exchange line for a server or a client that

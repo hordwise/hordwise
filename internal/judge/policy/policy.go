@@ -533,7 +533,7 @@ func checkRule(rule Rule) error {
 	case Compliant, NotPreferred, NonCompliant:
 		return nil
 	}
-	return fmt.Errorf("has the classification %q, which is not %s, %s or %s", rule.Classification, Compliant, NotPreferred, NonCompliant)
+	return fmt.Errorf("has the classification %q. Use %s, %s or %s", rule.Classification, Compliant, NotPreferred, NonCompliant)
 }
 
 // with returns a copy of p with the entries from changes applied on top.

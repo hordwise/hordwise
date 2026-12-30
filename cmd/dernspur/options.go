@@ -101,7 +101,7 @@ func (p *printOptions) chooseWarning(format string) error {
 			return errors.New("--warning needs random, fixed, off or your own words")
 		}
 		if !strings.ContainsAny(words, " \t\n") {
-			return fmt.Errorf("--warning %q is not random, fixed or off. To use words of your own, give a sentence and not a single word", p.warning.words)
+			return fmt.Errorf("--warning cannot be %q. Use random, fixed or off, or give a whole sentence of your own", p.warning.words)
 		}
 		output.SetCustomWarning(words)
 	}

@@ -390,6 +390,9 @@ func detectProtocol(conn net.Conn, reader *bufio.Reader, chosen string, listenin
 	case len(start) == 8 && binary.BigEndian.Uint32(start[0:4]) == 8 && isPostgresRequest(binary.BigEndian.Uint32(start[4:8])):
 		return starttls.Postgres, recognised(starttls.Postgres), nil
 	}
+	if slices.ContainsFunc([]string{"GET ", "HEAD ", "POST ", "PUT ", "OPTIONS "}, func(method string) bool { return strings.HasPrefix(text, method) }) {
+		return "", "a web request without TLS", errors.New(netreport.WebRequestWithoutTLS)
+	}
 	return "", "not recognised", errors.New("the client sent something that Dernspur does not recognise, starting with " + readable(start) + ". " +
 		"If the client uses STARTTLS, name its protocol, for example with `--protocol smtp`")
 }

@@ -92,8 +92,8 @@ func TestAdviceAboutTheName(t *testing.T) {
 	config := testServerConfig(t)
 	nobody := func(*tls.ClientHelloInfo) bool { return false }
 	for _, test := range []struct{ host, refusal, want, not string }{
-		{"192.0.2.1", "hang up", "The server may also need a host name", "as it needs"},
-		{"192.0.2.1", "silent", "The server may also need a host name", "as it needs"},
+		{"192.0.2.1", "hang up", "the server may need a host name", "as it needs"},
+		{"192.0.2.1", "silent", "the server may need a host name", "as it needs"},
 		{"192.0.2.1", "alert", "A scan by IP address does not send one", "does not know"},
 		{"www.test", "hang up", "It hung up without saying why", "--sni"},
 		{"www.test", "silent", "did not answer in time", "--sni"},

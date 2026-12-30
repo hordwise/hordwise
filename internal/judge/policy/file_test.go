@@ -32,7 +32,7 @@ func TestMistakesInAFile(t *testing.T) {
 		"a list":                 {`[]`, "A policy cannot be a list"},
 		"no name":                {`{}`, `needs a "name"`},
 		"a wrong rule for a use": {`{"name": "t", "uses": {"key-establishment": {"P-256": {"classification": "fine"}}}}`,
-			`"P-256", under "uses", "key-establishment", has the classification "fine", which is not compliant, compliant-not-preferred or non-compliant`},
+			`"P-256", under "uses", "key-establishment", has the classification "fine". Use compliant, compliant-not-preferred or non-compliant`},
 		"two names for a use": {`{"name": "t", "uses": {"key-establishment": {"P-256": ` + rule + `, "secp256r1": ` + rule + `}}}`,
 			`"uses", "key-establishment" names "P-256" and "secp256r1"`},
 	} {

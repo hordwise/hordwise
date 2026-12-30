@@ -75,7 +75,7 @@ func (o *listenOptions) run(command *cobra.Command, address string) error {
 		return err
 	}
 	if !slices.Contains(listener.AllProtocols(), o.protocol) {
-		return fmt.Errorf("--protocol must be one of %s, not %q", strings.Join(listener.AllProtocols(), ", "), o.protocol)
+		return fmt.Errorf("listening mode does not support the protocol %q. Use one of %s", o.protocol, strings.Join(listener.AllProtocols(), ", "))
 	}
 	if o.count < 0 {
 		return errors.New("--count cannot be negative")

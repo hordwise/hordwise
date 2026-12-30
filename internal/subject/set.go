@@ -128,17 +128,14 @@ func (set Set) ServerSummary(report *netreport.Service) Summary {
 }
 
 // ClientSummary is ServerSummary for a client; a client that could not be
-// read is unknown, for the first of its problems.
+// read is unknown, with the reason in a few words.
 func (set Set) ClientSummary(report *netreport.Client) Summary {
 	for _, s := range set.Clients {
 		if s.Present(report) {
 			return s.Summary(report)
 		}
 	}
-	unknown := judgement.UnknownSummary("")
-	if len(report.Problems) > 0 {
-		unknown = judgement.UnknownSummary(report.Problems[0])
-	}
+	unknown := judgement.UnknownSummary(report.WhyNoOffer())
 	unknown.Authentication = judgement.Line{State: judgement.Unknown}
 	return unknown
 }

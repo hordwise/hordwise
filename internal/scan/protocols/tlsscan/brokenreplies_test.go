@@ -185,9 +185,9 @@ func TestWhyNoHandshake(t *testing.T) {
 		"text":             {Scanner{plainText: true, plainStart: []byte("220 mail")}, `answered with plain text, not TLS: "220 mail". Choose`},
 		"silent":           {Scanner{Dial: dial, sawSilence: true}, "did not answer in time"},
 		"hung up":          {Scanner{Dial: dial, sawHangUp: true}, "It hung up without saying why"},
-		"hung up or spoke": {Scanner{Dial: dial, sawHangUp: true, sawAlert: true}, "any TLS handshake. Some services"},
+		"hung up or spoke": {Scanner{Dial: dial, sawHangUp: true, sawAlert: true}, "any TLS handshake. the service may start in plain text"},
 	} {
-		if got := test.scanner.noHandshakeProblem(); !strings.Contains(got, test.want) {
+		if got := strings.Join(test.scanner.noHandshakeProblems(), ". "); !strings.Contains(got, test.want) {
 			t.Errorf("%s: %q", name, got)
 		}
 	}

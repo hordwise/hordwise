@@ -122,7 +122,7 @@ func TestOneServer(t *testing.T) {
 	if o.code != 1 {
 		t.Errorf("a failed scan: exit code %d", o.code)
 	}
-	wantAll(t, "a failed scan", o.message, "error: bad.example port 443: made-up failure.\n")
+	wantAll(t, "a failed scan", o.message, "error: could not scan bad.example port 443. Made-up failure.\n")
 }
 
 // JSON is indented unless --compact asks for one line; a list is always a
@@ -162,7 +162,7 @@ func TestListOfServers(t *testing.T) {
 	if o.code != 1 {
 		t.Errorf("exit code %d, though one failed", o.code)
 	}
-	wantAll(t, "the notes", o.message, "Scanning 3 targets, up to 1 at a time...", "error: bad.example port 8443: made-up failure", "Finished: 2 scanned, 1 failed.")
+	wantAll(t, "the notes", o.message, "Scanning 3 targets, up to 1 at a time...", "error: could not scan bad.example port 8443. Made-up failure", "Finished: 2 scanned, 1 failed.")
 	wantAll(t, "a line for each", o.out, "web.example port 443, HTTPS (TLS)", ": key establishment \"", ", PQ readiness \"", "plain.example port 443",
 		"Saved to all.jsonl. To compare them:\n", " report all.jsonl --site london\n")
 	if n := strings.Count(o.out, "key establishment \""); n != 3 { // one for HTTP/3

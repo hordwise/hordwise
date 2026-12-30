@@ -102,6 +102,9 @@ func printFromResults(path, site, one string, full bool, format string, compact 
 	for _, warning := range warnings {
 		complain("warning", warning)
 	}
+	if notResults := (*results.NotResultsError)(nil); errors.As(err, &notResults) {
+		return err
+	}
 	if err != nil {
 		return textfile.Unreadable(path, err)
 	}
@@ -112,7 +115,7 @@ func printFromResults(path, site, one string, full bool, format string, compact 
 	}
 	servers, clients, hosts, failed := results.Latest(records)
 	if len(servers) == 0 && len(clients) == 0 && len(hosts) == 0 && len(failed) == 0 {
-		return noResults(file, site, read, len(warnings) > 0)
+		return noResults(file, site, read, len(warnings))
 	}
 	used := len(servers) + len(clients) + len(hosts)
 	if one != "" || len(records) == 1 {
@@ -166,13 +169,15 @@ func countKinds(servers, clients, hosts []results.Record) string {
 }
 
 // noResults is the error for a file with nothing to report on. site is the one asked
-// for, "" for any; read is how many results of any site there were; and skipped says
-// that a warning about lines that were left out has been printed.
-func noResults(path, site string, read int, skipped bool) error {
+// for, "" for any; read is how many results of any site there were; and warned how
+// many warnings about lines that were left out have been printed.
+func noResults(path, site string, read, warned int) error {
 	switch {
 	case site != "" && read > 0:
 		return fmt.Errorf("%s has no results for the site %q", path, site)
-	case skipped:
+	case warned == 1:
+		return fmt.Errorf("%s has no results that this version of Dernspur can read (see the warning above)", path)
+	case warned > 1:
 		return fmt.Errorf("%s has no results that this version of Dernspur can read (see the warnings above)", path)
 	}
 	return fmt.Errorf("%s has no results in it", path)

@@ -81,7 +81,7 @@ func (o *scanOptions) run(command *cobra.Command, args []string) error {
 		return fmt.Errorf("--timeout needs a length of time above zero, such as 10s or 1m30s, not %v", o.timeout)
 	}
 	if !slices.Contains(scanner.AllProtocols(), o.protocol) {
-		return fmt.Errorf("--protocol must be one of %s, not %q", strings.Join(scanner.AllProtocols(), ", "), o.protocol)
+		return fmt.Errorf("the protocol %q is unknown. Use one of %s", o.protocol, strings.Join(scanner.AllProtocols(), ", "))
 	}
 	switch o.redirectCheck {
 	case scanner.RedirectAuto, scanner.RedirectOn, scanner.RedirectOff:
@@ -94,7 +94,7 @@ func (o *scanOptions) run(command *cobra.Command, args []string) error {
 		return fmt.Errorf("--quic-check must be on or off, not %q", o.quicCheck)
 	}
 	if command.Flags().Changed("parallel") && o.targetsFile == "" {
-		return errors.New("--parallel needs --targets as well")
+		return errors.New("--parallel works only with --targets, which scans a list of services")
 	}
 	if err := o.printOptions.check("a scan", scanFormats); err != nil {
 		return err
@@ -215,7 +215,7 @@ func runScans(o *scanOptions, targets []target, parallel int, options scanner.Op
 		}
 		if scanErr != nil {
 			failures++
-			complain("error", targetName(t)+": "+asTyped(scanErr))
+			complain("error", "could not scan "+targetName(t)+". "+startSentence(asTyped(scanErr)))
 			parts[place] = output.Part{Name: targetName(t), Failure: scanErr.Error()}
 			record := results.NewErrorRecord(t.Host, t.Port, scanErr, origin, targetSite)
 			record.RunTargets = &count

@@ -205,21 +205,21 @@ func TestWriteClientTextIKE(t *testing.T) {
 	}
 }
 
-// TestUnreadClient: a client that could not be read still has the three answers, and
-// its problem is told once.
+// TestUnreadClient: a client that could not be read still has the three answers, with
+// a short reason, and its problem is told once in full.
 func TestUnreadClient(t *testing.T) {
 	report := baseClientReport()
-	report.Problems = []string{"the client sent nothing"}
+	report.Problems = []string{"the client left without sending anything"}
 	var text bytes.Buffer
 	if err := WriteClientText(list.All(), &text, report); err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"Key establishment:  Unknown\n", "Authentication:     Unknown\n", "PQ readiness:       Unknown\n"} {
+	for _, want := range []string{"Key establishment:  Unknown (the client sent nothing)\n", "Authentication:     Unknown\n", "PQ readiness:       Unknown\n"} {
 		if !strings.Contains(text.String(), want) {
 			t.Errorf("no %q in:\n%s", want, text.String())
 		}
 	}
-	if got := strings.Count(text.String(), "he client sent nothing"); got != 1 {
+	if got := strings.Count(text.String(), "he client left without sending anything"); got != 1 {
 		t.Errorf("the problem is told %d times", got)
 	}
 }

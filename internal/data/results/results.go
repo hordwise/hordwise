@@ -385,6 +385,9 @@ func Read(path string) ([]Record, []string, error) {
 			return records, warnings, err
 		}
 	}
+	if damaged.count > 0 && len(records)+older.count+strangers.count == 0 {
+		return nil, nil, &NotResultsError{path}
+	}
 	if damaged.count > 0 {
 		reason := "as they are damaged or are not Dernspur results"
 		if damaged.count == 1 {
@@ -413,6 +416,14 @@ func Read(path string) ([]Record, []string, error) {
 	return records, warnings, nil
 }
 
+// NotResultsError means that no line of a file is a result. The file is probably
+// another kind of file, named by mistake.
+type NotResultsError struct{ path string }
+
+func (e *NotResultsError) Error() string {
+	return e.path + " has no Dernspur results. It may be another kind of file, or damaged"
+}
+
 // skippedLines counts the lines of a file that were passed over for one reason, and
 // keeps the numbers of the first few. One warning covers them all, as a file named by
 // mistake may have thousands.
@@ -428,14 +439,15 @@ func (s *skippedLines) add(line int) {
 	}
 }
 
-// warning is "2 lines of x.jsonl were skipped, REASON (lines 3 and 7)".
+// warning is "2 lines of x.jsonl were skipped, REASON (lines 3 and 7)", or
+// "line 3 of x.jsonl was skipped, REASON".
 func (s *skippedLines) warning(path, reason string) string {
-	lines := "line " + s.first[0]
-	switch {
-	case s.count > len(s.first):
-		lines = "the first are lines " + wording.List(s.first)
-	case s.count > 1:
-		lines = "lines " + wording.List(s.first)
+	lines := "lines " + wording.List(s.first)
+	if s.count > len(s.first) {
+		lines = "the first are " + lines
+	}
+	if s.count == 1 {
+		return fmt.Sprintf("line %s of %s was skipped, %s", s.first[0], path, reason)
 	}
 	return fmt.Sprintf("%s of %s %s skipped, %s (%s)", wording.Count(s.count, "line"), path, wording.Were(s.count), reason, lines)
 }

@@ -43,7 +43,8 @@ func TestFirstBytes(t *testing.T) {
 		{postgres(8, 80877105), "", "the bytes 00 00 00 08"},
 		{postgres(9, 80877103), "", "the bytes 00 00 00 09"},
 		{postgres(8, 80877103)[:7], "", "the bytes 00 00 00 08"},
-		{"GET / HTTP/1.1\r\n", "", `starting with "GET / HT". If the client uses STARTTLS`},
+		{"GET / HTTP/1.1\r\n", "", "the client sent a web request without TLS"},
+		{"HELLO there\r\n", "", `starting with "HELLO th". If the client uses STARTTLS`},
 	} {
 		client, server := net.Pipe()
 		go func() { _, _ = client.Write([]byte(c.start)) }()

@@ -78,12 +78,11 @@ func scanSQLServer(report *netreport.Service, template *tlsscan.Scanner) {
 
 // firstProblem returns the first useful problem in a report as
 // " (problem)", or "" if there is none, to explain a refusal in a note.
-// The general "did not accept any TLS handshake ... choose --protocol"
-// problem is skipped: the note already says that, and the advice does not
-// apply here. So is the one that says there is no TLS, as the other way has it.
+// The general "did not accept any TLS handshake" and its possible causes are
+// skipped: the note already says that, and the advice does not apply here. So is the one that says there is no TLS, as the other way has it.
 func firstProblem(report *tlsreport.Report) string {
 	for _, problem := range report.Problems {
-		if strings.HasPrefix(problem, "the server did not accept any TLS handshake") || strings.HasPrefix(problem, tlsreport.NoTLS) {
+		if strings.HasPrefix(problem, "the server did not accept any TLS handshake") || strings.HasPrefix(problem, tlsreport.NoTLS) || tlsscan.IsPossibleCause(problem) {
 			continue
 		}
 		return " (" + problem + ")"

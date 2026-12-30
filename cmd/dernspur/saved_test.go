@@ -146,7 +146,7 @@ func TestReportFilesAreNamed(t *testing.T) {
 	}
 }
 
-// Lines that cannot be read are warned of, and a file of nothing else says so.
+// A file with no line that can be read is one error, without a warning about its lines.
 func TestDamagedResults(t *testing.T) {
 	mine := filepath.Join(t.TempDir(), "mine.json")
 	if err := os.WriteFile(mine, []byte(`{"name": "Mine", "extends": "strict"}`), 0o600); err != nil {
@@ -157,7 +157,7 @@ func TestDamagedResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, args := range [][]string{{"report", path}, {"policy", "check", mine, path}} {
-		if o := runAll(t, args...); o.code != 1 || !strings.Contains(o.message, "warning: ") || !strings.Contains(o.message, "see the warnings above") {
+		if o := runAll(t, args...); o.code != 1 || strings.Contains(o.message, "warning: ") || !strings.Contains(o.message, "error: "+path+" has no Dernspur results. It may be another kind of file, or damaged.") {
 			t.Errorf("%v: %d, %q", args, o.code, o.message)
 		}
 	}

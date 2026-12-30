@@ -242,7 +242,7 @@ func TestRecordFormat(t *testing.T) {
 	// An earlier format: there is none before 1, so 0 stands in for it.
 	add(`{"record":"error","format":0,"dernspur_version":"v0.0.9","saved_at":"2026-12-01T10:00:00Z","target":{"host":"old.example","port":22},"error":"refused"}`)
 	records, warnings, _ = Read(path)
-	if len(records) != 1 || len(warnings) != 1 || !strings.HasSuffix(warnings[0], "was skipped, as an older version of Dernspur saved it (line 2). To see the results, scan that service or machine again") {
+	if len(records) != 1 || len(warnings) != 1 || !strings.HasSuffix(warnings[0], "was skipped, as an older version of Dernspur saved it. To see the results, scan that service or machine again") {
 		t.Errorf("records %d, warnings %q", len(records), warnings)
 	}
 
@@ -272,7 +272,7 @@ func TestUnknownFields(t *testing.T) {
 	if err != nil || len(records) != 3 || len(warnings) != 2 {
 		t.Fatalf("records %d, warnings %q, error %v", len(records), warnings, err)
 	}
-	if !strings.Contains(warnings[0], `does not know that kind of result (line 4)`) {
+	if !strings.HasPrefix(warnings[0], "line 4 of ") || !strings.Contains(warnings[0], "does not know that kind of result. ") {
 		t.Errorf("kind warning = %q", warnings[0])
 	}
 	if !strings.Contains(warnings[1], `newer version of Dernspur (v9.0.0), as it has something that this version does not know ("zone")`) {

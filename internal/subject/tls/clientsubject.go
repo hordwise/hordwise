@@ -105,6 +105,14 @@ func whyNone(tls *tlsreport.ClientReport, usual string) string {
 	return usual
 }
 
+// whyNoGroups says in a few words why nothing was read of what the client offers.
+func whyNoGroups(problems []string) string {
+	if slices.ContainsFunc(problems, func(problem string) bool { return strings.Contains(problem, "in the old SSL 2.0 form") }) {
+		return "the client used the old SSL 2.0 form"
+	}
+	return "no key establishment list was read"
+}
+
 // family is "DTLS" for a client that offers DTLS, or else "TLS".
 func family(tls *tlsreport.ClientReport) string {
 	for _, version := range tls.ProtocolVersions {
@@ -133,7 +141,7 @@ func (ClientSubject) Summary(report *netreport.Client) subject.Summary {
 	case groups.Any():
 		line = subject.ClientKeyEstablishmentLine(groups, groups.InOrder())
 	case len(tls.Groups) == 0 && len(tls.ProtocolVersions) == 0:
-		line = judgement.Line{State: judgement.Unknown, Reason: "no key establishment list was read"}
+		line = judgement.Line{State: judgement.Unknown, Reason: whyNoGroups(tls.Problems)}
 	default:
 		line = judgement.Line{State: judgement.NoPQ, Reason: groups.Without(whyNone(tls, "no post-quantum key establishment offered"))}
 	}

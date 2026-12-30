@@ -52,7 +52,7 @@ func TestParseTargetsMistakes(t *testing.T) {
 	tests := map[string]string{
 		"example.com":                 "line 1",
 		"example.com 443 colour=blue": "unknown setting",
-		"a.example 22 protocol=shh":   "line 1 has the unknown protocol",
+		"a.example 22 protocol=shh":   "has the unknown protocol",
 		"# nothing\n\n":               "no targets",
 		"a.example 443\nb.example":    "line 2",
 	}
@@ -118,7 +118,7 @@ www.example.com 443
 func TestParseOpenVPNKeyMistakes(t *testing.T) {
 	tests := map[string]string{
 		"vpn.example.com 1194 openvpn-key=":                      "has openvpn-key= without a file name",
-		`vpn.example.com 1194 openvpn-key="/keys/unfinished.key`: "a double quote is not closed",
+		`vpn.example.com 1194 openvpn-key="/keys/unfinished.key`: "A double quote is not closed",
 		"vpn.example.com 1194 protocol=tls openvpn-key=/k":       "has both openvpn-key=, which is for OpenVPN servers, and protocol=tls",
 		"vpn.example.com 1194 openvpn-keyfile=/k":                "unknown setting \"openvpn-keyfile\". The settings protocol=, sni=, site=, openvpn-key=, timeout=, redirect-check= and quic-check=",
 	}
@@ -178,8 +178,8 @@ func TestLoadTargetKeysMistakes(t *testing.T) {
 	damaged := filepath.Join(dir, "bad.key")
 	os.WriteFile(damaged, []byte("-----BEGIN OpenVPN Static key V1-----\nSECRETWORDS\n-----END OpenVPN Static key V1-----\n"), 0o600)
 	for list, want := range map[string]string{
-		"a.example.com 1194\nb.example.com 1194 openvpn-key=" + filepath.Join(dir, "missing.key") + "\n": "list.txt, line 2, openvpn-key: ",
-		"a.example.com 1194 openvpn-key=" + damaged + "\n":                                               "the key in the file is damaged",
+		"a.example.com 1194\nb.example.com 1194 openvpn-key=" + filepath.Join(dir, "missing.key") + "\n": "line 2 of list.txt has an openvpn-key= that cannot be used. ",
+		"a.example.com 1194 openvpn-key=" + damaged + "\n":                                               "The key in the file is damaged",
 	} {
 		targets, err := parseTargets(strings.NewReader(list), "list.txt")
 		if err != nil {
@@ -232,8 +232,8 @@ func TestParseTimeoutAndRedirectCheckMistakes(t *testing.T) {
 		"a.example.com 443 redirect-check=yes",
 	} {
 		_, err := parseTargets(strings.NewReader(line+"\n"), "list.txt")
-		if err == nil || !strings.Contains(err.Error(), "list.txt, line 1") {
-			t.Errorf("%q: error %v, want one naming list.txt, line 1", line, err)
+		if err == nil || !strings.Contains(err.Error(), "line 1 of list.txt ") {
+			t.Errorf("%q: error %v, want one naming line 1 of list.txt", line, err)
 		}
 	}
 }

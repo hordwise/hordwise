@@ -255,7 +255,9 @@ func (s *Scanner) Scan() *tlsreport.Report {
 
 	if !supported[tlsreport.VersionTLS10] && !supported[tlsreport.VersionTLS11] && !supported[tlsreport.VersionTLS12] && !supported[tlsreport.VersionTLS13] && s.blocked == nil {
 		s.incomplete = coverage.Add(s.incomplete, coverage.NoHandshake)
-		s.addProblem(s.noHandshakeProblem())
+		for _, problem := range s.noHandshakeProblems() {
+			s.addProblem(problem)
+		}
 	}
 
 	if s.plainText && !(supported[tlsreport.VersionTLS10] || supported[tlsreport.VersionTLS11] ||
@@ -402,54 +404,60 @@ func (s *Scanner) Scan() *tlsreport.Report {
 	return report
 }
 
-// noHandshakeProblem says why the server may have accepted no handshake at
-// all.
-func (s *Scanner) noHandshakeProblem() string {
+// noHandshakeProblems says that the server accepted no handshake at all, and then, one by
+// one, what the cause may be and what to do about it.
+func (s *Scanner) noHandshakeProblems() []string {
 	plain, httpsOnly := false, false
 	if !s.Datagram && !s.unrecognizedName {
 		plain, httpsOnly = s.plainOrHTTPSOnly()
 	}
 	switch {
 	case s.Datagram:
-		return "the server did not accept any DTLS handshake. There may be no DTLS server on this UDP port, " +
-			"or a firewall may be blocking it. Some VPN servers, such as ocserv, answer only clients that have already logged in"
+		return []string{"the server did not accept any DTLS handshake. There may be no DTLS server on this UDP port, " +
+			"or a firewall may be blocking it. Some VPN servers, such as ocserv, answer only clients that have already logged in"}
 	case s.unrecognizedName && s.ServerName != "":
-		return fmt.Sprintf("the server refused every handshake, as it does not know the host name %q. "+
-			"It also refused connections without a name. Give a name that it knows with `--sni NAME`", s.ServerName)
+		return []string{fmt.Sprintf("the server refused every handshake, as it does not know the host name %q. "+
+			"It also refused connections without a name. Give a name that it knows with `--sni NAME`", s.ServerName)}
 	case s.unrecognizedName:
-		return "the server refused every handshake, as it needs a host name that it knows. " +
-			"A scan by IP address does not send one. Give it with `--sni NAME`"
+		return []string{"the server refused every handshake, as it needs a host name that it knows. " +
+			"A scan by IP address does not send one. Give it with `--sni NAME`"}
 	case plain:
-		return PlainHTTPProblem
+		return []string{PlainHTTPProblem}
 	case httpsOnly:
-		return "the server did not accept any TLS handshake, although it says that this port is for HTTPS. " +
-			"It may need a host name (`--sni NAME`), a client certificate, or settings that Dernspur does not offer"
+		return []string{"the server did not accept any TLS handshake, although it says that this port is for HTTPS. " +
+			"It may need a host name (`--sni NAME`), a client certificate, or settings that Dernspur does not offer"}
 	case s.plainText:
-		return fmt.Sprintf("the server answered with plain text, not TLS: %q. "+
-			"Choose the protocol it uses, such as `--protocol smtp`", s.plainStart)
+		return []string{fmt.Sprintf("the server answered with plain text, not TLS: %q. "+
+			"Choose the protocol it uses, such as `--protocol smtp`", s.plainStart)}
 	case s.sawSilence:
-		return "the server did not accept any TLS handshake, and did not answer in time. It may be slow. " +
-			"Try a longer wait, such as `--timeout 30s`." + startsInPlainText + s.nameHint()
+		return append([]string{"the server did not accept any TLS handshake, and did not answer in time", maybeSlow, startsInPlainText}, s.nameHint()...)
+	case s.sawHangUp && !s.sawAlert:
+		return append([]string{"the server did not accept any TLS handshake. It hung up without saying why", maybeBlocking, startsInPlainText}, s.nameHint()...)
 	}
-	hint := ""
-	if s.sawHangUp && !s.sawAlert {
-		hint = " It hung up without saying why. It may be blocking the scanning machine for connecting too often. Try again in a few minutes."
-	}
-	return "the server did not accept any TLS handshake." + hint + startsInPlainText + s.nameHint()
+	return append([]string{"the server did not accept any TLS handshake", startsInPlainText}, s.nameHint()...)
 }
 
-// startsInPlainText is the advice for a service that may only take TLS after some
-// plain text.
-const startsInPlainText = " Some services, such as mail, LDAP and RDP, start in plain text. " +
-	"For one of those, choose the protocol, such as `--protocol smtp`"
+// The possible causes that noHandshakeProblems gives, each a problem of its own.
+const (
+	maybeBlocking     = "the server may be blocking the scanning machine for connecting too often. Try again in a few minutes"
+	maybeSlow         = "the server may be slow. Try a longer wait, such as `--timeout 30s`"
+	startsInPlainText = "the service may start in plain text, as mail, LDAP and RDP do. Choose its protocol, such as `--protocol smtp`"
+	needsName         = "the server may need a host name, which a scan by IP address does not send. Give it with `--sni NAME`"
+)
 
-// nameHint is added to the reasons for no answer when no host name was sent, as
-// some servers insist on one and do not say so.
-func (s *Scanner) nameHint() string {
+// IsPossibleCause says whether a problem is only a possible cause of another, that the
+// server accepted no handshake.
+func IsPossibleCause(problem string) bool {
+	return slices.Contains([]string{maybeBlocking, maybeSlow, startsInPlainText, needsName}, problem)
+}
+
+// nameHint is the possible cause where no host name was sent, as some servers insist on
+// one and do not say so.
+func (s *Scanner) nameHint() []string {
 	if s.ServerName != "" {
-		return ""
+		return nil
 	}
-	return ". The server may also need a host name, which a scan by IP address does not send. Give it with `--sni NAME`"
+	return []string{needsName}
 }
 
 // readCertificates adds the server's certificates to the report: those the
@@ -503,6 +511,10 @@ func (s *Scanner) readCertificates(report *tlsreport.Report, certificates *certi
 		if len(report.Certificates) == 0 {
 			message += ", and the report has no certificate"
 			s.incomplete = coverage.Add(s.incomplete, coverage.CertificateNotRead)
+		}
+		if !slices.ContainsFunc(tlsreport.AllVersions, func(version uint16) bool { return supported[version] }) {
+			// No TLS was accepted at all, which has been said already.
+			return standard, standardWorked
 		}
 		if why := connect.WhyFailed(err, "the server"); why != "" {
 			message += ", as " + why
@@ -1557,7 +1569,7 @@ func (s *Scanner) connect() (net.Conn, error) {
 // noTLSProblem is the one problem reported for a server that never let TLS start.
 func noTLSProblem(err error) string {
 	if errors.Is(err, starttls.ErrNoTLS) {
-		return tlsreport.NoTLS + " on this port, which means TLS does not protect connections to it"
+		return tlsreport.NoTLS + " on this port. Anyone who can see the traffic can read it, unless something else protects it, such as a VPN"
 	}
 	// The reason comes first, without the protocol's name and step before it.
 	text := err.Error()

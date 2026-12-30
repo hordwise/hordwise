@@ -148,7 +148,7 @@ func TestExtends(t *testing.T) {
 		{`"primitives": {}`, false, ""},
 		{`"extends": "cnsa"`, false, `"extends" is "cnsa", but it can only be standard or strict`},
 		{`"extends_default": true`, false, `has no field called "extends_default"`},
-		{`"readiness": {"classical_authentication": "maybe"}`, false, `but it can only be "allowed" or "refused"`},
+		{`"readiness": {"classical_authentication": "maybe"}`, false, `"classical_authentication", under "readiness", is "maybe". Use allowed or refused`},
 	} {
 		p, err := loadText(t, `{"name": "t", `+c.text+`}`)
 		if c.says != "" {

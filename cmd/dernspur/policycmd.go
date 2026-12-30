@@ -4,6 +4,7 @@ package main
 // another one are used.
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -107,6 +108,9 @@ func checkPolicyUse(policyFile, path, site string, pol *policy.Policy) error {
 	for _, warning := range warnings {
 		complain("warning", warning)
 	}
+	if notResults := (*results.NotResultsError)(nil); errors.As(err, &notResults) {
+		return err
+	}
 	if err != nil {
 		return textfile.Unreadable(path, err)
 	}
@@ -116,7 +120,7 @@ func checkPolicyUse(policyFile, path, site string, pol *policy.Policy) error {
 	}
 	servers, clients, hosts, _ := results.Latest(records)
 	if len(servers)+len(clients)+len(hosts) == 0 {
-		return noResults(path, site, read, len(warnings) > 0)
+		return noResults(path, site, read, len(warnings))
 	}
 
 	pol.TrackUse()

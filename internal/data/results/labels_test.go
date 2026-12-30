@@ -161,11 +161,12 @@ func TestClientLabel(t *testing.T) {
 // TestSkippedLines: the warning reads well for one line, a few and many, and a kind of
 // record from a newer version has a warning of its own.
 func TestSkippedLines(t *testing.T) {
+	const good = `{"record":"error","format":1,"dernspur_version":"v0.1.0","target":{"host":"a.example","port":22},"error":"refused"}`
 	path := filepath.Join(t.TempDir(), "x.jsonl")
 	for text, want := range map[string]string{
-		"hello":  "1 line of PATH was skipped, as it is damaged or is not a Dernspur result (line 1)",
-		"a\n\nb": "2 lines of PATH were skipped, as they are damaged or are not Dernspur results (lines 1 and 3)",
-		`{"record":"zebra","format":99,"dernspur_version":"v9.0.0"}`: "1 line of PATH was skipped, as this version of Dernspur does not know that kind of result (line 1). " +
+		"hello\n" + good:  "line 1 of PATH was skipped, as it is damaged or is not a Dernspur result",
+		"a\n\nb\n" + good: "2 lines of PATH were skipped, as they are damaged or are not Dernspur results (lines 1 and 3)",
+		`{"record":"zebra","format":99,"dernspur_version":"v9.0.0"}`: "line 1 of PATH was skipped, as this version of Dernspur does not know that kind of result. " +
 			"Use a newer version to read the whole file",
 	} {
 		if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
@@ -175,5 +176,12 @@ func TestSkippedLines(t *testing.T) {
 		if want = strings.ReplaceAll(want, "PATH", path); err != nil || len(warnings) != 1 || warnings[0] != want {
 			t.Errorf("%q: %q, %v, want %q", text, warnings, err, want)
 		}
+	}
+	if err := os.WriteFile(path, []byte("hello\nthere"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var none *NotResultsError
+	if _, warnings, err := Read(path); !errors.As(err, &none) || len(warnings) != 0 {
+		t.Errorf("another kind of file: %v, warnings %q", err, warnings)
 	}
 }

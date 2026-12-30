@@ -23,7 +23,7 @@ func TestAppendAfterAnUnfinishedLine(t *testing.T) {
 		}
 	}
 	records, warnings, err := Read(path)
-	if err != nil || len(records) != 2 || len(warnings) != 1 || !strings.Contains(warnings[0], "(line 1)") {
+	if err != nil || len(records) != 2 || len(warnings) != 1 || !strings.HasPrefix(warnings[0], "line 1 of ") {
 		t.Errorf("%d records, warnings %q, error %v", len(records), warnings, err)
 	}
 	// Only the unfinished line needed an end: there are no empty lines.
