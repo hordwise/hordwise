@@ -239,7 +239,7 @@ nav.contents a { color: inherit; }
 <p>PQ readiness combines the two answers above, judged by the policy named at the top of the report. A scan cannot see everything that affects a risk, which is why each one should be considered in its own context. For example, the traffic may stay on a private link, or already be inside a post-quantum VPN.</p>
 <table>
 <tr><th scope="row"><span class="good">Ready</span></th><td>post-quantum key establishment is used whenever both sides support it, and authentication meets the policy</td></tr>
-<tr><th scope="row"><span class="fair">Authentication not ready</span></th><td>post-quantum key establishment is used whenever both sides support it, but authentication is a future risk, as a quantum computer could forge a classical certificate or SSH key</td></tr>
+<tr><th scope="row"><span class="bad">Authentication not ready</span></th><td>post-quantum key establishment is used whenever both sides support it, but authentication is a future risk, as a quantum computer could forge a classical certificate or SSH key</td></tr>
 <tr><th scope="row"><span class="bad">Key establishment not ready</span></th><td>key establishment is a security risk today, as any traffic recorded now could be decrypted later by a future quantum computer. Authentication may be a risk too</td></tr>
 <tr><th scope="row"><span class="unknown">Unknown</span></th><td>at least one of the two answers could not be determined, and the result depends on it</td></tr>
 </table>

@@ -99,7 +99,7 @@
   <td>{{if eq $prefix "I"}}{{with machine .}}<a href="#row-{{.}}">{{name $item.Machine}} ({{.}})</a>{{else}}{{name .Machine}}{{end}}{{else if eq $prefix "M"}}{{name .OperatingSystem}}{{else}}{{name .ProtocolName}}{{end}}</td>
   <td class="answer {{mark .KeyEstablishment}}" data-sort="{{keyEstablishmentRank .KeyEstablishment}}">{{.KeyEstablishment}}</td>
   {{- if $section.Certificates}}
-  <td{{with .Proof}} class="{{mark .}}"{{end}}>{{.Proof}}</td>
+  <td{{if .Proof}} class="{{proof .}}"{{end}}>{{.Proof}}</td>
   <td class="answer {{if .Overall}}{{overall .}}{{end}}" data-sort="{{overallRank .Overall}}">{{.Overall}}</td>
   {{- end}}
   <td>

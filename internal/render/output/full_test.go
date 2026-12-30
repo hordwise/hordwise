@@ -57,7 +57,7 @@ func TestListsEndBeforeOtherParts(t *testing.T) {
 	report := readinessReport()
 	got := drawn(document{html: true, combined: true}, func(d *document) { bullet(d, "a"); writeReadiness(d, report, "THE OVERVIEW") })
 	wantInOrder(t, got, "</tbody>\n</table>\n", "THE OVERVIEW")
-	got = drawn(document{html: true, combined: true}, func(d *document) { bullet(d, "a"); summaryBoxes(d, nil) })
+	got = drawn(document{html: true, combined: true}, func(d *document) { bullet(d, "a"); summaryBoxes(d, nil, false) })
 	wantInOrder(t, got, "</tbody>\n</table>\n<div class=\"boxes\">")
 	got = drawn(document{html: true}, func(d *document) { heading(d, "ONE"); bullet(d, "a"); closeSection(d) })
 	wantInOrder(t, got, "</tbody>\n</table>\n</div>\n</details>\n")

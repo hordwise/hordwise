@@ -122,7 +122,7 @@ func writeCombined(text *document, parts []Part) {
 		name, kind, sum := partSummary(text.subjects, part)
 		certificate := sum.Proof()
 		if sum.Authentication.State != "" {
-			certificate = summaryValue(sum.Authentication)
+			certificate = proofValue(sum)
 		}
 		rows = append(rows, []string{name, kind, summaryValue(sum.KeyEstablishment), certificate, statusValue(sum)})
 	}

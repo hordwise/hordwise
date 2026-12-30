@@ -50,7 +50,7 @@ func writeReadiness(text *document, report *estate.Report, overview string) {
 	if overview != "" { // a web page: one line, and how to read it folded away (frame.go)
 		writeHeader(text, [][]string{{"Results file:", report.Source}, {"Made:", made}, {policyLabel, policyText(report.Policy)}, {notTrustedLabel, notTrustedText(report.Trust)}},
 			[]headline{{"Results file:", ""}, {"Made:", "made "}}, "")
-		writeHowToRead(text, guideFor{servers: true, machines: true})
+		writeHowToRead(text, guideFor{servers: true, machines: true, refusesClassical: !report.Trust.AllowsClassicalAuthentication()})
 		closeList(text)
 		fmt.Fprintln(text, overview)
 		return
@@ -106,7 +106,7 @@ func writeReadiness(text *document, report *estate.Report, overview string) {
 	}
 
 	writeList(text, "NOT SCANNED", "This section lists the targets that have no answer, as their latest scan failed.", report.NotScanned)
-	writePlainHowToRead(text, guideFor{servers: true, machines: true})
+	writePlainHowToRead(text, guideFor{servers: true, machines: true, refusesClassical: !report.Trust.AllowsClassicalAuthentication()})
 }
 
 // writeReadinessCounts writes how many servers, machines, clients and images
@@ -192,8 +192,9 @@ func worstFirst(section string) string {
 // itemAnswers gives an item's three answers, each marked with its level as
 // in the summary it comes from.
 func itemAnswers(item estate.Item) (keyEstablishment, proof, overall string) {
-	sum := subject.Summary{KeyEstablishment: judgement.Line{State: item.KeyEstablishment()}, Authentication: judgement.Line{State: item.Proof()}, Status: judgement.Line{State: item.Overall()}}
-	return summaryValue(sum.KeyEstablishment), summaryValue(sum.Authentication), statusValue(sum)
+	sum := subject.Summary{KeyEstablishment: judgement.Line{State: item.KeyEstablishment()}, Authentication: judgement.Line{State: item.Proof()}, Status: judgement.Line{State: item.Overall()},
+		RefusesClassical: item.Summary.RefusesClassical}
+	return summaryValue(sum.KeyEstablishment), proofValue(sum), statusValue(sum)
 }
 
 // reasonCell is the reason beside a service's or client's answers, on one line.

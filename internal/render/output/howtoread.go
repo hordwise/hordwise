@@ -36,7 +36,10 @@ type guideWord struct{ level, word, meaning string }
 
 // guideFor says whose answers an explanation is for: a server's or client's, a
 // machine's, or both, as in a readiness report.
-type guideFor struct{ servers, machines bool }
+type guideFor struct {
+	servers, machines bool
+	refusesClassical  bool // the policy does, which makes a classical certificate red
+}
 
 // tables gives the tables an explanation needs, out of the servers' and the
 // machines'. With both, each says whose it is: a machine has many programs, so its
@@ -67,7 +70,7 @@ func guide(of guideFor) []guidePart {
 	proof := []guideWord{
 		guideAnswer(judgement.ProofPostQuantum, "only post-quantum certificates or host keys are used"),
 		guideAnswer(judgement.ProofBoth, "both post-quantum and classical certificates or host keys are used"),
-		guideAnswer(judgement.ProofClassical, "only classical certificates or host keys are used, as is usual today. Whether this is acceptable depends on the policy"),
+		of.proof(judgement.ProofClassical, "only classical certificates or host keys are used, as is usual today. Whether this is acceptable depends on the policy"),
 		{levelUnknown, judgement.ProofNotChecked, "the scan cannot see the certificate, as with an IPsec VPN"},
 	}
 	if of.servers && of.machines { // the overview, which alone lists protocols that have no such answer
@@ -99,8 +102,8 @@ func guide(of guideFor) []guidePart {
 			// The readiness report draws "Not checked" and "None found" in grey.
 			tables: of.tables(proof, "A machine, which may have many certificates and SSH servers", []guideWord{
 				guideAnswer(judgement.ProofPostQuantum, "all the machine's own certificates are post-quantum, and every SSH server supports post-quantum host keys and login keys"),
-				guideAnswer(judgement.ProofSome, "some of the machine's own certificates and SSH keys are post-quantum, but not all"),
-				guideAnswer(judgement.ProofClassical, "none of the machine's own certificates and SSH keys are post-quantum. Whether this is acceptable depends on the policy"),
+				of.proof(judgement.ProofSome, "some of the machine's own certificates and SSH keys are post-quantum, but not all"),
+				of.proof(judgement.ProofClassical, "none of the machine's own certificates and SSH keys are post-quantum. Whether this is acceptable depends on the policy"),
 				{levelUnknown, judgement.ProofNoneFound, "the machine has no certificates of its own, and no SSH server"},
 				unknown,
 			})},
@@ -120,6 +123,11 @@ func guide(of guideFor) []guidePart {
 // guideAnswer is an answer in the colour it has everywhere else.
 func guideAnswer(word, meaning string) guideWord {
 	return guideWord{summaryLevel(word), word, meaning}
+}
+
+// proof is guideAnswer for an authentication word, whose colour depends on the policy.
+func (of guideFor) proof(word, meaning string) guideWord {
+	return guideWord{proofLevel(word, of.refusesClassical), word, meaning}
 }
 
 // writeHowToRead writes the explanation on a web page, folded away under the

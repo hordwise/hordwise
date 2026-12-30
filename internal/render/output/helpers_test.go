@@ -53,7 +53,7 @@ func TestHTMLListsEnd(t *testing.T) {
 		"a table":   {func(d *document) { table(d, 2, nil) }, "<p class=\"note\">"},
 		"a heading": {func(d *document) { htmlHeading(d, 3, "x") }, "<h3>x</h3>\n"},
 		"a banner":  {func(d *document) { banner(d, "X", "x") }, "<h1>x</h1>\n"},
-		"boxes":     {func(d *document) { summaryBoxes(d, [][]string{{"PQ readiness:", "x"}}) }, "<details class=\"facts guide\">"},
+		"boxes":     {func(d *document) { summaryBoxes(d, [][]string{{"PQ readiness:", "x"}}, false) }, "<details class=\"facts guide\">"},
 		"a header": {func(d *document) { writeHeader(d, [][]string{{"A:", "x"}}, []headline{{"A:", "a "}}, "") },
 			"<p class=\"meta\">a x</p>\n"},
 		"how to read": {func(d *document) { writeHowToRead(d, guideFor{servers: true}) }, "<details class=\"facts guide\">"},
@@ -71,7 +71,7 @@ func TestHTMLListsEnd(t *testing.T) {
 
 func TestSummaryBoxes(t *testing.T) {
 	got := drawn(document{html: true, combined: true}, func(d *document) {
-		summaryBoxes(d, [][]string{{"Key establishment:", markVerdict(levelGood, "PQ only") + " (<x>)"}})
+		summaryBoxes(d, [][]string{{"Key establishment:", markVerdict(levelGood, "PQ only") + " (<x>)"}}, false)
 	})
 	wantText(t, "the boxes", got, "<div class=\"boxes\">\n<div class=\"box\"><div class=\"what\">Key establishment</div><div class=\"says\"><span class=\"good\">PQ only</span></div><div class=\"why\">&lt;x&gt;</div></div>\n</div>\n")
 }

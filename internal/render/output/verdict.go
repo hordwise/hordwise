@@ -380,9 +380,9 @@ func summaryLevel(word string) string {
 	case judgement.PQOnly, judgement.PQWithFallback, judgement.PQInAll, judgement.ProofPostQuantum, judgement.Ready:
 		// PQWithFallback is ProofBoth too: the words are the same.
 		return levelGood
-	case judgement.ClassicalPreferred, judgement.PQInSome, judgement.ProofClassical, judgement.ProofSome, judgement.CertificateNotReady:
+	case judgement.ClassicalPreferred, judgement.PQInSome, judgement.ProofClassical, judgement.ProofSome:
 		return levelFair
-	case judgement.NoPQ, judgement.EncryptionOptional:
+	case judgement.NoPQ, judgement.EncryptionOptional, judgement.CertificateNotReady: // the last only if the policy refuses it
 		return levelBad
 	case judgement.Unknown:
 		return levelUnknown
@@ -403,6 +403,20 @@ func marked(level, value string) string {
 // summaryValue marks a summary line with the level of its state.
 func summaryValue(line judgement.Line) string {
 	return marked(summaryLevel(line.State), line.String())
+}
+
+// proofLevel is summaryLevel for an authentication word. A classical certificate or key is a
+// future risk, which is red once the policy refuses it, as it is in the findings.
+func proofLevel(word string, refused bool) string {
+	if refused && (word == judgement.ProofClassical || word == judgement.ProofSome) {
+		return levelBad
+	}
+	return summaryLevel(word)
+}
+
+// proofValue is summaryValue for the authentication line.
+func proofValue(sum subject.Summary) string {
+	return marked(proofLevel(sum.Authentication.State, sum.RefusesClassical), sum.Authentication.String())
 }
 
 // statusLevel is summaryLevel for the overall line. "Key exchange not ready" is
@@ -426,7 +440,7 @@ func summaryLines(text *document, sum subject.Summary) {
 	fmt.Fprintln(text)
 	rows := [][]string{{"Key establishment:", summaryValue(sum.KeyEstablishment)}}
 	if sum.Authentication.State != "" {
-		rows = append(rows, []string{judgement.AuthenticationLabel + ":", summaryValue(sum.Authentication)})
+		rows = append(rows, []string{judgement.AuthenticationLabel + ":", proofValue(sum)})
 	}
 	rows = append(rows, []string{judgement.StatusLabel + ":", statusValue(sum)})
 	if text.http3 != nil {
@@ -434,7 +448,7 @@ func summaryLines(text *document, sum subject.Summary) {
 		rows = append(rows, []string{"HTTP/3:", marked(statusLevel(other), other.Status.State) + " (a separate service: see the QUIC report below)"})
 	}
 	if text.html {
-		summaryBoxes(text, rows)
+		summaryBoxes(text, rows, sum.RefusesClassical)
 		return
 	}
 	table(text, 0, rows)
@@ -443,9 +457,9 @@ func summaryLines(text *document, sum subject.Summary) {
 // summaryBoxes draws the summary lines on a web page as boxes side by side,
 // like the totals at the top of the readiness report: what each answer is
 // of, then the answer.
-func summaryBoxes(text *document, rows [][]string) {
+func summaryBoxes(text *document, rows [][]string, refusesClassical bool) {
 	closeFacts(text)
-	writeHowToRead(text, guideFor{servers: !text.machine, machines: text.machine})
+	writeHowToRead(text, guideFor{servers: !text.machine, machines: text.machine, refusesClassical: refusesClassical})
 	closeList(text)
 	fmt.Fprintln(text, `<div class="boxes">`)
 	for _, row := range rows {

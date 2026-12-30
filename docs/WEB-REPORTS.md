@@ -17,11 +17,14 @@ Both mark each verdict, and keep the word beside the mark:
 | Verdict | Web page | Markdown |
 | --- | --- | --- |
 | compliant, *PQ only*, *PQ with fallback* or *Ready* | green | ✅ |
-| compliant with a reason, *Classical preferred*, *PQ in some software*, *Classical* or *Authentication not ready* | amber | ⚠️ |
-| **non-compliant**, *No PQ* or *Encryption optional* | red | ❌ |
+| compliant with a reason, *Classical preferred*, *PQ in some software* or *Classical* | amber | ⚠️ |
+| **non-compliant**, *No PQ*, *Encryption optional* or *Authentication not ready* | red | ❌ |
 | not covered, or *Unknown* | grey | ❓ |
 
 *Key establishment not ready* is amber if some post-quantum is there, and red if not.
+
+*Classical*, and *PQ in some* for a machine, are red if the policy refuses classical certificates
+and SSH keys, as the strict policy does.
 
 The **report page** (`--format html`) opens without a server or an internet connection, as it is a
 single file with no links elsewhere. It has one small script, which only shortens long table cells (see below), and

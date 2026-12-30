@@ -91,6 +91,28 @@ func TestSummaryColours(t *testing.T) {
 	}
 }
 
+// TestProofColours: a classical certificate or key is red where the policy refuses it, and
+// amber where it does not, in the answers and in the table that explains them.
+func TestProofColours(t *testing.T) {
+	for word, want := range map[string][2]string{ // accepted, and refused
+		"Classical": {levelFair, levelBad}, "PQ in some": {levelFair, levelBad}, "PQ": {levelGood, levelGood}, "PQ with fallback": {levelGood, levelGood}, "Not checked": {"", ""},
+	} {
+		for i, refused := range []bool{false, true} {
+			sum := subject.Summary{Authentication: asLine(word + " (why)"), RefusesClassical: refused}
+			if got := proofValue(sum); got != marked(want[i], word+" (why)") {
+				t.Errorf("%s, refused %v: %q", word, refused, got)
+			}
+			for _, table := range guide(guideFor{servers: true, machines: true, refusesClassical: refused})[1].tables {
+				for _, row := range table.words {
+					if row.word == word && want[i] != "" && row.level != want[i] {
+						t.Errorf("%s, refused %v: explained in the colour %q", word, refused, row.level)
+					}
+				}
+			}
+		}
+	}
+}
+
 // TestStatusColours: "Key exchange not ready" is as bad as the key exchange
 // is.
 func TestStatusColours(t *testing.T) {
@@ -98,7 +120,7 @@ func TestStatusColours(t *testing.T) {
 		{"No PQ (no post-quantum key establishment)", "Key establishment not ready", `<span class="bad">Key establishment not ready</span>`},
 		{"Classical preferred (accepts)", "Key establishment not ready", `<span class="fair">Key establishment not ready</span>`},
 		{"PQ in some software (TLS partly ready)", "Key establishment not ready", `<span class="fair">Key establishment not ready</span>`},
-		{"PQ with fallback", "Authentication not ready", `<span class="fair">Authentication not ready</span>`},
+		{"PQ with fallback", "Authentication not ready", `<span class="bad">Authentication not ready</span>`},
 		{"PQ with fallback", "Ready (authentication not checked)", `<span class="good">Ready</span> (authentication not checked)`},
 		{"Unknown", "Unknown", `<span class="unknown">Unknown</span>`},
 	} {

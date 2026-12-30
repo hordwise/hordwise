@@ -290,8 +290,14 @@ func overviewTemplate(report *estate.Report, page string) (*template.Template, e
 		"worstFirst": func(section string) string { return "By default, " + midSentence(worstFirst(section)) },
 		"ref":        func(prefix string, i int) string { return prefix + strconv.Itoa(i+1) },
 
-		"mark":                 pageClass,
-		"overall":              overallClass,
+		"mark":    pageClass,
+		"overall": overallClass,
+		"proof": func(item estate.Item) string {
+			if word := item.Proof(); word != judgement.ProofNoneFound {
+				return levelClass(proofLevel(word, item.Summary.RefusesClassical))
+			}
+			return noneClass
+		},
 		"keyEstablishmentRank": func(word string) int { return slices.Index(estate.AllKeyEstablishmentWords, word) },
 		"overallRank":          func(word string) int { return slices.Index(estate.OverallWords, word) },
 		"lines":                refLines,

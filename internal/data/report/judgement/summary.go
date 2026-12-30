@@ -85,6 +85,10 @@ type Summary struct {
 	// The two lines above give the reason. Reports call it StatusLabel; the
 	// code also calls it the overall answer.
 	Status Line `json:"pq_readiness"`
+
+	// RefusesClassical says that the policy refuses classical certificates and keys, for
+	// the colour of Authentication. It is not saved, as every report read is judged anew.
+	RefusesClassical bool `json:"-"`
 }
 
 // UnknownSummary is the summary of a report that nothing can be said about.
@@ -113,7 +117,8 @@ func (s Summary) Proof() string {
 // The key exchange comes first: it is what protects traffic recorded today,
 // so it has to be put right first.
 func (t Trust) Summarise(keyEstablishment, certificate Line) Summary {
-	return Summary{KeyEstablishment: keyEstablishment, Authentication: certificate, Status: t.overall(keyEstablishment.State, certificate.State)}
+	return Summary{KeyEstablishment: keyEstablishment, Authentication: certificate, Status: t.overall(keyEstablishment.State, certificate.State),
+		RefusesClassical: !t.AllowsClassicalAuthentication()}
 }
 
 func (t Trust) overall(keyEstablishment, certificate string) Line {
