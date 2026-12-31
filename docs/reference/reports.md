@@ -252,8 +252,10 @@ hordwise report results.jsonl --name www.example.com:443
 hordwise report results.jsonl --name web01 --format html > web01.html
 ```
 
-The name is a service's host or `host:port`, a client's IP address, or a
-machine's name or ID. Capitals do not matter, and any format but `csv` works.
+The name is a service's host, alone or with its port, a client's IP address, or a
+machine's name or ID. You can write the port as you do for a scan: `www.example.com:443` or
+`"www.example.com 443"`, in quotes because of the space. Capitals do not matter, and any format but
+`csv` works.
 
 If the name fits several results, such as one host on two ports, Hordwise shows
 every report:

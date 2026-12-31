@@ -65,3 +65,43 @@ func TestFindAllMatches(t *testing.T) {
 		t.Errorf("FindAll = %d records, error %v; want both ports", len(records), err)
 	}
 }
+
+// TestFindReadsATarget: --name takes a server as a scan takes it, whatever else its
+// label says, such as the machine it was scanned from.
+func TestFindReadsATarget(t *testing.T) {
+	servers := []Record{
+		NewServiceRecord(server("www.example.com", "443", ""), laptop, "london"),
+		NewServiceRecord(server("www.example.com", "8443", ""), laptop, ""),
+		NewServiceRecord(server("::1", "443", ""), laptop, ""),                    // its label names the machine
+		NewServiceRecord(server("2001:db8::1", "443", "web.example"), laptop, ""), // and this one's the name asked for
+	}
+	for name, want := range map[string]int{
+		"www.example.com 443":      1,
+		"www.example.com   443":    1,
+		"WWW.example.com:443":      1,
+		"www.example.com:0443":     1,
+		"www.example.com.:443":     1,
+		"www.example.com.":         2,
+		"www.example.com":          2,
+		"[::1]:443":                1,
+		"[::1] 443":                1,
+		"::1 443":                  1,
+		"::1:443":                  1, // as an earlier version took it
+		"[::1]":                    1,
+		"0:0::1":                   1,
+		"[2001:db8::1]:443":        1,
+		"[2001:0DB8:0::1]:443":     1,
+		"www.example.com 80":       0,
+		"www.example.com:":         2,
+		"www.example.com port 443": 0,
+		"example.com:443":          0,
+		"[::2]:443":                0,
+		":443":                     0,
+		"[]":                       0,
+	} {
+		found, err := FindAll(servers, nil, nil, name)
+		if len(found) != want || (err == nil) != (want > 0) {
+			t.Errorf("%q: found %d, want %d (error %v)", name, len(found), want, err)
+		}
+	}
+}
