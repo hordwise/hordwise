@@ -2,9 +2,6 @@
 
 Hordwise is an application that shows which of your systems are [post-quantum ready](https://en.wikipedia.org/wiki/Post-quantum_cryptography), and which are not.
 
-It is a single executable file with nothing to install. It does not change the systems it scans: the only
-files it writes are its results (`hordwise.jsonl`, in the folder you run it from) and any report you save.
-
 To scan a website, for example, type:
 
 ```sh
@@ -21,6 +18,8 @@ example.com port 443, TLS
   Authentication:    Classical
   PQ readiness:      Ready
 ```
+
+Hordwise is a single executable file with nothing to install. It does not change the systems it scans: the only files it writes are its results (`hordwise.jsonl`, in the folder you run it from) and any report you save.
 
 ## Start here
 

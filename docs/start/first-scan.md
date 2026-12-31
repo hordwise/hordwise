@@ -37,7 +37,7 @@ in good company. [Understand the results](results.md) explains each answer.
 It works for mail, database, SSH, VPN and
 [many other services](../reference/protocols.md) too, and usually finds the protocol by itself.
 
-## See the reasons
+### See the reasons
 
 The last line of the output gives the command for a full report. As a web page, it is the easiest to
 read:
@@ -46,12 +46,11 @@ read:
 ./hordwise report --name www.example.com:443 --format html
 ```
 
-There is no need to scan again. Every scan is saved in `hordwise.jsonl`, in the folder you are in,
-and any report can be made from it.
+Every scan is saved in `hordwise.jsonl`, in the current directory, and any report is generated from this file. There is no need to scan again to create a new report, unless something changes.
 
 ## Scan a machine
 
-A network scan shows what a service offers. To see which software, certificates and settings are
+A network scan only shows what a service offers. To see which software, certificates and settings are
 behind it, run Hordwise on the machine itself:
 
 ```sh
@@ -59,7 +58,7 @@ sudo ./hordwise host
 ```
 
 On Windows, leave out `sudo` and use an administrator's terminal. It also works without these
-rights, but sees less. It reads the local disks, which can take a few minutes. The only file it
+rights, but sees much less. It reads the local disks, which can take a few minutes. The only file it
 writes is its results file, `hordwise.jsonl`.
 
 ## Scan several services
@@ -81,19 +80,20 @@ Then scan the list:
 ## Compare everything
 
 Each time you run Hordwise in the same folder, it adds the new results to the end of `hordwise.jsonl`.
-Nothing already in the file is lost. One report can then cover every service and machine you have scanned,
-beginning with those that most need attention:
+Nothing already in the file is lost. One report can then cover every service and machine you have scanned:
 
 ```sh
 ./hordwise report --format html
 ```
 
-If you scan something twice, the report uses the newest result.
+The report begins with those that most need attention. If you scan something twice, the report uses only the newest result.
 
 ### Combine results from several places
 
-You may have a results file from each of several machines or folders. Join them into one file, and give
-its name to the report:
+You may have a results file from several machines or folders. Join them into one file, and give
+its name to `hordwise report`.
+
+To save the results under a different name, add `--save FILE` when you run the scan, such as `--save web01.jsonl`, or rename `hordwise.jsonl` afterwards. Then join the files:
 
 ```sh
 cat web01.jsonl web02.jsonl > all.jsonl

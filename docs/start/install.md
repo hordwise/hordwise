@@ -1,7 +1,6 @@
 # Install
 
-Hordwise is one program file. Download it, make it runnable, and it is ready to use. You can also
-run it from a USB stick or a file share.
+Hordwise is a single file. Download it, make it executable, and it is ready to use. You can also run it from a USB stick or a file share.
 
 ## Download
 
@@ -29,7 +28,7 @@ If you use Hordwise often, you can move it to a folder on your `PATH`, such as `
 
 ## Windows
 
-Rename the file to `hordwise.exe`. In PowerShell, from the same folder:
+Rename the file to `hordwise.exe`. Then in PowerShell, from the same folder:
 
 ```powershell
 .\hordwise.exe version
