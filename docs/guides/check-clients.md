@@ -43,6 +43,8 @@ Use `--count` to say how many to wait for. With `0`, Hordwise carries on until y
 hordwise listen :8443 --count 0
 ```
 
+Each client has one line:
+
 ```text
 192.0.2.10 port 53390, TLS: key establishment "PQ with fallback", PQ readiness "Ready"
 192.0.2.11 port 53396, TLS: key establishment "No PQ", PQ readiness "Key establishment not ready"

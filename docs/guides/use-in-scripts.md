@@ -18,6 +18,8 @@ Then list each one with its answer:
 jq -r '.readiness_report.services[] | [.summary.pq_readiness.state, .name] | @tsv' ready.json
 ```
 
+This returns something like:
+
 ```text
 Key establishment not ready	old.example.com:443
 Ready	www.example.com:443
@@ -49,6 +51,8 @@ jq -r '.readiness_report.services[]
   | select(.summary.pq_readiness.state != "Ready")
   | "\(.name): \(.summary.key_establishment.state). \(.reasons | join("; "))"' ready.json
 ```
+
+This returns something like:
 
 ```text
 old.example.com:443: No PQ. TLS 1.3, but no ML-KEM group accepted

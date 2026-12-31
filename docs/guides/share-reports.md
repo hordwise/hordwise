@@ -11,6 +11,8 @@ For most people, send a web page:
 hordwise report --format html
 ```
 
+Hordwise saves the page, and says where:
+
 ```text
 Saved the report to readiness.html. To choose another file, add > FILE to the command.
 ```

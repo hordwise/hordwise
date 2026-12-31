@@ -65,6 +65,8 @@ A misspelt name would do nothing. This lists the rules that made no difference t
 hordwise policy check my-policy.json hordwise.jsonl
 ```
 
+This returns something like:
+
 ```text
 1 rule did not affect any of these results:
   3DES, under "primitives"
