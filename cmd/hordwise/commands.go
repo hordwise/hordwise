@@ -48,9 +48,11 @@ func run(args []string) int {
 	case errors.Is(err, errReported):
 		return 1
 	case errors.As(err, &went):
+		spaceAboveMessage()
 		complain("error", asTyped(err))
 		return 1
 	}
+	spaceAboveMessage()
 	complain("error", asTyped(err))
 	fmt.Fprintf(stderr, "For help, run: %s --help\n", helpFor(command).CommandPath())
 	return 2

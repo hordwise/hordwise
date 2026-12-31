@@ -33,6 +33,15 @@ func asTyped(err error) string { return strings.ReplaceAll(err.Error(), "`", "")
 // inside other sentences.
 func complain(kind, text string) { fmt.Fprintln(stderr, kind+":", withFullStop(text)) }
 
+// spaceAboveMessage writes a blank line between the command and an error that
+// ends it, if a person sees it on a screen. As above a report (reportWriter), a
+// file or another program gets none.
+func spaceAboveMessage() {
+	if watched() {
+		fmt.Fprintln(stderr)
+	}
+}
+
 // startSentence gives an error's words a capital, to follow a full stop.
 func startSentence(text string) string {
 	first, size := utf8.DecodeRuneInString(text)

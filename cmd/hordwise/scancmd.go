@@ -215,6 +215,9 @@ func runScans(o *scanOptions, targets []target, parallel int, options scanner.Op
 		}
 		if scanErr != nil {
 			failures++
+			if o.targetsFile == "" { // a list has a line for each
+				spaceAboveMessage()
+			}
 			complain("error", "could not scan "+targetName(t)+". "+startSentence(asTyped(scanErr)))
 			parts[place] = output.Part{Name: targetName(t), Failure: scanErr.Error()}
 			record := results.NewErrorRecord(t.Host, t.Port, scanErr, origin, targetSite)

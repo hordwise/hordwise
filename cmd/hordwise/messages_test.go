@@ -153,3 +153,26 @@ func TestCannotAddResults(t *testing.T) {
 		}
 	}
 }
+
+// TestSpaceAboveAnError: on the screen, a blank line comes between the command
+// and the error that ends it, for a mistake, a failure and a scan that failed.
+func TestSpaceAboveAnError(t *testing.T) {
+	madeUpScans(t)
+	t.Chdir(t.TempDir())
+	list := listOf(t, "bad.example 443", "web.example 443")
+	old := watched
+	defer func() { watched = old }()
+	for _, person := range []bool{true, false} {
+		watched = func() bool { return person }
+		for _, args := range [][]string{{"--nonsense"}, {"hots"}, {"help", "hots"}, {"host", "extra"}, {"web.example", "443", "--compact"},
+			{"report", "missing.jsonl"}, {"bad.example", "443", "--no-save"}} {
+			o := runAll(t, args...)
+			if o.code == 0 || strings.HasPrefix(o.message, "\nerror: ") != person || !person && !strings.HasPrefix(o.message, "error: ") {
+				t.Errorf("a person watching %v, %q: exit code %d, %.100q", person, args, o.code, o.message)
+			}
+		}
+		if o := runAll(t, "scan", "--targets", list, "--no-save"); strings.Contains(o.message, "\n\nerror: could not scan") {
+			t.Errorf("a list has a line for each: %.200q", o.message)
+		}
+	}
+}
