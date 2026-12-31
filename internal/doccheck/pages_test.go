@@ -284,7 +284,7 @@ func TestTrailFrom(t *testing.T) {
 		"g/a.md": "g/a.md g/b.md r/c.md r/README.md",
 		"g/x.md": "g/x.md g/y.md g/x.md",
 	} {
-		got := trailFrom(start, func(path string) string { return links[filepath.ToSlash(path)] })
+		got := trailFrom(filepath.FromSlash(start), func(path string) string { return links[filepath.ToSlash(path)] })
 		if text := filepath.ToSlash(strings.Join(got, " ")); text != want {
 			t.Errorf("from %s: got %q, want %q", start, text, want)
 		}
