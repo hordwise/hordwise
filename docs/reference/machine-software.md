@@ -2,7 +2,7 @@
 
 Encrypted connections are only as ready as the software that makes them. This page explains how `hordwise host` judges it, and helps you decide what to change.
 
-SSH has [its own page](HOST-SSH.md).
+SSH has [its own page](machine-ssh.md).
 
 ## Contents
 
@@ -26,7 +26,7 @@ hordwise host
 hordwise report --name web01 --format html > web01.html
 ```
 
-For more, [run it as administrator](HOST.md#run-it-as-administrator).
+For more, [run it as administrator](machine-scans.md#run-it-as-administrator).
 
 Look for **Software** in the **TLS** section and the **SSH** section. They list
 each library and program that makes TLS (the encryption behind HTTPS) or SSH
@@ -93,7 +93,7 @@ still use ML-KEM.
 
 ### Compliance
 
-The **policy compliance** column is what your [security policy](POLICIES.md) says
+The **policy compliance** column is what your [security policy](policies.md) says
 about each item. It gives a reason when there is more to say than "no
 post-quantum key establishment", such as *end of life*. For Java and Go it also
 says what else is allowed, such as SHA-1 signatures. Kerberos goes by its
@@ -356,7 +356,7 @@ not counted, as Python's own TLS uses the system's OpenSSL.
 with Go 1.24 had ML-KEM switched off and TLS 1.0 allowed;
 `GODEBUG=tlsmlkem=1` turns it back on. `tlskex=pq` (Go 1.26.12, 1.27.5 and later) accepts
 nothing classical. Run as root, Hordwise reads only
-[Go's own settings](HOST.md#settings-given-to-running-programs) from a running Go program's environment. A Go program is compliant if it offers ML-KEM.
+[Go's own settings](machine-scans.md#settings-given-to-running-programs) from a running Go program's environment. A Go program is compliant if it offers ML-KEM.
 
 The search for code built into programs is slow, as it reads every
 program over 1 MB.
@@ -365,8 +365,8 @@ program over 1 MB.
 
 - **Other software with its own TLS or SSH may be missed.** The scan judges the
   software listed on this page. Most programs leave TLS to one of these or to Windows; a few do not. To find out,
-  [scan the server over the network](SERVERS.md), or use
-  [listening mode](LISTENING.md) for a client.
+  [scan the server over the network](service-scans.md), or use
+  [listening mode](listening.md) for a client.
 - **Settings a program sets for itself are not seen:** Java's `-D` options,
   groups chosen in code, or .NET's `ServicePointManager.SecurityProtocol`.
 - **Some built-in cryptography is missed:** Rust programs built without source
@@ -413,10 +413,10 @@ are not judged on their own.
 The built-in policy also judges GnuTLS, NSS, Libgcrypt and libssh by version,
 and Mbed TLS by whether it has ML-KEM or ML-DSA. Nettle and liboqs are listed
 but not judged. Change any of this in the `machine` section of a
-[policy file](POLICIES.md).
+[policy file](policies.md).
 
 ## Next
 
-- [Scan this machine](HOST.md): run the scan and read the summary.
-- [SSH](HOST-SSH.md): the SSH server, client and keys.
-- [Services](HOST-SERVICES.md): check what your servers really accept.
+- [Scan this machine](machine-scans.md): run the scan and read the summary.
+- [SSH](machine-ssh.md): the SSH server, client and keys.
+- [Services](machine-services.md): check what your servers really accept.

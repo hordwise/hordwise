@@ -2,7 +2,7 @@
 
 This page lists the real products Hordwise has been tried against, and what each test showed.
 Read it when you want to know how far to trust a result for a particular product. If you try one that is not here, a report of the result is always welcome. For the short list of what is supported, see
-[Supported protocols](PROTOCOLS.md).
+[Supported protocols](../reference/protocols.md).
 
 "Same comparison" means that every cipher suite and TLS 1.3 group in the report
 was compared with `openssl s_client`, as under
@@ -587,5 +587,5 @@ DTLS runs over UDP and is scanned with `--protocol dtls`.
 
 ## Next
 
-- [Supported protocols](PROTOCOLS.md): what can be scanned.
-- [Scanning services](SERVERS.md): how to run a scan.
+- [Supported protocols](../reference/protocols.md): what can be scanned.
+- [Scanning services](../reference/service-scans.md): how to run a scan.

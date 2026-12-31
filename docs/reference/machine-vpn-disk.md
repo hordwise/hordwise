@@ -35,7 +35,7 @@ VPN checks work on Linux and FreeBSD. The answer covers two things: the
 
 On Windows and macOS, the report says "VPN not checked" and has a note, as Hordwise does not read VPN settings there.
 On Windows, the note also says when Routing and Remote Access is running, which is Windows' own VPN server. To
-check a VPN server, such as SSTP or IKEv2, [scan it over the network](SERVERS.md).
+check a VPN server, such as SSTP or IKEv2, [scan it over the network](service-scans.md).
 
 Hordwise judges only key establishment. The other algorithms in a connection's proposals,
 such as its ciphers, are listed but not judged.
@@ -91,7 +91,7 @@ safe, as the key is never written to a file. The same applies to a key added by
 
 Only files are read. No program is run, and private keys are never read. A
 policy file changes the VPN answer only if it
-[stops trusting](POLICIES.md#stop-trusting-an-algorithm) ML-KEM.
+[stops trusting](policies.md#stop-trusting-an-algorithm) ML-KEM.
 
 | VPN | Files |
 | --- | --- |
@@ -165,7 +165,7 @@ It is for information only and changes no answer.
 
 - **VPN on Windows and macOS** is not looked at.
 - **OpenVPN** is not in the VPN section, as it uses TLS: its settings are under
-  [Services' TLS settings](HOST-SERVICES.md#services-tls-settings).
+  [Services' TLS settings](machine-services.md#services-tls-settings).
 - **Other mesh VPNs** (such as Nebula and ZeroTier) are not looked for on the machine.
 - **NetBird with Rosenpass** before 0.85 shows as not ready, as that setting is not read.
 - **Tailscale's link to its own control server** still uses classical keys. The answer is about
@@ -176,5 +176,5 @@ It is for information only and changes no answer.
 
 ## Next
 
-- [Scan this machine](HOST.md): run the scan and read the summary.
-- [Certificates and keys](HOST-CERTIFICATES.md): what proves who a machine is.
+- [Scan this machine](machine-scans.md): run the scan and read the summary.
+- [Certificates and keys](machine-certificates.md): what proves who a machine is.

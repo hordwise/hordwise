@@ -2,7 +2,7 @@
 
 This page explains how Hordwise scans a server over the network, and how
 listening mode reads what a client offers. It is part of
-[How Hordwise works](INTERNALS.md), which covers the ideas behind every scan.
+[How Hordwise works](overview.md), which covers the ideas behind every scan.
 
 ---
 
@@ -194,6 +194,6 @@ from outside.
 
 ## Next
 
-- [How a host scan works](INTERNALS-HOST.md): what is read on a machine.
-- [Supported protocols](PROTOCOLS.md): what can be scanned.
-- [What has been tested](TESTED.md): the real products tried.
+- [How a host scan works](machine.md): what is read on a machine.
+- [Supported protocols](../reference/protocols.md): what can be scanned.
+- [What has been tested](tested.md): the real products tried.

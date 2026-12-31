@@ -3,6 +3,8 @@
 A server can only use post-quantum cryptography (encryption that a quantum
 computer cannot break) if the client connecting to it offers it too. Listening mode shows you what your browsers, SSH clients, mail programs and VPN clients offer. It takes only a few minutes to try, and it never accepts a login.
 
+For a shorter introduction, see [Check your clients](../guides/check-clients.md).
+
 ## Contents
 
 - [Quick start](#quick-start)
@@ -136,7 +138,7 @@ the key establishment is post-quantum.
 accept as proof of a server's identity? *PQ*, *Classical*, *PQ with fallback*
 for both, or *Not checked* for VPN (IKE) clients.
 
-**PQ readiness** puts the two together, under your [security policy](POLICIES.md):
+**PQ readiness** puts the two together, under your [security policy](policies.md):
 
 | Answer | Meaning |
 | --- | --- |
@@ -196,7 +198,7 @@ An address of `127.0.0.1:8443` accepts only this machine.
 
 ## Next
 
-- [Reports and results](REPORTS.md): formats, the results file and the CBOM.
-- [Security policies](POLICIES.md): choose or write the standard to judge by.
-- [Supported protocols](PROTOCOLS.md#listening-mode): what listening mode has
+- [Reports and results](reports.md): formats, the results file and the CBOM.
+- [Security policies](policies.md): choose or write the standard to judge by.
+- [Supported protocols](protocols.md#listening-mode): what listening mode has
   been tried with.

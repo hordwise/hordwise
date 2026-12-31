@@ -345,7 +345,7 @@ func nilList(path string, v reflect.Value) string {
 }
 
 // TestNumbersAreAlwaysWritten: a record has every number and yes or no,
-// so that a missing one never has to be read as 0 or false (docs/SCHEMA.md).
+// so that a missing one never has to be read as 0 or false (docs/reference/results-file.md).
 func TestNumbersAreAlwaysWritten(t *testing.T) {
 	seen := map[reflect.Type]bool{}
 	var walk func(reflect.Type)

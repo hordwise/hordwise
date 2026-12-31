@@ -9,7 +9,7 @@ another machine; to cover many machines, run it on each with the same
 results file.
 
 This page explains how it reads each part. It is part of
-[How Hordwise works](INTERNALS.md), which covers the ideas behind every scan.
+[How Hordwise works](overview.md), which covers the ideas behind every scan.
 
 ---
 
@@ -43,7 +43,7 @@ GnuTLS, NSS, Libgcrypt, Nettle, libssh and liboqs. **The version is read
 from the file without loading it:** from the version text inside it, from
 a Windows file's version resource, or (for libraries with neither) from
 the package named after the library. A version does not always settle
-the question: GnuTLS 3.8.8 and later has ML-KEM only when built with an extra library, and offers it only when a setting asks for it (see [GnuTLS, NSS and libssh](HOST-SOFTWARE.md#gnutls-nss-and-libssh)). The file is therefore also searched for the ML-KEM group names.
+the question: GnuTLS 3.8.8 and later has ML-KEM only when built with an extra library, and offers it only when a setting asks for it (see [GnuTLS, NSS and libssh](../reference/machine-software.md#gnutls-nss-and-libssh)). The file is therefore also searched for the ML-KEM group names.
 
 ---
 
@@ -114,7 +114,7 @@ finds:
   TLS 1.3.
 
 Every program and library found is also read for the libraries it links
-(see [What is in use](INTERNALS-SERVICES.md#what-is-in-use-and-why-two-checks-are-made)).
+(see [What is in use](in-use.md#what-is-in-use-and-why-two-checks-are-made)).
 
 A file outside the system's library folders is taken to use a copy of a library
 that lies beside it. Applications such as Firefox bring their own and load them
@@ -314,7 +314,7 @@ example, other users' programs cannot be seen as running.
 
 ## Next
 
-- [How a host scan finds what is in use](INTERNALS-SERVICES.md): which of
+- [How a host scan finds what is in use](in-use.md): which of
   what is found matters.
-- [Scan this machine](HOST.md): run the scan and read its report.
-- [How Hordwise works](INTERNALS.md): the ideas behind every scan.
+- [Scan this machine](../reference/machine-scans.md): run the scan and read its report.
+- [How Hordwise works](overview.md): the ideas behind every scan.

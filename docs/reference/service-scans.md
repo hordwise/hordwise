@@ -3,6 +3,8 @@
 This page helps you find out what cryptography your services accept, one at a
 time or from a list. A service is a program that answers at an address and port, such as a website.
 
+To scan a list for the first time, start with [Scan many services](../guides/scan-many-services.md).
+
 ## Contents
 
 - [Quick start](#quick-start)
@@ -57,7 +59,7 @@ seconds and 50 to 80 connections.
 The command `scan` in `hordwise scan example.com 443` is the default, and you
 can leave it out. You need it only for a machine with the name of a command, such
 as `hordwise scan host 443`. (`hordwise host` [scans this
-machine](HOST.md).)
+machine](machine-scans.md).)
 
 ## Reading the results
 
@@ -88,7 +90,7 @@ NON-COMPLIANT FINDINGS
 ```
 
 Start with those two lists: what is good, then what is a risk.
-The verdicts come from your [security policy](POLICIES.md). The report then
+The verdicts come from your [security policy](policies.md). The report then
 lists versions, key establishment, cipher suites, signature schemes, certificates
 and problems.
 
@@ -97,9 +99,8 @@ and problems.
 Every report starts with three lines. "PQ" is short for post-quantum: safe from a
 future quantum computer. "Classical" is everything older.
 
-**Key establishment** is how two parties agree their encryption keys. It decides
-whether traffic recorded today can be decrypted by a future quantum computer
-("harvest now, decrypt later"):
+**Key establishment** is how two parties agree their encryption keys
+([why it matters](../start/results.md#key-establishment)):
 
 | Answer | Meaning |
 | --- | --- |
@@ -116,7 +117,7 @@ whether traffic recorded today can be decrypted by a future quantum computer
 SSH, a host key: *PQ*, *Classical*, *PQ with fallback* for both, *Unknown*, or
 *Not checked* for VPN (IKE) servers.
 
-**PQ readiness** puts the two together, under your [security policy](POLICIES.md):
+**PQ readiness** puts the two together, under your [security policy](policies.md):
 
 | Answer | Meaning |
 | --- | --- |
@@ -154,7 +155,7 @@ For SSH, the client's list always decides.
 ### IKE (IPsec VPNs)
 
 Hordwise offers a VPN server ML-KEM first and classical second, and reports
-which one it chooses. [VPNs](PROTOCOLS.md#what-an-ike-scan-tells-you) explains the
+which one it chooses. [VPNs](protocols.md#what-an-ike-scan-tells-you) explains the
 answers.
 
 ## Protocols
@@ -193,7 +194,7 @@ Listening mode
 `managesieve`, `irc` or `lmtp`. For NNTP, scan the reader service (`nnrpd`),
 not INN's feed port.
 
-[PROTOCOLS.md](PROTOCOLS.md) says which real products each has been tested
+[Supported protocols](protocols.md) says which real products each has been tested
 with, and what is not supported (such as WireGuard).
 
 ### OpenVPN
@@ -333,8 +334,8 @@ Hordwise scans it too.
 | --- | --- |
 | Full report | a QUIC report after the HTTPS one |
 | The summary | an answer for each |
-| [Readiness report](REPORTS.md#post-quantum-readiness-report) | a line for each |
-| [CBOM](CBOM.md) | both, with QUIC named `TLS 1.3 (QUIC on www.example.com UDP port 443)` |
+| [Readiness report](reports.md#post-quantum-readiness-report) | a line for each |
+| [CBOM](cbom.md) | both, with QUIC named `TLS 1.3 (QUIC on www.example.com UDP port 443)` |
 
 If you also scanned the QUIC service on its own, the line shows the newest scan
 of it.
@@ -378,7 +379,7 @@ line. Put a value with spaces in double quotes.
 | --- | --- |
 | `protocol=` | a [protocol name](#protocols) |
 | `sni=` | the server name to ask for |
-| `site=` | the [network](REPORTS.md#machines-and-sites) it is on |
+| `site=` | the [network](reports.md#machines-and-sites) it is on |
 | `openvpn-key=` | that server's key file, relative to the folder you run in |
 | `timeout=` | above zero, such as `10s` or `1m30s` |
 | `redirect-check=` | `auto`, `on` or `off` |
@@ -399,7 +400,7 @@ at the end. You can pipe a list in: `cat services.txt | hordwise scan --targets 
 hordwise scan --targets services.txt --format html > services.html
 ```
 
-The page starts with the [readiness report's](REPORTS.md#post-quantum-readiness-report)
+The page starts with the [readiness report's](reports.md#post-quantum-readiness-report)
 overview: totals, search and sorting, with a link to each
 service's report. The worst come first, and a service that could not be scanned
 is listed with the reason. `--format markdown` keeps the order of your list;
@@ -463,6 +464,6 @@ scan.
 
 ## Next
 
-- [Reports and results](REPORTS.md): formats and the readiness report.
-- [Security policies](POLICIES.md): choose or write the standard to judge by.
-- [Listening mode](LISTENING.md): find out what clients offer.
+- [Reports and results](reports.md): formats and the readiness report.
+- [Security policies](policies.md): choose or write the standard to judge by.
+- [Listening mode](listening.md): find out what clients offer.

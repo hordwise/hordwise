@@ -115,9 +115,9 @@ in code spans, as on the web page.
 The machine report starts with a table of contents in both. With several targets
 (`scan --targets`) or clients (`listen --count 0`), Hordwise makes one document: an overview
 first, then each report. See
-[Scanning many services](SERVERS.md#scanning-many-services).
+[Scanning many services](service-scans.md#scanning-many-services).
 
 ## Next
 
-- [Reports and results](REPORTS.md): choose a format and keep the results file.
-- [Scan this machine](HOST.md): the machine report, which has the contents list.
+- [Reports and results](reports.md): choose a format and keep the results file.
+- [Scan this machine](machine-scans.md): the machine report, which has the contents list.

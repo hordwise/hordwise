@@ -18,14 +18,14 @@ Hordwise has a command for each job, and each command has its own options.
 
 | Command | What it does |
 | --- | --- |
-| `hordwise host` | scan the machine Hordwise runs on ([guide](../HOST.md)) |
-| `hordwise scan HOST PORT` | [scan a service](../SERVERS.md), or a list of them |
+| `hordwise host` | scan the machine Hordwise runs on ([guide](machine-scans.md)) |
+| `hordwise scan HOST PORT` | [scan a service](service-scans.md), or a list of them |
 | `hordwise HOST PORT` | the same as `hordwise scan HOST PORT` |
-| `hordwise listen ADDRESS:PORT` | [wait for clients](../LISTENING.md) and report what they offer |
-| `hordwise report [FILE]` | [report on saved results](../REPORTS.md) (`hordwise.jsonl` if no file is given) |
-| `hordwise policy write` | print the built-in [policy](../POLICIES.md) |
+| `hordwise listen ADDRESS:PORT` | [wait for clients](listening.md) and report what they offer |
+| `hordwise report [FILE]` | [report on saved results](reports.md) (`hordwise.jsonl` if no file is given) |
+| `hordwise policy write` | print the built-in [policy](policies.md) |
 | `hordwise policy check POLICY FILE` | list the rules of your policy that have no effect |
-| `hordwise nmap-to-list FILE` | turn [nmap's output](../SERVERS.md#from-nmap) into a list of targets |
+| `hordwise nmap-to-list FILE` | turn [nmap's output](service-scans.md#from-nmap) into a list of targets |
 | `hordwise version` | print the version |
 | `hordwise licences` | print the licences of Hordwise and the libraries in it |
 
@@ -39,26 +39,26 @@ Options start with two dashes, and may go before or after the host and port.
 | --- | --- |
 | `--targets FILE` | scan every target in a list; `-` reads standard input |
 | `--parallel N` | with `--targets`: how many at once (default 4) |
-| `--protocol NAME` | the [protocol](../SERVERS.md#protocols) (default `auto`) |
+| `--protocol NAME` | the [protocol](service-scans.md#protocols) (default `auto`) |
 | `--sni NAME` | TLS: the server name to send and to look for in the certificate, and the domain for XMPP |
 | `--timeout TIME` | how long to wait for each reply (default `5s`) |
-| `--redirect-check MODE` | make the [redirect request](../SERVERS.md#https-redirects): `auto` (default), `on` or `off` |
+| `--redirect-check MODE` | make the [redirect request](service-scans.md#https-redirects): `auto` (default), `on` or `off` |
 | `--follow-redirects` | also scan where the server redirects, within its domain |
-| `--quic-check MODE` | scan an advertised [HTTP/3](../SERVERS.md#http3) service: `on` (default) or `off` |
+| `--quic-check MODE` | scan an advertised [HTTP/3](service-scans.md#http3) service: `on` (default) or `off` |
 | `--openvpn-key FILE` | an OpenVPN server's `tls-auth` or `tls-crypt` key, or for `tls-crypt-v2` a client's key or the server's |
 
-The pages on [listening](../LISTENING.md#reference) and on
-[scanning a machine](../HOST.md#reference) list those commands' options.
+The pages on [listening](listening.md#reference) and on
+[scanning a machine](machine-scans.md#reference) list those commands' options.
 
 ## Options for results and reports
 
 | Option | What it does | Commands |
 | --- | --- | --- |
 | `--full` | print the full report, not only the summary; with `report`, every report after the overview | `scan`, `listen`, `host`, `report` |
-| `--format FORMAT` | the report's format: `text`, `markdown`, `html`, `json`, `cbom`; `report` also has `csv`. With a scan, any but `text` prints the full report. At the screen, `html` and `markdown` are [saved to a file](../REPORTS.md#choosing-the-output) | `scan`, `listen`, `host`, `report` |
+| `--format FORMAT` | the report's format: `text`, `markdown`, `html`, `json`, `cbom`; `report` also has `csv`. With a scan, any but `text` prints the full report. At the screen, `html` and `markdown` are [saved to a file](reports.md#choosing-the-output) | `scan`, `listen`, `host`, `report` |
 | `--compact` | with `json` or `cbom`: one line | `scan`, `listen`, `host`, `report` |
 | `--warning WORDS` | the warning to share a report with care, at the top of a full report in `text`, `markdown` or `html`. `random` (the default) changes the words each time a web page opens, and is the usual words elsewhere; `fixed` is always the usual words, `off` leaves it out, and any other sentence is shown as it is | `scan`, `listen`, `host`, `report` |
-| `--policy FILE` | judge with your own [policy](../POLICIES.md) | `scan`, `listen`, `host`, `report` |
+| `--policy FILE` | judge with your own [policy](policies.md) | `scan`, `listen`, `host`, `report` |
 | `--save FILE` | the results file (default `hordwise.jsonl`); `-` writes JSON Lines to standard output, and cannot be used with `--full` or another `--format` | `scan`, `listen`, `host` |
 | `--no-save` | save nothing | `scan`, `listen`, `host` |
 | `--machine NAME` | the name to save for this machine | `scan`, `listen`, `host` |
@@ -87,5 +87,5 @@ The exit code says whether the scan **ran**, not whether the server passed.
 
 ## Next
 
-- [Scanning services](../SERVERS.md): the scan options in use.
-- [Reports and results](../REPORTS.md): what each format is good for.
+- [Scanning services](service-scans.md): the scan options in use.
+- [Reports and results](reports.md): what each format is good for.

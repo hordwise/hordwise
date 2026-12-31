@@ -9,8 +9,8 @@ with `--format json` are the same record; the report adds
 [one block](#the-json-report-and-its-judged-block), `judged`, for what
 Hordwise worked out.
 
-If you only want to read a report, start with the [user guide](README.md) and
-[REPORTS.md](REPORTS.md).
+If you only want to read a report, start with the [user guide](../README.md) and
+[Reports and results](reports.md).
 
 > **Draft.** This page describes format 1, which Hordwise writes. The principles below are settled, and every field is listed in the
 > [formal schema](#the-formal-schema). Fields may still change until the
@@ -124,7 +124,7 @@ of the version you run.
 | In `judged` | What it holds |
 | --- | --- |
 | `hordwise_version` | the version whose rules these are, which can be newer than the one that scanned |
-| `policy` | the security policy used, and in `do_not_trust` the algorithms it [does not trust](POLICIES.md#stop-trusting-an-algorithm) |
+| `policy` | the security policy used, and in `do_not_trust` the algorithms it [does not trust](policies.md#stop-trusting-an-algorithm) |
 | `summary` | the three lines at the top of a report: `key_establishment`, `authentication` and `pq_readiness`, each with a `state` (a fixed word) and a `reason` (a sentence) |
 | `verdicts` | the policy's verdicts, by protocol for a service or client (`tls`, `ssh`) and by topic for a machine (`library`, `openssh_server`, `machine_certificates`) |
 | `readiness` | for a machine: an answer on each topic, and the parts they come from |
@@ -134,7 +134,7 @@ of the version you run.
 `verdicts` follow the policy. In `summary`, it decides whether a classical
 certificate can be ready. What it does not trust counts in neither `summary` nor
 `readiness`. It never changes `software`
-([why](INTERNALS.md#facts-policy-and-readiness)).
+([why](../internals/overview.md#facts-policy-and-readiness)).
 
 **To find what a verdict is about,** match its `part` and `item`. `part` names the
 list (`tls13_group`, `library`) and `item` the entry in it: an algorithm's name, a
@@ -204,7 +204,7 @@ The report's `problems` and `notes` explain, in sentences, what happened.
 
 ## The formal schema
 
-[schema/record.schema.json](schema/record.schema.json) describes one line of a
+[schema/record.schema.json](../schema/record.schema.json) describes one line of a
 format 1 results file, or one JSON report, as a
 [JSON Schema](https://json-schema.org/) (draft 2020-12). It lists every field, its type, what it holds, and which fields are always
 there. Most JSON Schema libraries can check a record against it, or generate
@@ -331,7 +331,7 @@ reads the results before the machines that write them.
   addresses, users, file paths and certificates, and what is weak about each.
   They never hold passwords or private keys, but an attacker would still find
   them useful. Hordwise keeps a new results file
-  [private](REPORTS.md#the-results-file); a central
+  [private](reports.md#the-results-file); a central
   store deserves the same care.
 
 ---
@@ -347,5 +347,5 @@ This is undecided:
 
 ## Next
 
-- [Reports and results](REPORTS.md): use the results file day to day.
-- [Internals](INTERNALS.md): how the facts in a record are found.
+- [Reports and results](reports.md): use the results file day to day.
+- [Internals](../internals/overview.md): how the facts in a record are found.

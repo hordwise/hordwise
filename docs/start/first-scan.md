@@ -35,7 +35,7 @@ or, as a web page:
 in good company. [Understand the results](results.md) explains each answer.
 
 It works for mail, database, SSH, VPN and
-[many other services](../PROTOCOLS.md) too, and usually finds the protocol by itself.
+[many other services](../reference/protocols.md) too, and usually finds the protocol by itself.
 
 ## See the reasons
 
@@ -92,4 +92,4 @@ Keep the file and the reports private. They say where your systems are weak.
 
 - [Understand the results](results.md): what the answers mean, and what to do.
 - [Troubleshooting](../help/troubleshooting.md): when a scan finds less than you expected.
-- [Scanning services](../SERVERS.md): lists, VPNs and unusual ports.
+- [The guides](../README.md#guides): lists of services, VPNs, clients and more.

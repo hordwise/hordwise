@@ -74,7 +74,7 @@ Keys never change the key establishment answer. They have their own, in the summ
 | Host keys | the server has a post-quantum one and offers it. Classical ones may be there too |
 | Login keys | the server accepts post-quantum ones. The keys that people have in `authorized_keys` do not count, as each person chooses their own. A server that [refuses every login key](#servers-that-refuse-every-login-key) has no such line |
 
-The `standard` [policy](POLICIES.md) allows classical keys, and they do not stop a
+The `standard` [policy](policies.md) allows classical keys, and they do not stop a
 machine being *Ready*. With `--policy strict` it is *Authentication not ready* until both
 are post-quantum, which needs OpenSSH 10.6 or later. The row **Post-quantum authentication**
 says whether yours accepts them.
@@ -281,9 +281,9 @@ no post-quantum key establishment, and the answer is "not ready".
 - **A copy of `ssh.exe` installed for one user** is judged by version alone.
 - **A Dropbear inside the start-up image** (initramfs) is not seen.
 - **Keys are not checked by connecting.** To see what a server offers others,
-  [scan it over the network](SERVERS.md).
+  [scan it over the network](service-scans.md).
 
 ## Next
 
-- [Scan this machine](HOST.md): run the scan and read the summary.
-- [Certificates and keys](HOST-CERTIFICATES.md): key files on the disks.
+- [Scan this machine](machine-scans.md): run the scan and read the summary.
+- [Certificates and keys](machine-certificates.md): key files on the disks.

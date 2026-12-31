@@ -21,7 +21,7 @@ first step.
 | The machine it runs on | `hordwise host` | its cryptographic libraries, settings, certificates, keys, services, containers, VPNs and disk encryption |
 
 Services may use TLS, SSH, QUIC, IPsec, OpenVPN, RDP, VNC and
-[other protocols](docs/PROTOCOLS.md), including those of common databases and
+[other protocols](docs/reference/protocols.md), including those of common databases and
 mail systems.
 
 ## Example
@@ -61,7 +61,7 @@ computer. "Authentication" is how the server proves who it is, and "PQ readiness
 both into account.
 
 Each finding is **compliant** or **non-compliant** with a
-[security policy](docs/POLICIES.md). Hordwise has two, and you can write your
+[security policy](docs/reference/policies.md). Hordwise has two, and you can write your
 own:
 
 | Policy | The question it answers |
@@ -69,9 +69,9 @@ own:
 | **standard** (the default) | Is this as good as a well-run public system can be today? |
 | **strict** | Is this ready for the next step, which not everyone can take yet? |
 
-Today they differ in one thing. Post-quantum certificates are not yet widely
-available. The standard policy allows classical ones, and the strict policy
-does not.
+Today they differ in two things. The standard policy allows classical certificates and SSH keys, as
+post-quantum ones are not yet widely available. It also allows TLS 1.2 for older clients. The strict
+policy allows neither.
 
 You can also read a complete [example report](docs/examples/server-report.md),
 or download the [web page version](docs/examples/server-report.html) and open
@@ -154,9 +154,9 @@ A scan of the machine changes nothing on it apart from writing report files.
 | --- | --- |
 | [Your first scan](docs/start/first-scan.md) | from one command to a report on several systems |
 | [Understand the results](docs/start/results.md) | what the answers mean, and what to do |
-| [User guide](docs/README.md) | every guide, and the reference pages |
-| [Supported protocols](docs/PROTOCOLS.md) | what can be scanned |
-| [What has been tested](docs/TESTED.md) | the products Hordwise has been tried against |
+| [User guide](docs/README.md) | a guide for each task, help, and the reference pages |
+| [Supported protocols](docs/reference/protocols.md) | what can be scanned |
+| [What has been tested](docs/internals/tested.md) | the products Hordwise has been tried against |
 | [Security](SECURITY.md) | how to report a security problem |
 
 ## Licence

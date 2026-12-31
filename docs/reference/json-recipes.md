@@ -1,8 +1,10 @@
-# Use the JSON reports in scripts
+# JSON recipes
 
 The text report is for reading. To search, count or check results from a script,
 use JSON. This page gives ready-made commands for [jq](https://jqlang.org) and
 for PowerShell, which needs nothing extra on Windows.
+
+To run Hordwise as a job, see [Use Hordwise in a script](../guides/use-in-scripts.md).
 
 ## Contents
 
@@ -45,7 +47,7 @@ add `--name NAME` to `report results.jsonl --format json`.
 
 Each document has what the scan saw in `service_report`, `client_report` or
 `machine_report`, and what Hordwise made of it in `judged`. See
-[the JSON report](REPORTS.md#the-json-report).
+[the JSON report](reports.md#the-json-report).
 
 In PowerShell, read a report into a variable first. The first line makes sure
 that names with accents arrive intact:
@@ -82,29 +84,33 @@ answers below. A service or client also has a `protocol_name`, a machine an
 | `summary.key_establishment.state` | for a service or client: `No PQ`, `Encryption optional`, `Classical preferred`, `PQ with fallback` or `PQ only`; for a machine or image: `No PQ`, `PQ in some software`, `PQ in all software` or `None found` (no such software); for any: `Unknown` |
 | `summary.authentication.state` | `PQ`, `PQ with fallback`, `PQ in some` (a machine), `Classical`, `Unknown`, `Not checked` or `None found`; empty if the protocol has neither certificate nor host key |
 | `summary.pq_readiness.state` | `Key establishment not ready`, `Authentication not ready`, `Ready` or `Unknown`; for a machine with no TLS, SSH or VPN software, `None found` |
-| `answer` | whether a post-quantum key establishment method can be used: `yes`, `partly`, `no`, `unknown` or `none`. `reasons` says why |
+| `answer` | whether a post-quantum key establishment method can be used: `yes`, `partly`, `no`, `unknown` or `none`. `reasons` says why. It is `yes` even where classical is preferred or encryption is optional: to test whether something is ready, use `summary.pq_readiness.state` |
 
 A web server and the HTTP/3 service it advertised have an entry each. A
 container image has `summary.key_establishment` and `answer` only. A machine's
 `answers` has one entry for each topic: TLS, SSH, VPN and so on.
 
-**Everything that is not fully ready:**
+**Everything that is not ready:**
 
 ```sh
-jq -r '.readiness_report | .services[], .machines[], .clients[], .images[]
-  | select(.answer == "no" or .answer == "partly")
-  | [.answer, .name, .protocol_name // .operating_system // .machine] | @tsv' ready.json
+jq -r '.readiness_report | .services[], .machines[], .clients[]
+  | select(.summary.pq_readiness.state != "Ready")
+  | [.summary.pq_readiness.state, .name] | @tsv' ready.json
 ```
 
 ```powershell
-$all | Where-Object { $_.answer -in 'no', 'partly' } | Format-Table answer, name, protocol_name
+$all | Where-Object { $_.summary.pq_readiness -and $_.summary.pq_readiness.state -ne 'Ready' } |
+  Format-Table @{ Name = 'state'; Expression = { $_.summary.pq_readiness.state } }, name
 ```
+
+The list includes *Unknown*, and *None found* for a machine with no such software. A container image
+has no readiness of its own: look at its `answer`.
 
 **The reasons, one on each line:**
 
 ```sh
-jq -r '.readiness_report | .services[], .machines[], .clients[], .images[]
-  | select(.answer != "yes")
+jq -r '.readiness_report | .services[], .machines[], .clients[]
+  | select(.summary.pq_readiness.state != "Ready")
   | .name as $name | .reasons[] | [$name, .] | @tsv' ready.json
 ```
 
@@ -113,7 +119,7 @@ jq -r '.readiness_report | .services[], .machines[], .clients[], .images[]
 ```
 
 ```powershell
-$all | Where-Object { $_.answer -ne 'yes' } | ForEach-Object {
+$all | Where-Object { $_.summary.pq_readiness -and $_.summary.pq_readiness.state -ne 'Ready' } | ForEach-Object {
   $name = $_.name
   $_.reasons | ForEach-Object { "${name}: $_" }
 }
@@ -123,11 +129,11 @@ $all | Where-Object { $_.answer -ne 'yes' } | ForEach-Object {
 scan ran, whatever it found. Test the answer yourself:
 
 ```sh
-jq -e '[.readiness_report.services[] | select(.answer == "no")] | length == 0' ready.json
+jq -e 'all(.readiness_report.services[]; .summary.pq_readiness.state == "Ready")' ready.json
 ```
 
 ```powershell
-if (@($report.services | Where-Object { $_.answer -eq 'no' }).Count -gt 0) { exit 1 }
+if (@($report.services | Where-Object { $_.summary.pq_readiness.state -ne 'Ready' }).Count -gt 0) { exit 1 }
 ```
 
 A service that could not be scanned is in `not_scanned`, not in `services`. Check
@@ -173,7 +179,7 @@ $machine.judged.readiness.parts |
   Format-Table what, programs, ports -Wrap
 ```
 
-[`--probe-services`](HOST-SERVICES.md) connects to the services listening on the
+[`--probe-services`](machine-services.md) connects to the services listening on the
 machine, which puts each one in the list; leave it out to make no connections.
 Run the scan with `sudo`, as root or as administrator to see more of what is in
 use.
@@ -253,8 +259,8 @@ hordwise report results.jsonl --name example.com:443 --format json |
 
 | Limit | What to do |
 | --- | --- |
-| `reasons` and other sentences are written for people, and their wording changes | decide on `answer` and `post_quantum`, not on text |
-| the [published layout](SCHEMA.md) is still a draft | check `format`, and run your script again after you upgrade |
+| `reasons` and other sentences are written for people, and their wording changes | decide on `summary.pq_readiness.state` and `post_quantum`, not on reasons |
+| the [published layout](results-file.md) is still a draft | check `format`, and run your script again after you upgrade |
 | the results file's records hold no answers | use `hordwise report` for answers |
 | several targets in one run print one document on each line | jq reads them; in PowerShell, convert each line, as for the results file |
 
@@ -263,6 +269,6 @@ results file.
 
 ## Next
 
-- [Reports and results](REPORTS.md): every format, and what "ready" means.
-- [The results file and the JSON report](SCHEMA.md): each field, for programs
+- [Reports and results](reports.md): every format, and what "ready" means.
+- [The results file and the JSON report](results-file.md): each field, for programs
   that store results.

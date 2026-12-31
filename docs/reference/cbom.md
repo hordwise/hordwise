@@ -4,6 +4,8 @@ A CBOM (Cryptography Bill of Materials) is a list of the cryptography you use,
 in a standard format called CycloneDX. Inventory and compliance tools can read
 it. This page shows what Hordwise puts in one, and what your inventory tool will receive.
 
+To make your first one, see [Make an inventory](../guides/make-an-inventory.md).
+
 ## Contents
 
 - [Quick start](#quick-start)
@@ -45,7 +47,7 @@ Hordwise writes CycloneDX 1.7. Add `--compact` for JSON on one line.
 
 ## One CBOM for everything
 
-Every scan is saved to a [results file](REPORTS.md#the-results-file). Build one
+Every scan is saved to a [results file](reports.md#the-results-file). Build one
 CBOM from all of it:
 
 ```sh
@@ -61,12 +63,12 @@ stay in the file as history.
 | Algorithms and certificates | listed once, however many use them |
 | Dependencies | link each server to its protocols and algorithms, and each certificate to its issuer |
 | Failed scans | targets whose latest scan failed are listed, to show the gaps |
-| Which machine a service runs on | a `hordwise:runs-on` property, [where it can be told](REPORTS.md#which-machine-a-service-runs-on) |
+| Which machine a service runs on | a `hordwise:runs-on` property, [where it can be told](reports.md#which-machine-a-service-runs-on) |
 | Counts | the file's metadata says how many servers were linked to a machine, such as `2 of 5` |
 | Software on several machines | listed once if it is the same everywhere. A copy that differs, such as OpenSSL built without ML-KEM, is a component of its own, named after its machine |
 | Private keys, Java settings and service settings | always each machine's own, even at the same path |
 
-To build the CBOM of one [site](REPORTS.md#machines-and-sites) (network) only:
+To build the CBOM of one [site](reports.md#machines-and-sites) (network) only:
 
 ```sh
 hordwise report results.jsonl --site london --format cbom > london.cbom.json
@@ -104,7 +106,7 @@ can go with it.
 
 ### Connection features
 
-For a TLS server, the [connection features](REPORTS.md#connection-features) are
+For a TLS server, the [connection features](reports.md#connection-features) are
 properties of the protocol component they were tested with, such as
 `hordwise:extended-master-secret`, with `yes` or `no`. For a client in
 listening mode, they say what it asked for: `offered` or `not offered`.
@@ -135,8 +137,8 @@ offer.
 
 | What | In the CBOM |
 | --- | --- |
-| A service whose [settings](HOST-SERVICES.md#services-tls-settings) were read | `application`, such as `nginx`, with a `hordwise:tls-setting` property for each setting, its file and line |
-| What a service accepted, with [`--probe-services`](HOST-SERVICES.md#connect-to-the-services) | TLS protocol components, named by program and port: `TLS 1.3 (nginx on port 443)` |
+| A service whose [settings](machine-services.md#services-tls-settings) were read | `application`, such as `nginx`, with a `hordwise:tls-setting` property for each setting, its file and line |
+| What a service accepted, with [`--probe-services`](machine-services.md#connect-to-the-services) | TLS protocol components, named by program and port: `TLS 1.3 (nginx on port 443)` |
 | A port that was not checked | `hordwise:listening-port-not-checked`, with the reason, so that it is not mistaken for an empty port |
 
 ### SSH keys that can log in
@@ -231,8 +233,8 @@ Hordwise leaves a field out rather than guess:
 ## Limits
 
 - **Facts only.** A CBOM has no verdicts from your
-  [security policy](POLICIES.md) and no post-quantum readiness answers. Those
-  are opinions, and are in the other [reports](REPORTS.md). Your own tools
+  [security policy](policies.md) and no post-quantum readiness answers. Those
+  are opinions, and are in the other [reports](reports.md). Your own tools
   can apply their own policy, and a CBOM made from scans run with different
   policies never mixes their verdicts.
 - **CycloneDX 1.6 tools may refuse it.** Version 1.7 renamed the links between
@@ -240,10 +242,10 @@ Hordwise leaves a field out rather than guess:
   (`ellipticCurve`).
 - **Some details are plain name and value pairs.** CycloneDX has no field for
   things such as settings. Other tools show them as they are or ignore them.
-  [CBOM property names](CBOM-PROPERTIES.md) lists them all.
+  [CBOM property names](cbom-properties.md) lists them all.
 
 ## Next
 
-- [Reports and results](REPORTS.md): the other formats and the results file.
-- [Scan this machine](HOST.md): add your machines to the CBOM.
-- [Scanning services](SERVERS.md): add many services from a list.
+- [Reports and results](reports.md): the other formats and the results file.
+- [Scan this machine](machine-scans.md): add your machines to the CBOM.
+- [Scanning services](service-scans.md): add many services from a list.

@@ -11,7 +11,7 @@
 // its primitives, and can classify a primitive differently for one use
 // (policyUses; see useParent for the two forms of certificate authority). A
 // primitive the policy does not mention makes the algorithm "not-covered", so
-// gaps are always visible. docs/POLICIES.md gives the full rules, with examples.
+// gaps are always visible. docs/reference/policies.md gives the full rules, with examples.
 //
 // # POLICY FILES
 //

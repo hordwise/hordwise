@@ -24,7 +24,7 @@ hordwise host
 hordwise report --name web01 --format html > web01.html
 ```
 
-For a more thorough scan, [run it as administrator](HOST.md#run-it-as-administrator).
+For a more thorough scan, [run it as administrator](machine-scans.md#run-it-as-administrator).
 
 The summary at the top tells you where certificates stand:
 
@@ -133,7 +133,7 @@ These do not change the machine's certificate answer.
 
 **Hordwise never guesses a password.** A keystore whose certificates are
 encrypted is listed as not read. The one exception is a password found in a
-[Java server's own settings](HOST-SERVICES.md), used for that server's
+[Java server's own settings](machine-services.md), used for that server's
 keystore.
 
 A damaged certificate or keystore is listed as not read too, with the reason. If
@@ -141,7 +141,7 @@ only part of a file could be read, that part is listed as usual.
 
 For a key you see its kind, its size or curve, and whether a password protects
 it. For an encrypted PKCS #8 file, only that it is encrypted can be told. SSH
-servers' host keys appear with [the SSH server](HOST-SSH.md).
+servers' host keys appear with [the SSH server](machine-ssh.md).
 
 ### Left out
 
@@ -245,7 +245,7 @@ replace. Root certificates found in files, or in Windows certificate stores, are
 counted in one finding each in the same way, and their tables list every one.
 
 You can change any of this with a
-[rule for root authorities](POLICIES.md#rules-for-one-use).
+[rule for root authorities](policies.md#rules-for-one-use).
 
 On Windows, the report also shows what each root is trusted for, any limits
 Microsoft has set on it, and whether an administrator switched off its every
@@ -384,10 +384,10 @@ Certificates on smart cards, and those named by a folder, are not found.
 
 The JSON names are `certificate_files`, `key_files`, `store_certificates`,
 `software_signing_keys`, `secure_boot` and `kernel_keys`. See
-[The CBOM](CBOM.md) for how a machine appears there.
+[The CBOM](cbom.md) for how a machine appears there.
 
 ## Next
 
-- [Scan this machine](HOST.md): run the scan and read the summary.
-- [VPN and disks](HOST-VPN-DISK.md): tunnels, disk encryption and the TPM.
-- [Security policies](POLICIES.md): choose or write the standard to judge by.
+- [Scan this machine](machine-scans.md): run the scan and read the summary.
+- [VPN and disks](machine-vpn-disk.md): tunnels, disk encryption and the TPM.
+- [Security policies](policies.md): choose or write the standard to judge by.

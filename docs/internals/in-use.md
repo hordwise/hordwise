@@ -3,7 +3,7 @@
 A machine can hold many copies of a library, and only some of them matter.
 This page explains how `hordwise host` tells which software is in use, how
 it connects to the machine's own services, and how it reads their TLS
-settings. It is part of [How Hordwise works](INTERNALS.md).
+settings. It is part of [How Hordwise works](overview.md).
 
 ---
 
@@ -36,7 +36,7 @@ TCP ports it listens on and the UDP ports it receives on (a UDP socket
 connected to nothing, outside the range a client sends from). On Linux this comes from `/proc`, on FreeBSD
 from `procstat` and `sockstat`, and on Windows from the system's process
 and connection tables. Command lines (`procstat -ac` on FreeBSD) are read for Java programs (below) and for the few options that
-[the guide lists](HOST.md), of which only settings about TLS or SSH are kept. Windows protects some
+[the guide lists](../reference/machine-scans.md), of which only settings about TLS or SSH are kept. Windows protects some
 processes even from an administrator: the files they have loaded are not
 known, but their names and ports are. A scan without root still lists every
 listening port. On FreeBSD, `procstat` leaves out a program whose file was deleted or replaced
@@ -235,6 +235,6 @@ its containers use. Each container's settings are judged on their own.
 
 ## Next
 
-- [How a host scan works](INTERNALS-HOST.md): what is read on a machine.
-- [Services](HOST-SERVICES.md): how to use `--probe-services`, and its limits.
-- [How Hordwise works](INTERNALS.md): the ideas behind every scan.
+- [How a host scan works](machine.md): what is read on a machine.
+- [Services](../reference/machine-services.md): how to use `--probe-services`, and its limits.
+- [How Hordwise works](overview.md): the ideas behind every scan.

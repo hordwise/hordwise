@@ -49,7 +49,7 @@ This puts the two together.
 
 A machine has many programs, which is why `hordwise host` answers for all of them together. *PQ in some
 software* means that some programs are ready and others are not. The full report names them. See
-[Scanning this machine](../HOST.md#the-answers).
+[Scanning this machine](../reference/machine-scans.md#the-answers).
 
 ## Fix what is not ready
 
@@ -74,5 +74,6 @@ Hordwise says *Unknown* when it could not find out. It is not a "no".
 
 ## Next
 
-- [Reports and results](../REPORTS.md): share what you found, as a web page or for other programs.
-- [Security policies](../POLICIES.md): decide for yourself what is acceptable.
+- [Scan your machines](../guides/scan-machines.md): find the software behind an answer.
+- [Share a report](../guides/share-reports.md): send what you found to someone else.
+- [Choose or write a policy](../guides/choose-a-policy.md): decide for yourself what is acceptable.

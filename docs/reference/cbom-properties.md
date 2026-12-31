@@ -3,7 +3,7 @@
 CycloneDX has no field for some of what Hordwise finds. Those facts are in the
 CBOM as `properties`: a name that starts with `hordwise:`, and a value in plain
 text. This page lists every name, for anyone who reads a CBOM with their own
-tools. [The CBOM](CBOM.md) explains the rest of the file.
+tools. [The CBOM](cbom.md) explains the rest of the file.
 
 ## Contents
 
@@ -28,7 +28,7 @@ A property looks like this:
 - **A name can appear more than once** in a component, once for each value.
 - **A name is left out** when there is nothing to say.
 - **The value is for people.** Use the JSON report, described in
-  [the results schema](SCHEMA.md), if your program needs each part separately.
+  [the results schema](results-file.md), if your program needs each part separately.
 
 Leave out `hordwise:` when you look a name up below.
 
@@ -200,5 +200,5 @@ For a server the values are `yes` or `no`, and for a client `offered` or
 
 ## Next
 
-- [The CBOM](CBOM.md): what else is in the file, and how to make one.
-- [The results schema](SCHEMA.md): the same facts, as separate fields.
+- [The CBOM](cbom.md): what else is in the file, and how to make one.
+- [The results schema](results-file.md): the same facts, as separate fields.

@@ -2,7 +2,7 @@
 
 This page lists what Hordwise can scan, and how far you can rely on each. If your product is not listed, do try it: a report of how it went is always welcome. To see exactly which
 products were tried, and what each test showed, read
-[What has been tested](TESTED.md).
+[What has been tested](../internals/tested.md).
 
 ## Contents
 
@@ -16,11 +16,11 @@ products were tried, and what each test showed, read
 ## Scanned and tested
 
 Each of these has been tried against at least one real product. `--protocol NAME` picks one yourself;
-see [when you need to](SERVERS.md#protocols).
+see [when you need to](service-scans.md#protocols).
 
 | Protocol | NAME | Tried with |
 | --- | --- | --- |
-| TLS | `tls` | OpenSSL, nginx, Caddy, HAProxy, Java and [others](TESTED.md#web-and-tls-servers) |
+| TLS | `tls` | OpenSSL, nginx, Caddy, HAProxy, Java and [others](../internals/tested.md#web-and-tls-servers) |
 | QUIC, HTTP/3 | `quic` | nginx, Caddy, IIS |
 | DTLS | `dtls` | libcoap, Net-SNMP, wolfSSL |
 | SSH | `ssh` | OpenSSH on Linux and Windows, Dropbear |
@@ -73,7 +73,7 @@ which one it chooses:
 
 Some servers go by their own order and others by the client's. With the second
 kind, check your clients too: `hordwise listen` shows what they
-[ask for first](LISTENING.md).
+[ask for first](listening.md).
 
 A server can have other settings for callers that it knows, such as another
 office. The scan sees only those for an unknown caller.
@@ -102,7 +102,7 @@ not a separate data channel. Only the FortiGate (FortiOS 8.0.3) has been tried.
 
 Some "SSL VPNs" are OpenVPN underneath: OpenVPN Access Server, Sophos Firewall,
 WatchGuard Mobile VPN with SSL, pfSense and OPNsense. Scan them as
-[OpenVPN](SERVERS.md#openvpn). Only OPNsense has been tried.
+[OpenVPN](service-scans.md#openvpn). Only OPNsense has been tried.
 
 ## Should work, not tested
 
@@ -124,7 +124,7 @@ tested TLS scan.
 
 ## Listening mode
 
-[Listening mode](LISTENING.md) reads what clients offer.
+[Listening mode](listening.md) reads what clients offer.
 
 | Clients | Tried with |
 | --- | --- |
@@ -158,6 +158,6 @@ QUIC clients are not read.
 
 ## Next
 
-- [What has been tested](TESTED.md): versions, settings and results.
-- [Scanning services](SERVERS.md): how to run a scan.
-- [Listening mode](LISTENING.md): check your clients.
+- [What has been tested](../internals/tested.md): versions, settings and results.
+- [Scanning services](service-scans.md): how to run a scan.
+- [Listening mode](listening.md): check your clients.

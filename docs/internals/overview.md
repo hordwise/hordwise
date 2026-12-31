@@ -3,17 +3,17 @@
 This document explains what Hordwise looks at, how it finds it, and why
 it does it that way. It is for readers who want to trust (or question) a
 report, not only read it. How to run the program is in the
-[user guide](README.md); which products it has been tried against is in
-[TESTED.md](TESTED.md).
+[user guide](../README.md); which products it has been tried against is in
+[What has been tested](tested.md).
 
 This page covers the ideas behind every scan, and how results are kept. Three
 more pages explain each kind of scan:
 
 | Page | What it explains |
 | --- | --- |
-| [How a network scan works](INTERNALS-NETWORK.md) | how servers are scanned over the network, and how listening mode reads clients |
-| [How a host scan works](INTERNALS-HOST.md) | what `hordwise host` reads on a machine, and how |
-| [How a host scan finds what is in use](INTERNALS-SERVICES.md) | which software is in use, connecting to the machine's services, and their TLS settings |
+| [How a network scan works](network.md) | how servers are scanned over the network, and how listening mode reads clients |
+| [How a host scan works](machine.md) | what `hordwise host` reads on a machine, and how |
+| [How a host scan finds what is in use](in-use.md) | which software is in use, connecting to the machine's services, and their TLS settings |
 
 ---
 
@@ -110,7 +110,7 @@ policy file, not in a third built-in policy.
 
 A policy can also make the answers stricter. If an algorithm turns out to be weak, name it in your
 policy file, and it
-[stops counting](POLICIES.md#stop-trusting-an-algorithm) at once. Every report
+[stops counting](../reference/policies.md#stop-trusting-an-algorithm) at once. Every report
 made with such a policy says so near its top, so that nobody mistakes its answers for
 Hordwise's own.
 
@@ -203,7 +203,7 @@ next time a report is made.
   address, and the host-scan tests build sample machines in temporary
   folders. No network, test machine or other outside service is
   needed. Real products are tried by hand; the results are in
-  [TESTED.md](TESTED.md).
+  [What has been tested](tested.md).
 - **The JSON schema** is made from the program's own types, and a test fails
   if the two differ.
 - **The pages in `docs/`** are tested too: each needs its title, introduction,
@@ -231,6 +231,6 @@ next time a report is made.
 
 ## Next
 
-- [How a network scan works](INTERNALS-NETWORK.md): servers and clients.
-- [How a host scan works](INTERNALS-HOST.md): what is read on a machine.
-- [The results file and the JSON report](SCHEMA.md): what a record holds.
+- [How a network scan works](network.md): servers and clients.
+- [How a host scan works](machine.md): what is read on a machine.
+- [The results file and the JSON report](../reference/results-file.md): what a record holds.

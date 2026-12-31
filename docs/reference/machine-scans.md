@@ -6,7 +6,9 @@ certificates and its disks. It tells you what is ready for post-quantum
 cryptography (encryption that a quantum computer cannot break) and what is not.
 
 It runs on Linux, Windows and FreeBSD, and partly on [macOS](#limits). You can run it on a live server, as it only reads: apart from writing its results file, it changes nothing on the machine. It makes no network connections unless
-you ask for them with [`--probe-services`](HOST-SERVICES.md).
+you ask for them with [`--probe-services`](machine-services.md).
+
+If this is your first machine scan, start with [Scan your machines](../guides/scan-machines.md).
 
 ## Contents
 
@@ -30,11 +32,11 @@ This page covers running the scan. Five more pages explain what it finds:
 
 | Section of the report | Read |
 | --- | --- |
-| TLS and SSH software, Java, Windows' own TLS | [TLS libraries, Java and Windows](HOST-SOFTWARE.md) |
-| SSH server, client and the keys that can log in | [SSH](HOST-SSH.md) |
-| Services' settings, and listening services | [Services](HOST-SERVICES.md) |
-| Certificates, trusted authorities and signing keys | [Certificates and keys](HOST-CERTIFICATES.md) |
-| VPN, disk encryption and the security chip (TPM) | [VPN and disks](HOST-VPN-DISK.md) |
+| TLS and SSH software, Java, Windows' own TLS | [TLS libraries, Java and Windows](machine-software.md) |
+| SSH server, client and the keys that can log in | [SSH](machine-ssh.md) |
+| Services' settings, and listening services | [Services](machine-services.md) |
+| Certificates, trusted authorities and signing keys | [Certificates and keys](machine-certificates.md) |
+| VPN, disk encryption and the security chip (TPM) | [VPN and disks](machine-vpn-disk.md) |
 
 ## Quick start
 
@@ -171,13 +173,13 @@ A policy that was changed in a container is read too, whether the container is r
 stopped. On Linux, as root, Hordwise reads the policy each running container
 sees: Podman replaces it on a machine in FIPS mode.
 
-[OpenSSH in images and containers](HOST-SSH.md#images-and-containers) is judged by its
+[OpenSSH in images and containers](machine-ssh.md#images-and-containers) is judged by its
 settings there, and the report lists the
-[authorities each container trusts](HOST-CERTIFICATES.md#authorities-that-containers-trust).
+[authorities each container trusts](machine-certificates.md#authorities-that-containers-trust).
 
 As administrator, Hordwise also reads running containers'
-[certificates](HOST-CERTIFICATES.md), and with `--probe-services` connects to
-their [services](HOST-SERVICES.md).
+[certificates](machine-certificates.md), and with `--probe-services` connects to
+their [services](machine-services.md).
 
 On Linux it also reads the
 [settings](#settings-given-to-running-programs) that Go and Java programs, Traefik
@@ -205,9 +207,8 @@ The report starts with three short answers, then explains each one.
 "PQ" is short for post-quantum: safe from a future quantum computer. "Classical"
 is everything older.
 
-**Key establishment** is how two parties agree their encryption keys. Without
-post-quantum, someone could record this machine's traffic today and decrypt it
-later. The answer counts a machine's programs, as
+**Key establishment** is how two parties agree their encryption keys
+([why it matters](../start/results.md#key-establishment)). The answer counts a machine's programs, as
 there are many:
 
 | Answer | Meaning |
@@ -221,9 +222,9 @@ Brackets show the answer for TLS, SSH and VPN.
 
 **Authentication** is how a machine proves its identity, using certificates and SSH keys.
 The answer is *PQ*, *PQ in some*, *Classical*, *None found* or *Unknown*. It covers the
-machine's own certificates, and [its SSH servers' keys](HOST-SSH.md#does-a-key-change-the-answer).
+machine's own certificates, and [its SSH servers' keys](machine-ssh.md#does-a-key-change-the-answer).
 
-**PQ readiness** combines the two, under your [security policy](POLICIES.md):
+**PQ readiness** combines the two, under your [security policy](policies.md):
 
 | Answer | Meaning |
 | --- | --- |
@@ -234,7 +235,7 @@ machine's own certificates, and [its SSH servers' keys](HOST-SSH.md#does-a-key-c
 ### The full report
 
 Each section starts with a sentence saying what it covers. Verdicts from your
-[security policy](POLICIES.md) appear beside each finding.
+[security policy](policies.md) appear beside each finding.
 
 The report has a section for each kind of finding. [The host pages](#the-host-pages)
 explain each one.
@@ -257,7 +258,7 @@ other machines:
 | no running program uses it, and no installed software was found that links to it | nothing found uses it |
 | no running program uses it, but installed software may link to it, as the disk was not fully searched | the search was limited to some folders |
 | no running program was seen using it; ... | the same, but the scan could not see every program (it was not run as root) |
-| Not running, but set to start; or not set to start | the same, for [an SSH server](HOST-SSH.md#is-the-server-in-use). It still counts |
+| Not running, but set to start; or not set to start | the same, for [an SSH server](machine-ssh.md#is-the-server-in-use). It still counts |
 | Not running, or not seen running | the same, for a program or a setting rather than a library |
 
 When you run as administrator, software that nothing runs or needs does not
@@ -366,14 +367,14 @@ against the TLS answer if it does not ask for ML-KEM, or switches TLS 1.3 off.
 | Option | What it does |
 | --- | --- |
 | `--full` | print the full report, not only the summary |
-| `--format FORMAT` | the report's format: `text`, `markdown`, `html`, `json` or `cbom` (a [CBOM](CBOM.md), a standard list of your cryptography). Any but `text` prints the full report |
+| `--format FORMAT` | the report's format: `text`, `markdown`, `html`, `json` or `cbom` (a [CBOM](cbom.md), a standard list of your cryptography). Any but `text` prints the full report |
 | `--compact` | with `json` or `cbom`: no indentation |
 | `--save FILE` | the results file (default `hordwise.jsonl`) |
 | `--no-save` | save nothing |
 | `--site NAME` | the network the machine is on |
 | `--machine NAME` | the name to give the machine |
 | `--policy FILE` | judge with your own policy |
-| `--probe-services` | also connect to the [listening services](HOST-SERVICES.md) |
+| `--probe-services` | also connect to the [listening services](machine-services.md) |
 | `--skip-path FOLDERS` | do not search these |
 | `--search-path FOLDERS` | search only these, not all disks |
 | `--include-caches` | search caches too |
@@ -385,6 +386,6 @@ private keys.
 
 ## Next
 
-- [Reports and results](REPORTS.md): formats and the readiness report.
-- [Services](HOST-SERVICES.md): check what your servers really accept.
-- [Security policies](POLICIES.md): choose or write the standard to judge by.
+- [Reports and results](reports.md): formats and the readiness report.
+- [Services](machine-services.md): check what your servers really accept.
+- [Security policies](policies.md): choose or write the standard to judge by.

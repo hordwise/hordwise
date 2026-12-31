@@ -5,6 +5,8 @@ helps you choose a format, look after the results file and see which systems
 are not ready for post-quantum cryptography (encryption that a quantum computer
 cannot break).
 
+To choose what to send to someone, see [Share a report](../guides/share-reports.md).
+
 ## Contents
 
 - [Quick start](#quick-start)
@@ -51,7 +53,7 @@ To also print the full report, add `--full`. For another format than text, add
 | `--format markdown` | the same report as Markdown | a ticket, wiki or pull request |
 | `--format html` | one web page | a browser or an email attachment |
 | `--format json` | every detail as [JSON](#the-json-report) | other programs |
-| `--format cbom` | a [CBOM](CBOM.md), a standard list of your cryptography | inventory tools |
+| `--format cbom` | a [CBOM](cbom.md), a standard list of your cryptography | inventory tools |
 | `--compact` | with `json` or `cbom`: one line, not indented | sending to another program |
 | `--warning WORDS` | for the warning to share with care, in `text`, `markdown` and `html`, not in the data formats: `random` (the default; only a web page changes its words), `fixed`, `off` or your own words | an organisation's own wording |
 
@@ -68,7 +70,7 @@ writes over a file, and only you can read it, as with
 [a new results file](#keep-it-private).
 
 **The text report is for reading,** and may change. For scripts and searches,
-use [the JSON report in a script](SCRIPTS.md).
+use [the JSON report in a script](json-recipes.md).
 
 **`{U+202E}` in a name** stands for an invisible character that would reverse
 the letters after it, and make the name read as another one. Be wary of a
@@ -78,14 +80,14 @@ certificate that has one. The JSON keeps the name as it was found.
 
 Both mark each verdict with a colour or a symbol, and a web page folds its
 sections away, so that a long report is easy to read. See
-[Web pages and Markdown reports](WEB-REPORTS.md).
+[Web pages and Markdown reports](web-reports.md).
 
 ### The JSON report
 
 The JSON report has two layers. The report itself (`service_report`,
 `client_report` or `machine_report`) is what the scan saw, exactly as the
 [results file](#the-results-file) keeps it. `judged` is what Hordwise and your
-[security policy](POLICIES.md) make of it.
+[security policy](policies.md) make of it.
 
 ```json
 {
@@ -124,7 +126,7 @@ hordwise example.com 443 --format json | jq -r '.judged.verdicts.tls.non_complia
 - An SSH server's `authorized_keys` lists every key that can log in, under
   `user_keys`. Weak ones have a verdict with the part `weak_authorized_key`.
 
-[The results file and the JSON report](SCHEMA.md) describes every field.
+[The results file and the JSON report](results-file.md) describes every field.
 
 ### Certificate details
 
@@ -238,7 +240,7 @@ with `--policy FILE` or the built-in one.
 | Can they write at the same time? | No: lines can mix, and are then skipped. Give each its own file. |
 | Can it read files from another version? | A later version may change the layout of the file. Hordwise then warns you, and says whether to scan again or use a newer version. |
 
-The [results schema](SCHEMA.md) describes every field.
+The [results schema](results-file.md) describes every field.
 
 ## Machines and sites
 
@@ -275,7 +277,7 @@ each its own name with `--machine NAME`.
 ### Which machine a service runs on
 
 When you have scanned both a service and the machine behind it, the readiness
-report and the [CBOM](CBOM.md) show them together. A service's weakness can then
+report and the [CBOM](cbom.md) show them together. A service's weakness can then
 be followed to the machine's software.
 
 - They match by an IP address the machine has, or, for `localhost`, by the
@@ -352,7 +354,7 @@ its answers and the reason, and any target whose latest scan failed.
 ### The answers
 
 Each line has the three answers that head that result's own report, and the two
-always agree. [Getting started](start/results.md) explains
+always agree. [Getting started](../start/results.md) explains
 them.
 
 | Answer | It is about |
@@ -361,9 +363,9 @@ them.
 | Authentication | how a system proves its identity, using a certificate or SSH key |
 | PQ readiness | the two together, under your policy |
 
-The report names the [security policy](POLICIES.md) it was made with. The policy
+The report names the [security policy](policies.md) it was made with. The policy
 decides whether a system with a classical certificate can be *Ready*, and an
-algorithm it [does not trust](POLICIES.md#stop-trusting-an-algorithm) does not
+algorithm it [does not trust](policies.md#stop-trusting-an-algorithm) does not
 count. For key establishment, a post-quantum one means ML-KEM, or for SSH also
 sntrup761:
 
@@ -413,6 +415,6 @@ you sort.
 
 ## Next
 
-- [The CBOM](CBOM.md): a standard inventory of everything found.
-- [Security policies](POLICIES.md): choose or write the standard to judge by.
-- [Scan this machine](HOST.md): find out why a service is not ready.
+- [The CBOM](cbom.md): a standard inventory of everything found.
+- [Security policies](policies.md): choose or write the standard to judge by.
+- [Scan this machine](machine-scans.md): find out why a service is not ready.

@@ -64,6 +64,11 @@ func TestDocumentedCommands(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	inFolders, err := filepath.Glob("../../docs/*/*.md") // start, guides, reference and so on
+	if err != nil {
+		t.Fatal(err)
+	}
+	pages = append(pages, inFolders...)
 	checked := 0
 	for _, path := range append(pages, "../../README.md", "../../SECURITY.md") {
 		content, err := os.ReadFile(path)

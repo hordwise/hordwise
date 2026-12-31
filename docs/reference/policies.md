@@ -3,6 +3,8 @@
 A security policy decides which cryptography follows your organisation's
 standard. This page explains the two built-in ones, and helps you write your own.
 
+For a shorter introduction, see [Choose or write a policy](../guides/choose-a-policy.md).
+
 ## Contents
 
 - [Quick start](#quick-start)
@@ -23,9 +25,8 @@ hordwise policy write > my-policy.json                      # copy the standard 
 hordwise example.com 443 --full --policy my-policy.json     # scan with yours
 ```
 
-A policy changes the verdicts, never the facts. You can judge saved results
-again without another scan, such as
-`hordwise report --policy strict --name web01`.
+A policy changes the verdicts, never the facts. Saved results can be judged
+again: `hordwise report --policy strict --name web01`.
 
 ## The two built-in policies
 
@@ -393,7 +394,7 @@ that was decided (by its signature; for SHA-1 signatures that Go will not
 check, by name and key identifier; or "no").
 
 The JSON report and CBOM also keep
-[everything else a certificate says](REPORTS.md#certificate-details).
+[everything else a certificate says](reports.md#certificate-details).
 
 ## Check your policy
 
@@ -410,6 +411,6 @@ no result used it. Add `--site NAME` to use one site only.
 
 ## Next
 
-- [Scanning services](SERVERS.md): see your policy at work.
-- [Reports and results](REPORTS.md): verdicts in JSON, for your own tools.
-- [Host certificates](HOST-CERTIFICATES.md): how a machine's certificates appear.
+- [Scanning services](service-scans.md): see your policy at work.
+- [Reports and results](reports.md): verdicts in JSON, for your own tools.
+- [Host certificates](machine-certificates.md): how a machine's certificates appear.

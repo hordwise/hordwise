@@ -60,7 +60,7 @@ Hordwise connects only to ports and programs known to speak TLS: web, mail, dire
 file transfer and messaging services, and Windows' Remote Desktop and HTTPS.
 Every other port is listed as not checked.
 
-SSH is judged from [its settings](HOST-SSH.md). Services that listen only on
+SSH is judged from [its settings](machine-ssh.md). Services that listen only on
 this machine (`127.0.0.1`), and UDP services, are not checked.
 
 ### Care with databases
@@ -229,7 +229,7 @@ Every setting read has a row in the **Settings** table under **TLS**.
 Those that count against the machine come first, with the reason and
 fix. One that leaves nothing classical, even in TLS 1.2,
 says "PQ only", and the rest "no effect seen". A
-[weak cipher list](POLICIES.md#cipher-lists-in-services-settings) is named there.
+[weak cipher list](policies.md#cipher-lists-in-services-settings) is named there.
 
 **Adding an ML-KEM name needs OpenSSL 3.5 or later.** With an older one,
 some do not start. Removing the line, where offered, is safer. Caddy, Traefik and Envoy do not
@@ -237,7 +237,7 @@ use OpenSSL: they know the name from Caddy 2.10, Traefik 3.5 and Envoy 1.33.
 
 **A service can be told where its settings are when it starts.** Hordwise follows
 this for running copies of the services with
-[these options](HOST.md#settings-given-to-running-programs). Seeing
+[these options](machine-scans.md#settings-given-to-running-programs). Seeing
 another user's needs root. Caddy and Traefik also read a file in the folder they start in, and
 Caddy's `--resume` what it last saved. Redis and Valkey hide the name, but their systemd
 unit or container gives it.
@@ -313,7 +313,7 @@ ready, the report names the cause:
 
 A Java server's cause is its Java: a version without ML-KEM, or
 FIPS mode. All that a service accepts is judged by your
-[policy](POLICIES.md), and failures listed under the table.
+[policy](policies.md), and failures listed under the table.
 
 ## Limits
 
@@ -334,7 +334,7 @@ site's name with `--sni NAME`.
 
 ## Next
 
-- [Scan this machine](HOST.md): run the scan and read the summary.
-- [TLS libraries, Java and Windows](HOST-SOFTWARE.md): what services are built
+- [Scan this machine](machine-scans.md): run the scan and read the summary.
+- [TLS libraries, Java and Windows](machine-software.md): what services are built
   on.
-- [Scanning services](SERVERS.md): check from the outside.
+- [Scanning services](service-scans.md): check from the outside.

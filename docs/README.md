@@ -26,13 +26,14 @@ example.com port 443, TLS
 
 | To | Read |
 | --- | --- |
-| scan services, one or many | [Scanning services](SERVERS.md) |
-| scan the machine you are on | [Scanning this machine](HOST.md) |
-| check what your clients offer | [Listening mode](LISTENING.md) |
-| make reports and keep results | [Reports and results](REPORTS.md), [Web pages and Markdown](WEB-REPORTS.md) |
-| make an inventory of your cryptography | [The CBOM](CBOM.md) |
-| judge by a stricter policy, or your own | [Security policies](POLICIES.md) |
-| use the results in a script | [JSON reports in scripts](SCRIPTS.md) |
+| scan a list of services, or find them with nmap | [Scan many services](guides/scan-many-services.md) |
+| see which software makes a service "not ready" | [Scan your machines](guides/scan-machines.md) |
+| check an IPsec, SSL or OpenVPN server | [Scan a VPN](guides/scan-a-vpn.md) |
+| find out what browsers and other clients offer | [Check your clients](guides/check-clients.md) |
+| send results to a colleague, manager or auditor | [Share a report](guides/share-reports.md) |
+| list all your cryptography, as a CBOM | [Make an inventory](guides/make-an-inventory.md) |
+| judge by stricter rules, or your own | [Choose or write a policy](guides/choose-a-policy.md) |
+| run Hordwise as a scheduled job | [Use Hordwise in a script](guides/use-in-scripts.md) |
 
 ## Help
 
@@ -40,18 +41,23 @@ If a scan finds less than you expected, see [Troubleshooting](help/troubleshooti
 
 ## Reference
 
-| Page | What it lists |
+These pages have every detail, to look things up in.
+
+| About | Pages |
 | --- | --- |
-| [Commands and options](reference/commands.md) | everything you can type |
-| [Supported protocols](PROTOCOLS.md) | what can be scanned |
-| [The results file](SCHEMA.md) | every field of the JSON |
+| Commands | [Commands and options](reference/commands.md) |
+| Scanning services | [Scanning services](reference/service-scans.md), [Supported protocols](reference/protocols.md), [Listening mode](reference/listening.md) |
+| Scanning a machine | [Scanning this machine](reference/machine-scans.md), [TLS libraries, Java and Windows](reference/machine-software.md), [SSH](reference/machine-ssh.md), [Services](reference/machine-services.md), [Certificates and keys](reference/machine-certificates.md), [VPN and disks](reference/machine-vpn-disk.md) |
+| Results | [Reports and results](reference/reports.md), [Web pages and Markdown](reference/web-reports.md), [The results file](reference/results-file.md), [JSON recipes](reference/json-recipes.md) |
+| The CBOM | [The CBOM](reference/cbom.md), [Property names](reference/cbom-properties.md) |
+| Policies | [Security policies](reference/policies.md) |
 
 ## Behind the scenes
 
 | Page | What it covers |
 | --- | --- |
-| [How Hordwise works](INTERNALS.md) | the design, for the curious and for contributors |
-| [What has been tested](TESTED.md) | the products Hordwise has been tried against |
+| [How Hordwise works](internals/overview.md) | the design, for the curious and for contributors |
+| [What has been tested](internals/tested.md) | the products Hordwise has been tried against |
 
 ## Next
 

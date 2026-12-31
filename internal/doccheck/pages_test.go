@@ -16,12 +16,13 @@ import (
 //   - "## Contents", listing every section, on a page of over contentsWords;
 //   - the sections, those in sectionOrder in that order;
 //   - "## Next" last, with one to maxNext links;
-//   - at most maxWords words, except the pages in longPages. The pages that a newcomer reads
-//     first (docs/README.md and docs/start) have at most maxStartWords.
+//   - at most maxWords words, except the pages in longPages. The pages to read through, rather
+//     than look things up in (docs/README.md, docs/start and docs/guides), have at most
+//     maxGuideWords.
 const (
 	contentsWords = 1000
 	maxWords      = 3000
-	maxStartWords = 800
+	maxGuideWords = 800
 	maxNext       = 3
 )
 
@@ -31,7 +32,7 @@ var sectionOrder = []string{"Quick start", "Reading the results", "Limits", "Ref
 
 // longPages may be longer than maxWords: they are records to look things up
 // in, not pages to read through.
-var longPages = map[string]bool{"TESTED.md": true}
+var longPages = map[string]bool{"tested.md": true}
 
 var (
 	headingLine = regexp.MustCompile(`^(#{1,6}) +(.*)$`)
@@ -185,25 +186,27 @@ func matches(t *testing.T, pattern string) []string {
 	return paths
 }
 
-// guidePages are the pages of the user guide, in docs/ and its folders.
+// guidePages are the pages written for readers, in docs/ and its folders. The release notes and
+// the example reports have layouts of their own.
 func guidePages(t *testing.T) []string {
 	t.Helper()
 	paths := []string{}
-	for _, pattern := range []string{"docs/*.md", "docs/start/*.md", "docs/reference/*.md", "docs/help/*.md"} {
+	for _, pattern := range []string{"docs/*.md", "docs/start/*.md", "docs/guides/*.md", "docs/help/*.md", "docs/reference/*.md", "docs/internals/*.md"} {
 		paths = append(paths, matches(t, pattern)...)
 	}
 	return paths
 }
 
 func TestPagesFollowTheLayout(t *testing.T) {
-	start := append(matches(t, "docs/start/*.md"), filepath.Join(root, "docs", "README.md"))
+	short := append(matches(t, "docs/start/*.md"), matches(t, "docs/guides/*.md")...)
+	short = append(short, filepath.Join(root, "docs", "README.md"))
 	for _, path := range guidePages(t) {
 		page := load(t, path)
 		for _, problem := range layoutProblems(page, longPages[filepath.Base(path)]) {
 			t.Errorf("%s: %s", path, problem)
 		}
-		if slices.Contains(start, path) && page.words > maxStartWords {
-			t.Errorf("%s: has %d words; the limit for a newcomer's page is %d", path, page.words, maxStartWords)
+		if slices.Contains(short, path) && page.words > maxGuideWords {
+			t.Errorf("%s: has %d words; the limit for a page to read through is %d", path, page.words, maxGuideWords)
 		}
 	}
 }

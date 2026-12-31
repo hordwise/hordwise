@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// TestPropertyNamesAreDocumented holds docs/CBOM-PROPERTIES.md to the code: a
+// TestPropertyNamesAreDocumented holds docs/reference/cbom-properties.md to the code: a
 // reader of a CBOM looks its property names up there. Every name written in the
 // program is in the page, and the page has no other.
 func TestPropertyNamesAreDocumented(t *testing.T) {
@@ -41,7 +41,7 @@ func TestPropertyNamesAreDocumented(t *testing.T) {
 		t.Fatalf("only %d names found in the code: has the way they are written changed?", len(written))
 	}
 
-	page, err := os.ReadFile(filepath.Join("..", "..", "..", "docs", "CBOM-PROPERTIES.md"))
+	page, err := os.ReadFile(filepath.Join("..", "..", "..", "docs", "reference", "cbom-properties.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,12 +59,12 @@ func TestPropertyNamesAreDocumented(t *testing.T) {
 	}
 	for name := range written {
 		if !documented[name] {
-			t.Errorf("hordwise:%s is not in docs/CBOM-PROPERTIES.md", name)
+			t.Errorf("hordwise:%s is not in docs/reference/cbom-properties.md", name)
 		}
 	}
 	for name := range documented {
 		if !written[name] {
-			t.Errorf("docs/CBOM-PROPERTIES.md has %s, which the program does not write", name)
+			t.Errorf("docs/reference/cbom-properties.md has %s, which the program does not write", name)
 		}
 	}
 }
