@@ -15,6 +15,7 @@ see.
 - [A machine scan says that it may be incomplete](#a-machine-scan-says-that-it-may-be-incomplete)
 - [Hordwise will not add to the results file](#hordwise-will-not-add-to-the-results-file)
 - [Garbled letters in a file saved from PowerShell](#garbled-letters-in-a-file-saved-from-powershell)
+- [Your problem is not here](#your-problem-is-not-here)
 - [Next](#next)
 
 ## The command is not found
@@ -110,6 +111,14 @@ such a file, but some other tools refuse it, and symbols may be garbled. To avoi
 or PowerShell 7.
 
 The results file is always UTF-8. New results cannot be added to one that was saved as UTF-16.
+
+## Your problem is not here
+
+[Report it on GitHub](https://github.com/hordwise/hordwise/issues/new/choose). Anyone can read what you
+write there. Replace the names and addresses of your systems first, and do not attach a whole report.
+
+If the problem affects security, follow the [security policy](../../SECURITY.md) instead. That includes
+an answer that says something is ready when it is not.
 
 ## Next
 

@@ -1,0 +1,75 @@
+# The form that GitHub shows to someone who reports a problem. Issues are public, and reports
+# hold details of real systems: the form says so first, and asks for a tick before it is sent.
+
+name: Report a problem
+description: Something does not work, or an answer looks wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping to improve Hordwise.
+
+        **Everything you write here is public.** Reports describe real systems and their weaknesses. Replace names, addresses and anything else that identifies them, for example with `server.example.com` and `192.0.2.1`, and do not attach a whole report or results file.
+
+        **Please [report it privately](https://github.com/hordwise/hordwise/security/advisories/new) instead** if Hordwise says that something is ready for post-quantum cryptography when it is not, reveals a password or private key, or can be made to crash or hang by a server or file. The [security policy](https://github.com/hordwise/hordwise/blob/main/SECURITY.md) has the full list.
+
+        The [troubleshooting page](https://github.com/hordwise/hordwise/blob/main/docs/help/troubleshooting.md) may already have the answer.
+
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: Say what you expected too, if it is not obvious.
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: Which command did you run?
+      description: Replace real names and addresses.
+      placeholder: hordwise server.example.com 443
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: What did Hordwise show?
+      description: Only the lines that matter, with real names and addresses replaced.
+      render: text
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The line that `hordwise version` prints.
+      placeholder: Hordwise v0.1.0, built with go1.27.5 for linux/amd64
+    validations:
+      required: true
+
+  - type: input
+    id: system
+    attributes:
+      label: Operating system
+      description: The one that Hordwise runs on.
+      placeholder: Debian 13, Windows Server 2022, macOS 26
+    validations:
+      required: true
+
+  - type: input
+    id: scanned
+    attributes:
+      label: What did you scan?
+      description: The product and its version, if you know them.
+      placeholder: nginx 1.28 on Ubuntu 26.04
+
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send it
+      options:
+        - label: I have removed names, addresses, passwords and keys that should not be public.
+          required: true

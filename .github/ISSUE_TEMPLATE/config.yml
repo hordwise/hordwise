@@ -1,0 +1,8 @@
+# What GitHub offers beside the form (problem.yml) when someone opens an issue. A blank issue stays
+# possible, for ideas and questions.
+
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/hordwise/hordwise/security/advisories/new
+    about: Also for an answer that says something is ready for post-quantum cryptography when it is not.
