@@ -71,6 +71,9 @@ which one it chooses:
 | Accepts ML-KEM, but its choice could not be seen | Unknown |
 | Answers other offers, but not those with ML-KEM | Unknown |
 
+If the answer is *No PQ*, look for ML-KEM in the server's documentation. Many servers need a newer
+version, and a change to the proposals in their settings.
+
 Some servers go by their own order and others by the client's. With the second
 kind, check your clients too: `hordwise listen` shows what they
 [ask for first](listening.md).

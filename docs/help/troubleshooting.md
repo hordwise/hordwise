@@ -78,7 +78,7 @@ Wait a few minutes, and scan less often. MySQL can go on refusing until an admin
 
 ## A VPN does not answer
 
-Some VPN servers ignore strangers. For OpenVPN, [give the shared key](../guides/scan-a-vpn.md#openvpn).
+Some VPN servers ignore strangers. For OpenVPN, [give the shared key](../guides/scan-a-vpn.md#give-the-key-of-an-openvpn-server).
 WireGuard never answers, and cannot be scanned.
 
 ## A machine scan is slow

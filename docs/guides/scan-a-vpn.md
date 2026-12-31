@@ -27,32 +27,20 @@ vpn.example.com port 500, IKE / IPsec VPN (UDP)
 Traffic through this VPN could be recorded now, and decrypted once there is a large quantum computer.
 [Understand the results](../start/results.md) explains the answers.
 
-*Not checked* is normal for IPsec, as the server does not show its certificate to a stranger.
+An Authentication response of *Not checked* is normal for IPsec, as the server does not show its certificate to a stranger.
 
-## IPsec
+## See the reasons
 
-Hordwise offers the server post-quantum key establishment first, and sees whether it accepts.
-
-If the answer is *No PQ*, look for ML-KEM in the VPN server's documentation. Many need a newer
-version, and a change to the proposals in their settings.
-
-A server can treat callers that it knows differently, such as another office. The scan sees only what
-a stranger is offered. Check the settings of those connections too.
-
-## SSL VPNs
-
-The scan covers the portal, which is ordinary TLS. Many products also send their traffic over a
-second channel, on UDP, which cannot be seen without logging in. Check that one in the product's
-settings.
-
-If the portal sends visitors on to another server, the full report says where. To scan that server
-as well:
+There is no need to scan again. Read the full report as a web page:
 
 ```sh
-hordwise vpn.example.com 443 --follow-redirects
+hordwise report --name vpn.example.com:500 --format html
 ```
 
-## OpenVPN
+It lists everything the VPN accepts, and marks what is not ready.
+[Fix what is not ready](../start/results.md#fix-what-is-not-ready) says what usually helps.
+
+## Give the key of an OpenVPN server
 
 Many OpenVPN servers ignore anyone without a shared key, and the scan finds nothing. If the client's
 settings mention `tls-auth` or `tls-crypt`, give that key file:
@@ -64,16 +52,31 @@ hordwise vpn.example.com 1194 --openvpn-key ta.key
 The key stays on your machine, and never appears in a report. An OpenVPN scan takes about half a
 minute.
 
-## WireGuard
+## Follow an SSL VPN to its other servers
 
-WireGuard cannot be scanned, as it does not answer strangers. There is nothing to find out, either: it
-always uses classical key establishment. It resists a quantum computer only if you add a pre-shared
-key to each connection.
+Some SSL VPN portals send visitors on to another server. To scan that server as well:
+
+```sh
+hordwise vpn.example.com 443 --follow-redirects
+```
+
+The summary on screen is about the first server only. The full report has a report for each, the first
+server's at the top.
 
 ## Check the clients too
 
 A VPN is ready only when both ends are. To see what a client offers, [let it connect to
 Hordwise](check-clients.md).
+
+## Know what a scan cannot see
+
+A scan sees what the VPN offers to a stranger. Check these in the VPN's own settings:
+
+- **IPsec connections for callers it knows,** such as another office. They can have settings of their own.
+- **The second channel of an SSL VPN.** Many products send their traffic over UDP, beside the portal
+  that Hordwise scans.
+- **WireGuard.** It does not answer strangers, and always uses classical key establishment. It resists a
+  quantum computer only if you add a pre-shared key to each connection.
 
 ## Next
 
