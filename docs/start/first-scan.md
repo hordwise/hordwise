@@ -80,12 +80,28 @@ Then scan the list:
 
 ## Compare everything
 
-This report covers every service and machine in `hordwise.jsonl`, and lists first those that most
-need attention:
+Each time you run Hordwise in the same folder, it adds the new results to the end of `hordwise.jsonl`.
+Nothing already in the file is lost. One report can then cover every service and machine you have scanned,
+beginning with those that most need attention:
 
 ```sh
 ./hordwise report --format html
 ```
+
+If you scan something twice, the report uses the newest result.
+
+### Combine results from several places
+
+You may have a results file from each of several machines or folders. Join them into one file, and give
+its name to the report:
+
+```sh
+cat web01.jsonl web02.jsonl > all.jsonl
+./hordwise report all.jsonl --format html
+```
+
+On Windows, join them in a Command Prompt with `type web01.jsonl web02.jsonl > all.jsonl`.
+[Scan your machines](../guides/scan-machines.md#scan-many-machines) shows how to collect the files.
 
 Keep the file and the reports private. They say where your systems are weak.
 
