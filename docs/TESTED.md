@@ -220,6 +220,7 @@ FTP starts TLS with the `AUTH TLS` command.
 - vsftpd 3.0.5: one TLS 1.2 cipher suite and only the P-256 group, and no post-quantum key establishment.
 - Same comparison.
 - ProFTPD 1.3.9f on AlmaLinux 10 with a welcome message (`DisplayConnect`), on an unusual port (2026-12-23): found by itself, with X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024. The lines of its welcome message have no reply code in front, which FTP allows and mail does not.
+- The FTP service of IIS on Windows Server 2022 and the 2028 preview (2026-12-31), with `AUTH TLS` on port 21 and TLS from the start on port 990: both were found automatically. On both systems it accepted TLS 1.2 but not TLS 1.3, which means *No PQ*, even where WinRM on the same machine offered ML-KEM. OpenSSL agreed on the TLS versions, and on every TLS 1.2 cipher suite it could test (it had no 3DES, which Server 2022 also accepted).
 
 ### LDAP
 
@@ -291,6 +292,13 @@ Windows Server 2028 preview (build 29706) was scanned for RDP, IIS, HTTP/3 and S
 
 - By default RDP and IIS offered TLS 1.2 and 1.3 with X25519MLKEM768; with Windows' other two ML-KEM groups turned on, all three were reported on RDP, HTTPS and QUIC.
 - IIS and SMB over QUIC share UDP port 443, and both were reported.
+
+WinRM over HTTPS (port 5986) was scanned on Windows Server 2022 (build 20348.2227) and the 2028 preview on 2026-12-31, and was found automatically on both. A real WinRM request confirmed the service.
+
+- Server 2028 preview: *PQ with fallback*, with TLS 1.2 and 1.3 and all three ML-KEM groups.
+- Server 2022: *No PQ*, with TLS 1.0 to 1.3 accepted.
+- OpenSSL agreed on the TLS versions, on X25519MLKEM768, and on every TLS 1.2 cipher suite it could test (it had no 3DES, which Server 2022 also accepted).
+- A machine scan of Server 2022 named WinRM as the service that uses the certificate.
 
 ### Windows VPN server
 

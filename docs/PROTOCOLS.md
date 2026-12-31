@@ -26,7 +26,8 @@ see [when you need to](SERVERS.md#protocols).
 | SSH | `ssh` | OpenSSH on Linux and Windows, Dropbear |
 | SMTP, IMAP, POP3 | `smtp`, `imap`, `pop3` | Exim, Dovecot |
 | LMTP, ManageSieve | `lmtp`, `managesieve` | Dovecot |
-| FTP | `ftp` | vsftpd |
+| FTP | `ftp` | vsftpd, ProFTPD, IIS |
+| FTPS (implicit) | `tls` | IIS |
 | NNTP | `nntp` | INN |
 | IRC | `irc` | InspIRCd; UnrealIRCd's TLS port |
 | XMPP | `xmpp`, `xmpp-server` | Prosody |
@@ -37,6 +38,7 @@ see [when you need to](SERVERS.md#protocols).
 | Oracle with TLS | `tls` | Oracle AI Database 26ai |
 | Oracle without TLS | `oracle` | Oracle 26ai (detection only) |
 | RDP | `rdp` | Windows |
+| WinRM over HTTPS | `tls` | Windows Server 2022, and the 2028 preview |
 | VNC | `vnc` | TigerVNC, x11vnc, TightVNC, UltraVNC |
 
 ## VPNs
@@ -112,9 +114,7 @@ tested TLS scan.
 | HTTPS, including DNS over HTTPS, IIS, ADFS, RD Gateway | 443, 8443 |
 | LDAPS, Global Catalog over TLS | 636, 3269 |
 | SMTPS, IMAPS, POP3S | 465, 993, 995 |
-| FTPS (implicit) | 990 |
 | DNS over TLS | 853 |
-| WinRM over HTTPS | 5986 |
 | SIP over TLS | 5061 |
 | XMPP over direct TLS | 5223 |
 | MQTT, AMQPS, RadSec, Kubernetes API | 8883, 5671, 2083, 6443 |
