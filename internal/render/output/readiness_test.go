@@ -49,7 +49,7 @@ func TestReadinessText(t *testing.T) {
 		"KEY ESTABLISHMENT  NO PQ  ENCRYPTION OPTIONAL  CLASSICAL PREFERRED  UNKNOWN  PQ WITH FALLBACK  PQ ONLY  TOTAL",
 		"KEY ESTABLISHMENT  NO PQ  PQ IN SOME SOFTWARE  UNKNOWN  PQ IN ALL SOFTWARE  TOTAL",
 		"PQ READINESS  KEY ESTABLISHMENT NOT READY  UNKNOWN  AUTHENTICATION NOT READY  READY  TOTAL",
-		"SERVICES\n--------",
+		headed("SERVICES"),
 		"SERVICE            PROTOCOL  KEY ESTABLISHMENT  AUTHENTICATION  PQ READINESS",
 		"old.example:443    HTTPS     No PQ              Classical       Key establishment not ready",
 		// The summary's reason only repeats "No PQ".
@@ -87,7 +87,7 @@ func TestReadinessEmpty(t *testing.T) {
 	var out strings.Builder
 	_ = WriteReadinessText(list.All(), &out, &estate.Report{Source: "empty.jsonl"})
 	text := out.String()
-	for _, want := range []string{"SERVICES\n--------\n  This section lists every service", "None were found.", "No scans of services in the results file.", "Run `hordwise host`"} {
+	for _, want := range []string{headed("SERVICES") + "\n  This section lists every service", "None were found.", "No scans of services in the results file.", "Run `hordwise host`"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("the text lacks %q:\n%s", want, text)
 		}

@@ -8,7 +8,7 @@ import "testing"
 func TestShortRowsKeepTheColumns(t *testing.T) {
 	var out document
 	namedTable(&out, 2, []string{"FOR", "KEY", "COMPLIANCE"}, [][]string{{"/lost", "not found"}, {"everyone", "Ed25519, SHA256:a", "compliant"}, {"b", "c", ""}})
-	want := "  FOR       KEY                COMPLIANCE\n  /lost     not found\n  everyone  Ed25519, SHA256:a  compliant\n  b         c\n"
+	want := "  FOR       KEY                COMPLIANCE\n  --------  -----------------  ----------\n  /lost     not found\n  everyone  Ed25519, SHA256:a  compliant\n  b         c\n"
 	if out.String() != want {
 		t.Errorf("got\n%s\nwant\n%s", out.String(), want)
 	}

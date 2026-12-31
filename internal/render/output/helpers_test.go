@@ -392,3 +392,9 @@ func TestTargetText(t *testing.T) {
 		}
 	}
 }
+
+// headed is the heading of a section as plain text shows it: its title, with a
+// line under it.
+func headed(title string) string {
+	return title + "\n" + strings.Repeat("=", ruleWidth) + "\n"
+}

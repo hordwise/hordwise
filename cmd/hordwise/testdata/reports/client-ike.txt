@@ -1,8 +1,10 @@
 Share with care. This report describes weaknesses in the systems it covers. Think before you share or
 save it.
 
+=========================================================================================================
 HORDWISE CLIENT REPORT
-======================
+=========================================================================================================
+
 Client:         192.0.2.2
 Client's port:  1
 Listening on:
@@ -18,86 +20,132 @@ Key establishment:  PQ with fallback (ML-KEM-768; also offers classical key esta
 Authentication:     Not checked
 PQ readiness:       Ready (authentication not checked)
 
+
 COMPLIANT FINDINGS
-------------------
+=========================================================================================================
+
   This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
   a reason is given, the policy accepts it but would prefer something better.
+
   * Encryption: AES-GCM, 256-bit key
+
   * PRF: HMAC-SHA-256
+
   * Additional key establishment: ML-KEM-768
+
   * Key establishment: ECP-384 (NIST P-384)
     - classical fallback
 
+
 NON-COMPLIANT FINDINGS
-----------------------
+=========================================================================================================
+
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
+
   * Encryption: 3DES
     - 3DES: 64-bit block size; deprecated
     - CBC: can be used with a weak integrity algorithm
+
   * PRF: HMAC-MD5
     - broken
+
   * Key establishment: MODP-1024
     - Diffie-Hellman group too small
+
   * Integrity: HMAC-MD5
     - broken
+
   * Signature hash: SHA-1
     - no longer safe for signatures
 
+
 PROPOSALS
----------
+=========================================================================================================
+
   A proposal is a set of algorithms that the client offered. The server picks one.
+
   The client sent this list in its own order of preference. A server can follow that order or use its
   own.
+
   Proposal 1
+  ----------
+
     PART                                       ALGORITHM             POLICY COMPLIANCE
+    -----------------------------------------  --------------------  ------------------------------------
     Additional key establishment 1 (optional)  ML-KEM-768            compliant
     Key establishment                          ECP-384 (NIST P-384)  compliant (classical fallback)
     Key establishment                          MODP-1024             non-compliant (Diffie-Hellman group
                                                                      too small)
     Encryption                                 AES-GCM, 256-bit key  compliant
     Key derivation (PRF)                       HMAC-SHA-256          compliant
+
     “Classical fallback” marks what the policy accepts so that connections still work when the other side
     does not support post-quantum. A future quantum computer could decrypt recorded traffic from those
     connections.
+
   Proposal 2
+  ----------
+
     PART                  ALGORITHM  POLICY COMPLIANCE
+    --------------------  ---------  --------------------------------------------------------------------
     Key establishment     MODP-1024  non-compliant (Diffie-Hellman group too small)
     Encryption            3DES       non-compliant (3DES: 64-bit block size; deprecated; CBC: can be used
                                      with a weak integrity algorithm)
     Key derivation (PRF)  HMAC-MD5   non-compliant (broken)
     Integrity (MAC)       HMAC-MD5   non-compliant (broken)
+
     CTR and CBC modes do not detect tampering by themselves, and rely on a separate integrity algorithm
     (MAC). At least one of the integrity algorithms on offer is weak.
 
+
 AUTHENTICATION
---------------
+=========================================================================================================
+
   Authentication is how the two sides prove who they are.
+
   Signature hash algorithms
+  -------------------------
+
     NAME   POLICY COMPLIANCE
+    -----  ---------------------------------------------
     SHA-1  non-compliant (no longer safe for signatures)
+
     An attacker can create two different documents with the same SHA-1 hash, which means that a signature
     on one is also valid for the other. SHA-1 is being phased out.
 
+
 FEATURES ANNOUNCED
-------------------
+=========================================================================================================
+
   This section lists the optional IKE features announced in the exchange.
+
   * MOBIKE
 
+
 VENDOR IDS
-----------
+=========================================================================================================
+
   This section lists the vendor IDs the client sent. They name its software or the features it supports.
+
   NAME        VENDOR ID
+  ----------  ---------
   strongSwan
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   * A problem.
 
+
 NOTES
------
+=========================================================================================================
+
   This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+
   * A note.
 
 === VERDICTS ===

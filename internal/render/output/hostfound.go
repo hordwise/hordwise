@@ -263,9 +263,6 @@ func (sw *software) write(text *document, report *machinereport.Report, section 
 				notFromPackageNote(text)
 			}
 		}
-		if written > 0 && !text.html && !text.markdown {
-			fmt.Fprintln(text) // a blank line between the tables, in plain text
-		}
 		written++
 		subheading(text, tableTitle(group, title, readyCount, answered, len(table)-answered-shared-only, shared, only))
 		// What a table is about is said above it, before it is read.
@@ -667,7 +664,9 @@ func writeReplaced(text *document, report *machinereport.Report) {
 		return
 	}
 	if replaced := replacedWithoutRow(report); len(replaced) > 0 {
-		fmt.Fprintln(text) // a blank line between the parts, in plain text
+		if text.html || text.markdown {
+			fmt.Fprintln(text)
+		}
 		label(text, 2, "These libraries were updated on disk, but programs still run the old copy. Restart those programs to use the new one:")
 		rows := [][]string{}
 		for _, library := range replaced {

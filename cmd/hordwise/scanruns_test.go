@@ -208,7 +208,7 @@ func TestListOnOnePage(t *testing.T) {
 		wantAll(t, format, o.message, "Scanned web.example port 443 (1 of 3).", "Scanned plain.example port 443 (3 of 3).")
 	}
 	o := runAll(t, "scan", "--targets", list, "--no-save", "--parallel", "1", "--full")
-	if strings.HasPrefix(o.out, "\n") || !strings.Contains(o.out, "\n\nHORDWISE SERVICE REPORT\n") {
+	if strings.HasPrefix(o.out, "\n") || !strings.Contains(o.out, "\n\n=====") {
 		t.Errorf("text reports should have an empty line between them, and none first: %.200q", o.out)
 	}
 	wantNone(t, "text", o.message, "Scanned ")

@@ -47,7 +47,7 @@ func TestWrapEdges(t *testing.T) {
 func TestLastColumnWraps(t *testing.T) {
 	atWidth(t, 45)
 	got := plain([][]string{{"NAME", "WHY"}, {"one", "a reason that is a good deal too long for a line"}, {"seven77", "x"}, {"none"}}, true, nil)
-	want := "  NAME     WHY\n  one      a reason that is a good deal too\n           long for a line\n  seven77  x\n  none\n"
+	want := "  NAME     WHY\n  -------  ----------------------------------\n  one      a reason that is a good deal too\n           long for a line\n  seven77  x\n  none\n"
 	if got != want {
 		t.Errorf("got:\n%s\nwant:\n%s", got, want)
 	}

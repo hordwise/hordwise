@@ -1,8 +1,10 @@
 Share with care. This report describes weaknesses in the systems it covers. Think before you share or
 save it.
 
+=========================================================================================================
 HORDWISE MACHINE REPORT
-=======================
+=========================================================================================================
+
 Machine:               windows.example
 System:                Windows Server 2025
 Architecture:          amd64
@@ -18,41 +20,55 @@ Key establishment:  PQ in some software (TLS partly ready, no SSH found, VPN not
 Authentication:     None found
 PQ readiness:       Key establishment not ready
 
+
 TLS
----
+=========================================================================================================
+
   This section covers everything on this machine that makes or sets up TLS connections (the encryption
   behind HTTPS). That includes the software, its settings and, if the system has one, the crypto policy
   that limits which algorithms the software may use.
 
   SOFTWARE
+  --------
     These tables show whether each item can use post-quantum key establishment, and whether it meets the
     policy. Certificates, which prove a party's identity, are judged separately in CERTIFICATES AND KEYS.
+
     * The IN USE BY column covers only 0 of the 0 processes that were running during the scan. Hordwise
       could not look into the other 0, because it was not run as root or administrator. Hordwise
       therefore cannot tell which software is unused. To be safe, all the software listed counts towards
       the PQ readiness answer. Scan as root or administrator to see every process.
 
     Libraries (1 of 2 ready)
+    ------------------------
+
       NAME                            FOR  POST-QUANTUM  POLICY COMPLIANCE  IN USE BY         PATH
+      ------------------------------  ---  ------------  -----------------  ----------------  ----
       Windows SChannel (build 26100)  TLS  ready         not assessed       Not seen running
           Policy compliance:  (its settings are judged in Platforms)
       WinHTTP (32-bit programs)       TLS  not ready     not assessed
           Reason:             They do not use TLS 1.3, as DefaultSecureProtocols allows only TLS 1.0
 
+
 PLATFORMS
----------
+=========================================================================================================
+
   This section covers the cryptography settings of the operating system, and of runtimes such as Java and
   the .NET Framework. A runtime is software that other programs run on. Other software is listed in the
   TLS, SSH and VPN sections.
 
   SCHANNEL
+  --------
     SChannel is Windows' own TLS, used by Windows itself and by most Windows programs. This section shows
     what its settings allow. Where nothing is set, Windows' default is shown.
+
     Windows build:  26100
     Read from:      SCHANNEL
 
     Protocol versions
+    -----------------
+
       VERSION  POLICY COMPLIANCE
+      -------  -----------------
       SSL 2.0  not assessed
           Server: not supported by this Windows   Client: not supported by this Windows
       TLS 1.0  non-compliant (deprecated by RFC 8996)
@@ -63,124 +79,177 @@ PLATFORMS
           Server: enabled   Client: enabled
       TLS 1.3  compliant
           Server: enabled   Client: enabled
+
       “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side
       does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future
       quantum computer could decrypt recorded traffic from those connections.
 
     Protocol versions that were changed from Windows' default
+    ---------------------------------------------------------
+
       VERSION  SIDE    SET BY
+      -------  ------  -----------------------------
       TLS 1.1  server  Enabled=0 in SCHANNEL\TLS 1.1
 
     Cipher suites
+    -------------
       Source:  group policy
+
       The list is in Windows' order of preference.
+
       NAME                      STATUS    POLICY COMPLIANCE
+      ------------------------  --------  -----------------
       TLS_AES_256_GCM_SHA384    enabled   compliant
       TLS_RSA_WITH_NULL_SHA256  disabled  not assessed
       TLS_RSA_WITH_RC4_128_SHA  disabled  not assessed
           Set by:             Enabled=0 in SCHANNEL\TLS_RSA_WITH_RC4_128_SHA
 
     Key establishment
+    -----------------
       Source:  Windows default
+
       The list is in Windows' order of preference.
+
       NAME               WINDOWS NAME    STATUS   POLICY COMPLIANCE
+      -----------------  --------------  -------  ------------------------------
       X25519MLKEM768     X25519MLKEM768  enabled  compliant
       secp256r1 (P-256)  NistP256        enabled  compliant (classical fallback)
+
       “Classical fallback” marks what the policy accepts so that connections still work when the other
       side does not support post-quantum. A future quantum computer could decrypt recorded traffic from
       those connections.
 
     Signature schemes
+    -----------------
       Source:  Windows default
+
       The list is in the order that Windows gives it.
+
       NAME                 STATUS   POLICY COMPLIANCE
+      -------------------  -------  -----------------
       rsa_pss_rsae_sha256  enabled  not covered (PSS)
 
     Smallest keys accepted
+    ----------------------
+
       ALGORITHM                           SMALLEST   POLICY COMPLIANCE
+      ----------------------------------  ---------  -----------------
       Diffie-Hellman, as a client         1024 bits  non-compliant (Diffie-Hellman group too small)
           Setting:            Windows default (build 26100)
       RSA key establishment, as a client  1024 bits  not assessed
           Setting: Windows default (build 26100)   Reason: No cipher suite that uses it is enabled
 
     Other SChannel settings
+    -----------------------
       Hordwise does not take these settings into account in the lists above.
+
       EventLogging = 1
 
   WINDOWS CRYPTOGRAPHY
+  --------------------
     CNG (Cryptography API: Next Generation) is Windows' own cryptography, which SChannel and many other
     programs use. This section lists its files and the public-key algorithms it offers.
 
     System files
+    ------------
+
       FILE                  VERSION       ROLE
+      --------------------  ------------  ----
       bcryptprimitives.dll  10.0.26100.1  CNG
 
     Public-key algorithms that CNG offers
+    -------------------------------------
       Any program can use these algorithms. For TLS connections, SChannel uses only those that are also
       on its own lists, which are in the SChannel part of this report. An algorithm can therefore be
       available in Windows without being available for TLS.
+
       Key establishment:  ML-KEM
       Encryption:         RSA
       Post-quantum:       ML-KEM
 
   KERBEROS
+  --------
     Many networks use Kerberos for logging in. This section lists the encryption types that its own
     settings name. None of them uses public-key cryptography, which is what a quantum computer could
     break.
 
     Encryption types that Kerberos may use
+    --------------------------------------
       Setting:  `permitted_enctypes`
       File:     /usr/local/etc/krb5.conf
+
       NAME                        POLICY COMPLIANCE
+      --------------------------  -----------------------------------------------------------------------
       aes256-cts-hmac-sha384-192  compliant
       arcfour-hmac                non-compliant (RC4: broken, and deprecated by the standards for TLS,
                                   SSH and Kerberos; HMAC-MD5: broken)
 
     Keys that the Kerberos server makes for its accounts
+    ----------------------------------------------------
       Setting:  `supported_enctypes`
       Realm:    EXAMPLE.COM
       File:     /etc/krb5kdc/kdc.conf
+
       NAME                        POLICY COMPLIANCE
+      --------------------------  -----------------
       aes256-cts-hmac-sha384-192  compliant
 
     Encryption types that the Kerberos server may use
+    -------------------------------------------------
       Setting:    `permitted_enctypes`
       File:       /etc/krb5kdc/kdc.conf
       Container:  Docker container kdc
+
       NAME                     POLICY COMPLIANCE
+      -----------------------  --------------------------------------------
       aes128-cts-hmac-sha1-96  non-compliant (HMAC-SHA-1: being phased out)
+
       HMAC-SHA-1 is not known to be broken, but it is being phased out. The policy prefers HMAC-SHA-256.
 
   JAVA
+  ----
     Java has its own TLS code and its own list of trusted root certificate authorities, which is why
     Hordwise assesses each installation separately. A Java program uses the cryptography of the
     installation it runs on.
+
     None were found.
 
   INSTALLED PROGRAMS WITH THEIR OWN CRYPTOGRAPHY
+  ----------------------------------------------
     This section lists the installed programs that are known to bring cryptography of their own, such as
     browsers, Java and Git. The TLS and SSH sections list the libraries that Hordwise found in them.
+
     NAME                VERSION  PUBLISHER
+    ------------------  -------  -----------
     Sample Crypto Tool  1.0      Example Ltd
 
+
 CERTIFICATES AND KEYS
----------------------
+=========================================================================================================
+
   This section covers the certificates, keys and signing keys on this machine, and the trust stores that
   decide which certificates it trusts. A key that only one program uses is shown with that program. For
   example, OpenSSH's host keys are under SSH.
 
   WINDOWS CERTIFICATE STORES
+  --------------------------
     This section lists the certificates in the machine's other certificate stores. They may not be in
     use, which is why they do not change the Authentication answer. Hordwise does not read the stores of
     each user.
 
     Certificates left out
+    ---------------------
+
       CERTIFICATES  REASON
+      ------------  ------------
       12            Windows' own
       1             Expired
 
     Certificates in these stores
+    ----------------------------
+
       STORE                       FRIENDLY NAME  SUBJECT        TYPE              KEY
+      --------------------------  -------------  -------------  ----------------  -------------
       LocalMachine\CA             Issuing        Store Issuing  intermediate      RSA 2048 bits
           Signed with:        RSA with SHA-256
           Valid to:           2029-06-01
@@ -190,41 +259,57 @@ CERTIFICATES AND KEYS
           Valid to:           2029-06-01
           Private key:        in the store
           Policy compliance:  compliant (classical, accepted for now)
+
       “Classical, accepted for now” means that a future quantum computer could break the key. The policy
       accepts it for now, because post-quantum certificates and keys are not yet widely available.
+
       PKCS1-v1.5 is an older way of preparing data for an RSA signature. The policy prefers RSA-PSS, but
       PKCS1-v1.5 is still widely used, especially in certificates.
 
+
 DISK AND BOOT
--------------
+=========================================================================================================
+
   This section covers how this machine protects its disks and its start-up.
 
   DISK ENCRYPTION
+  ---------------
     This section lists the encrypted disks and how each is unlocked. If a disk can be unlocked using
     classical public-key cryptography, a future quantum computer could open a copy of it that is made
     today.
+
     Post-quantum (disk unlock):  not ready
     Encrypted disks:             1
     Disks not read:              1. To include it, run Hordwise as root.
 
     C: (BitLocker)
+    --------------
       Protection:  off, which leaves the key on the disk for anyone to read
       Cipher:      AES-128-XTS [compliant] (AES-128: weaker against quantum computers)
       Setting:     `XTS-AES 128`
       Key:         256 bits, as XTS uses two keys of 128 bits
+
       A future quantum computer could weaken ciphers that have a 128-bit key, such as AES-128, which is
       why the policy prefers a 256-bit key.
+
       Unlocked by:
+
         METHOD     USES PUBLIC KEYS  POLICY COMPLIANCE
+        ---------  ----------------  -------------------------------------------------
         clear key  no                not assessed (it uses no public-key cryptography)
 
   SECURE BOOT
+  -----------
     Secure Boot lets the firmware start only software that is signed by a key it trusts. A future quantum
     computer could forge the signature of a classical key, and have this machine start altered software.
     This section lists the trusted keys.
+
     Secure Boot:  off, which means that the firmware does not check what it starts
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   None were found.

@@ -1,8 +1,10 @@
 Share with care. This report describes weaknesses in the systems it covers. Think before you share or
 save it.
 
+=========================================================================================================
 HORDWISE MACHINE REPORT
-=======================
+=========================================================================================================
+
 Machine:               box.example
 System:
 Architecture:
@@ -17,66 +19,88 @@ Key establishment:  None found (no TLS or SSH software)
 Authentication:     None found
 PQ readiness:       None found
 
+
 PLATFORMS
----------
+=========================================================================================================
+
   This section covers the cryptography settings of the operating system, and of runtimes such as Java and
   the .NET Framework. A runtime is software that other programs run on. Other software is listed in the
   TLS, SSH and VPN sections.
 
   JAVA
+  ----
     Java has its own TLS code and its own list of trusted root certificate authorities, which is why
     Hordwise assesses each installation separately. A Java program uses the cryptography of the
     installation it runs on.
+
     None were found.
 
+
 CERTIFICATES AND KEYS
----------------------
+=========================================================================================================
+
   This section covers the certificates, keys and signing keys on this machine, and the trust stores that
   decide which certificates it trusts. A key that only one program uses is shown with that program. For
   example, OpenSSH's host keys are under SSH.
 
   TRUST STORES
+  ------------
     A trust store is a list of the root certificate authorities that software trusts. This section lists
     the trust stores on this machine.
+
     The NOT IN SYSTEM STORE column counts the roots in a store that the system store (LocalMachine\Root)
     does not trust. Programs that use the store still trust them. Such a store is often an old copy, and
     it will not receive post-quantum roots when the system does. The JSON report names these roots.
+
     STORE              KIND    ROOTS                NOT IN SYSTEM STORE
+    -----------------  ------  -------------------  -------------------
     LocalMachine\Root  system  3 (2 added locally)
     C:\jdk\cacerts     java    1                    1
 
     Root certificates added locally, by group policy or by Active Directory
+    -----------------------------------------------------------------------
       The NOT IN JAVA STORES column lists the Java trust stores that do not have the root. Java programs
       that use those stores do not trust it. A Java from the distribution uses a store made from the
       system's roots. A Java installed by hand, or bundled with a program, has its own copy, which
       nothing updates. To add the root, import it with `keytool`, or have the program use a store that
       has it (such as Windows' own, with -Djavax.net.ssl.trustStoreType=Windows-ROOT).
+
       ROOT            KEY            VALID TO    FROM              IN STORES          NOT IN JAVA STORES
+      --------------  -------------  ----------  ----------------  -----------------  ------------------
       CN=Policy Root  RSA 4096 bits  2040-01-02  group policy      LocalMachine\Root  C:\jdk\cacerts
           Policy compliance:  compliant (not preferred)
       CN=Domain Root  ECDSA P-256    2040-01-02  Active Directory  LocalMachine\Root
           Policy compliance:  compliant (not preferred)
 
   CERTIFICATE FILES
+  -----------------
     This section lists the certificates that the disk search found in files, other than the machine's
     own. They may not be in use, which is why they do not change the Authentication answer.
 
     Certificates in files
+    ---------------------
+
       PATH         BELONGS TO  SUBJECT        TYPE  KEY            VALID TO    POLICY COMPLIANCE
+      -----------  ----------  -------------  ----  -------------  ----------  -----------------
       C:\one.crt   machine     File Root One  root  RSA 4096 bits  2040-01-02  compliant
           Signed with: RSA with SHA-256 (self-signed)   Policy compliance: (classical, accepted for now)
       C:\copy.crt  machine     File Root One  root  RSA 4096 bits  2040-01-02  compliant
           Signed with: RSA with SHA-256 (self-signed)   Policy compliance: (classical, accepted for now)
+
       “Classical, accepted for now” means that a future quantum computer could break the key. The policy
       accepts it for now, because post-quantum certificates and keys are not yet widely available.
 
   WINDOWS CERTIFICATE STORES
+  --------------------------
     This section lists the certificates in the machine's other certificate stores. They may not be in
     use, which is why they do not change the Authentication answer. Hordwise does not read the stores of
     each user.
 
     Certificates in these stores
+    ----------------------------
+
       STORE                  SUBJECT         TYPE              KEY            VALID TO
+      ---------------------  --------------  ----------------  -------------  --------------------
       LocalMachine\AuthRoot  Store Root One  root              RSA 4096 bits  2040-01-02
           Signed with:        RSA with SHA-256 (self-signed)
           Policy compliance:  compliant (classical, accepted for now)
@@ -89,32 +113,44 @@ CERTIFICATES AND KEYS
           Policy compliance:  not assessed (expired)
 
   PACKAGE-SIGNING KEYS
+  --------------------
     This section lists the keys that the package manager trusts to sign packages. A future quantum
     computer could forge the signature of a classical key, and have this machine install altered
     software. Only the publisher, such as the distribution, can replace a key with a post-quantum one.
     Expired and revoked keys are listed, but not assessed.
+
     None were found.
 
     Repositories that accept unsigned packages
+    ------------------------------------------
       Anyone who can change these repositories, or the connection to them, could have this machine
       install altered software. This risk should be assessed.
+
       REPOSITORY
+      ----------
       example
 
+
 DISK AND BOOT
--------------
+=========================================================================================================
+
   This section covers how this machine protects its disks and its start-up.
 
   SECURE BOOT
+  -----------
     Secure Boot lets the firmware start only software that is signed by a key it trusts. A future quantum
     computer could forge the signature of a classical key, and have this machine start altered software.
     This section lists the trusted keys.
+
     Secure Boot:      off, which means that the firmware does not check what it starts
     Refused by hash:  7 boot programs
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   None were found.
 
 === VERDICTS ===

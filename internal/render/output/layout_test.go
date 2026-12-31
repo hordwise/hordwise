@@ -21,12 +21,13 @@ import (
 )
 
 // headings lists the section headings of a plain text report, in order: a
-// line followed by a line of dashes as long as it.
+// line with an empty one above it and a drawn one under it. (The title of the
+// report has a drawn line above it too.)
 func headings(text string) []string {
 	lines := strings.Split(text, "\n")
 	found := []string{}
-	for i := 0; i+1 < len(lines); i++ {
-		if lines[i] != "" && lines[i+1] == strings.Repeat("-", len(lines[i])) {
+	for i := 1; i+1 < len(lines); i++ {
+		if lines[i-1] == "" && lines[i] != "" && lines[i+1] == strings.Repeat("=", ruleWidth) {
 			found = append(found, lines[i])
 		}
 	}

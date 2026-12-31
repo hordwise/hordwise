@@ -1,8 +1,10 @@
 Share with care. This report describes weaknesses in the systems it covers. Think before you share or
 save it.
 
+=========================================================================================================
 HORDWISE MACHINE REPORT
-=======================
+=========================================================================================================
+
 Machine:        box.example
 System:
 Architecture:
@@ -17,29 +19,37 @@ Key establishment:  None found (no TLS, SSH or VPN software)
 Authentication:     Classical
 PQ readiness:       None found
 
+
 PLATFORMS
----------
+=========================================================================================================
+
   This section covers the cryptography settings of the operating system, and of runtimes such as Java and
   the .NET Framework. A runtime is software that other programs run on. Other software is listed in the
   TLS, SSH and VPN sections.
 
   JAVA
+  ----
     Java has its own TLS code and its own list of trusted root certificate authorities, which is why
     Hordwise assesses each installation separately. A Java program uses the cryptography of the
     installation it runs on.
+
     None were found.
 
+
 CERTIFICATES AND KEYS
----------------------
+=========================================================================================================
+
   This section covers the certificates, keys and signing keys on this machine, and the trust stores that
   decide which certificates it trusts. A key that only one program uses is shown with that program. For
   example, OpenSSH's host keys are under SSH.
 
   MACHINE CERTIFICATES
+  --------------------
     This section lists the certificates that prove this machine's identity to others, such as those of
     its web, mail or remote desktop services.
 
     hostonly.example
+    ----------------
       File:                         /etc/ssl/b7.pem
       Issuer:                       CN=Issuing
       Valid:                        2020-01-02 to 2040-01-02
@@ -51,17 +61,22 @@ CERTIFICATES AND KEYS
       Reason:                       Its key, its signature, its issuer's key and its issuer's signature
                                     are classical; the issuer is not in the machine's stores, which means
                                     that the chain above is not known
+
       “Classical, accepted for now” means that a future quantum computer could break the key. The policy
       accepts it for now, because post-quantum certificates and keys are not yet widely available.
+
       An attacker can create two different documents with the same SHA-1 hash, which means that a
       signature on one is also valid for the other. SHA-1 is being phased out.
 
       Certificate authorities above it
+
         NAME        TYPE          KEY            SIGNED WITH     POLICY COMPLIANCE
+        ----------  ------------  -------------  --------------  ----------------------------------------
         CN=Issuing  intermediate  RSA 1024 bits  RSA with SHA-1  non-compliant (RSA key too small; SHA-1:
                                                                  no longer safe for signatures)
 
     CN=web.example
+    --------------
       File:                         /etc/ssl/b1.pem
       Issuer:                       CN=Issuing
       Valid:                        2020-01-02 to 2040-01-02
@@ -73,17 +88,21 @@ CERTIFICATES AND KEYS
                                     are classical
 
       Certificate authorities above it
+
         NAME                         TYPE          KEY            SIGNED WITH       POLICY COMPLIANCE
+        ---------------------------  ------------  -------------  ----------------  -----------------
         CN=Issuing                   intermediate  RSA 1024 bits  RSA with SHA-1    non-compliant
             Policy compliance:  (RSA key too small; SHA-1: no longer safe for signatures)
         SHA-256 b300000000000000...  intermediate  ECDSA P-256    RSA with SHA-256  compliant
             Policy compliance:  (classical, accepted for now; PKCS1-v1.5: older padding)
         CN=Root One                  root          RSA 4096 bits  RSA with SHA-256  compliant
             Policy compliance:  (classical, accepted for now)
+
         PKCS1-v1.5 is an older way of preparing data for an RSA signature. The policy prefers RSA-PSS,
         but PKCS1-v1.5 is still widely used, especially in certificates.
 
     CN=old.example
+    --------------
       File:                         /etc/ssl/b4.pem
       Issuer:                       CN=Issuing
       Valid:                        2020-01-02 to 2021-01-02 (expired, which means that it is not
@@ -96,12 +115,15 @@ CERTIFICATES AND KEYS
                                     are classical
 
       Certificate authorities above it
+
         NAME                         TYPE          KEY            SIGNED WITH       POLICY COMPLIANCE
+        ---------------------------  ------------  -------------  ----------------  -----------------
         CN=Issuing                   intermediate  RSA 1024 bits  RSA with SHA-1    not assessed
         SHA-256 b300000000000000...  intermediate  ECDSA P-256    RSA with SHA-256  not assessed
         CN=Root One                  root          RSA 4096 bits  RSA with SHA-256  not assessed
 
     SHA-256 b500000000000000...
+    ---------------------------
       File:                         /etc/ssl/b5.pem
       Issuer:                       CN=Issuing
       Valid:                        2020-01-02 to 2040-01-02
@@ -115,13 +137,16 @@ CERTIFICATES AND KEYS
                                     that the chain above is not known
 
       Certificate authorities above it
+
         NAME                         TYPE          KEY            SIGNED WITH       POLICY COMPLIANCE
+        ---------------------------  ------------  -------------  ----------------  -----------------
         CN=Issuing                   intermediate  RSA 1024 bits  RSA with SHA-1    non-compliant
             Policy compliance:  (RSA key too small; SHA-1: no longer safe for signatures)
         SHA-256 b300000000000000...  intermediate  ECDSA P-256    RSA with SHA-256  compliant
             Policy compliance:  (classical, accepted for now; PKCS1-v1.5: older padding)
 
     CN=self.example
+    ---------------
       File:                         /etc/ssl/b6.pem
       Issuer:                       CN=self.example
       Valid:                        2020-01-02 to 2040-01-02
@@ -133,27 +158,40 @@ CERTIFICATES AND KEYS
       Reason:                       Its key is classical
 
   TRUST STORES
+  ------------
     A trust store is a list of the root certificate authorities that software trusts. This section lists
     the trust stores on this machine.
+
     STORE             KIND             ROOTS
+    ----------------  ---------------  -------------------
     /etc/ssl/ca.pem   system (note 1)  6 (1 added locally)
     /opt/jdk/cacerts  java (note 1)    2
+
     Note 1: Read in full.
 
     In images and containers
+    ------------------------
       A program in a container trusts the container's own list, not this machine's.
+
       ROOTS                IGNORED    IN
+      -------------------  ---------  -----------------------------------------------
       2                    1 expired  Docker image base:1
       2                               Python's certifi package in Docker image base:1
       2 (1 added locally)             Docker container web
 
     Non-compliant root certificates
+    -------------------------------
       These have a weak key, or one that a policy rule refuses.
+
       ROOT          KEY            VALID TO    IN STORES        POLICY COMPLIANCE
+      ------------  -------------  ----------  ---------------  ---------------------------------
       CN=Weak Root  RSA 1024 bits  2040-01-02  /etc/ssl/ca.pem  non-compliant (RSA key too small)
 
     Locally added root certificates
+    -------------------------------
+
       ROOT                         KEY            VALID TO    FROM                  TRUSTED FOR
+      ---------------------------  -------------  ----------  --------------------  -------------
       SHA-256 a600000000000000...  ECDSA P-256    2040-01-02  /anchors/unnamed.pem  servers, mail
           Limits:             not a CA certificate, which means that it is trusted only as itself; until
                               2027
@@ -165,11 +203,15 @@ CERTIFICATES AND KEYS
           In stores: Docker container web   Policy compliance: compliant (not preferred)
 
   CERTIFICATE FILES
+  -----------------
     This section lists the certificates that the disk search found in files, other than the machine's
     own. They may not be in use, which is why they do not change the Authentication answer.
 
     Certificates in files
+    ---------------------
+
       PATH              BELONGS TO  SUBJECT         TYPE              KEY            VALID TO
+      ----------------  ----------  --------------  ----------------  -------------  --------------------
       /srv/one.crt      machine     File Root One   root              RSA 4096 bits  2040-01-02
           Signed with:        RSA with SHA-256 (self-signed)
           Policy compliance:  compliant (classical, accepted for now)
@@ -199,21 +241,27 @@ CERTIFICATES AND KEYS
           Signed with: ML-DSA-65   Policy compliance: compliant
 
   PRIVATE KEY FILES
+  -----------------
     This section lists the private keys that the disk search found in files. Hordwise reads only enough
     to tell the kind of key, and never shows or saves the secret part. A key that is next to its
     certificate is listed with it, under CERTIFICATE FILES. OpenSSH's host keys are under SSH.
+
     PATH                   BELONGS TO  KEY            FORMAT   PASSWORD-PROTECTED  POLICY COMPLIANCE
+    ---------------------  ----------  -------------  -------  ------------------  -----------------
     /srv/leaf.key          machine     ECDSA P-256    PEM      no                  compliant
         Policy compliance:  (classical, accepted for now)
     /home/ann/.ssh/id_rsa  user ann    RSA 4096 bits  OpenSSH  yes                 compliant
         Policy compliance:  (classical, accepted for now)
 
   PACKAGE-SIGNING KEYS
+  --------------------
     This section lists the keys that the package manager trusts to sign packages. A future quantum
     computer could forge the signature of a classical key, and have this machine install altered
     software. Only the publisher, such as the distribution, can replace a key with a post-quantum one.
     Expired and revoked keys are listed, but not assessed.
+
     MANAGER  NAME           KEY ID             EXPIRES  FOUND IN    POLICY COMPLIANCE
+    -------  -------------  -----------------  -------  ----------  -----------------
     rpm      Example Linux  FEDCBA9876543210   never    /keys/base  non-compliant
         Key: RSA 4096 bits   Repositories: base   Policy compliance: (quantum-vulnerable signing key)
     rpm      Example Linux  FEDCBA9876543210   never    /keys/copy  non-compliant
@@ -234,64 +282,89 @@ CERTIFICATES AND KEYS
         Key: RSA 4096 bits (one subkey is damaged)   Policy compliance: (quantum-vulnerable signing key)
     pkg                     fedcba9876543210…           /keys/one   not assessed
         Key: not known   Reason: Pkg keeps only its fingerprint
+
     “Quantum-vulnerable signing key” means that a future quantum computer could break the key. Only the
     publisher can replace it.
 
+
 DISK AND BOOT
--------------
+=========================================================================================================
+
   This section covers how this machine protects its disks and its start-up.
 
   SECURE BOOT
+  -----------
     Secure Boot lets the firmware start only software that is signed by a key it trusts. A future quantum
     computer could forge the signature of a classical key, and have this machine start altered software.
     This section lists the trusted keys.
+
     Secure Boot:           on
     Refused certificates:  2
+
     This machine trusts Microsoft's 2011 certificates, but not the 2023 ones that replace them. Boot
     software that Microsoft signs only with the new certificates will not start.
 
     What each list is for
+    ---------------------
+
       LIST  PURPOSE
+      ----  ---------------------------------------------------------------------------
       KEK   keys that can change the lists of trusted and refused software (db and dbx)
       db    keys that boot software must be signed with
 
     Trusted keys
+    ------------
       The firmware does not check end dates. An expired certificate still works, and is assessed.
+
       LIST  SUBJECT                         KEY            VALID TO    POLICY COMPLIANCE
+      ----  ------------------------------  -------------  ----------  ----------------------------------
       KEK   a bare RSA key, no certificate  RSA 2048 bits              non-compliant (quantum-vulnerable
                                                                        signing key)
       db    O=Maker                         RSA 4096 bits  2040-01-02  non-compliant (quantum-vulnerable
                                                                        signing key)
       db    No key
+
       “Quantum-vulnerable signing key” means that a future quantum computer could break the key. Only the
       publisher can replace it.
 
   KERNEL MODULE SIGNING
+  ---------------------
     The Linux kernel can check the signatures of the modules, such as drivers, that it loads. A future
     quantum computer could forge the signature of a classical key, and have the kernel load altered code.
     This section lists the keys that the kernel trusts.
+
     Kernel:             6.1.0
     Module signatures:  not required
     Signed with:        SHA-1 [non-compliant] (SHA-1: no longer safe for signatures)
+
     An attacker can create two different documents with the same SHA-1 hash, which means that a signature
     on one is also valid for the other. SHA-1 is being phased out.
 
     What each keyring holds
+    -----------------------
+
       KEYRING                HOLDS
+      ---------------------  --------------------------
       .builtin_trusted_keys  keys built into the kernel
       .machine               the Machine Owner Keys
 
     Trusted keys
+    ------------
       The kernel does not show the size of an RSA key.
+
       NAME            KEY            KEYRINGS               POLICY COMPLIANCE
+      --------------  -------------  ---------------------  ---------------------------------------------
       Size not shown  RSA            .builtin_trusted_keys  non-compliant (quantum-vulnerable signing
                                                             key)
       Small           RSA 1024 bits  .machine               non-compliant (quantum-vulnerable signing
                                                             key; RSA key too small)
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   None were found.
 
 === VERDICTS ===

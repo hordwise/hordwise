@@ -87,7 +87,7 @@ func TestReportByNameOfSeveral(t *testing.T) {
 	report := func(format string, extra ...string) outcome {
 		return runAll(t, append([]string{"report", path, "--name", "paris.example", "--format", format}, extra...)...)
 	}
-	if o := report("text"); strings.Count(o.out, "HORDWISE SERVICE REPORT\n") != 2 || !strings.Contains(o.out, "\n\nHORDWISE SERVICE REPORT\n") {
+	if o := report("text"); strings.Count(o.out, "HORDWISE SERVICE REPORT\n") != 2 || !strings.Contains(o.out, "\n\n=====") {
 		t.Errorf("text: %.300s", o.out)
 	}
 	if o := report("json"); strings.Count(o.out, "\n") != 2 || len(jsonLines(t, o.out)) != 2 {

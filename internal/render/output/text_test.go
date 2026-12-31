@@ -91,13 +91,13 @@ func TestWriteTextTLS(t *testing.T) {
 		"TLS 1.2 and older: DHE prime sizes",
 		"2048 bits  Finite-field Diffie-Hellman  compliant (not preferred)",
 		"Policy:     Test policy, version 1 (built-in)",
-		"NON-COMPLIANT FINDINGS\n----------------------\n  This section lists everything that the policy does not accept, with the reason. Each is a security risk that should be assessed.\n  * Certificate key: ECDSA P-256",
-		"NOT COVERED BY POLICY\n---------------------\n  This section lists the items that the policy has no rule for. They are neither compliant nor non-compliant.\n  * Cipher suite: TLS_MYSTERY",
+		headed("NON-COMPLIANT FINDINGS") + "\n  This section lists everything that the policy does not accept, with the reason. Each is a security risk that should be assessed.\n\n  * Certificate key: ECDSA P-256",
+		headed("NOT COVERED BY POLICY") + "\n  This section lists the items that the policy has no rule for. They are neither compliant nor non-compliant.\n\n  * Cipher suite: TLS_MYSTERY",
 		"ECDSA P-256 [non-compliant] (P-256: moving away from P-256)",
 		"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256  0xC02F  ECDHE",
 		"ECDSA P-256",
 		"no. It does not lead to a certificate authority that the scanning machine trusts.",
-		"TLS 1.2 and older: ECDHE curves\n    None were found.",
+		"TLS 1.2 and older: ECDHE curves\n  -------------------------------\n    None were found.",
 		"* Something odd.",
 	} {
 		if !strings.Contains(text, want) {
@@ -247,7 +247,7 @@ func TestWriteTextSSH(t *testing.T) {
 		"mlkem768x25519-sha256  Hybrid post-quantum",
 		"RSA 3072 bits",
 		"rsa-sha2-512, rsa-sha2-256",
-		"PROBLEMS\n--------\n  This section lists anything the scan could not do, which may leave the report incomplete.\n  None were found.",
+		headed("PROBLEMS") + "\n  This section lists anything the scan could not do, which may leave the report incomplete.\n\n  None were found.",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("output is missing %q\n--- output ---\n%s", want, text)
@@ -289,7 +289,7 @@ func TestWriteTextIKE(t *testing.T) {
 		"3DES                      non-compliant (64-bit block size; deprecated)",
 		"Key establishment:  Curve25519",
 		"PROTOCOL VERSIONS",
-		"KEY ESTABLISHMENT\n-----------------\n  Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic recorded today could be decrypted by a future quantum computer. This is known as \"harvest now, decrypt later\".\n  IKEv2 agrees its first keys in one exchange. A second exchange can then add post-quantum key establishment.\n  The tables are in Hordwise's own order, best first.\n  Additional key establishment (post-quantum)\n    None were found.",
+		headed("KEY ESTABLISHMENT") + "\n  Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic recorded today could be decrypted by a future quantum computer. This is known as \"harvest now, decrypt later\".\n\n  IKEv2 agrees its first keys in one exchange. A second exchange can then add post-quantum key establishment.\n\n  The tables are in Hordwise's own order, best first.\n\n  Additional key establishment (post-quantum)\n  -------------------------------------------\n    None were found.",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("output is missing %q\n--- output ---\n%s", want, text)
@@ -464,11 +464,11 @@ func TestWriteHostText(t *testing.T) {
 	}
 	for _, want := range []string{"HORDWISE MACHINE REPORT", "web01", "0123456789abcdef (made from the operating system's machine ID)",
 		"Red Hat Enterprise Linux 9.9 (Plow)", "10.0.0.5, 2001:db8::5", "Run as root:", "no",
-		"TLS\n---", "SOFTWARE", "OpenSSL 3.5.9", "compliant",
+		headed("TLS"), "SOFTWARE", "OpenSSL 3.5.9", "compliant",
 		"FIPS mode:", "Packages from:",
 		"CRYPTO POLICY", "Policy:     DEFAULT:PQ (set with `update-crypto-policies`)", "TLS 1.2", "compliant (TLS-1.2: TLS 1.3 is preferred)", "Not set by the policy: OpenSSL's own default groups apply.",
 		"rsa_pkcs1_sha1 ", "non-compliant (SHA-1)",
-		"\n  OPENSSL CONFIGURATION\n    This section lists the settings files that OpenSSL reads. They can change which algorithms the programs that use OpenSSL offer.\n\n    /etc/pki/tls/openssl.cnf\n", "Uses the crypto policy:", "Providers switched on:", "default",
+		"\n  OPENSSL CONFIGURATION\n  ---------------------\n    This section lists the settings files that OpenSSL reads. They can change which algorithms the programs that use OpenSSL offer.\n\n    /etc/pki/tls/openssl.cnf\n    ------------------------\n", "Uses the crypto policy:", "Providers switched on:", "default",
 		"TRUST STORES", "STORE", "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem", "system", "IDENTICAL COPIES", "/etc/pki/tls/cert.pem", "2 expired",
 		"Non-compliant root certificates", "CN=P-256 Root", "non-compliant (P-256 CA)",
 		"Disabled root certificates", "/etc/pki/ca-trust/source/blocklist  1",
@@ -509,7 +509,7 @@ func TestHostReportLayout(t *testing.T) {
 	order := []string{"Policy:", "Key establishment:  PQ in some software (TLS ready, SSH not ready, no VPN found)",
 		"Authentication:     Classical",
 		"PQ readiness:       Key establishment not ready",
-		"PROBLEMS\n--------\n  This section lists anything the scan could not do, which may leave the report incomplete.\n  None were found."}
+		headed("PROBLEMS") + "\n  This section lists anything the scan could not do, which may leave the report incomplete.\n\n  None were found."}
 	last := -1
 	for _, want := range order {
 		at := strings.Index(text, want)
@@ -631,10 +631,10 @@ func TestHostCryptographyFound(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := out.String()
-	order := []string{"Policy:", "PQ readiness:", "WHAT WAS SEARCHED", "Searched:", "TLS\n---", "SOFTWARE", "NAME", "POST-QUANTUM", "IN USE BY",
+	order := []string{"Policy:", "PQ readiness:", "WHAT WAS SEARCHED", "Searched:", headed("TLS"), "SOFTWARE", "NAME", "POST-QUANTUM", "IN USE BY",
 		"OpenSSL 3.5.9", "Bouncy Castle TLS 1.87 (bctls)", "compliant", "/opt/app/shop.war!WEB-INF/lib/bctls.jar", "Java 17.0.19",
 		"Locally added root certificates", "CN=Our Root", "/usr/local/share/ca-certificates", "/etc/ssl/certs/ca-certificates.crt",
-		"OTHER CRYPTOGRAPHY LIBRARIES\n----------------------------\n  This section lists the cryptography libraries that do not count towards the PQ readiness answers. They either supply algorithms to other software, or are used only for their cryptography and not for TLS or SSH.\n", "NAME", "PURPOSE", "PQ ALGORITHMS",
+		headed("OTHER CRYPTOGRAPHY LIBRARIES") + "\n  This section lists the cryptography libraries that do not count towards the PQ readiness answers. They either supply algorithms to other software, or are used only for their cryptography and not for TLS or SSH.\n", "NAME", "PURPOSE", "PQ ALGORITHMS",
 		"Libgcrypt 1.11.0", "cryptography for GnuPG", "ML-KEM", "compliant",
 		"Bouncy Castle 1.80 (bcprov)", "Bouncy Castle's algorithms", "none found", "/usr/share/java/bcprov-1.80.jar", "compliant",
 		"Bouncy Castle 1.80 (bcpkix)", "certificates and signed messages, using bcprov's algorithms", "not assessed",

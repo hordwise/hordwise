@@ -60,7 +60,9 @@ func writeReadiness(text *document, report *estate.Report, overview string) {
 		rows = append(rows, []string{notTrustedLabel, not})
 	}
 	table(text, 0, rows)
-	fmt.Fprintln(text)
+	if text.markdown {
+		fmt.Fprintln(text)
+	}
 
 	writeReadinessCounts(text, report)
 

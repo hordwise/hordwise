@@ -48,16 +48,16 @@ func TestReadinessTextOfEverything(t *testing.T) {
 	wantInOrder(t, text,
 		"\n\nMachines with no TLS, SSH or VPN software found: 1.\n",
 		"KEY ESTABLISHMENT  NO PQ  ENCRYPTION OPTIONAL", "\nServices           1 ", "\nClients            0 ",
-		"KEY ESTABLISHMENT  NO PQ  PQ IN SOME SOFTWARE", "  NONE FOUND  TOTAL\nMachines           0      1                    0        0                   1           2\n"+
+		"KEY ESTABLISHMENT  NO PQ  PQ IN SOME SOFTWARE", "  NONE FOUND  TOTAL\n-----------------  -----  -------------------  -------  ------------------  ----------  -----\nMachines           0      1                    0        0                   1           2\n"+
 			"Images             1      0                    0        0                   0           1\n\nPQ READINESS",
-		"SERVICES\n--------", "not known: no machine has its address\n",
-		"MACHINES\n--------", "  box (Debian 13)\n",
+		headed("SERVICES"), "not known: no machine has its address\n",
+		headed("MACHINES"), "  box (Debian 13)\n  ---------------\n",
 		"    Key establishment:  PQ in some software\n    Authentication:     Classical\n    PQ readiness:       Key establishment not ready\n    TLS:                not ready\n    SSH:                ready\n"+
-			"    VPN:                partly ready\n    Data at rest:       unknown\n    Later check:        ready\n    TPM:                2.0 (Intel)\n    Serves:             old.example:443\n    Why:\n",
-		"  bare\n    Key establishment:  None found\n    Authentication:     None found\n    PQ readiness:       None found\n\nCONTAINER IMAGES\n----------------",
+			"    VPN:                partly ready\n    Data at rest:       unknown\n    Later check:        ready\n    TPM:                2.0 (Intel)\n    Serves:             old.example:443\n\n    Why:\n",
+		"  bare\n  ----\n    Key establishment:  None found\n    Authentication:     None found\n    PQ readiness:       None found\n\n\n"+headed("CONTAINER IMAGES"),
 		"web:1  box      No PQ              TLS: OpenSSL 1.1.1; SSH: old\n",
-		"CLIENTS\n-------", "\n  192.0.2.7  TLS       PQ only            Classical       Ready         X25519MLKEM768  box\n",
-		"NOT SCANNED\n-----------")
+		headed("CLIENTS"), "\n  192.0.2.7  TLS       PQ only            Classical       Ready         X25519MLKEM768  box\n",
+		headed("NOT SCANNED"))
 	wantNone(t, text, "None were found.", notTrustedLabel)
 
 	// Without images they are not counted, and a machine with software is not
@@ -68,8 +68,8 @@ func TestReadinessTextOfEverything(t *testing.T) {
 
 func TestReadinessTextOfNothing(t *testing.T) {
 	text := written(t, func(out *strings.Builder) error { return WriteReadinessText(list.All(), out, &estate.Report{}) })
-	wantInOrder(t, text, "SERVICES\n--------\n", "  None were found.\n  No scans of services in the results file.\n",
-		"MACHINES\n--------\n", "  None were found.\n  Run `hordwise host`")
+	wantInOrder(t, text, headed("SERVICES"), "  None were found.\n\n  No scans of services in the results file.\n",
+		headed("MACHINES"), "  None were found.\n\n  Run `hordwise host`")
 	doc := &document{}
 	readinessTable(doc, [][]string{{"NAME"}}, "")
 	if doc.String() != "  None were found.\n" {

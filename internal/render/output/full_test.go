@@ -27,8 +27,8 @@ func withReports() *estate.Report {
 
 func TestFullReport(t *testing.T) {
 	text := written(t, func(out *strings.Builder) error { return WriteReadinessFullText(list.All(), out, withReports()) })
-	wantInOrder(t, text, "HORDWISE POST-QUANTUM READINESS REPORT\n", "\n\nHORDWISE SERVICE REPORT\n====", "\n\nHORDWISE MACHINE REPORT\n====", "\n\nHORDWISE CLIENT REPORT\n====")
-	wantNone(t, text, "#part-", "old.example:443\n\n") // the reports keep their own titles
+	wantInOrder(t, text, "HORDWISE POST-QUANTUM READINESS REPORT\n", "=\nHORDWISE SERVICE REPORT\n====", "\n\n\n====", "=\nHORDWISE MACHINE REPORT\n====", "\n\n\n====", "=\nHORDWISE CLIENT REPORT\n====")
+	wantNone(t, text, "#part-", "\n\nold.example:443\n") // the reports keep their own titles
 
 	markdown := written(t, func(out *strings.Builder) error { return WriteReadinessFullMarkdown(list.All(), out, withReports()) })
 	checkMarkdownIsSafe(t, markdown)
@@ -88,7 +88,7 @@ func TestNotReadyBoxCountsItsOwn(t *testing.T) {
 	}
 }
 
-// Text shows how deep a heading is by its indent, with one blank line above.
+// Text shows how deep a heading is by its indent and the line under it.
 func TestNestedHeadingsInText(t *testing.T) {
 	got := drawn(document{topic: topicState{section: subject.SectionDiskBoot, drawing: true}}, func(d *document) {
 		heading(d, "DISKS")
@@ -98,9 +98,9 @@ func TestNestedHeadingsInText(t *testing.T) {
 		heading(d, "BOOT")
 		note(d, "n3")
 	})
-	want := "\nDISK AND BOOT\n-------------\n  This section covers how this machine protects its disks and its start-up.\n\n  DISKS\n    n1\n\n    /dev/sda\n      n2\n\n  BOOT\n    n3\n"
+	want := headed("DISK AND BOOT") + "\n  This section covers how this machine protects its disks and its start-up.\n\n  DISKS\n  -----\n    n1\n\n    /dev/sda\n    --------\n      n2\n\n  BOOT\n  ----\n    n3\n"
 	wantText(t, "a topic", got, want)
-	wantText(t, "a banner", drawn(document{}, func(d *document) { banner(d, "X", "") }), "\n#####\n# X #\n#####\n")
+	wantText(t, "a banner", drawn(document{}, func(d *document) { banner(d, "X", "") }), "#####\n# X #\n#####\n")
 }
 
 // A row with no HTTP/3 scan is one row.

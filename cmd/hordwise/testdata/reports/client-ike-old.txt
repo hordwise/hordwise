@@ -1,8 +1,10 @@
 Share with care. This report describes weaknesses in the systems it covers. Think before you share or
 save it.
 
+=========================================================================================================
 HORDWISE CLIENT REPORT
-======================
+=========================================================================================================
+
 Client:         192.0.2.2
 Client's port:  1
 Listening on:
@@ -18,30 +20,44 @@ Key establishment:  No PQ (IKEv1 has no post-quantum key establishment)
 Authentication:     Not checked
 PQ readiness:       Key establishment not ready
 
+
 COMPLIANT FINDINGS
-------------------
+=========================================================================================================
+
   This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
   a reason is given, the policy accepts it but would prefer something better.
+
   None were found.
 
+
 NON-COMPLIANT FINDINGS
-----------------------
+=========================================================================================================
+
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
+
   * IKE version: IKEv1 (aggressive)
     - deprecated by RFC 9395
 
+
 IKEv1 TRANSFORMS
-----------------
+=========================================================================================================
+
   A transform is a set of algorithms that the client offered for IKEv1.
+
   The client sent this list in its own order of preference. A server can follow that order or use its
   own.
+
   ENCRYPTION  HASH   AUTHENTICATION  GROUP
+  ----------  -----  --------------  ---------
   3DES-CBC    SHA-1  pre-shared key  MODP-1024
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   None were found.
 
 === VERDICTS ===

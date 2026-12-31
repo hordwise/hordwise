@@ -1,8 +1,10 @@
 Share with care. This report describes weaknesses in the systems it covers. Think before you share or
 save it.
 
+=========================================================================================================
 HORDWISE MACHINE REPORT
-=======================
+=========================================================================================================
+
 Machine:        box.example
 System:
 Architecture:
@@ -17,19 +19,26 @@ Key establishment:  PQ in some software (no TLS found, SSH partly ready, no VPN 
 Authentication:     None found
 PQ readiness:       Key establishment not ready
 
+
 SSH
----
+=========================================================================================================
+
   This section covers everything on this machine that makes or sets up SSH connections. That includes the
   software, its settings and, if the system has one, the crypto policy that limits which algorithms the
   software may use.
 
   SOFTWARE
+  --------
     These tables show whether each item can use post-quantum key establishment, and whether it meets the
     policy. Host keys, which prove the server's identity, are under SERVER SETTINGS.
+
     * Libraries inside container images always count. The PATH column names their image.
 
     Programs (1 of 4 ready)
+    -----------------------
+
       NAME                                        FOR  POST-QUANTUM  POLICY COMPLIANCE
+      ------------------------------------------  ---  ------------  -----------------
       OpenSSH client 9.9                          SSH  ready         compliant
       OpenSSH server 9.9                          SSH  unknown       not assessed
           Reason:             Its settings are not known: it is in a container's own files
@@ -45,27 +54,37 @@ SSH
                               /etc/crypto-policies/back-ends/opensshserver.config)
           Path:               /usr/sbin/sshd
 
+
 PLATFORMS
----------
+=========================================================================================================
+
   This section covers the cryptography settings of the operating system, and of runtimes such as Java and
   the .NET Framework. A runtime is software that other programs run on. Other software is listed in the
   TLS, SSH and VPN sections.
 
   JAVA
+  ----
     Java has its own TLS code and its own list of trusted root certificate authorities, which is why
     Hordwise assesses each installation separately. A Java program uses the cryptography of the
     installation it runs on.
+
     None were found.
 
+
 OTHER NON-COMPLIANT FINDINGS
-----------------------------
+=========================================================================================================
+
   This section lists the non-compliant items that are not shown in the sections above.
+
   * OpenSSH server in Docker image base:1: allows cipher aes128-cbc (CBC: can be used with a weak
     integrity algorithm); MAC hmac-sha1 (HMAC-SHA-1: being phased out)
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   None were found.
 
 === VERDICTS ===

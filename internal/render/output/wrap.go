@@ -140,7 +140,7 @@ func wideTable(text *document, indent int, rows [][]string, headed bool, brief f
 		before += w + columnGap
 	}
 	if last > 0 && before+leastLast <= lineWidth {
-		wrapLastColumn(text, indent, rows, widths, before)
+		wrapLastColumn(text, indent, rows, widths, before, headed)
 		return
 	}
 	records(text, indent, rows, headed, brief)
@@ -160,7 +160,11 @@ func wrapFix(line, hang string) []string {
 }
 
 // wrapLastColumn lines up the columns and wraps the last one under itself.
-func wrapLastColumn(text *document, indent int, rows [][]string, widths []int, before int) {
+// headed says that the first row names the columns.
+func wrapLastColumn(text *document, indent int, rows [][]string, widths []int, before int, headed bool) {
+	if headed {
+		rows = slices.Insert(slices.Clone(rows), 1, columnRules(indent, widths))
+	}
 	for _, row := range rows {
 		line := strings.Repeat(" ", indent)
 		for i, cell := range row {
@@ -316,6 +320,11 @@ func records(text *document, indent int, rows [][]string, headed bool, brief fun
 
 	if headed {
 		writeMain(names, "")
+		rules := make([]string, len(names))
+		for _, i := range main {
+			rules[i] = strings.Repeat("-", widths[i])
+		}
+		writeMain(rules, "")
 	}
 	for r, row := range rows {
 		verdict := ""

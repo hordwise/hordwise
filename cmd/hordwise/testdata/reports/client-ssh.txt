@@ -1,8 +1,10 @@
 Share with care. This report describes weaknesses in the systems it covers. Think before you share or
 save it.
 
+=========================================================================================================
 HORDWISE CLIENT REPORT
-======================
+=========================================================================================================
+
 Client:         192.0.2.2
 Client's port:  1
 Listening on:
@@ -17,98 +19,144 @@ Key establishment:  PQ with fallback (mlkem768x25519-sha256; also offers classic
 Authentication:     Classical (accepts only classical host keys from a server)
 PQ readiness:       Ready
 
+
 COMPLIANT FINDINGS
-------------------
+=========================================================================================================
+
   This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
   a reason is given, the policy accepts it but would prefer something better.
+
   * Key establishment: mlkem768x25519-sha256
+
   * Encryption: aes256-gcm@openssh.com
+
   * Integrity: hmac-sha2-256
+
   * Host key algorithm: ssh-ed25519
     - classical, accepted for now
 
+
 NON-COMPLIANT FINDINGS
-----------------------
+=========================================================================================================
+
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
+
   * Key establishment: diffie-hellman-group14-sha1
     - SHA-1: being phased out
+
   * Host key algorithm: ssh-rsa
     - SHA-1: no longer safe for signatures
+
   * Encryption: 3des-cbc
     - 3DES: 64-bit block size; deprecated
     - CBC: can be used with a weak integrity algorithm
+
   * Integrity: hmac-md5
     - HMAC-MD5: broken
 
+
 KEY ESTABLISHMENT
------------------
+=========================================================================================================
+
   Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic
   recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
   later".
+
   The client sent this list in its own order of preference. The connection uses the first one that the
   server also supports.
+
   NAME                         ALGORITHM  POLICY COMPLIANCE
+  ---------------------------  ---------  -----------------
   mlkem768x25519-sha256                   compliant
       Type:               Hybrid post-quantum (ML-KEM + elliptic curve)
   diffie-hellman-group14-sha1             non-compliant (SHA-1: being phased out)
       Type:               Finite-field Diffie-Hellman
+
   SHA-1 is no longer safe for signatures, and is being phased out for every use. The policy prefers a
   method with SHA-256 or SHA-512.
 
+
 ENCRYPTION
-----------
+=========================================================================================================
+
   This section lists the ciphers that can encrypt the connection. Quantum computers are a much smaller
   threat to them than to key establishment, but 256-bit keys are preferred.
+
   The client sent this list in its own order of preference. The connection uses the first one that the
   server also supports.
+
   NAME                    ALGORITHM                                 POLICY COMPLIANCE
+  ----------------------  ----------------------------------------  -------------------------------------
   aes256-gcm@openssh.com  AES-256 in GCM mode                       compliant
   3des-cbc                3DES in CBC mode (server to client only)  non-compliant (3DES: 64-bit block
                                                                     size; deprecated; CBC: can be used
                                                                     with a weak integrity algorithm)
+
   CTR and CBC modes do not detect tampering by themselves, and rely on a separate integrity algorithm
   (MAC). At least one of the integrity algorithms on offer is weak.
 
+
 INTEGRITY (MAC)
----------------
+=========================================================================================================
+
   This section lists the algorithms that check each message for tampering. Some ciphers do this
   themselves, and do not need one.
+
   The client sent this list in its own order of preference. The connection uses the first one that the
   server also supports.
+
   NAME           ALGORITHM     POLICY COMPLIANCE
+  -------------  ------------  --------------------------------
   hmac-sha2-256  HMAC-SHA-256  compliant
   hmac-md5       HMAC-MD5      non-compliant (HMAC-MD5: broken)
 
+
 HOST KEY ALGORITHMS
--------------------
+=========================================================================================================
+
   This section lists the signature algorithms that the client accepts as proof of a server's identity.
+
   The client sent this list in its own order of preference. The connection uses the first one that the
   server also supports.
+
   NAME         ALGORITHM  POLICY COMPLIANCE
+  -----------  ---------  ----------------------------------------------------
   ssh-ed25519             compliant (classical, accepted for now)
   ssh-rsa                 non-compliant (SHA-1: no longer safe for signatures)
+
   “Classical, accepted for now” means that a future quantum computer could break the key. The policy
   accepts it for now, because post-quantum certificates and keys are not yet widely available.
+
   An attacker can create two different documents with the same SHA-1 hash, which means that a signature
   on one is also valid for the other. SHA-1 is being phased out.
 
+
 PROTOCOL FEATURES SIGNALLED
----------------------------
+=========================================================================================================
+
   SSH servers and clients announce some optional features as extra names in their list of key
   establishment methods. This section lists those names.
+
   NAME                          MEANING
+  ----------------------------  -------------------------------------------------------------------------
   kex-strict-s-v00@openssh.com  The server supports strict key exchange, which protects against the
                                 Terrapin attack.
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   * A problem.
 
+
 NOTES
------
+=========================================================================================================
+
   This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+
   * A note.
 
 === VERDICTS ===

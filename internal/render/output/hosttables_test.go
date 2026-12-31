@@ -282,10 +282,7 @@ func TestSoftwareTablesApart(t *testing.T) {
 	draw := func(kind document) string {
 		return drawn(kind, func(d *document) { sw.write(d, &machinereport.Report{}, subject.SectionTLS) })
 	}
-	wantInOrder(t, draw(document{}), "/l\n\n  Programs (1 of 1 ready)\n")
-	if got := draw(document{}); strings.Contains(got, "\n\n  Libraries") {
-		t.Errorf("a blank line before the first table:\n%s", got)
-	}
+	wantInOrder(t, draw(document{}), "/l\n\n  Programs (1 of 1 ready)\n  -----------------------\n")
 	for _, kind := range []document{{html: true}, {markdown: true}} {
 		if got := draw(kind); strings.Contains(got, "\n\n\n\n### Programs") || strings.Contains(got, "</table>\n\n") {
 			t.Errorf("a blank line meant for plain text:\n%s", got)

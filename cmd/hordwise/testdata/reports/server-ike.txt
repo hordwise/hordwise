@@ -1,8 +1,10 @@
 Share with care. This report describes weaknesses in the systems it covers. Think before you share or
 save it.
 
+=========================================================================================================
 HORDWISE SERVICE REPORT
-=======================
+=========================================================================================================
+
 Target:     host.example port 1 (IP address 192.0.2.1)
 Protocol:
 Detection:
@@ -13,124 +15,191 @@ Key establishment:  PQ with fallback (ML-KEM-768; also accepts classical key est
 Authentication:     Not checked
 PQ readiness:       Ready (authentication not checked)
 
+
 COMPLIANT FINDINGS
-------------------
+=========================================================================================================
+
   This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
   a reason is given, the policy accepts it but would prefer something better.
+
   * Post-quantum key establishment: ML-KEM-768
+
   * PRF: HMAC-SHA-256
+
   * Signature hash: SHA-256
+
   * Key establishment: ECP-384 (NIST P-384)
     - classical fallback
 
+
 NON-COMPLIANT FINDINGS
-----------------------
+=========================================================================================================
+
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
+
   * IKE version: IKEv1
     - deprecated by RFC 9395
+
   * Key establishment: MODP-1024
     - Diffie-Hellman group too small
+
   * Encryption: 3DES
     - 3DES: 64-bit block size; deprecated
     - CBC: can be used with a weak integrity algorithm
+
   * Encryption: AES-CBC, 256-bit key
     - CBC: can be used with a weak integrity algorithm
+
   * Integrity: HMAC-SHA-1
     - being phased out
+
   * Signature hash: SHA-1
     - no longer safe for signatures
 
+
 PROTOCOL VERSIONS
------------------
+=========================================================================================================
+
   This section lists the versions of IKE that the scan looked for. Only IKEv2 supports post-quantum key
   establishment.
+
   IKEv2:  yes
   IKEv1:  yes [non-compliant] (deprecated by RFC 9395)
 
+
 KEY ESTABLISHMENT
------------------
+=========================================================================================================
+
   Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic
   recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
   later".
+
   IKEv2 agrees its first keys in one exchange. A second exchange can then add post-quantum key
   establishment.
+
   Clients can connect without ML-KEM.
+
   ML-KEM is chosen if the client prefers it.
+
   These are the settings for a client that the server does not know. It may use different ones for the
   VPN's own users.
+
   The tables are in Hordwise's own order, best first.
+
   Additional key establishment (post-quantum)
+  -------------------------------------------
+
     NAME        POLICY COMPLIANCE
+    ----------  -----------------
     ML-KEM-768  compliant
+
   First key establishment
+  -----------------------
+
     NAME                  POLICY COMPLIANCE
+    --------------------  ----------------------------------------------
     ECP-384 (NIST P-384)  compliant (classical fallback)
     MODP-1024             non-compliant (Diffie-Hellman group too small)
+
     “Classical fallback” marks what the policy accepts so that connections still work when the other side
     does not support post-quantum. A future quantum computer could decrypt recorded traffic from those
     connections.
 
+
 ENCRYPTION
-----------
+=========================================================================================================
+
   This section lists the ciphers that can encrypt the connection. Quantum computers are a much smaller
   threat to them than to key establishment, but 256-bit keys are preferred.
+
   NAME                  POLICY COMPLIANCE
+  --------------------  ---------------------------------------------------------------------------------
   AES-CBC, 256-bit key  non-compliant (CBC: can be used with a weak integrity algorithm)
   3DES                  non-compliant (3DES: 64-bit block size; deprecated; CBC: can be used with a weak
                         integrity algorithm)
+
   CTR and CBC modes do not detect tampering by themselves, and rely on a separate integrity algorithm
   (MAC). At least one of the integrity algorithms on offer is weak.
 
+
 KEY DERIVATION (PRF)
---------------------
+=========================================================================================================
+
   A pseudorandom function (PRF) turns the secret that the two sides agreed into encryption keys.
+
   NAME          POLICY COMPLIANCE
+  ------------  -----------------
   HMAC-SHA-256  compliant
 
+
 INTEGRITY (MAC)
----------------
+=========================================================================================================
+
   This section lists the algorithms that check each message for tampering. Some ciphers do this
   themselves, and do not need one.
+
   NAME        POLICY COMPLIANCE
+  ----------  --------------------------------
   HMAC-SHA-1  non-compliant (being phased out)
+
   “Being phased out” is said of an algorithm that is not known to be broken, but should no longer be
   used. The policy prefers a version with SHA-256.
 
+
 AUTHENTICATION
---------------
+=========================================================================================================
+
   Authentication is how the two sides prove who they are.
+
   Server asks for certificates:   yes
   Certificate authorities named:  2
+
   Signature hash algorithms
+  -------------------------
+
     NAME     POLICY COMPLIANCE
+    -------  ---------------------------------------------
     SHA-1    non-compliant (no longer safe for signatures)
     SHA-256  compliant
+
     An attacker can create two different documents with the same SHA-1 hash, which means that a signature
     on one is also valid for the other. SHA-1 is being phased out.
 
+
 SERVER'S CHOICE
----------------
+=========================================================================================================
+
   The server chose these when it was offered everything. Some servers go by their own order of
   preference, and others by the client's.
+
   Encryption:         AES-CBC, 256-bit key
   PRF:                HMAC-SHA-256
   Integrity:          HMAC-SHA-1
   Key establishment:  ECP-384
 
+
 FEATURES ANNOUNCED
-------------------
+=========================================================================================================
+
   This section lists the optional IKE features announced in the exchange.
+
   * MOBIKE
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   * A problem.
 
+
 NOTES
------
+=========================================================================================================
+
   This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+
   * A note.
 
 === VERDICTS ===

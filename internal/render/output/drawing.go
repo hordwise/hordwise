@@ -73,11 +73,19 @@ func (d drawing) List(title string, items []string) {
 	}
 }
 func (d drawing) Line(indent int, text string)   { line(d.text, indent, text) }
-func (d drawing) Gap()                           { fmt.Fprintln(d.text) }
 func (d drawing) Label(indent int, text string)  { label(d.text, indent, text) }
 func (d drawing) Note(text string)               { note(d.text, text) }
 func (d drawing) NoteAt(indent int, text string) { noteAt(d.text, indent, text) }
 func (d drawing) Bullet(text string)             { bullet(d.text, text) }
+
+// Gap is a blank line. Plain text has one already if the last line is empty.
+func (d drawing) Gap() {
+	if d.text.html || d.text.markdown {
+		fmt.Fprintln(d.text)
+		return
+	}
+	blankLine(d.text)
+}
 
 func (d drawing) Finding(about string, problems []string) {
 	findingBullet(d.text, levelBad, judgement.Finding{Text: about, Reasons: problems})

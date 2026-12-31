@@ -1,8 +1,10 @@
 Share with care. This report describes weaknesses in the systems it covers. Think before you share or
 save it.
 
+=========================================================================================================
 HORDWISE MACHINE REPORT
-=======================
+=========================================================================================================
+
 Machine:        linux.example
 System:         Example Linux 10
 Architecture:   amd64
@@ -18,22 +20,29 @@ Key establishment:  PQ in some software (TLS partly ready, SSH ready, VPN partly
 Authentication:     Classical
 PQ readiness:       Key establishment not ready
 
+
 TLS
----
+=========================================================================================================
+
   This section covers everything on this machine that makes or sets up TLS connections (the encryption
   behind HTTPS). That includes the software, its settings and, if the system has one, the crypto policy
   that limits which algorithms the software may use.
 
   SOFTWARE
+  --------
     These tables show whether each item can use post-quantum key establishment, and whether it meets the
     policy. Certificates, which prove a party's identity, are judged separately in CERTIFICATES AND KEYS.
+
     * The IN USE BY column covers all 40 processes that were running during the scan.
     * Software that nothing uses is listed, but does not count towards the PQ readiness answer. It does
       count if installed software links to it, as that could start at any time.
     * Libraries inside container images always count. The PATH column names their image.
 
     Libraries (1 of 4 ready)
+    ------------------------
+
       NAME            FOR  POST-QUANTUM  POLICY COMPLIANCE
+      --------------  ---  ------------  -----------------
       OpenSSL 3.5.1   TLS  ready         compliant
       GnuTLS 3.8.9    TLS  unknown       not assessed
           Reason:             Only its file tells whether it was built with ML-KEM, and that was not read
@@ -53,7 +62,10 @@ TLS
           Path:               [Podman container web] /srv/web/usr/lib/libssl.so.3
 
     Services (1 of 3 ready)
+    -----------------------
+
       NAME                               FOR  POST-QUANTUM  POLICY COMPLIANCE
+      ---------------------------------  ---  ------------  -----------------
       nginx on port 443                  TLS  ready         compliant
       nginx on port 443 for old.example  TLS  not ready     non-compliant
           Reason:             No TLS 1.3 (newest accepted is TLS 1.2), which post-quantum key
@@ -74,10 +86,13 @@ TLS
           In use by:          java; listening on 8443
 
     Settings (5 holding back post-quantum key establishment, 4 with no effect seen)
+    -------------------------------------------------------------------------------
       This table lists the TLS settings found in the configuration of each installed service. If a
       setting is not listed, the service uses its TLS library's default, unless a row says that it has
       its own.
+
       NAME                                               FOR  POST-QUANTUM
+      -------------------------------------------------  ---  --------------
       nginx setting `ssl_protocols`                      TLS  not ready
           Reason:  `ssl_protocols TLSv1 TLSv1.2` switches TLS 1.3 off, which post-quantum key
                    establishment needs. The policy does not accept TLS 1.0 (deprecated by RFC 8996). The
@@ -118,64 +133,93 @@ TLS
 
       These libraries were updated on disk, but programs still run the old copy. Restart those programs
       to use the new one:
+
       LIBRARY                   STILL USED BY
+      ------------------------  -------------
       /usr/lib64/libssl.so.3.2  old-daemon
       /usr/lib64/libssl.so.3.4  older-daemon
 
   CRYPTO POLICY
+  -------------
     This section shows the system's crypto policy, which decides which TLS algorithms the system's own
     libraries allow.
+
     Policy:     DEFAULT (set with `update-crypto-policies`)
     Read from:  /etc/crypto-policies/state/current
 
     TLS versions (OpenSSL)
+    ----------------------
+
       NAME     POLICY COMPLIANCE
+      -------  ----------------------------
       TLS 1.2  compliant (TLS 1.2 fallback)
       TLS 1.3  compliant
+
       “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side
       does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future
       quantum computer could decrypt recorded traffic from those connections.
 
     TLS groups (OpenSSL)
+    --------------------
       The first is used if OpenSSL has it.
 
     TLS signature schemes (OpenSSL)
+    -------------------------------
+
       NAME                 POLICY COMPLIANCE
+      -------------------  -----------------
       rsa_pss_rsae_sha256  not covered (PSS)
 
     TLS groups (GnuTLS)
+    -------------------
+
       NAME            POLICY COMPLIANCE
+      --------------  -----------------
       X25519MLKEM768  compliant
 
     TLS groups (NSS)
+    ----------------
+
       NAME       POLICY COMPLIANCE
+      ---------  ----------------------------------
       secp384r1  non-compliant (quantum-vulnerable)
+
       “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a
       risk today, as traffic can be recorded now. Authentication is a future risk.
 
   LISTENING SERVICES
+  ------------------
     This table shows what each service accepted when Hordwise connected to it from this machine. The
     result may be different from another machine, as a firewall, gateway or load balancer can be in
     between.
+
     On port 443, Hordwise left out any names in the settings that are wildcards.
+
     There is no result for ports 3306 (mysqld) and 3307 (mysqld): the server is MySQL.
+
     There is no result for port 500 (charon): UDP.
+
     PORT                 PROGRAM       PROTOCOL     TLS VERSIONS  TLS 1.3 KEY ESTABLISHMENT  POST-QUANTUM
+    -------------------  ------------  -----------  ------------  -------------------------  ------------
     443                  nginx         HTTPS (TLS)  TLS 1.3       X25519MLKEM768             ready
     443 for old.example  nginx         HTTPS (TLS)  TLS 1.2                                  not ready
     8443 in web          java: Tomcat  HTTPS (TLS)  TLS 1.2                                  not ready
 
     Non-compliant findings
+    ----------------------
       This list shows what the policy does not accept, with the reason. Each is a security risk that
       should be assessed. To see every cipher suite and method, scan the service directly.
+
       * nginx on port 443 for old.example; Tomcat on port 8443 in web
         - TLS 1.2 (no post-quantum key establishment)
 
   OPENSSL CONFIGURATION
+  ---------------------
     This section lists the settings files that OpenSSL reads. They can change which algorithms the
     programs that use OpenSSL offer.
 
     /etc/ssl/openssl.cnf
+    --------------------
       Read by these libraries:  /usr/lib64/libssl.so.3
       Uses the crypto policy:   yes
       Providers switched on:    default, legacy
@@ -186,62 +230,86 @@ TLS
       Set in included files:    Groups = X25519 (/etc/ssl/more.cnf)
 
     /opt/app/openssl.cnf
+    --------------------
       Read by these libraries:
       Uses the crypto policy:   no
       Providers switched on:    none are listed, which means that OpenSSL uses its own default
       Includes:                 (none)
       Other TLS settings:       (none)
 
+
 SSH
----
+=========================================================================================================
+
   This section covers everything on this machine that makes or sets up SSH connections. That includes the
   software, its settings and, if the system has one, the crypto policy that limits which algorithms the
   software may use.
 
   SOFTWARE
+  --------
     These tables show whether each item can use post-quantum key establishment, and whether it meets the
     policy. Host keys, which prove the server's identity, are under SERVER SETTINGS.
 
     Programs (2 of 2 ready)
+    -----------------------
+
       NAME                 FOR  POST-QUANTUM  POLICY COMPLIANCE  IN USE BY  PATH
+      -------------------  ---  ------------  -----------------  ---------  --------------------
       OpenSSH server 10.2  SSH  ready         compliant                     /etc/ssh/sshd_config
       OpenSSH client 9.2   SSH  ready         compliant                     /etc/ssh/ssh_config
 
   CRYPTO POLICY
+  -------------
     This section shows the system's crypto policy, which decides which SSH algorithms OpenSSH and libssh
     allow.
+
     Policy:     DEFAULT (set with `update-crypto-policies`)
     Read from:  /etc/crypto-policies/state/current
 
     SSH server key establishment (OpenSSH)
+    --------------------------------------
+
       NAME                   POLICY COMPLIANCE
+      ---------------------  ------------------------------
       mlkem768x25519-sha256  compliant
       curve25519-sha256      compliant (classical fallback)
+
       “Classical fallback” marks what the policy accepts so that connections still work when the other
       side does not support post-quantum. A future quantum computer could decrypt recorded traffic from
       those connections.
 
     SSH client key establishment (OpenSSH)
+    --------------------------------------
+
       NAME               POLICY COMPLIANCE
+      -----------------  ----------------------------------
       curve25519-sha256  non-compliant (quantum-vulnerable)
+
       “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a
       risk today, as traffic can be recorded now. Authentication is a future risk.
 
     SSH server host key algorithms (OpenSSH)
+    ----------------------------------------
+
       NAME         POLICY COMPLIANCE
+      -----------  ---------------------------------------
       ssh-ed25519  compliant (classical, accepted for now)
+
       “Classical, accepted for now” means that a future quantum computer could break the key. The policy
       accepts it for now, because post-quantum certificates and keys are not yet widely available.
 
   SERVER SETTINGS
+  ---------------
     This section shows how this machine's SSH server is set up: the algorithms it offers, and the host
     keys that prove its identity.
 
     /etc/ssh/sshd_config
+    --------------------
       Program:                      /usr/sbin/sshd (OpenSSH 10.2)
       Post-quantum authentication:  not supported, as it needs OpenSSH 10.6 or later
 
       SETTING
+      -----------------
       KexAlgorithms
           Value: +mlkem768x25519-sha256   Set in: /etc/ssh/sshd_config.d/50.conf
       HostKeyAlgorithms
@@ -252,7 +320,10 @@ SSH
           Value:   not set, which means that sshd uses its own default
 
     Algorithms that these settings allow (/etc/ssh/sshd_config)
+    -----------------------------------------------------------
+
       NAME                   TYPE                POLICY COMPLIANCE
+      ---------------------  ------------------  --------------------------------------------------------
       mlkem768x25519-sha256  key establishment   compliant
       curve25519-sha256      key establishment   compliant (X25519: classical fallback)
       ssh-ed25519            host key algorithm  compliant (classical, accepted for now)
@@ -261,14 +332,18 @@ SSH
                                                  algorithm)
       3des-cbc               cipher              non-compliant (3DES: 64-bit block size; deprecated; CBC:
                                                  can be used with a weak integrity algorithm)
+
       CTR and CBC modes do not detect tampering by themselves, and rely on a separate integrity algorithm
       (MAC). At least one of the integrity algorithms on offer is weak.
 
     Host keys (/etc/ssh/sshd_config)
+    --------------------------------
       Host keys prove to a client which server it has reached. RSA, ECDSA and Ed25519 keys are classical,
       which means that a future quantum computer could forge them. A post-quantum type, such as OpenSSH's
       `ssh-mldsa44-ed25519`, protects against this.
+
       FILE                           POLICY COMPLIANCE  FINGERPRINT
+      -----------------------------  -----------------  -----------
       /etc/ssh/ssh_host_ed25519_key  compliant          SHA256:aa
           Key: Ed25519   Policy compliance: (classical, accepted for now)
       /etc/ssh/ssh_host_rsa_key      non-compliant      SHA256:bb
@@ -279,6 +354,7 @@ SSH
           Key:                there is no such file
 
     Host certificates (HostCertificate) (/etc/ssh/sshd_config)
+    ----------------------------------------------------------
       /etc/ssh/ssh_host_ed25519_key-cert.pub
         Key:              Ed25519 [compliant] (classical, accepted for now)
         Certificate ID:   linux
@@ -288,91 +364,131 @@ SSH
       Host certificate /etc/ssh/gone-cert.pub: there is no such file
 
     Trusted user certificate authorities (TrustedUserCAKeys) (/etc/ssh/sshd_config)
+    -------------------------------------------------------------------------------
+
       FOR                    KEY                 POLICY COMPLIANCE
+      ---------------------  ------------------  ---------------------------------------
       (any user)             Ed25519, SHA256:ca  compliant (classical, accepted for now)
       /etc/ssh/other_ca.pub  could not be read
 
     SSH keys that users can log in with (/etc/ssh/sshd_config)
+    ----------------------------------------------------------
       This table counts the keys by kind. Hordwise found 3 keys for 2 users, in `.ssh/authorized_keys`.
       Keys that the policy rejects for another reason are also listed by user. The key files of 1 user
       could not be read. To read them, run Hordwise as root or administrator. More keys may come from the
       command `/usr/bin/keys %u` (set by `AuthorizedKeysCommand`), which Hordwise does not run.
+
       KIND           KEYS  USERS  POLICY COMPLIANCE
+      -------------  ----  -----  -------------------------------------------
       Ed25519        2     1      compliant (classical, accepted for now)
       RSA 1024 bits  1     1      non-compliant (RSA-1024: RSA key too small)
+
       Keys the policy rejects for another reason, by user:
+
         USER  POOR KEYS          WHERE                                    POLICY COMPLIANCE
+        ----  -----------------  ---------------------------------------  -------------------------------
         ben   1 × RSA 1024 bits  /home/ben/.ssh/authorized_keys (line 2)  non-compliant (RSA key too
                                                                           small)
+
       Certificate authorities trusted for logging in (cert-authority lines):
+
         USER  AUTHORITY KEY  WHERE                                    POLICY COMPLIANCE
+        ----  -------------  ---------------------------------------  -------------------------
         ann   Ed25519        /home/ann/.ssh/authorized_keys (line 4)  compliant (not preferred)
 
     /opt/sshd_config
+    ----------------
+
       SETTING            VALUE                                                   SET IN
+      -----------------  ------------------------------------------------------  ------
       KexAlgorithms      not known, as Hordwise could not read /opt/sshd_config
       HostKeyAlgorithms  not set, which means that sshd uses its own default
       Ciphers            not set, which means that sshd uses its own default
       MACs               not set, which means that sshd uses its own default
 
     Host keys (/opt/sshd_config)
+    ----------------------------
       None were found.
 
   CLIENT SETTINGS
+  ---------------
     This section shows how this machine's SSH client is set up: the algorithms it offers when it connects
     to a server.
 
     /etc/ssh/ssh_config
+    -------------------
       Program:                      /usr/bin/ssh (OpenSSH 9.2)
       Post-quantum authentication:  not supported, as it needs OpenSSH 10.6 or later
 
       SETTING        VALUE                                               SET IN
+      -------------  --------------------------------------------------  ------
       KexAlgorithms  not set, which means that ssh uses its own default
       Ciphers        not set, which means that ssh uses its own default
       MACs           not set, which means that ssh uses its own default
+
       Not read (a user's own files): ~/.ssh/more
 
     Algorithms that these settings allow (/etc/ssh/ssh_config)
+    ----------------------------------------------------------
+
       NAME               TYPE               POLICY COMPLIANCE
+      -----------------  -----------------  ------------------------------------------
       curve25519-sha256  key establishment  non-compliant (X25519: quantum-vulnerable)
 
     Trusted host certificate authorities (@cert-authority) (/etc/ssh/ssh_config)
+    ----------------------------------------------------------------------------
+
       FOR        KEY                 POLICY COMPLIANCE
+      ---------  ------------------  ---------------------------------------
       *.example  Ed25519, SHA256:ca  compliant (classical, accepted for now)
 
     Only for some hosts (/etc/ssh/ssh_config)
+    -----------------------------------------
+
       FILE                 CONDITION         SETTING                     POST-QUANTUM
+      -------------------  ----------------  --------------------------  --------------------------------
       /etc/ssh/ssh_config  Host old.example  diffie-hellman-group1-sha1  no post-quantum key
                                                                          establishment
 
     /opt/ssh_config
+    ---------------
       Program:   (version not known)
 
       SETTING        VALUE                                                  SET IN
+      -------------  -----------------------------------------------------  ------
       KexAlgorithms  not known, as Hordwise could not read /opt/ssh_config
       Ciphers        not known, as Hordwise could not read /opt/ssh_config
       MACs           not known, as Hordwise could not read /opt/ssh_config
 
+
 VPN
----
+=========================================================================================================
+
   This section covers the VPN software on this machine, and the connections and tunnels it is set up
   with.
+
   Post-quantum key establishment:  partly ready
 
   SOFTWARE
+  --------
     This section lists the VPN software on this machine, and whether it supports post-quantum key
     establishment.
+
     NAME              POST-QUANTUM  REASON                                       PATH
+    ----------------  ------------  -------------------------------------------  ----------------
     strongSwan 6.0.6  ready         Supports ML-KEM, if its settings ask for it  /usr/sbin/charon
 
   CONNECTIONS
+  -----------
     This section lists the VPN connections set up on this machine (strongSwan, Libreswan, WireGuard). It
     shows whether traffic recorded today would stay secret from a future quantum computer. Only key
     establishment is judged. The other algorithms in the IKE and ESP proposals are listed, but not
     judged.
+
     Hordwise could not read /etc/swanctl/conf.d: permission denied. To read it, run Hordwise as root.
 
     strongSwan connection office
+    ----------------------------
       File:                            /etc/swanctl/swanctl.conf
       IKE version:                     IKEv2
       IKE proposals:                   aes256-sha384-ecp384-ke1_mlkem768
@@ -381,10 +497,12 @@ VPN
       Reason:                          Requires ML-KEM-768
 
       KEY ESTABLISHMENT     POLICY COMPLIANCE
+      --------------------  -----------------
       ECP-384 (NIST P-384)  compliant
       ML-KEM-768            compliant
 
     Libreswan connection branch
+    ---------------------------
       File:                            /etc/ipsec.conf
       IKE version:                     IKEv1
       IKE proposals:                   not set, which means that Libreswan uses its own defaults
@@ -392,9 +510,11 @@ VPN
       Reason:                          IKEv1, which has no post-quantum key establishment
 
       KEY ESTABLISHMENT  POLICY COMPLIANCE
+      -----------------  ----------------------------------------------
       MODP-1024          non-compliant (Diffie-Hellman group too small)
 
     WireGuard tunnel wg0
+    --------------------
       File:                            /etc/wireguard/wg0.conf
       Set up with:                     wg-quick
       Peers:                           3 peers, 1 with a pre-shared key, 1 with one kept outside the file
@@ -403,55 +523,73 @@ VPN
                                        protects its traffic
 
       KEY ESTABLISHMENT  POLICY COMPLIANCE
+      -----------------  ----------------------------------
       Curve25519         non-compliant (quantum-vulnerable)
+
       “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a
       risk today, as traffic can be recorded now. Authentication is a future risk.
 
     WireGuard tunnel wg1
+    --------------------
       File:                            /etc/wireguard/wg1.conf
       Set up with:                     systemd-networkd
       Peers:                           none
       Post-quantum key establishment:  not assessed, as its settings name no peers
 
       KEY ESTABLISHMENT  POLICY COMPLIANCE
+      -----------------  -----------------
       Curve25519         not assessed
 
+
 PLATFORMS
----------
+=========================================================================================================
+
   This section covers the cryptography settings of the operating system, and of runtimes such as Java and
   the .NET Framework. A runtime is software that other programs run on. Other software is listed in the
   TLS, SSH and VPN sections.
 
   CRYPTO POLICY
+  -------------
     Many networks use Kerberos for logging in. This section lists the encryption types that the system's
     crypto policy allows it to use. None of them uses public-key cryptography, which is what a quantum
     computer could break.
+
     Policy:     DEFAULT (set with `update-crypto-policies`)
     Read from:  /etc/crypto-policies/state/current
 
     Kerberos encryption types
+    -------------------------
+
       NAME                        POLICY COMPLIANCE
+      --------------------------  --------------------------------------------
       aes256-cts-hmac-sha384-192  compliant
       aes128-cts-hmac-sha1-96     non-compliant (HMAC-SHA-1: being phased out)
+
       HMAC-SHA-1 is not known to be broken, but it is being phased out. The policy prefers HMAC-SHA-256.
 
   JAVA
+  ----
     Java has its own TLS code and its own list of trusted root certificate authorities, which is why
     Hordwise assesses each installation separately. A Java program uses the cryptography of the
     installation it runs on.
+
     None were found.
 
+
 CERTIFICATES AND KEYS
----------------------
+=========================================================================================================
+
   This section covers the certificates, keys and signing keys on this machine, and the trust stores that
   decide which certificates it trusts. A key that only one program uses is shown with that program. For
   example, OpenSSH's host keys are under SSH.
 
   MACHINE CERTIFICATES
+  --------------------
     This section lists the certificates that prove this machine's identity to others, such as those of
     its web, mail or remote desktop services.
 
     CN=web.example (Web)
+    --------------------
       File:                         /etc/ssl/web.pem
       Issuer:                       CN=Example Issuing
       Valid:                        2024-06-01 to 2029-06-01
@@ -463,28 +601,36 @@ CERTIFICATES AND KEYS
       Post-quantum authentication:  not ready
       Reason:                       Its key, its signature, its issuers' keys and its issuer's signature
                                     are classical
+
       “Classical, accepted for now” means that a future quantum computer could break the key. The policy
       accepts it for now, because post-quantum certificates and keys are not yet widely available.
+
       PKCS1-v1.5 is an older way of preparing data for an RSA signature. The policy prefers RSA-PSS, but
       PKCS1-v1.5 is still widely used, especially in certificates.
 
       Used by
+
         SERVICE  STATE                   NAMED IN
+        -------  ----------------------  ---------------------
         nginx    listening on 443, 8443  /etc/nginx/nginx.conf
         Postfix  not running             /etc/postfix/main.cf
 
       Certificate authorities above it
+
         NAME                TYPE          KEY            SIGNED WITH       POLICY COMPLIANCE
+        ------------------  ------------  -------------  ----------------  ------------------------------
         CN=Example Issuing  intermediate  RSA 3072 bits  RSA with SHA-1    key compliant (classical,
                                                                            accepted for now); signature
                                                                            non-compliant (SHA-1: no
                                                                            longer safe for signatures)
         CN=Example Root     root          RSA 1024 bits  RSA with SHA-256  non-compliant (RSA key too
                                                                            small)
+
         An attacker can create two different documents with the same SHA-1 hash, which means that a
         signature on one is also valid for the other. SHA-1 is being phased out.
 
     CN=old.example
+    --------------
       File:                         /etc/ssl/old.pem
       Container:                    web
       Issuer:                       CN=old.example
@@ -498,6 +644,7 @@ CERTIFICATES AND KEYS
       Reason:                       Its key is classical
 
     CN=alone.example
+    ----------------
       File:                         /etc/ssl/alone.pem
       Belongs to:                   user ann
       Issuer:                       CN=Unknown CA
@@ -512,13 +659,17 @@ CERTIFICATES AND KEYS
                                     machine's stores, which means that the chain above is not known
 
   TRUST STORES
+  ------------
     A trust store is a list of the root certificate authorities that software trusts. This section lists
     the trust stores on this machine.
+
     The NOT IN SYSTEM STORE column counts the roots in a store that the system store
     (/etc/ssl/certs/ca-certificates.crt) does not trust. Programs that use the store still trust them.
     Such a store is often an old copy, and it will not receive post-quantum roots when the system does.
     The JSON report names these roots.
+
     STORE                               KIND             ROOTS                NOT IN SYSTEM STORE
+    ----------------------------------  ---------------  -------------------  -------------------
     /etc/ssl/certs/ca-certificates.crt  system (note 1)  2 (1 added locally)
         Ignored:             2 expired, 1 not roots
         Used by default by:  curl
@@ -526,23 +677,31 @@ CERTIFICATES AND KEYS
         Identical copies:    /etc/pki/tls/cert.pem
     /opt/jdk/lib/security/cacerts       java             1                    1
     /etc/pki/nssdb                      nss (note 2)     0
+
     Note 1: Read in full.
+
     Note 2: Could not be read.
 
     Non-compliant root certificates
+    -------------------------------
       These have a weak key, or one that a policy rule refuses.
+
       ROOT             KEY            VALID TO    POLICY COMPLIANCE
+      ---------------  -------------  ----------  -----------------
       CN=Company Root  RSA 1024 bits  2029-06-01  non-compliant (RSA key too small)
           Limits:             not a CA certificate, which means that it is trusted only as itself
           In stores:          /etc/ssl/certs/ca-certificates.crt
 
     Locally added root certificates
+    -------------------------------
       The NOT IN JAVA STORES column lists the Java trust stores that do not have the root. Java programs
       that use those stores do not trust it. A Java from the distribution uses a store made from the
       system's roots. A Java installed by hand, or bundled with a program, has its own copy, which
       nothing updates. To add the root, import it with `keytool`, or have the program use a store that
       has it.
+
       ROOT             KEY            VALID TO    POLICY COMPLIANCE
+      ---------------  -------------  ----------  -----------------
       CN=Company Root  RSA 1024 bits  2029-06-01  non-compliant (RSA key too small)
           From:                /etc/pki/ca-trust/source/anchors/company.pem
           Limits:              not a CA certificate, which means that it is trusted only as itself
@@ -550,21 +709,31 @@ CERTIFICATES AND KEYS
           Not in Java stores:  /opt/jdk/lib/security/cacerts
 
     Disabled root certificates
+    --------------------------
+
       LIST                                CERTIFICATES  NOTE
+      ----------------------------------  ------------  -----------------
       /etc/pki/ca-trust/source/blocklist  2
       /etc/other                          0             could not be read
 
   CERTIFICATE FILES
+  -----------------
     This section lists the certificates that the disk search found in files, other than the machine's
     own. They may not be in use, which is why they do not change the Authentication answer.
 
     Files left out
+    --------------
+
       FILES  REASON
+      -----  ----------------
       140    In a trust store
       1      In containers
 
     Certificates in files
+    ---------------------
+
       PATH              BELONGS TO  SUBJECT           TYPE              KEY            PRIVATE KEY
+      ----------------  ----------  ----------------  ----------------  -------------  ----------------
       /srv/root.crt     machine     File Root         root              RSA 4096 bits
           Signed with:        RSA with SHA-256 (self-signed)
           Valid to:           2029-06-01
@@ -584,14 +753,20 @@ CERTIFICATES AND KEYS
           Policy compliance:  not assessed (expired)
 
     Certificates that could not be read
+    -----------------------------------
+
       PATH             BELONGS TO  REASON               POLICY COMPLIANCE
+      ---------------  ----------  -------------------  --------------------------------
       /srv/locked.p12  machine     It needs a password  not assessed (could not be read)
 
   PRIVATE KEY FILES
+  -----------------
     This section lists the private keys that the disk search found in files. Hordwise reads only enough
     to tell the kind of key, and never shows or saves the secret part. A key that is next to its
     certificate is listed with it, under CERTIFICATE FILES. OpenSSH's host keys are under SSH.
+
     PATH                       BELONGS TO  FORMAT              READ FROM       PASSWORD-PROTECTED
+    -------------------------  ----------  ------------------  --------------  ------------------
     /srv/leaf.key              machine     PKCS #8                             no
         Key: RSA 1024 bits   Policy compliance: non-compliant (RSA key too small)
     /home/ann/.ssh/id_ed25519  user ann    OpenSSH             id_ed25519.pub  yes
@@ -602,11 +777,14 @@ CERTIFICATES AND KEYS
         Key: not known   Policy compliance: not assessed (the kind of key is not known)
 
   PACKAGE-SIGNING KEYS
+  --------------------
     This section lists the keys that the package manager trusts to sign packages. A future quantum
     computer could forge the signature of a classical key, and have this machine install altered
     software. Only the publisher, such as the distribution, can replace a key with a post-quantum one.
     Expired and revoked keys are listed, but not assessed.
+
     MANAGER  KEY            KEY ID            EXPIRES               POLICY COMPLIANCE
+    -------  -------------  ----------------  --------------------  -----------------
     rpm      RSA 4096 bits  89ABCDEF01234567  2029-06-01            non-compliant
         Name:               Example Linux
         Found in:           /etc/pki/rpm-gpg/KEY
@@ -623,75 +801,101 @@ CERTIFICATES AND KEYS
         Name: Lost key   Found in: /etc/pki/rpm-gpg/LOST
     rpm      not known                                              not assessed (not an OpenPGP file)
         Found in:           /etc/pki/rpm-gpg/BAD
+
     “Quantum-vulnerable signing key” means that a future quantum computer could break the key. Only the
     publisher can replace it.
 
     Repositories that accept unsigned packages
+    ------------------------------------------
       Anyone who can change these repositories, or the connection to them, could have this machine
       install altered software. This risk should be assessed.
+
       REPOSITORY
+      ----------------------------------
       /etc/yum.repos.d/local.repo: local
 
+
 DISK AND BOOT
--------------
+=========================================================================================================
+
   This section covers how this machine protects its disks and its start-up.
 
   DISK ENCRYPTION
+  ---------------
     This section lists the encrypted disks and how each is unlocked. If a disk can be unlocked using
     classical public-key cryptography, a future quantum computer could open a copy of it that is made
     today.
+
     Post-quantum (disk unlock):  not ready
     Encrypted disks:             2
     Disks not read:              2. To include them, run Hordwise as root.
 
     /dev/sda3 (LUKS2, open as root)
+    -------------------------------
       Cipher:   AES-256-XTS [compliant]
       Setting:  `aes-xts-plain64`
       Key:      512 bits, as XTS uses two keys of 256 bits
+
       Unlocked by:
+
         METHOD      USES PUBLIC KEYS  DETAIL          POLICY COMPLIANCE
+        ----------  ----------------  --------------  -------------------------------------------------
         passphrase  no                                not assessed (it uses no public-key cryptography)
         tpm2        yes               bound to PCR 7  non-compliant (P-256: quantum-vulnerable)
         token       not known                         not assessed (it may use public-key cryptography)
+
         “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a
         risk today, as traffic can be recorded now. Authentication is a future risk.
 
     /dev/sdb1 (LUKS1)
+    -----------------
       Not read:  its header is damaged
 
   SECURE BOOT
+  -----------
     Secure Boot lets the firmware start only software that is signed by a key it trusts. A future quantum
     computer could forge the signature of a classical key, and have this machine start altered software.
     This section lists the trusted keys.
+
     Secure Boot:           on
     Note:                  read from the firmware
     Allowed by hash:       1 boot program
     Refused by hash:       300 boot programs
     Refused certificates:  2
+
     This machine trusts Microsoft's 2011 certificates, but not the 2023 ones that replace them. Boot
     software that Microsoft signs only with the new certificates will not start.
 
     What each list is for
+    ---------------------
+
       LIST  PURPOSE
+      ----  -----------------------------------------------------------------
       PK    the machine's main key, usually its maker's, which can change KEK
       db    keys that boot software must be signed with
 
     Trusted keys
+    ------------
       The firmware does not check end dates. An expired certificate still works, and is assessed.
+
       LIST  ADDED BY  SUBJECT       KEY            VALID TO              POLICY COMPLIANCE
+      ----  --------  ------------  -------------  --------------------  --------------------------------
       PK    maker     Maker PK      RSA 4096 bits  2026-05-01 (expired)  non-compliant
                                                                          (quantum-vulnerable signing key)
       db              Company Boot  RSA 1024 bits  2029-06-01            non-compliant
                                                                          (quantum-vulnerable signing key;
                                                                          RSA key too small)
       db              not known                                          not assessed (damaged)
+
       “Quantum-vulnerable signing key” means that a future quantum computer could break the key. Only the
       publisher can replace it.
 
   KERNEL MODULE SIGNING
+  ---------------------
     The Linux kernel can check the signatures of the modules, such as drivers, that it loads. A future
     quantum computer could forge the signature of a classical key, and have the kernel load altered code.
     This section lists the keys that the kernel trusts.
+
     Kernel:             6.12.0
     Module signatures:  required
     Required by:        Secure Boot
@@ -700,28 +904,43 @@ DISK AND BOOT
     Keys not listed:    one keyring needs root
 
     What each keyring holds
+    -----------------------
+
       KEYRING                HOLDS
+      ---------------------  --------------------------
       .builtin_trusted_keys  keys built into the kernel
       .platform              the firmware's keys
 
     Trusted keys
+    ------------
+
       NAME            KEY            KEYRINGS               POLICY COMPLIANCE
+      --------------  -------------  ---------------------  ---------------------------------------------
       Example kernel  RSA 4096 bits  .builtin_trusted_keys  non-compliant (quantum-vulnerable signing
                                                             key)
       Unknown         not known      .platform              not covered
 
+
 OTHER NON-COMPLIANT FINDINGS
-----------------------------
+=========================================================================================================
+
   This section lists the non-compliant items that are not shown in the sections above.
+
   * Library: OpenSSL 3.2.2 (old copy, still running, /usr/lib64/libssl.so.3.2) (OpenSSL-3.0-to-3.4: no
     post-quantum key establishment)
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   * A problem.
 
+
 NOTES
------
+=========================================================================================================
+
   This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+
   * A note.

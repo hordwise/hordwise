@@ -34,7 +34,7 @@ func TestListenRuns(t *testing.T) {
 	}
 
 	o = listenFor(t, "2", 2, "--full", "--no-save")
-	if strings.HasPrefix(o.out, "\n") || strings.Count(o.out, "HORDWISE CLIENT REPORT\n") != 2 || !strings.Contains(o.out, "\n\nHORDWISE CLIENT REPORT\n") {
+	if strings.HasPrefix(o.out, "\n") || strings.Count(o.out, "HORDWISE CLIENT REPORT\n") != 2 || !strings.Contains(o.out, "\n\n=====") {
 		t.Errorf("two reports as text: %.300q", o.out)
 	}
 	wantNone(t, "two reports", o.out, "Nothing was saved")

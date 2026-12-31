@@ -68,16 +68,21 @@ Target:     example.com port 443 (IP address 192.0.2.10)
 Protocol:   HTTPS (TLS)
 
 COMPLIANT FINDINGS
-------------------
+=========================================================================================================
+
   * Protocol version: TLS 1.3
+
   * TLS 1.3 key establishment group: X25519MLKEM768
+
   * Protocol version: TLS 1.2
     - TLS 1.2 fallback
+
   * 2 TLS 1.3 key establishment groups: x25519, secp256r1 (P-256)
     - classical fallback
 
 NON-COMPLIANT FINDINGS
-----------------------
+=========================================================================================================
+
   * Protocol version: TLS 1.0
     - deprecated by RFC 8996
 ```

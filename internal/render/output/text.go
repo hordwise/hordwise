@@ -57,6 +57,10 @@ type document struct {
 	// topic's own heading is written when the first of them is.
 	topic topicState
 
+	// For plain text: what was written last, which decides whether a blank
+	// line comes before the next thing (spacing.go).
+	lastBlock blockKind
+
 	// For a web page: whether a <ul> is open (bullets are grouped into one
 	// list), and the title of the page, taken from the report's title.
 	inList    bool
@@ -423,7 +427,8 @@ func banner(text *document, capitals, title string) {
 		return
 	}
 	title = oneLine(capitals)
-	fmt.Fprintln(text)
+	blankLines(text, 2)
+	text.lastBlock = blockHeading
 	fmt.Fprintln(text, strings.Repeat("#", width(title)+4))
 	fmt.Fprintln(text, "# "+title+" #")
 	fmt.Fprintln(text, strings.Repeat("#", width(title)+4))
@@ -450,10 +455,10 @@ func topLevelHeading(text *document, title string) {
 		mdHeading(text, 2, sentenceCase(title))
 		return
 	}
-	title = oneLine(title)
-	fmt.Fprintln(text)
-	fmt.Fprintln(text, title)
-	fmt.Fprintln(text, strings.Repeat("-", width(title)))
+	blankLines(text, 2)
+	text.lastBlock = blockHeading
+	fmt.Fprintln(text, oneLine(title))
+	fmt.Fprintln(text, strings.Repeat("=", ruleWidth))
 }
 
 // subheading starts a part of a section. Its title is written as it is: it can
@@ -471,7 +476,8 @@ func subheading(text *document, title string) {
 		mdHeading(text, 3, title)
 		return
 	}
-	fmt.Fprintf(text, "  %s\n", oneLine(title))
+	startBlock(text, blockSubheading)
+	ruled(text, 2, title)
 }
 
 // table writes rows lined up in columns, each line indented by the given
@@ -496,6 +502,14 @@ func table(text *document, indent int, rows [][]string) {
 func plainTable(text *document, indent int, rows [][]string, headed bool, brief func(row []string) bool) {
 	indent = text.topic.indented(indent)
 	padding := strings.Repeat(" ", indent)
+	switch {
+	case len(rows) == 0:
+		startBlock(text, blockLine)
+	case headed:
+		startBlock(text, blockTable)
+	default:
+		startBlock(text, blockFacts)
+	}
 	if len(rows) == 0 {
 		fmt.Fprintf(text, "%sNone were found.\n", padding)
 		return
@@ -506,9 +520,13 @@ func plainTable(text *document, indent int, rows [][]string, headed bool, brief 
 			safe[i] = append(safe[i], oneLine(plainVerdicts(cell)))
 		}
 	}
-	if !fits(indent, columnWidths(safe)) {
+	widths := columnWidths(safe)
+	if !fits(indent, widths) {
 		wideTable(text, indent, safe, headed, brief)
 		return
+	}
+	if headed {
+		safe = slices.Insert(safe, 1, columnRules(indent, widths))
 	}
 
 	// tabwriter lines up columns separated by tab characters. The
@@ -606,8 +624,10 @@ func title(text *document, words string) {
 		fmt.Fprintln(text, "# "+mdtext.Escape(capitalised))
 		return
 	}
+	fmt.Fprintln(text, strings.Repeat("=", ruleWidth))
 	fmt.Fprintln(text, words)
-	fmt.Fprintln(text, strings.Repeat("=", len(words)))
+	fmt.Fprintln(text, strings.Repeat("=", ruleWidth))
+	text.lastBlock = blockHeading
 }
 
 // explain writes the short sentence under a section's heading that says
@@ -660,6 +680,7 @@ func noteAt(text *document, indent int, line string) {
 		fmt.Fprintf(text, "\n%s\n", markdownEscape(namesInSentenceCase(line)))
 		return
 	}
+	startBlock(text, blockNote)
 	fmt.Fprintln(text, strings.Repeat(" ", text.topic.indented(indent))+oneLine(line))
 }
 
@@ -674,6 +695,7 @@ func label(text *document, indent int, line string) {
 		fmt.Fprintf(text, "\n**%s**\n", markdownEscape(line))
 		return
 	}
+	startBlock(text, blockLabel)
 	fmt.Fprintln(text, strings.Repeat(" ", text.topic.indented(indent))+oneLine(line))
 }
 
@@ -688,6 +710,7 @@ func line(text *document, indent int, words string) {
 		fmt.Fprintf(text, "\n%s\n", markdownVerdicts(words))
 		return
 	}
+	startBlock(text, blockLine)
 	fmt.Fprintln(text, strings.Repeat(" ", text.topic.indented(indent))+oneLine(plainVerdicts(words)))
 }
 
@@ -713,19 +736,21 @@ func bulletAt(text *document, indent int, line string) {
 // placesBullet is a bullet for a finding with each place it was found on a line of its own.
 func placesBullet(text *document, finding judgement.Finding) {
 	switch {
-	case len(finding.Places) == 0:
+	case len(finding.Places) == 0 && text.html:
 		bullet(text, finding.String())
+	case len(finding.Places) == 0:
+		bulletLinesAs(text, blockItem, 2, finding.String())
 	case text.html:
 		htmlPlaces(text, finding.Text, finding.Places)
 	default:
-		bulletLines(text, 2, finding.Text, finding.Places...)
+		bulletLinesAs(text, blockItem, 2, finding.Text, finding.Places...)
 	}
 }
 
 // readinessBullet is a bullet for a reason or a certificate, in plain text or
 // Markdown: its path and its advice have lines of their own.
 func readinessBullet(text *document, indent int, line estate.Line) {
-	bulletLines(text, indent, line.Text, append(slices.Clone(line.Paths), adviceLine(line))...)
+	bulletLinesAs(text, blockItem, indent, line.Text, append(slices.Clone(line.Paths), adviceLine(line))...)
 }
 
 // adviceLine is the advice of a line with its label, "" if it has none.
@@ -739,6 +764,12 @@ func adviceLine(line estate.Line) string {
 // bulletLines is a bullet in plain text or Markdown with more lines under its
 // first, leaving out those that are "".
 func bulletLines(text *document, indent int, first string, under ...string) {
+	bulletLinesAs(text, blockBullet, indent, first, under...)
+}
+
+// bulletLinesAs is bulletLines for the given kind of list: blockItem has a blank
+// line between its points in plain text, and blockBullet has none.
+func bulletLinesAs(text *document, kind blockKind, indent int, first string, under ...string) {
 	under = slices.DeleteFunc(slices.Clone(under), func(line string) bool { return line == "" })
 	if text.markdown {
 		fmt.Fprint(text, "- "+markdownVerdicts(namesInSentenceCase(first)))
@@ -748,6 +779,7 @@ func bulletLines(text *document, indent int, first string, under ...string) {
 		fmt.Fprintln(text)
 		return
 	}
+	startBlock(text, kind)
 	margin := strings.Repeat(" ", text.topic.indented(indent))
 	fmt.Fprintf(text, "%s* %s\n", margin, oneLine(plainVerdicts(first)))
 	for _, line := range under {
@@ -782,6 +814,7 @@ func findingBullet(text *document, level string, finding judgement.Finding) {
 		}
 		return
 	}
+	startBlock(text, blockItem)
 	margin := strings.Repeat(" ", text.topic.indented(2))
 	fmt.Fprintf(text, "%s* %s\n", margin, oneLine(plainVerdicts(finding.Text)))
 	for _, reason := range reasons {
@@ -867,6 +900,7 @@ func writeList(text *document, title, sentence string, items []string) {
 		note(text, noneFound)
 	}
 	for _, item := range items {
+		text.lastBlock = blockItem // each has a blank line before it
 		bullet(text, item)
 	}
 }

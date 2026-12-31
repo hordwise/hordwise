@@ -1,33 +1,41 @@
 Share with care. This report describes weaknesses in the systems it covers. Think before you share or
 save it.
 
+=========================================================================================================
 HORDWISE POST-QUANTUM READINESS REPORT
-======================================
+=========================================================================================================
+
 Results file:  sample.jsonl
 Made:          (now)
 Policy:        Hordwise standard policy, version (date) (built-in)
 
-
 KEY ESTABLISHMENT  NO PQ  ENCRYPTION OPTIONAL  CLASSICAL PREFERRED  UNKNOWN  PQ WITH FALLBACK  PQ ONLY
+-----------------  -----  -------------------  -------------------  -------  ----------------  -------
 Services           0      0                    0                    1        2                 0
     Total:  3
 Clients            0      0                    0                    0        1                 0
     Total:  1
 
 KEY ESTABLISHMENT  NO PQ  PQ IN SOME SOFTWARE  UNKNOWN  PQ IN ALL SOFTWARE  NONE FOUND  TOTAL
+-----------------  -----  -------------------  -------  ------------------  ----------  -----
 Machines           0      1                    0        0                   0           1
 Images             0      0                    0        0                   1           1
 
 PQ READINESS  KEY ESTABLISHMENT NOT READY  UNKNOWN  AUTHENTICATION NOT READY  READY  TOTAL
+------------  ---------------------------  -------  ------------------------  -----  -----
 Services      0                            1        0                         2      3
 Machines      1                            0        0                         0      1
 Clients       0                            0        0                         1      1
 
+
 SERVICES
---------
+=========================================================================================================
+
   This section lists every service in the results file, with the answers of its own summary. The services
   that most need attention are listed first.
+
   SERVICE                           PROTOCOL       KEY ESTABLISHMENT  AUTHENTICATION  PQ READINESS
+  --------------------------------  -------------  -----------------  --------------  ------------
   172.28.135.60:443 over QUIC       HTTP/3 (QUIC)  Unknown            Unknown         Unknown
   (scanned from
   localhost.localdomain)
@@ -42,11 +50,15 @@ SERVICES
                 establishment
       Machine:  localhost.localdomain
 
+
 MACHINES
---------
+=========================================================================================================
+
   This section lists every machine scanned with `hordwise host`, with the answers of its own summary. The
   machines that most need attention are listed first.
+
   localhost.localdomain (AlmaLinux 10.0 (Purple Lion))
+  ----------------------------------------------------
     Key establishment:  PQ in some software
     Authentication:     Classical
     PQ readiness:       Key establishment not ready
@@ -56,39 +68,49 @@ MACHINES
     Data at rest:       none found
     TPM:                2.0, IBM SW TPM, firmware 8217.4131.22.13878
     Serves:             172.28.135.80:22 (scanned from localhost.localdomain)
+
     Why:
       * strongSwan connection defaults-only (VPN): strongSwan's default proposals have no ML-KEM
         /etc/strongswan/swanctl/conf.d/pq.conf
+
       * Libreswan connection pq-libreswan (VPN): asks for ML-KEM-768, but Libreswan refuses ML-KEM in
         FIPS mode and does not load the connection
         /etc/ipsec.d/cstest.conf
+
       * Libreswan connection policy-libreswan (VPN): no ML-KEM in its proposals
         /etc/ipsec.d/cstest.conf
+
       * WireGuard tunnel wg-plain (VPN, wg-quick): no peer has a pre-shared key, which means that only
         X25519 protects the traffic
         /etc/wireguard/wg-plain.conf
+
       * WireGuard tunnel nm-office (VPN, NetworkManager): the pre-shared key of 1 peer is kept outside
         the file, where Hordwise cannot check it
         /etc/NetworkManager/system-connections/nm-office.nmconnection
+
       * nginx setting (TLS): `ssl_ecdh_curve prime256v1` allows no ML-KEM group
         /etc/nginx/conf.d/cstest.conf line 12
         To reduce this risk: remove the line, or add `X25519MLKEM768` or `SecP256r1MLKEM768` to it. Only
                              add one if its TLS library is OpenSSL 3.5 or later, as the server may not
                              start with an older one
+
       * nginx setting (TLS): `ssl_protocols TLSv1.2` switches TLS 1.3 off, which post-quantum key
         establishment needs
         /etc/nginx/conf.d/cstest.conf line 19
         To reduce this risk: allow `TLSv1.3`, or remove the line if nginx is 1.23.4 or later
+
       * Apache setting (TLS): `sslopensslconfcmd Groups prime256v1` allows no ML-KEM group
         /etc/httpd/conf.d/cstest.conf line 6
         To reduce this risk: remove the line, or add `X25519MLKEM768` or `SecP256r1MLKEM768` to it. Only
                              add one if its TLS library is OpenSSL 3.5 or later, as the server may not
                              start with an older one
+
       * PostgreSQL 16 setting (TLS): `ssl_ecdh_curve` is not set. Its default (`prime256v1`) is a single
         classical curve, and PostgreSQL before 18 cannot be given an ML-KEM group
         /var/lib/pgsql/data/postgresql.conf
         To reduce this risk: upgrade to PostgreSQL 18 or later with OpenSSL 3.5 or later, and set
                              `ssl_groups = 'X25519MLKEM768:SecP256r1MLKEM768:prime256v1'`
+
       * Postfix 3.8.5 setting (TLS): `tls_eecdh_auto_curves` is not set. Its default (`X25519 X448
         prime256v1 secp521r1 secp384r1`) allows no ML-KEM group, and this version of Postfix cannot be
         given one
@@ -96,42 +118,59 @@ MACHINES
         To reduce this risk: upgrade to Postfix 3.11 or later, or to 3.8.8 or later and set
                              `tls_eecdh_auto_curves` and `tls_ffdhe_auto_groups` to nothing (ML-KEM also
                              needs OpenSSL 3.5 or later)
+
       * Java 21.0.13.1 (TLS, on disk, not running): this machine is in FIPS mode, in which Java does not
         support ML-KEM, ML-DSA, EdDSA or X25519
         /usr/lib/jvm/java-21-openjdk
+
       * Java 25.0.5.1 (TLS, on disk, not running): this machine is in FIPS mode, in which Java does not
         support ML-KEM, ML-DSA, EdDSA or X25519
         /usr/lib/jvm/java-25-openjdk
+
       * Libreswan 5.4.2 (VPN, on disk, not running): this machine is in FIPS mode, in which Libreswan
         does not support ML-KEM
         /usr/libexec/ipsec/pluto
+
     Certificates and SSH keys found:
       * exim.alma.test (used by Exim, which is running): not post-quantum (its key is classical)
         /etc/pki/tls/certs/exim.pem
+
       * localhost (used by Apache, which is running): not post-quantum (its key, its signature and its
         issuer's key are classical)
         /etc/pki/tls/certs/localhost.crt
+
       * localhost.localdomain (used by Apache, Dovecot, nginx and vsftpd, which are running; named by
         Postfix, which is not running): not post-quantum (its key is classical)
         /etc/pki/cstest/cert.pem
+
       * imap.example.com (used by Dovecot, which is running): not post-quantum (its key is classical)
         /etc/pki/dovecot/certs/dovecot.pem
+
       * ftp.example.test (used by ProFTPD, which is running): not post-quantum (its key is classical)
         /srv/tls/ftp.pem
+
       * 10 more are not shown. To list them all, use `--format csv`, `--format html` or `--format json`.
 
+
 CONTAINER IMAGES
-----------------
+=========================================================================================================
+
   This section lists the container images found on the machines. Each is judged on its own software. The
   container images that most need attention are listed first.
+
   IMAGE                                    MACHINE                KEY ESTABLISHMENT  REASON
+  ---------------------------------------  ---------------------  -----------------  ------
   docker.io/library/nginx:alpine (Podman)  localhost.localdomain  None found
 
+
 CLIENTS
--------
+=========================================================================================================
+
   This section lists the clients recorded in listening mode, with the answers of their own summaries. The
   clients that most need attention are listed first.
+
   CLIENT                            PROTOCOL  KEY ESTABLISHMENT  AUTHENTICATION    PQ READINESS
+  --------------------------------  --------  -----------------  ----------------  ------------
   127.0.0.1 (connected to           TLS       PQ with fallback   PQ with fallback  Ready
   localhost.localdomain, port
   18443)
@@ -139,20 +178,27 @@ CLIENTS
                 establishment
       Machine:  localhost.localdomain
 
+
 NOT SCANNED
------------
+=========================================================================================================
+
   This section lists the targets that have no answer, as their latest scan failed.
+
   * 127.0.0.1:9 (scanned from localhost.localdomain on 2026-12-20 at 13:10 UTC): cannot connect to
     127.0.0.1:9: dial tcp 127.0.0.1:9: connect: connection refused
 
+
 HOW TO READ THIS REPORT
------------------------
+=========================================================================================================
+
   Key establishment
+  -----------------
     Key establishment is how two parties agree their encryption keys. Traffic protected only by classical
     key establishment can be harvested (recorded) now, and decrypted later by a future quantum computer.
     Post-quantum (PQ) key establishment protects traffic from these "harvest now, decrypt later" attacks.
 
     A single service or client:
+
       PQ only:              only post-quantum key establishment is accepted
       PQ with fallback:     post-quantum if both sides support it, otherwise classical key establishment
                             is used
@@ -162,6 +208,7 @@ HOW TO READ THIS REPORT
       Unknown:              could not be determined
 
     A machine or container image, which may contain many programs and libraries:
+
       PQ in all software:   all TLS, SSH and VPN software supports post-quantum key establishment, and is
                             set up to use it
       PQ in some software:  some of the software supports post-quantum key establishment and is set up to
@@ -172,11 +219,13 @@ HOW TO READ THIS REPORT
       Unknown:              could not be determined
 
   Authentication
+  --------------
     Authentication is how a party proves its identity, using a certificate or SSH key. A classical one
     could be forged by a future quantum computer. This is a future risk: it does not put today's traffic
     at risk of "harvest now, decrypt later" attacks.
 
     A single service or client:
+
       PQ:                only post-quantum certificates or host keys are used
       PQ with fallback:  both post-quantum and classical certificates or host keys are used
       Classical:         only classical certificates or host keys are used, as is usual today. Whether
@@ -186,6 +235,7 @@ HOW TO READ THIS REPORT
       Unknown:           could not be determined
 
     A machine, which may have many certificates and SSH servers:
+
       PQ:          all the machine's own certificates are post-quantum, and every SSH server supports
                    post-quantum host keys and login keys
       PQ in some:  some of the machine's own certificates and SSH keys are post-quantum, but not all
@@ -195,6 +245,7 @@ HOW TO READ THIS REPORT
       Unknown:     could not be determined
 
   PQ readiness
+  ------------
     PQ readiness combines the two answers above, judged by the policy named at the top of the report. A
     scan cannot see everything that affects a risk, which is why each one should be considered in its own
     context. For example, the traffic may stay on a private link, or already be inside a post-quantum
@@ -213,6 +264,7 @@ HOW TO READ THIS REPORT
       None found:                   the machine has no TLS, SSH or VPN software to judge
 
   Policy
+  ------
     A policy is the set of rules that decides which cryptography is acceptable. It covers key
     establishment, authentication, ciphers, hashes and protocol versions. Hordwise has two policies built
     in. The standard policy accepts the future risk of classical certificates and SSH keys for now, as
@@ -220,8 +272,11 @@ HOW TO READ THIS REPORT
     TLS 1.3 with post-quantum key establishment is used whenever both sides support it. The strict policy
     accepts neither. An organisation can also write its own, to match the risks it is willing to accept.
 
+
+=========================================================================================================
 HORDWISE SERVICE REPORT
-=======================
+=========================================================================================================
+
 Target:     172.28.135.60 port 443
 Protocol:   HTTPS (TLS)
 Detection:  detected automatically (the server waited for the client to speak first); service name
@@ -235,82 +290,116 @@ Authentication:     Classical
 PQ readiness:       Ready
 HTTP/3:             Unknown (a separate service: see the QUIC report below)
 
+
 COMPLIANT FINDINGS
-------------------
+=========================================================================================================
+
   This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
   a reason is given, the policy accepts it but would prefer something better.
+
   * Protocol version: TLS 1.3
+
   * 3 TLS 1.3 key establishment groups: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024
+
   * TLS 1.3 cipher suite: TLS_AES_256_GCM_SHA384
+
   * Protocol version: TLS 1.2
     - TLS 1.2 fallback
+
   * 3 TLS 1.3 key establishment groups: secp384r1 (P-384), x25519, secp256r1 (P-256)
     - classical fallback
+
   * 3 TLS 1.2 ECDHE curves: secp384r1 (P-384), x25519, secp256r1 (P-256)
     - TLS 1.2 fallback
+
   * 3 TLS 1.3 signature schemes for authentication: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384,
     rsa_pss_rsae_sha512
     - classical, accepted for now
+
   * 3 TLS 1.2 signature schemes for authentication: rsa_pss_rsae_sha256, rsa_pss_rsae_sha384,
     rsa_pss_rsae_sha512
     - classical, accepted for now
+
   * 3 TLS 1.2 signature schemes for authentication: rsa_pkcs1_sha256, rsa_pkcs1_sha384, rsa_pkcs1_sha512
     - classical, accepted for now
     - PKCS1-v1.5: older padding
+
   * TLS 1.3 cipher suite: TLS_AES_128_GCM_SHA256
     - AES-128: weaker against quantum computers
+
   * TLS 1.2 cipher suite: TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
     - ECDHE: TLS 1.2 fallback
+
   * TLS 1.2 cipher suite: TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
     - ECDHE: TLS 1.2 fallback
     - AES-128: weaker against quantum computers
+
   * TLS 1.2 cipher suite: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384
     - ECDHE: TLS 1.2 fallback
     - CBC: no built-in integrity check
+
   * TLS 1.2 cipher suite: TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256
     - ECDHE: TLS 1.2 fallback
     - AES-128: weaker against quantum computers
     - CBC: no built-in integrity check
+
   * Certificate key: RSA 2048 bits in certificate CN=server2028.pqc.test
     - classical, accepted for now
 
+
 NON-COMPLIANT FINDINGS
-----------------------
+=========================================================================================================
+
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
+
   * TLS 1.2 signature scheme for authentication: rsa_pkcs1_sha1
     - SHA-1: no longer safe for signatures
+
   * 2 TLS 1.2 cipher suites: TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA
     - HMAC-SHA-1: being phased out
+
   * 4 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_GCM_SHA384, TLS_RSA_WITH_AES_128_GCM_SHA256,
     TLS_RSA_WITH_AES_256_CBC_SHA256, TLS_RSA_WITH_AES_128_CBC_SHA256
     - RSA key transport: recorded traffic is at risk
+
   * 2 TLS 1.2 cipher suites: TLS_RSA_WITH_AES_256_CBC_SHA, TLS_RSA_WITH_AES_128_CBC_SHA
     - RSA key transport: recorded traffic is at risk
     - HMAC-SHA-1: being phased out
 
+
 PROTOCOL VERSIONS
------------------
+=========================================================================================================
+
   This section lists the versions of TLS that the scan looked for. Only TLS 1.3 supports post-quantum key
   establishment.
+
   VERSION  ACCEPTED  POLICY COMPLIANCE
+  -------  --------  ----------------------------
   TLS 1.3  yes       compliant
   TLS 1.2  yes       compliant (TLS 1.2 fallback)
   TLS 1.1  no
   TLS 1.0  no
+
   “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side
   does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future
   quantum computer could decrypt recorded traffic from those connections.
 
+
 KEY ESTABLISHMENT
------------------
+=========================================================================================================
+
   Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic
   recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
   later".
+
   TLS 1.3 groups
+  --------------
   This is the server's order of priority. A client can send a key for one group in advance, and the
   server may then use that group to save time.
+
     NAME                ID      POLICY COMPLIANCE
+    ------------------  ------  -----------------
     X25519MLKEM768      0x11EC  compliant
         Type:               Hybrid post-quantum (elliptic curve + ML-KEM)
     secp384r1 (P-384)   0x0018  compliant (classical fallback)
@@ -323,41 +412,65 @@ KEY ESTABLISHMENT
         Type:               Hybrid post-quantum (elliptic curve + ML-KEM)
     SecP384r1MLKEM1024  0x11ED  compliant
         Type:               Hybrid post-quantum (elliptic curve + ML-KEM)
+
     “Classical fallback” marks what the policy accepts so that connections still work when the other side
     does not support post-quantum. A future quantum computer could decrypt recorded traffic from those
     connections.
+
   TLS 1.2 and older: ECDHE curves
+  -------------------------------
   This server decides the priority, which is listed below.
+
     NAME               ID      TYPE            POLICY COMPLIANCE
+    -----------------  ------  --------------  ----------------------------
     secp384r1 (P-384)  0x0018  Elliptic curve  compliant (TLS 1.2 fallback)
     x25519             0x001D  Elliptic curve  compliant (TLS 1.2 fallback)
     secp256r1 (P-256)  0x0017  Elliptic curve  compliant (TLS 1.2 fallback)
+
     “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side
     does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future
     quantum computer could decrypt recorded traffic from those connections.
+
   TLS 1.2 and older: DHE prime sizes
+  ----------------------------------
     None were found.
+
   TLS 1.2 and older: other
+  ------------------------
+
     NAME               ACCEPTED  POLICY COMPLIANCE
+    -----------------  --------  -------------------------------------------
     RSA key transport  yes       non-compliant (recorded traffic is at risk)
+
     “Recorded traffic is at risk” means that anyone who obtains the private key, by theft or with a
     future quantum computer, can decrypt recorded traffic.
 
+
 CIPHER SUITES
--------------
+=========================================================================================================
+
   A cipher suite is a set of algorithms that protects a connection. In TLS 1.2 and older, it also decides
   how keys are established and which type of certificate key is used. In TLS 1.3, those are chosen
   separately.
+
   TLS 1.3
+  -------
   This server decides the priority, which is listed below.
+
     NAME                    ID      POLICY COMPLIANCE
+    ----------------------  ------  -----------------------------------------------------
     TLS_AES_256_GCM_SHA384  0x1302  compliant
     TLS_AES_128_GCM_SHA256  0x1301  compliant (AES-128: weaker against quantum computers)
+
     A future quantum computer could weaken ciphers that have a 128-bit key, such as AES-128, which is why
     the policy prefers a 256-bit key.
+
   TLS 1.2
+  -------
   This server decides the priority, which is listed below.
+
     NAME                                   ID      KEY ESTABLISHMENT  AUTHENTICATION  POLICY COMPLIANCE
+    -------------------------------------  ------  -----------------  --------------  -----------------
     TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384  0xC030  ECDHE              RSA             compliant
         Policy compliance:  (ECDHE: TLS 1.2 fallback)
     TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256  0xC02F  ECDHE              RSA             compliant
@@ -385,31 +498,47 @@ CIPHER SUITES
     TLS_RSA_WITH_AES_128_CBC_SHA           0x002F  RSA key transport  RSA             non-compliant
         Policy compliance:  (RSA key transport: recorded traffic is at risk; HMAC-SHA-1: being phased
                             out)
+
     “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side
     does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future
     quantum computer could decrypt recorded traffic from those connections.
+
     “Recorded traffic is at risk” means that anyone who obtains the private key, by theft or with a
     future quantum computer, can decrypt recorded traffic.
+
     GCM and ChaCha20-Poly1305 detect tampering by themselves. Other modes, such as CBC, rely on a
     separate integrity check.
+
     HMAC-SHA-1 is not known to be broken, but it is being phased out. The policy prefers HMAC-SHA-256.
 
+
 SIGNATURE SCHEMES
------------------
+=========================================================================================================
+
   Signature schemes are the algorithms that prove a server's identity. A server can only use one that
   matches the key in its certificate. They play no part in encrypting the traffic: see KEY ESTABLISHMENT
   and CIPHER SUITES for that.
+
   No post-quantum certificate was presented. This is a future risk: it does not put traffic recorded
   today at risk.
+
   TLS 1.3
+  -------
+
     NAME                 ID      POLICY COMPLIANCE
+    -------------------  ------  ---------------------------------------
     rsa_pss_rsae_sha256  0x0804  compliant (classical, accepted for now)
     rsa_pss_rsae_sha384  0x0805  compliant (classical, accepted for now)
     rsa_pss_rsae_sha512  0x0806  compliant (classical, accepted for now)
+
     “Classical, accepted for now” means that a future quantum computer could break the key. The policy
     accepts it for now, because post-quantum certificates and keys are not yet widely available.
+
   TLS 1.2
+  -------
+
     NAME                 ID      POLICY COMPLIANCE
+    -------------------  ------  ------------------------------------------------------------------
     rsa_pss_rsae_sha256  0x0804  compliant (classical, accepted for now)
     rsa_pss_rsae_sha384  0x0805  compliant (classical, accepted for now)
     rsa_pss_rsae_sha512  0x0806  compliant (classical, accepted for now)
@@ -417,17 +546,23 @@ SIGNATURE SCHEMES
     rsa_pkcs1_sha384     0x0501  compliant (classical, accepted for now; PKCS1-v1.5: older padding)
     rsa_pkcs1_sha512     0x0601  compliant (classical, accepted for now; PKCS1-v1.5: older padding)
     rsa_pkcs1_sha1       0x0201  non-compliant (SHA-1: no longer safe for signatures)
+
     PKCS1-v1.5 is an older way of preparing data for an RSA signature. The policy prefers RSA-PSS, but
     PKCS1-v1.5 is still widely used, especially in certificates.
+
     An attacker can create two different documents with the same SHA-1 hash, which means that a signature
     on one is also valid for the other. SHA-1 is being phased out.
 
+
 CERTIFICATES
-------------
+=========================================================================================================
+
   A certificate proves the server's identity. This section lists the certificates the server sent, and
   the certificate authorities above each one. If the server did not send the root authority, Hordwise
   looks for it in the scanning machine's trust store.
+
   Certificate 1
+  -------------
     Subject:       CN=server2028.pqc.test
     Issuer:        CN=server2028.pqc.test
     Host names:    server2028.pqc.test, server2028
@@ -439,39 +574,54 @@ CERTIFICATES
     Issuer found:  not applicable (self-signed)
     Trusted:       no. It does not lead to a certificate authority that the scanning machine trusts.
     Sent in:       TLS 1.2 (RSA authentication); TLS 1.3
+
     “Classical, accepted for now” means that a future quantum computer could break the key. The policy
     accepts it for now, because post-quantum certificates and keys are not yet widely available.
 
+
 HTTPS REQUEST
--------------
+=========================================================================================================
+
   Hordwise can ask a web server for its home page, to see whether it sends visitors to another address or
   offers HTTP/3. Either may need scanning too.
+
   Requested:       https://172.28.135.60/
   Answer:          200 OK
   Redirects to:    none found
   HTTP/3:          advertised on UDP port 443
   HTTP/3 scanned:  yes. See the QUIC report.
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   None were found.
 
+
 NOTES
------
+=========================================================================================================
+
   This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+
   * The TLS 1.3 signature schemes listed are those the server accepted when Hordwise offered them. TLS
     1.3 encrypts the signature itself, so Hordwise did not check it.
+
   * Hordwise tests only the cipher suites, key establishment methods and signature schemes it knows
     about. The server may support others.
+
   * Hordwise does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show
     it.
+
 
 #############################################
 # QUIC (HTTP/3): 172.28.135.60 UDP PORT 443 #
 #############################################
+=========================================================================================================
 HORDWISE SERVICE REPORT
-=======================
+=========================================================================================================
+
 Target:     172.28.135.60 port 443
 Protocol:   HTTP/3 (QUIC)
 Detection:  advertised by the HTTPS server on 172.28.135.60 port 443 (Alt-Svc)
@@ -482,33 +632,49 @@ Key establishment:  Unknown (no QUIC connection succeeded)
 Authentication:     Unknown
 PQ readiness:       Unknown
 
+
 COMPLIANT FINDINGS
-------------------
+=========================================================================================================
+
   This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
   a reason is given, the policy accepts it but would prefer something better.
+
   None were found, but the scan had problems and may have missed some. See the PROBLEMS section below.
+
 
 NON-COMPLIANT FINDINGS
-----------------------
+=========================================================================================================
+
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
+
   None were found, but the scan had problems and may have missed some. See the PROBLEMS section below.
 
+
 PROTOCOL VERSIONS
------------------
+=========================================================================================================
+
   This section lists the versions of TLS that the scan looked for. Only TLS 1.3 supports post-quantum key
   establishment.
+
   VERSION  ACCEPTED   POLICY COMPLIANCE
+  -------  ---------  -----------------
   TLS 1.3  not known
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   * The server answered, but the QUIC connection failed: peer closed connection: CONNECTION_REFUSED: "".
     Many servers need a host name. Give one with -sni NAME.
 
+
+=========================================================================================================
 HORDWISE SERVICE REPORT
-=======================
+=========================================================================================================
+
 Target:     172.28.135.80 port 22
 Protocol:   SSH
 Detection:  detected automatically from the server's greeting
@@ -522,42 +688,60 @@ Key establishment:  PQ with fallback (mlkem768nistp256-sha256, mlkem1024nistp384
 Authentication:     Classical
 PQ readiness:       Ready
 
+
 COMPLIANT FINDINGS
-------------------
+=========================================================================================================
+
   This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
   a reason is given, the policy accepts it but would prefer something better.
+
   * 2 key establishment methods: mlkem768nistp256-sha256, mlkem1024nistp384-sha384
+
   * 2 encryption algorithms: aes256-gcm@openssh.com, aes256-ctr
+
   * 4 integrity algorithms: hmac-sha2-512-etm@openssh.com, hmac-sha2-256-etm@openssh.com, hmac-sha2-512,
     hmac-sha2-256
+
   * 7 key establishment methods: ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521,
     diffie-hellman-group18-sha512, diffie-hellman-group16-sha512, diffie-hellman-group-exchange-sha256,
     diffie-hellman-group14-sha256
     - classical fallback
+
   * Host key algorithm: ecdsa-sha2-nistp256
     - classical, accepted for now
+
   * 2 host key algorithms: rsa-sha2-512, rsa-sha2-256
     - classical, accepted for now
     - PKCS1-v1.5: older padding
+
   * 2 encryption algorithms: aes128-gcm@openssh.com, aes128-ctr
     - AES-128: weaker against quantum computers
+
   * 2 host keys: RSA 3072 bits, ECDSA P-256
     - classical, accepted for now
 
+
 NON-COMPLIANT FINDINGS
-----------------------
+=========================================================================================================
+
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
+
   None were found.
 
+
 KEY ESTABLISHMENT
------------------
+=========================================================================================================
+
   Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic
   recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
   later".
+
   The tables are in the server's order, but in SSH the client's order of preference decides which
   algorithm is used.
+
   NAME                                  POLICY COMPLIANCE
+  ------------------------------------  -----------------
   mlkem768nistp256-sha256               compliant
       Type:               Hybrid post-quantum (post-quantum + elliptic curve)
       Algorithm:          ML-KEM-768 combined with NIST P-256
@@ -578,15 +762,20 @@ KEY ESTABLISHMENT
       Type: Finite-field Diffie-Hellman   Algorithm: 4096-bit group
   diffie-hellman-group18-sha512         compliant (classical fallback)
       Type: Finite-field Diffie-Hellman   Algorithm: 8192-bit group
+
   “Classical fallback” marks what the policy accepts so that connections still work when the other side
   does not support post-quantum. A future quantum computer could decrypt recorded traffic from those
   connections.
 
+
 ENCRYPTION
-----------
+=========================================================================================================
+
   This section lists the ciphers that can encrypt the connection. Quantum computers are a much smaller
   threat to them than to key establishment, but 256-bit keys are preferred.
+
   NAME                    POLICY COMPLIANCE
+  ----------------------  -----------------
   aes256-gcm@openssh.com  compliant
       Algorithm:          AES-256 in GCM mode, which also checks integrity
   aes256-ctr              compliant
@@ -595,74 +784,106 @@ ENCRYPTION
       Algorithm:          AES-128 in GCM mode, which also checks integrity
   aes128-ctr              compliant (AES-128: weaker against quantum computers)
       Algorithm:          AES-128 in CTR mode
+
   A future quantum computer could weaken ciphers that have a 128-bit key, such as AES-128, which is why
   the policy prefers a 256-bit key.
 
+
 INTEGRITY (MAC)
----------------
+=========================================================================================================
+
   This section lists the algorithms that check each message for tampering. Some ciphers do this
   themselves, and do not need one.
+
   NAME                           ALGORITHM                       POLICY COMPLIANCE
+  -----------------------------  ------------------------------  -----------------
   hmac-sha2-256-etm@openssh.com  HMAC-SHA-256, encrypt-then-MAC  compliant
   hmac-sha2-512-etm@openssh.com  HMAC-SHA-512, encrypt-then-MAC  compliant
   hmac-sha2-256                  HMAC-SHA-256                    compliant
   hmac-sha2-512                  HMAC-SHA-512                    compliant
 
+
 HOST KEY ALGORITHMS
--------------------
+=========================================================================================================
+
   This section lists the signature algorithms that the server can use with its host keys to prove its
   identity.
+
   NAME                 ALGORITHM              POLICY COMPLIANCE
+  -------------------  ---------------------  -----------------------------------------------------------
   rsa-sha2-512         RSA with SHA-512       compliant (classical, accepted for now; PKCS1-v1.5: older
                                               padding)
   rsa-sha2-256         RSA with SHA-256       compliant (classical, accepted for now; PKCS1-v1.5: older
                                               padding)
   ecdsa-sha2-nistp256  ECDSA with NIST P-256  compliant (classical, accepted for now)
+
   “Classical, accepted for now” means that a future quantum computer could break the key. The policy
   accepts it for now, because post-quantum certificates and keys are not yet widely available.
+
   PKCS1-v1.5 is an older way of preparing data for an RSA signature. The policy prefers RSA-PSS, but
   PKCS1-v1.5 is still widely used, especially in certificates.
 
+
 HOST KEYS
----------
+=========================================================================================================
+
   Host keys are the server's own keys, which prove its identity to clients.
+
   Host key 1
+  ----------
     Type:         ssh-rsa
     Key:          RSA 3072 bits [compliant] (classical, accepted for now)
     Fingerprint:  SHA256:xos0AoXrE+oxx7l8l+WJbIW1Mb5rhzpL9GEYMB+8t8E
     Used with:    rsa-sha2-512, rsa-sha2-256
+
     “Classical, accepted for now” means that a future quantum computer could break the key. The policy
     accepts it for now, because post-quantum certificates and keys are not yet widely available.
+
   Host key 2
+  ----------
     Type:         ecdsa-sha2-nistp256
     Key:          ECDSA P-256 [compliant] (classical, accepted for now)
     Fingerprint:  SHA256:qlbOLp1WADILEYlWko89csZWLfbp9QLy3tdVLgKcHkw
     Used with:    ecdsa-sha2-nistp256
 
+
 PROTOCOL FEATURES SIGNALLED
----------------------------
+=========================================================================================================
+
   SSH servers and clients announce some optional features as extra names in their list of key
   establishment methods. This section lists those names.
+
   NAME                          MEANING
+  ----------------------------  -------------------------------------------------------------------------
   ext-info-s                    The server accepts extra information from the client (RFC 8308).
   kex-strict-s-v00@openssh.com  The server supports strict key exchange, which protects against the
                                 Terrapin attack.
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   None were found.
 
+
 NOTES
------
+=========================================================================================================
+
   This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+
   * The algorithms are in the server's order, but in SSH the client's order of preference decides which
     one is used.
+
   * For diffie-hellman-group-exchange methods, the server chooses the group size during each connection.
     Hordwise does not measure it, so a small, weak group would not show in this report.
 
+
+=========================================================================================================
 HORDWISE MACHINE REPORT
-=======================
+=========================================================================================================
+
 Machine:        localhost.localdomain
 Machine ID:     5bba1bd9dde58877 (made from the operating system's machine ID)
 System:         AlmaLinux 10.0 (Purple Lion)
@@ -679,31 +900,42 @@ Key establishment:  PQ in some software (TLS partly ready, SSH ready, VPN partly
 Authentication:     Classical
 PQ readiness:       Key establishment not ready
 
+
 WHAT WAS SEARCHED
------------------
+=========================================================================================================
+
   This section shows which of this machine's disks and folders were searched for cryptography, and which
   were left out.
+
   Searched:      /etc (364 folders, 1,045 files, in 0.0 seconds)
   Left out:      (none)
   Not readable:  0 folders, 0 archives
 
+
 TLS
----
+=========================================================================================================
+
   This section covers everything on this machine that makes or sets up TLS connections (the encryption
   behind HTTPS). That includes the software, its settings and, if the system has one, the crypto policy
   that limits which algorithms the software may use.
 
   SOFTWARE
+  --------
     These tables show whether each item can use post-quantum key establishment, and whether it meets the
     policy. Certificates, which prove a party's identity, are judged separately in CERTIFICATES AND KEYS.
+
     * The IN USE BY column covers all 58 processes that were running during the scan.
     * Software that nothing uses is listed, but does not count towards the PQ readiness answer. It does
       count if installed software links to it, as that could start at any time.
+
     "(not from a package)" after a path means that the system's package manager did not install the file,
     which means that system updates will not change it.
 
     Libraries (5 of 5 ready)
+    ------------------------
+
       NAME                                     FOR  POST-QUANTUM  POLICY COMPLIANCE
+      ---------------------------------------  ---  ------------  -----------------
       GnuTLS 3.8.10                            TLS  ready         compliant
       NSS 3.124                                TLS  ready         compliant
       OpenSSL 4.1.1                            TLS  ready         compliant
@@ -711,8 +943,11 @@ TLS
       OpenSSL 3.5.9 (old copy, still running)  TLS  ready         compliant
 
     Runtimes (0 of 2 ready)
+    -----------------------
       Each runtime's own settings, trust store and security providers are in Platforms.
+
       NAME            FOR  POST-QUANTUM  POLICY COMPLIANCE  IN USE BY
+      --------------  ---  ------------  -----------------  -----------
       Java 21.0.13.1  TLS  not ready     non-compliant      Not running
           Reason:             This machine is in FIPS mode, in which Java does not support ML-KEM,
                               ML-DSA, EdDSA or X25519
@@ -726,10 +961,13 @@ TLS
           Path:               /usr/lib/jvm/java-25-openjdk
 
     Settings (5 holding back post-quantum key establishment, 3 with no effect seen)
+    -------------------------------------------------------------------------------
       This table lists the TLS settings found in the configuration of each installed service. If a
       setting is not listed, the service uses its TLS library's default, unless a row says that it has
       its own.
+
       NAME                                           FOR  POST-QUANTUM
+      ---------------------------------------------  ---  --------------
       nginx setting `ssl_ecdh_curve`                 TLS  not ready
           Reason:  `ssl_ecdh_curve prime256v1` allows no ML-KEM group.
                    To reduce this risk: remove the line, or add `X25519MLKEM768` or `SecP256r1MLKEM768`
@@ -771,22 +1009,31 @@ TLS
           Path:    /etc/proftpd/mod_tls.conf line 8
 
   CRYPTO POLICY
+  -------------
     This section shows the system's crypto policy, which decides which TLS algorithms the system's own
     libraries allow.
+
     Policy:     FIPS (set with `update-crypto-policies`)
     Read from:  /etc/crypto-policies/back-ends/opensslcnf.config,
                 /etc/crypto-policies/back-ends/gnutls.config, /etc/crypto-policies/back-ends/nss.config
 
     TLS versions (OpenSSL)
+    ----------------------
+
       NAME     POLICY COMPLIANCE
+      -------  ----------------------------
       TLS 1.2  compliant (TLS 1.2 fallback)
       TLS 1.3  compliant
+
       “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side
       does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future
       quantum computer could decrypt recorded traffic from those connections.
 
     TLS groups (OpenSSL)
+    --------------------
+
       NAME                POLICY COMPLIANCE
+      ------------------  ------------------------------
       SecP256r1MLKEM768   compliant
       X25519MLKEM768      compliant
       SecP384r1MLKEM1024  compliant
@@ -798,12 +1045,16 @@ TLS
       ffdhe4096           compliant (classical fallback)
       ffdhe6144           compliant (classical fallback)
       ffdhe8192           compliant (classical fallback)
+
       “Classical fallback” marks what the policy accepts so that connections still work when the other
       side does not support post-quantum. A future quantum computer could decrypt recorded traffic from
       those connections.
 
     TLS signature schemes (OpenSSL)
+    -------------------------------
+
       NAME                    POLICY COMPLIANCE
+      ----------------------  ------------------------------------------------------------------
       mldsa44                 compliant (lowest ML-DSA security level)
       mldsa65                 compliant
       mldsa87                 compliant
@@ -821,14 +1072,20 @@ TLS
       rsa_pkcs1_sha512        compliant (classical, accepted for now; PKCS1-v1.5: older padding)
       ecdsa_sha224            non-compliant (SHA-224: being phased out)
       rsa_pkcs1_sha224        non-compliant (SHA-224: being phased out)
+
       “Classical, accepted for now” means that a future quantum computer could break the key. The policy
       accepts it for now, because post-quantum certificates and keys are not yet widely available.
+
       PKCS1-v1.5 is an older way of preparing data for an RSA signature. The policy prefers RSA-PSS, but
       PKCS1-v1.5 is still widely used, especially in certificates.
+
       SHA-224 is not known to be broken, but it is being phased out. The policy prefers SHA-256.
 
     TLS groups (GnuTLS)
+    -------------------
+
       NAME                POLICY COMPLIANCE
+      ------------------  ------------------------------
       X25519MLKEM768      compliant
       SecP256r1MLKEM768   compliant
       SecP384r1MLKEM1024  compliant
@@ -842,7 +1099,10 @@ TLS
       ffdhe8192           compliant (classical fallback)
 
     TLS groups (NSS)
+    ----------------
+
       NAME                POLICY COMPLIANCE
+      ------------------  ------------------------------
       X25519MLKEM768      compliant
       SecP256r1MLKEM768   compliant
       SecP384r1MLKEM1024  compliant
@@ -851,10 +1111,12 @@ TLS
       secp384r1 (P-384)   compliant (classical fallback)
 
   OPENSSL CONFIGURATION
+  ---------------------
     This section lists the settings files that OpenSSL reads. They can change which algorithms the
     programs that use OpenSSL offer.
 
     /usr/local/ssl/openssl.cnf
+    --------------------------
       Read by these libraries:  /opt/vendorapp/lib/libcrypto.so.4, /usr/local/lib64/libcrypto.so.4
       Uses the crypto policy:   no
       Providers switched on:    none are listed, which means that OpenSSL uses its own default
@@ -862,6 +1124,7 @@ TLS
       Other TLS settings:       (none)
 
     /etc/pki/tls/openssl.cnf
+    ------------------------
       Read by these libraries:  /usr/lib64/libcrypto.so.3.5.10
       Uses the crypto policy:   yes
       Providers switched on:    default
@@ -870,35 +1133,49 @@ TLS
       Includes:                 /etc/pki/tls/openssl.d, /etc/crypto-policies/back-ends/opensslcnf.config
       Other TLS settings:       (none)
 
+
 SSH
----
+=========================================================================================================
+
   This section covers everything on this machine that makes or sets up SSH connections. That includes the
   software, its settings and, if the system has one, the crypto policy that limits which algorithms the
   software may use.
 
   SOFTWARE
+  --------
     These tables show whether each item can use post-quantum key establishment, and whether it meets the
     policy. Host keys, which prove the server's identity, are under SERVER SETTINGS.
 
     Libraries (1 of 1 ready)
+    ------------------------
+
       NAME           FOR  POST-QUANTUM  POLICY COMPLIANCE  IN USE BY
+      -------------  ---  ------------  -----------------  --------------
       libssh 0.12.2  SSH  ready         compliant          NetworkManager
 
     Programs (2 of 2 ready)
+    -----------------------
+
       NAME                FOR  POST-QUANTUM  POLICY COMPLIANCE  IN USE BY  PATH
+      ------------------  ---  ------------  -----------------  ---------  --------------------
       OpenSSH server 9.9  SSH  ready         compliant                     /etc/ssh/sshd_config
       OpenSSH client 9.9  SSH  ready         compliant                     /etc/ssh/ssh_config
 
   CRYPTO POLICY
+  -------------
     This section shows the system's crypto policy, which decides which SSH algorithms OpenSSH and libssh
     allow.
+
     Policy:     FIPS (set with `update-crypto-policies`)
     Read from:  /etc/crypto-policies/back-ends/opensshserver.config,
                 /etc/crypto-policies/back-ends/libssh.config,
                 /etc/crypto-policies/back-ends/openssh.config
 
     SSH server key establishment (OpenSSH)
+    --------------------------------------
+
       NAME                                  POLICY COMPLIANCE
+      ------------------------------------  ------------------------------
       mlkem768nistp256-sha256               compliant
       mlkem1024nistp384-sha384              compliant
       ecdh-sha2-nistp256                    compliant (classical fallback)
@@ -908,12 +1185,16 @@ SSH
       diffie-hellman-group14-sha256         compliant (classical fallback)
       diffie-hellman-group16-sha512         compliant (classical fallback)
       diffie-hellman-group18-sha512         compliant (classical fallback)
+
       “Classical fallback” marks what the policy accepts so that connections still work when the other
       side does not support post-quantum. A future quantum computer could decrypt recorded traffic from
       those connections.
 
     SSH client key establishment (OpenSSH)
+    --------------------------------------
+
       NAME                                  POLICY COMPLIANCE
+      ------------------------------------  ------------------------------
       mlkem768nistp256-sha256               compliant
       mlkem1024nistp384-sha384              compliant
       ecdh-sha2-nistp256                    compliant (classical fallback)
@@ -925,7 +1206,10 @@ SSH
       diffie-hellman-group18-sha512         compliant (classical fallback)
 
     SSH key establishment (libssh)
+    ------------------------------
+
       NAME                                  POLICY COMPLIANCE
+      ------------------------------------  ------------------------------
       mlkem768x25519-sha256                 compliant
       mlkem768nistp256-sha256               compliant
       mlkem1024nistp384-sha384              compliant
@@ -938,7 +1222,10 @@ SSH
       diffie-hellman-group18-sha512         compliant (classical fallback)
 
     SSH server host key algorithms (OpenSSH)
+    ----------------------------------------
+
       NAME                                      POLICY COMPLIANCE
+      ----------------------------------------  ---------------------------------------------------------
       ecdsa-sha2-nistp256                       compliant (classical, accepted for now)
       ecdsa-sha2-nistp256-cert-v01@openssh.com  compliant (classical, accepted for now)
       ecdsa-sha2-nistp384                       compliant (classical, accepted for now)
@@ -953,20 +1240,25 @@ SSH
                                                 padding)
       rsa-sha2-512-cert-v01@openssh.com         compliant (classical, accepted for now; PKCS1-v1.5: older
                                                 padding)
+
       “Classical, accepted for now” means that a future quantum computer could break the key. The policy
       accepts it for now, because post-quantum certificates and keys are not yet widely available.
+
       PKCS1-v1.5 is an older way of preparing data for an RSA signature. The policy prefers RSA-PSS, but
       PKCS1-v1.5 is still widely used, especially in certificates.
 
   SERVER SETTINGS
+  ---------------
     This section shows how this machine's SSH server is set up: the algorithms it offers, and the host
     keys that prove its identity.
 
     /etc/ssh/sshd_config
+    --------------------
       Program:                      /usr/sbin/sshd (OpenSSH 9.9)
       Post-quantum authentication:  not supported, as it needs OpenSSH 10.6 or later
 
       SETTING
+      -----------------
       KexAlgorithms
           Value:   mlkem768nistp256-sha256, mlkem1024nistp384-sha384, ecdh-sha2-nistp256,
                    ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group-exchange-sha256,
@@ -988,9 +1280,12 @@ SSH
           Set in:  /etc/crypto-policies/back-ends/opensshserver.config
 
     Ciphers and MACs
+    ----------------
       The key establishment methods and host key algorithms come from the crypto policy, and are listed
       under CRYPTO POLICY.
+
       NAME                           TYPE    POLICY COMPLIANCE
+      -----------------------------  ------  -----------------------------------------------------
       aes256-gcm@openssh.com         cipher  compliant
       aes256-ctr                     cipher  compliant
       aes128-gcm@openssh.com         cipher  compliant (AES-128: weaker against quantum computers)
@@ -999,14 +1294,18 @@ SSH
       hmac-sha2-512-etm@openssh.com  MAC     compliant
       hmac-sha2-256                  MAC     compliant
       hmac-sha2-512                  MAC     compliant
+
       A future quantum computer could weaken ciphers that have a 128-bit key, such as AES-128, which is
       why the policy prefers a 256-bit key.
 
     Host keys
+    ---------
       Host keys prove to a client which server it has reached. RSA, ECDSA and Ed25519 keys are classical,
       which means that a future quantum computer could forge them. A post-quantum type, such as OpenSSH's
       `ssh-mldsa44-ed25519`, protects against this.
+
       FILE                           KEY            POLICY COMPLIANCE
+      -----------------------------  -------------  -----------------
       /etc/ssh/ssh_host_rsa_key      RSA 3072 bits  compliant (classical, accepted for now)
           Fingerprint:        SHA256:xos0AoXrE+oxx7l8l+WJbIW1Mb5rhzpL9GEYMB+8t8E
       /etc/ssh/ssh_host_ecdsa_key    ECDSA P-256    compliant (classical, accepted for now)
@@ -1017,19 +1316,25 @@ SSH
           Fingerprint:        SHA256:k0f2zAsYByxnVG+4z/xAQb5UOnJPNx5BJYp4fvivaZ4
 
     SSH keys that users can log in with
+    -----------------------------------
       This table counts the keys by kind. Hordwise found 3 keys for 1 user, in `.ssh/authorized_keys`.
+
       KIND         KEYS  USERS  POLICY COMPLIANCE
+      -----------  ----  -----  ---------------------------------------
       ECDSA P-384  3     1      compliant (classical, accepted for now)
 
   CLIENT SETTINGS
+  ---------------
     This section shows how this machine's SSH client is set up: the algorithms it offers when it connects
     to a server.
 
     /etc/ssh/ssh_config
+    -------------------
       Program:                      /usr/bin/ssh (OpenSSH 9.9)
       Post-quantum authentication:  not supported, as it needs OpenSSH 10.6 or later
 
       SETTING
+      -------------
       KexAlgorithms
           Value:   mlkem768nistp256-sha256, mlkem1024nistp384-sha384, ecdh-sha2-nistp256,
                    ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group-exchange-sha256,
@@ -1045,8 +1350,11 @@ SSH
           Set in:  /etc/crypto-policies/back-ends/openssh.config
 
     Ciphers and MACs
+    ----------------
       The key establishment methods come from the crypto policy, and are listed under CRYPTO POLICY.
+
       NAME                           TYPE    POLICY COMPLIANCE
+      -----------------------------  ------  -----------------------------------------------------
       aes256-gcm@openssh.com         cipher  compliant
       aes256-ctr                     cipher  compliant
       aes128-gcm@openssh.com         cipher  compliant (AES-128: weaker against quantum computers)
@@ -1056,16 +1364,22 @@ SSH
       hmac-sha2-256                  MAC     compliant
       hmac-sha2-512                  MAC     compliant
 
+
 VPN
----
+=========================================================================================================
+
   This section covers the VPN software on this machine, and the connections and tunnels it is set up
   with.
+
   Post-quantum key establishment:  partly ready
 
   SOFTWARE
+  --------
     This section lists the VPN software on this machine, and whether it supports post-quantum key
     establishment.
+
     NAME              POST-QUANTUM
+    ----------------  ------------
     Libreswan 5.4.2   not ready
         Reason:  This machine is in FIPS mode, in which Libreswan does not support ML-KEM
         Path:    /usr/libexec/ipsec/pluto
@@ -1073,12 +1387,14 @@ VPN
         Reason: Supports ML-KEM, if its settings ask for it   Path: /usr/libexec/strongswan/starter
 
   CONNECTIONS
+  -----------
     This section lists the VPN connections set up on this machine (strongSwan, Libreswan, WireGuard). It
     shows whether traffic recorded today would stay secret from a future quantum computer. Only key
     establishment is judged. The other algorithms in the IKE and ESP proposals are listed, but not
     judged.
 
     strongSwan connection cstest
+    ----------------------------
       File:                            /etc/strongswan/swanctl/conf.d/cstest.conf
       IKE version:                     IKEv2
       IKE proposals:                   aes256gcm16-prfsha384-ecp256-ke1_mlkem768-ke1_none
@@ -1087,13 +1403,16 @@ VPN
       Reason:                          Asks for ML-KEM-768 first, but also accepts connections without it
 
       KEY ESTABLISHMENT     POLICY COMPLIANCE
+      --------------------  ------------------------------
       ECP-256 (NIST P-256)  compliant (classical fallback)
       ML-KEM-768            compliant
+
       “Classical fallback” marks what the policy accepts so that connections still work when the other
       side does not support post-quantum. A future quantum computer could decrypt recorded traffic from
       those connections.
 
     strongSwan connection pq-required
+    ---------------------------------
       File:                            /etc/strongswan/swanctl/conf.d/pq.conf
       IKE version:                     IKEv2
       IKE proposals:                   aes256gcm16-prfsha384-ecp384-ke1_mlkem1024
@@ -1102,10 +1421,12 @@ VPN
       Reason:                          Requires ML-KEM-1024
 
       KEY ESTABLISHMENT     POLICY COMPLIANCE
+      --------------------  -----------------
       ECP-384 (NIST P-384)  compliant
       ML-KEM-1024           compliant
 
     strongSwan connection defaults-only
+    -----------------------------------
       File:                            /etc/strongswan/swanctl/conf.d/pq.conf
       IKE version:                     IKEv2
       IKE proposals:                   not set, which means that strongSwan uses its own defaults
@@ -1113,6 +1434,7 @@ VPN
       Reason:                          strongSwan's default proposals have no ML-KEM
 
     Libreswan connection pq-libreswan
+    ---------------------------------
       File:                            /etc/ipsec.d/cstest.conf
       IKE version:                     IKEv2
       IKE proposals:                   aes_gcm256-sha2_256-dh19;addke1=ml_kem_768
@@ -1122,12 +1444,15 @@ VPN
                                        does not load the connection
 
       KEY ESTABLISHMENT     POLICY COMPLIANCE
+      --------------------  ----------------------------------
       ECP-256 (NIST P-256)  non-compliant (quantum-vulnerable)
       ML-KEM-768            compliant
+
       “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a
       risk today, as traffic can be recorded now. Authentication is a future risk.
 
     Libreswan connection policy-libreswan
+    -------------------------------------
       File:                            /etc/ipsec.d/cstest.conf
       IKE version:                     IKEv2
       IKE proposals:                   aes_gcm256-sha2_512+sha2_256-dh19+dh14+dh21+dh20+dh15+dh16+dh18,
@@ -1138,6 +1463,7 @@ VPN
       Reason:                          No ML-KEM in its proposals
 
       KEY ESTABLISHMENT     POLICY COMPLIANCE
+      --------------------  ----------------------------------
       ECP-256 (NIST P-256)  non-compliant (quantum-vulnerable)
       MODP-2048             non-compliant (quantum-vulnerable)
       ECP-521 (NIST P-521)  non-compliant (quantum-vulnerable)
@@ -1147,6 +1473,7 @@ VPN
       MODP-8192             non-compliant (quantum-vulnerable)
 
     WireGuard tunnel wg-plain
+    -------------------------
       File:                            /etc/wireguard/wg-plain.conf
       Set up with:                     wg-quick
       Peers:                           1 peer, 0 with a pre-shared key
@@ -1155,9 +1482,11 @@ VPN
                                        protects the traffic
 
       KEY ESTABLISHMENT  POLICY COMPLIANCE
+      -----------------  ----------------------------------
       X25519             non-compliant (quantum-vulnerable)
 
     WireGuard tunnel wg-psk
+    -----------------------
       File:                            /etc/wireguard/wg-psk.conf
       Set up with:                     wg-quick
       Peers:                           1 peer, 1 with a pre-shared key
@@ -1166,9 +1495,11 @@ VPN
                                        if X25519 is broken
 
       KEY ESTABLISHMENT  POLICY COMPLIANCE
+      -----------------  ------------------------------------------------------
       X25519             compliant (a pre-shared key also protects the traffic)
 
     WireGuard tunnel nm-office
+    --------------------------
       File:                            /etc/NetworkManager/system-connections/nm-office.nmconnection
       Set up with:                     NetworkManager
       Peers:                           1 peer, 0 with a pre-shared key, 1 with one kept outside the file
@@ -1177,20 +1508,25 @@ VPN
                                        Hordwise cannot check it
 
       KEY ESTABLISHMENT  POLICY COMPLIANCE
+      -----------------  -------------------------------------------------------------------------------
       X25519             not assessed (Hordwise could not check whether every peer has a pre-shared key)
 
+
 PLATFORMS
----------
+=========================================================================================================
+
   This section covers the cryptography settings of the operating system, and of runtimes such as Java and
   the .NET Framework. A runtime is software that other programs run on. Other software is listed in the
   TLS, SSH and VPN sections.
 
   JAVA
+  ----
     Java has its own TLS code and its own list of trusted root certificate authorities, which is why
     Hordwise assesses each installation separately. A Java program uses the cryptography of the
     installation it runs on.
 
     Java 25.0.5.1 (Red Hat, Inc., JDK)
+    ----------------------------------
       Post-quantum key establishment:  not ready
       Reason:                          This machine is in FIPS mode, in which Java does not support
                                        ML-KEM, ML-DSA, EdDSA or X25519
@@ -1207,6 +1543,7 @@ PLATFORMS
       Provider list:                   Red Hat's FIPS list, because the system is in FIPS mode
 
     Java 21.0.13.1 (Red Hat, Inc., JDK)
+    -----------------------------------
       Post-quantum key establishment:  not ready
       Reason:                          This machine is in FIPS mode, in which Java does not support
                                        ML-KEM, ML-DSA, EdDSA or X25519
@@ -1220,17 +1557,21 @@ PLATFORMS
                                        SUN, SunEC, SunJSSE, SunJCE, SunRsaSign, XMLDSig
       Provider list:                   the fips.provider list, because the system is in FIPS mode
 
+
 CERTIFICATES AND KEYS
----------------------
+=========================================================================================================
+
   This section covers the certificates, keys and signing keys on this machine, and the trust stores that
   decide which certificates it trusts. A key that only one program uses is shown with that program. For
   example, OpenSSH's host keys are under SSH.
 
   MACHINE CERTIFICATES
+  --------------------
     This section lists the certificates that prove this machine's identity to others, such as those of
     its web, mail or remote desktop services.
 
     CN=exim.alma.test
+    -----------------
       File:                         /etc/pki/tls/certs/exim.pem
       Issuer:                       CN=exim.alma.test
       Valid:                        2026-12-09 to 2027-01-08
@@ -1240,14 +1581,18 @@ CERTIFICATES AND KEYS
       Private key:                  key file next to it (/etc/pki/tls/private/exim.pem)
       Post-quantum authentication:  not ready
       Reason:                       Its key is classical
+
       “Classical, accepted for now” means that a future quantum computer could break the key. The policy
       accepts it for now, because post-quantum certificates and keys are not yet widely available.
 
       Used by
+
         SERVICE  STATE                      NAMED IN
+        -------  -------------------------  -------------------
         Exim     listening on 25, 465, 587  /etc/exim/exim.conf
 
     CN=localhost,O=Unspecified,C=US,emailAddress=root@localhost.localdomain
+    -----------------------------------------------------------------------
       File:                         /etc/pki/tls/certs/localhost.crt
       Issuer:
                                     CN=localhost,OU=ca-6278912120436682787,O=Unspecified,C=US,emailAddress=root@localhost.localdomain
@@ -1259,20 +1604,26 @@ CERTIFICATES AND KEYS
       Private key:                  key file next to it (/etc/pki/tls/private/localhost.key)
       Post-quantum authentication:  not ready
       Reason:                       Its key, its signature and its issuer's key are classical
+
       PKCS1-v1.5 is an older way of preparing data for an RSA signature. The policy prefers RSA-PSS, but
       PKCS1-v1.5 is still widely used, especially in certificates.
 
       Used by
+
         SERVICE  STATE                       NAMED IN
+        -------  --------------------------  --------------------------
         Apache   listening on 80, 443, 9443  /etc/httpd/conf.d/ssl.conf
 
       Certificate authorities above it
+
         NAME                                                TYPE  KEY            SIGNED WITH
+        --------------------------------------------------  ----  -------------  ----------------
         CN=localhost,OU=ca-6278912120436682787,O=Unspecified,C=US,emailAddress=root@localhost.localdomain
                                                             root  RSA 2048 bits  RSA with SHA-256
             Policy compliance:  compliant (classical, accepted for now)
 
     CN=localhost.localdomain,OU=SomeOrganizationalUnit,O=SomeOrganization,L=SomeCity,ST=SomeState,C=--,emailAddress=root@localhost.localdomain
+    -----------------------------------------------------------------------------------------------------
       File:                         /etc/pki/tls/certs/postfix.pem
       Issuer:
                                     CN=localhost.localdomain,OU=SomeOrganizationalUnit,O=SomeOrganization,L=SomeCity,ST=SomeState,C=--,emailAddress=root@localhost.localdomain
@@ -1285,6 +1636,7 @@ CERTIFICATES AND KEYS
       Reason:                       Its key is classical
 
     CN=localhost.localdomain
+    ------------------------
       File:                         /etc/pki/cstest/cert.pem
       Issuer:                       CN=localhost.localdomain
       Valid:                        2026-12-16 to 2027-12-16
@@ -1296,7 +1648,9 @@ CERTIFICATES AND KEYS
       Reason:                       Its key is classical
 
       Used by
+
         SERVICE  STATE                                NAMED IN
+        -------  -----------------------------------  ----------------------------------
         nginx    listening on 8008, 8443, 8444, 8445  /etc/nginx/conf.d/cstest.conf
         Apache   listening on 80, 443, 9443           /etc/httpd/conf.d/cstest.conf
         Postfix  not running                          /etc/postfix/main.cf
@@ -1304,6 +1658,7 @@ CERTIFICATES AND KEYS
         vsftpd   listening on 2121                    /etc/vsftpd/vsftpd.conf
 
     CN=imap.example.com,OU=IMAP server,emailAddress=postmaster@example.com
+    ----------------------------------------------------------------------
       File:                         /etc/pki/dovecot/certs/dovecot.pem
       Issuer:                       CN=imap.example.com,OU=IMAP
                                     server,emailAddress=postmaster@example.com
@@ -1316,10 +1671,13 @@ CERTIFICATES AND KEYS
       Reason:                       Its key is classical
 
       Used by
+
         SERVICE  STATE                            NAMED IN
+        -------  -------------------------------  -------------------------------
         Dovecot  listening on 110, 143, 993, 995  /etc/dovecot/conf.d/10-ssl.conf
 
     CN=ftp.example.test
+    -------------------
       File:                         /srv/tls/ftp.pem
       Issuer:                       CN=ftp.example.test
       Valid:                        2026-12-09 to 2027-01-08
@@ -1331,10 +1689,13 @@ CERTIFICATES AND KEYS
       Reason:                       Its key is classical
 
       Used by
+
         SERVICE  STATE            NAMED IN
+        -------  ---------------  ----------------------------
         ProFTPD  listening on 21  /etc/proftpd/conf.d/tls.conf
 
     CN=pg.alma.test
+    ---------------
       File:                         /var/lib/pgsql/data/server.crt
       Issuer:                       CN=pg.alma.test
       Valid:                        2026-12-09 to 2027-01-08
@@ -1346,10 +1707,13 @@ CERTIFICATES AND KEYS
       Reason:                       Its key is classical
 
       Used by
+
         SERVICE     STATE              NAMED IN
+        ----------  -----------------  -----------------------------------
         PostgreSQL  listening on 5432  /var/lib/pgsql/data/postgresql.conf
 
     CN=db.alma.test
+    ---------------
       File:                         /etc/pki/tls/dbssl/db.pem
       Issuer:                       CN=db.alma.test
       Valid:                        2026-12-09 to 2027-01-08
@@ -1361,10 +1725,13 @@ CERTIFICATES AND KEYS
       Reason:                       Its key is classical
 
       Used by
+
         SERVICE        STATE              NAMED IN
+        -------------  -----------------  ------------------------
         MariaDB/MySQL  listening on 3306  /etc/my.cnf.d/99-ssl.cnf
 
     CN=ldap.alma.test
+    -----------------
       File:                         /etc/openldap/certs/ldap.pem
       Issuer:                       CN=ldap.alma.test
       Valid:                        2026-12-09 to 2027-01-08
@@ -1376,10 +1743,13 @@ CERTIFICATES AND KEYS
       Reason:                       Its key is classical
 
       Used by
+
         SERVICE           STATE                  NAMED IN
+        ----------------  ---------------------  ------------------------------------
         OpenLDAP (slapd)  listening on 389, 636  /etc/openldap/slapd.d/cn=config.ldif
 
     CN=cockpit.alma.test
+    --------------------
       File:                         /etc/cockpit/ws-certs.d/20-site.cert
       Issuer:                       CN=cockpit.alma.test
       Valid:                        2026-12-09 to 2027-01-08
@@ -1391,10 +1761,13 @@ CERTIFICATES AND KEYS
       Reason:                       Its key is classical
 
       Used by
+
         SERVICE  STATE        NAMED IN
+        -------  -----------  -----------------------
         Cockpit  not running  /etc/cockpit/ws-certs.d
 
     CN=localhost.localdomain,OU=SomeOrganizationalUnit,O=SomeOrganization,L=SomeCity,ST=SomeState,C=--,emailAddress=root@localhost.localdomain
+    -----------------------------------------------------------------------------------------------------
       File:                         /etc/prosody/certs/localhost.crt
       Issuer:
                                     CN=localhost.localdomain,OU=SomeOrganizationalUnit,O=SomeOrganization,L=SomeCity,ST=SomeState,C=--,emailAddress=root@localhost.localdomain
@@ -1407,10 +1780,13 @@ CERTIFICATES AND KEYS
       Reason:                       Its key is classical
 
       Used by
+
         SERVICE  STATE        NAMED IN
+        -------  -----------  ------------------
         Prosody  not running  /etc/prosody/certs
 
     CN=xmpp2.example.test
+    ---------------------
       File:                         /etc/prosody/certs/xmpp2.example.test.crt
       Issuer:                       CN=xmpp2.example.test
       Valid:                        2026-12-09 to 2027-01-08
@@ -1422,10 +1798,13 @@ CERTIFICATES AND KEYS
       Reason:                       Its key is classical
 
       Used by
+
         SERVICE  STATE        NAMED IN
+        -------  -----------  ------------------
         Prosody  not running  /etc/prosody/certs
 
     CN=xmpp3.example.test
+    ---------------------
       File:                         /etc/prosody/certs/xmpp3.example.test/fullchain.pem
       Issuer:                       CN=xmpp3.example.test
       Valid:                        2026-12-09 to 2027-01-08
@@ -1438,13 +1817,18 @@ CERTIFICATES AND KEYS
       Reason:                       Its key is classical
 
       Used by
+
         SERVICE  STATE        NAMED IN
+        -------  -----------  ------------------
         Prosody  not running  /etc/prosody/certs
 
   TRUST STORES
+  ------------
     A trust store is a list of the root certificate authorities that software trusts. This section lists
     the trust stores on this machine.
+
     STORE                                              KIND             ROOTS  IGNORED
+    -------------------------------------------------  ---------------  -----  ---------
     /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem  system (note 1)  146    2 expired
         Used by default by:  /usr/lib64/libcrypto.so.3.5.10, /usr/lib/jvm/java-21-openjdk,
                              /usr/lib/jvm/java-25-openjdk
@@ -1452,25 +1836,34 @@ CERTIFICATES AND KEYS
         Identical copies:    /etc/pki/tls/certs, /etc/pki/ca-trust/extracted/java/cacerts,
                              /usr/lib/jvm/java-21-openjdk/lib/security/cacerts,
                              /usr/lib/jvm/java-25-openjdk/lib/security/cacerts
+
     Note 1: On the Red Hat family, `update-ca-trust` makes this file, and OpenSSL, GnuTLS and NSS
             (through p11-kit) all use it.
 
     Locally added root certificates
+    -------------------------------
       None were found.
 
   CERTIFICATE FILES
+  -----------------
     This section lists the certificates that the disk search found in files, other than the machine's
     own. They may not be in use, which is why they do not change the Authentication answer.
 
     Files left out
+    --------------
+
       FILES  REASON
+      -----  ------------------------------------------------
       2      CA lists, read with the trust stores
       2      CA bundles (more than 20 certificates)
       148    Copies of certificates in the trust stores
       10     The machine's own certificates, listed with them
 
     Certificates in files
+    ---------------------
+
       PATH                                   BELONGS TO  TYPE              KEY            VALID TO
+      -------------------------------------  ----------  ----------------  -------------  ----------
       /etc/keys/ima/centosimarelease-10.der  machine     not an authority  ECDSA P-384    2038-01-18
           Subject:            CentOS IMA release key (for verification)
           Signed with:        RSA with SHA-256
@@ -1489,11 +1882,14 @@ CERTIFICATES AND KEYS
           Policy compliance:  compliant (classical, accepted for now)
 
   PACKAGE-SIGNING KEYS
+  --------------------
     This section lists the keys that the package manager trusts to sign packages. A future quantum
     computer could forge the signature of a classical key, and have this machine install altered
     software. Only the publisher, such as the distribution, can replace a key with a post-quantum one.
     Expired and revoked keys are listed, but not assessed.
+
     MANAGER  KEY            KEY ID            EXPIRES  POLICY COMPLIANCE
+    -------  -------------  ----------------  -------  -----------------
     rpm      RSA 4096 bits  DEE5C11CC2A1E572  never    non-compliant (quantum-vulnerable signing key)
         Name:               AlmaLinux OS 10 <packager@almalinux.org>
         Found in:           rpm database, /etc/pki/rpm-gpg/RPM-GPG-KEY-AlmaLinux-10
@@ -1506,42 +1902,57 @@ CERTIFICATES AND KEYS
         Name:               Fedora (epel10) <epel@fedoraproject.org>
         Found in:           rpm database, /etc/pki/rpm-gpg/RPM-GPG-KEY-EPEL-10
         Repositories:       epel
+
     “Quantum-vulnerable signing key” means that a future quantum computer could break the key. Only the
     publisher can replace it.
 
+
 DISK AND BOOT
--------------
+=========================================================================================================
+
   This section covers how this machine protects its disks and its start-up.
 
   DISK ENCRYPTION
+  ---------------
     This section lists the encrypted disks and how each is unlocked. If a disk can be unlocked using
     classical public-key cryptography, a future quantum computer could open a copy of it that is made
     today.
+
     Encrypted disks:  none found
 
   SECURE BOOT
+  -----------
     Secure Boot lets the firmware start only software that is signed by a key it trusts. A future quantum
     computer could forge the signature of a classical key, and have this machine start altered software.
     This section lists the trusted keys.
+
     Secure Boot:  not available, as the machine starts with BIOS, which has no Secure Boot
     Note:         the machine starts with BIOS, the older way, which has no Secure Boot
 
   KERNEL MODULE SIGNING
+  ---------------------
     The Linux kernel can check the signatures of the modules, such as drivers, that it loads. A future
     quantum computer could forge the signature of a classical key, and have the kernel load altered code.
     This section lists the keys that the kernel trusts.
+
     Kernel:             6.12.0-264.24.1.el10_3.x86_64
     Module signatures:  checked, but a module without one can still load
     Signed with:        SHA-512 [compliant]
 
     What each keyring holds
+    -----------------------
+
       KEYRING                HOLDS
+      ---------------------  --------------------------------
       .builtin_trusted_keys  keys built into the kernel
       .ima                   keys for the signatures of files
 
     Trusted keys
+    ------------
       The kernel does not show the size of an RSA key.
+
       NAME                                  KEY  POLICY COMPLIANCE
+      ------------------------------------  ---  -----------------
       AlmaLinux kernel signing key          RSA  non-compliant (quantum-vulnerable signing key)
           Keyrings:           .builtin_trusted_keys, .ima
       AlmaLinux IMA CA                      RSA  non-compliant (quantum-vulnerable signing key)
@@ -1558,15 +1969,20 @@ DISK AND BOOT
           Keyrings:           .builtin_trusted_keys
       AlmaLinux Driver update signing key   RSA  non-compliant (quantum-vulnerable signing key)
           Keyrings:           .builtin_trusted_keys
+
       “Quantum-vulnerable signing key” means that a future quantum computer could break the key. Only the
       publisher can replace it.
 
+
 OTHER CRYPTOGRAPHY LIBRARIES
-----------------------------
+=========================================================================================================
+
   This section lists the cryptography libraries that do not count towards the PQ readiness answers. They
   either supply algorithms to other software, or are used only for their cryptography and not for TLS or
   SSH.
+
   NAME                            POLICY COMPLIANCE
+  ------------------------------  -----------------
   Libgcrypt 1.11.0                compliant
       Purpose:            cryptography for GnuPG and other programs
       PQ algorithms:      ML-KEM
@@ -1583,34 +1999,48 @@ OTHER CRYPTOGRAPHY LIBRARIES
       Purpose:            older algorithms for OpenSSL, such as MD4 and RC4
       PQ algorithms:      not known
       Path:               /usr/local/lib64/ossl-modules/legacy.so (not from a package)
+
   "(not from a package)" after a path means that the system's package manager did not install the file,
   which means that system updates will not change it.
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   * ProFTPD (/etc/proftpd/mod_tls.conf) names the certificate file /etc/pki/tls/certs/proftpd-chain.pem,
     which could not be read: it does not exist.
+
   * ProFTPD (/etc/proftpd/mod_tls.conf) names the certificate file /etc/pki/tls/certs/proftpd-cert.pem,
     which could not be read: it does not exist.
 
+
 NOTES
------
+=========================================================================================================
+
   This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+
   * OpenSSL at /opt/vendorapp/lib/libcrypto.so.4 does not follow the system's FIPS mode, and its
     /usr/local/ssl/openssl.cnf does not switch on a fips provider, so programs using it are not limited
     to FIPS-approved algorithms.
+
   * OpenSSL at /usr/local/lib64/libcrypto.so.4 does not follow the system's FIPS mode, and its
     /usr/local/ssl/openssl.cnf does not switch on a fips provider, so programs using it are not limited
     to FIPS-approved algorithms.
+
   * OpenSSL at /opt/vendorapp/lib/libcrypto.so.4, /usr/local/lib64/libcrypto.so.4 has no default CA file
     (/usr/local/ssl/cert.pem) or CA folder (/usr/local/ssl/certs) with certificates in it: programs using
     it trust no certificate authority unless they name their own list.
+
   * Running containers found: 1. Their own certificates and the services' certificates in them are read
     as the container sees them (see Container); stopped containers and images are not.
 
+
+=========================================================================================================
 HORDWISE CLIENT REPORT
-======================
+=========================================================================================================
+
 Client:         127.0.0.1
 Client's port:  47804 (temporary, and usually different for each connection)
 Listening on:   127.0.0.1 port 18443
@@ -1627,67 +2057,95 @@ Key establishment:  PQ with fallback (SecP256r1MLKEM768, X25519MLKEM768, SecP384
 Authentication:     PQ with fallback (accepts both post-quantum and classical certificates from a server)
 PQ readiness:       Ready
 
+
 COMPLIANT FINDINGS
-------------------
+=========================================================================================================
+
   This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
   a reason is given, the policy accepts it but would prefer something better.
+
   * Protocol version: TLS 1.3
+
   * Cipher suite: TLS_AES_256_GCM_SHA384
+
   * 3 key establishment groups: X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024
+
   * 2 signature schemes for authentication: mldsa65, mldsa87
+
   * Protocol version: TLS 1.2
     - TLS 1.2 fallback
+
   * 2 cipher suites: TLS_AES_128_GCM_SHA256, TLS_AES_128_CCM_SHA256
     - AES-128: weaker against quantum computers
+
   * 5 cipher suites: TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_ECDSA_WITH_AES_256_CCM,
     TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_DHE_RSA_WITH_AES_256_GCM_SHA384,
     TLS_DHE_RSA_WITH_AES_256_CCM
     - TLS 1.2 fallback
+
   * 5 cipher suites: TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_ECDSA_WITH_AES_128_CCM,
     TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_DHE_RSA_WITH_AES_128_GCM_SHA256,
     TLS_DHE_RSA_WITH_AES_128_CCM
     - TLS 1.2 fallback
     - AES-128: weaker against quantum computers
+
   * 8 key establishment groups: secp256r1 (P-256), secp384r1 (P-384), secp521r1 (P-521), ffdhe2048,
     ffdhe3072, ffdhe4096, ffdhe6144, ffdhe8192
     - classical fallback
+
   * Signature scheme for authentication: mldsa44
     - ML-DSA-44: lowest ML-DSA security level
+
   * 9 signature schemes for authentication: ecdsa_secp256r1_sha256, ecdsa_secp384r1_sha384,
     ecdsa_secp521r1_sha512, rsa_pss_rsae_sha256, rsa_pss_rsae_sha384, rsa_pss_rsae_sha512,
     rsa_pss_pss_sha256, rsa_pss_pss_sha384, rsa_pss_pss_sha512
     - classical, accepted for now
+
   * 3 signature schemes for authentication: rsa_pkcs1_sha256, rsa_pkcs1_sha384, rsa_pkcs1_sha512
     - classical, accepted for now
     - PKCS1-v1.5: older padding
 
+
 NON-COMPLIANT FINDINGS
-----------------------
+=========================================================================================================
+
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
+
   * 2 signature schemes for authentication: rsa_pkcs1_sha224, ecdsa_sha224
     - SHA-224: being phased out
 
+
 PROTOCOL VERSIONS
------------------
+=========================================================================================================
+
   This section lists the versions of TLS that the client offers. Only TLS 1.3 supports post-quantum key
   establishment.
+
   VERSION  POLICY COMPLIANCE
+  -------  ----------------------------
   TLS 1.3  compliant
   TLS 1.2  compliant (TLS 1.2 fallback)
+
   “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side
   does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future
   quantum computer could decrypt recorded traffic from those connections.
 
+
 KEY ESTABLISHMENT
------------------
+=========================================================================================================
+
   Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic
   recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
   later".
+
   Groups
+  ------
   The client sent this list in its own order of preference. A server can follow that order or use its
   own.
+
     NAME                ID      POLICY COMPLIANCE
+    ------------------  ------  -----------------
     SecP256r1MLKEM768   0x11EB  compliant
         Type:               Hybrid post-quantum (elliptic curve + ML-KEM)
     X25519MLKEM768      0x11EC  compliant
@@ -1710,24 +2168,34 @@ KEY ESTABLISHMENT
         Type:               Finite-field Diffie-Hellman
     ffdhe8192           0x0104  compliant (classical fallback)
         Type:               Finite-field Diffie-Hellman
+
     “Classical fallback” marks what the policy accepts so that connections still work when the other side
     does not support post-quantum. A future quantum computer could decrypt recorded traffic from those
     connections.
+
   Key shares sent
+  ---------------
   The client sent a public key in advance for each of these groups, as it expects the server to choose
   one of them. The server can still ask for any other group that the client offers.
+
     NAME               ID      KEY SIZE
+    -----------------  ------  ----------
     SecP256r1MLKEM768  0x11EB  1249 bytes
     secp256r1 (P-256)  0x0017  65 bytes
 
+
 CIPHER SUITES
--------------
+=========================================================================================================
+
   A cipher suite is a set of algorithms that protects a connection. In TLS 1.2 and older, it also decides
   how keys are established and which type of certificate key is used. In TLS 1.3, those are chosen
   separately.
+
   The client sent this list in its own order of preference. A server can follow that order or use its
   own.
+
   NAME                                     ID      KEY ESTABLISHMENT  AUTHENTICATION
+  ---------------------------------------  ------  -----------------  -----------------
   TLS_AES_256_GCM_SHA384                   0x1302  chosen separately  chosen separately
       Policy compliance:  compliant
   TLS_AES_128_GCM_SHA256                   0x1301  chosen separately  chosen separately
@@ -1754,20 +2222,28 @@ CIPHER SUITES
       Policy compliance:  compliant (DHE: TLS 1.2 fallback; AES-128: weaker against quantum computers)
   TLS_DHE_RSA_WITH_AES_128_CCM             0xC09E  DHE                RSA
       Policy compliance:  compliant (DHE: TLS 1.2 fallback; AES-128: weaker against quantum computers)
+
   “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side
   does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future
   quantum computer could decrypt recorded traffic from those connections.
+
   A future quantum computer could weaken ciphers that have a 128-bit key, such as AES-128, which is why
   the policy prefers a 256-bit key.
 
+
 SIGNATURE SCHEMES
------------------
+=========================================================================================================
+
   Signature schemes are the algorithms that the client accepts as proof of a server's identity. They play
   no part in encrypting the traffic: see KEY ESTABLISHMENT and CIPHER SUITES for that.
+
   The client accepts both post-quantum and classical certificates.
+
   The client sent this list in its own order of preference. A server can follow that order or use its
   own.
+
   NAME                    ID      POLICY COMPLIANCE
+  ----------------------  ------  ------------------------------------------------------------------
   mldsa44                 0x0904  compliant (ML-DSA-44: lowest ML-DSA security level)
   mldsa65                 0x0905  compliant
   mldsa87                 0x0906  compliant
@@ -1785,16 +2261,23 @@ SIGNATURE SCHEMES
   rsa_pkcs1_sha512        0x0601  compliant (classical, accepted for now; PKCS1-v1.5: older padding)
   ecdsa_sha224            0x0303  non-compliant (SHA-224: being phased out)
   rsa_pkcs1_sha224        0x0301  non-compliant (SHA-224: being phased out)
+
   “Classical, accepted for now” means that a future quantum computer could break the key. The policy
   accepts it for now, because post-quantum certificates and keys are not yet widely available.
+
   PKCS1-v1.5 is an older way of preparing data for an RSA signature. The policy prefers RSA-PSS, but
   PKCS1-v1.5 is still widely used, especially in certificates.
+
   SHA-224 is not known to be broken, but it is being phased out. The policy prefers SHA-256.
 
+
 EXTENSIONS SENT
----------------
+=========================================================================================================
+
   This section lists the TLS extensions in the client's first message, in the order sent.
+
   NAME                                    ID     MEANING
+  --------------------------------------  -----  --------------------------------------------------------
   renegotiation_info                      65281  The client supports secure renegotiation, which protects
                                                  TLS 1.2 and older from an attack on changing the
                                                  settings of an open connection.
@@ -1818,16 +2301,23 @@ EXTENSIONS SENT
   compress_certificate                    27     The client accepts compressed certificates, which make
                                                  the connection quicker to set up.
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   None were found.
 
+
 NOTES
------
+=========================================================================================================
+
   This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+
   * This report shows what the client offered in one connection. It may offer something different to
     other servers, or try again with older settings if a connection fails.
+
   * Hordwise ended the connection after reading the client's first message, so the client will report a
     failed connection. Hordwise did not send a certificate, so this report cannot show how the client
     checks one.

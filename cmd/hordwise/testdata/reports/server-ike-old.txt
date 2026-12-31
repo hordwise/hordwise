@@ -1,8 +1,10 @@
 Share with care. This report describes weaknesses in the systems it covers. Think before you share or
 save it.
 
+=========================================================================================================
 HORDWISE SERVICE REPORT
-=======================
+=========================================================================================================
+
 Target:     host.example port 1 (IP address 192.0.2.1)
 Protocol:
 Detection:
@@ -13,29 +15,41 @@ Key establishment:  No PQ (IKEv1 has no post-quantum key establishment)
 Authentication:     Not checked
 PQ readiness:       Key establishment not ready
 
+
 COMPLIANT FINDINGS
-------------------
+=========================================================================================================
+
   This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
   a reason is given, the policy accepts it but would prefer something better.
+
   None were found.
 
+
 NON-COMPLIANT FINDINGS
-----------------------
+=========================================================================================================
+
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
+
   * IKE version: IKEv1
     - deprecated by RFC 9395
 
+
 PROTOCOL VERSIONS
------------------
+=========================================================================================================
+
   This section lists the versions of IKE that the scan looked for. Only IKEv2 supports post-quantum key
   establishment.
+
   IKEv2:  no
   IKEv1:  yes [non-compliant] (deprecated by RFC 9395)
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   None were found.
 
 === VERDICTS ===

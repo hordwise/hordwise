@@ -27,10 +27,10 @@ func plain(rows [][]string, headed bool, brief func([]string) bool) string {
 	return text.String()
 }
 
-func TestNarrowTableIsUnchanged(t *testing.T) {
+func TestNarrowTable(t *testing.T) {
 	atRealWidth(t)
 	got := plain([][]string{{"VERSION", "OFFERED"}, {"TLS 1.3", "yes"}}, true, nil)
-	want := "  VERSION  OFFERED\n  TLS 1.3  yes\n"
+	want := "  VERSION  OFFERED\n  -------  -------\n  TLS 1.3  yes\n"
 	if got != want {
 		t.Errorf("got:\n%s", got)
 	}
@@ -49,6 +49,7 @@ func TestWideTable(t *testing.T) {
 		{path, "not ready", "non-compliant (end of life)", "", ""},
 	}, true, func(row []string) bool { return row[1] == "ready" })
 	want := `  NAME                                                POST-QUANTUM  POLICY COMPLIANCE
+  --------------------------------------------------  ------------  -----------------
   Library one                                         not ready     non-compliant
       Also allowed (non-compliant):  a weakness, a weakness, a weakness, a weakness, a weakness, a
                                      weakness, a weakness, a weakness, more

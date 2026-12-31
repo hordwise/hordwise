@@ -1,8 +1,10 @@
 Share with care. This report describes weaknesses in the systems it covers. Think before you share or
 save it.
 
+=========================================================================================================
 HORDWISE MACHINE REPORT
-=======================
+=========================================================================================================
+
 Machine:        box.example
 System:
 Architecture:
@@ -17,24 +19,32 @@ Key establishment:  PQ in some software (TLS partly ready, no SSH found, no VPN 
 Authentication:     None found
 PQ readiness:       Key establishment not ready
 
+
 TLS
----
+=========================================================================================================
+
   This section covers everything on this machine that makes or sets up TLS connections (the encryption
   behind HTTPS). That includes the software, its settings and, if the system has one, the crypto policy
   that limits which algorithms the software may use.
 
   SOFTWARE
+  --------
     These tables show whether each item can use post-quantum key establishment, and whether it meets the
     policy. Certificates, which prove a party's identity, are judged separately in CERTIFICATES AND KEYS.
+
     * The IN USE BY column covers only 0 of the 0 processes that were running during the scan. Hordwise
       could not look into the other 0, because it was not run as root or administrator. Hordwise
       therefore cannot tell which software is unused. To be safe, all the software listed counts towards
       the PQ readiness answer. Scan as root or administrator to see every process.
+
     "(not from a package)" after a path means that the system's package manager did not install the file,
     which means that system updates will not change it.
 
     Libraries (2 of 4 ready)
+    ------------------------
+
       NAME                                   FOR  POST-QUANTUM  POLICY COMPLIANCE  IN USE BY
+      -------------------------------------  ---  ------------  -----------------  ----------------
       Bouncy Castle TLS 1.87 (bctls)         TLS  ready         compliant          Not seen running
       Bouncy Castle TLS 1.85 (bctls)         TLS  ready         compliant          Not seen running
           Policy compliance:  (only a server that prefers ML-KEM uses it)
@@ -45,7 +55,10 @@ TLS
           Reason: The FIPS edition offers no ML-KEM group, as bc-fips has no ML-KEM   Path: /opt/fips.jar
 
     Programs (4, answered by the Java they run on)
+    ----------------------------------------------
+
       NAME                                        FOR  POST-QUANTUM  POLICY COMPLIANCE  PATH
+      ------------------------------------------  ---  ------------  -----------------  --------------
       Java program shop (on Java 21.0.13)         TLS  not ready                        /opt/shop.war
           Reason:             This program runs on Java 21.0.13, and has the same post-quantum answer
                               (see Runtimes). It is not counted again. The name is from the manifest of
@@ -62,8 +75,11 @@ TLS
           In use by:          Running
 
     Runtimes (2 of 9 ready)
+    -----------------------
       Each runtime's own settings, trust store and security providers are in Platforms.
+
       NAME            FOR  POST-QUANTUM  POLICY COMPLIANCE  IN USE BY
+      --------------  ---  ------------  -----------------  ----------------
       Java 27.0.1     TLS  ready         compliant          Not seen running
           Also allowed (non-compliant):  Diffie-Hellman groups under 2048 bits, SHA-1 handshake
                                          signatures, SHA-1 certificate signatures, RSA certificate keys
@@ -117,18 +133,22 @@ TLS
                                          under 2048 bits, EC certificate keys under 256 bits
           Path:                          /usr/lib/jvm/java-21
 
+
 PLATFORMS
----------
+=========================================================================================================
+
   This section covers the cryptography settings of the operating system, and of runtimes such as Java and
   the .NET Framework. A runtime is software that other programs run on. Other software is listed in the
   TLS, SSH and VPN sections.
 
   JAVA
+  ----
     Java has its own TLS code and its own list of trusted root certificate authorities, which is why
     Hordwise assesses each installation separately. A Java program uses the cryptography of the
     installation it runs on.
 
     Java 27.0.2 (JDK)
+    -----------------
       Post-quantum key establishment:  ready
       Reason:                          TLS offers X25519MLKEM768
       Policy compliance:               compliant
@@ -142,6 +162,7 @@ PLATFORMS
       Security providers:              (none)
 
     Java 27.0.1 (Oracle Corporation, JDK)
+    -------------------------------------
       Post-quantum key establishment:  ready
       Reason:                          TLS offers X25519MLKEM768
       Policy compliance:               compliant
@@ -154,6 +175,7 @@ PLATFORMS
       Security providers:              SUN, SunJSSE
 
     Java 17.0.22 (Oracle Corporation, JDK)
+    --------------------------------------
       Post-quantum key establishment:  unknown
       Reason:                          X25519MLKEM768 was added to this Java, but Hordwise could not tell
                                        whether it is on by default
@@ -169,6 +191,7 @@ PLATFORMS
       Security providers:              (none)
 
     Java
+    ----
       Post-quantum key establishment:  unknown
       Reason:                          Neither this Java's version nor its TLS code could be read
       Policy compliance:               not assessed
@@ -178,6 +201,7 @@ PLATFORMS
       Security providers:              (none)
 
     Java 28 (JDK)
+    -------------
       Post-quantum key establishment:  not ready
       Reason:                          `jdk.tls.disabledAlgorithms` refuses X25519MLKEM768, which means
                                        that TLS offers no ML-KEM
@@ -191,6 +215,7 @@ PLATFORMS
       Security providers:              (none)
 
     Java 21.0.13 (Red Hat, Inc., JDK)
+    ---------------------------------
       Post-quantum key establishment:  not ready
       Reason:                          X25519MLKEM768 is not in this Java's TLS code
       Policy compliance:               non-compliant
@@ -205,6 +230,7 @@ PLATFORMS
       Provider list:                   in FIPS mode
 
     Java 17.0.12 (JDK)
+    ------------------
       Post-quantum key establishment:  not ready
       Reason:                          X25519MLKEM768 is not in this Java's TLS code
       Policy compliance:               non-compliant
@@ -217,6 +243,7 @@ PLATFORMS
       Security providers:              (none)
 
     Java 17.0.12
+    ------------
       Post-quantum key establishment:  not ready
       Reason:                          Java has X25519MLKEM768 from version 27. Hordwise judged this one
                                        by its version, as it could not search its files
@@ -227,6 +254,7 @@ PLATFORMS
       Security providers:              (none)
 
     Java 1.8.0_202 (JRE)
+    --------------------
       Post-quantum key establishment:  not ready
       Reason:                          X25519MLKEM768 is not in this Java's TLS code
       Policy compliance:               non-compliant
@@ -241,12 +269,16 @@ PLATFORMS
       Trust store:                     (none)
       Security providers:              (none)
 
+
 OTHER CRYPTOGRAPHY LIBRARIES
-----------------------------
+=========================================================================================================
+
   This section lists the cryptography libraries that do not count towards the PQ readiness answers. They
   either supply algorithms to other software, or are used only for their cryptography and not for TLS or
   SSH.
+
   NAME                         PQ ALGORITHMS  POLICY COMPLIANCE
+  ---------------------------  -------------  -----------------
   Bouncy Castle 1.87 (bcprov)  ML-KEM         compliant
       Purpose: Bouncy Castle's algorithms   Path: /opt/shop.war!WEB-INF/lib/bcprov.jar
   Bouncy Castle                not known      not assessed (the policy has no rule for this library)
@@ -256,9 +288,12 @@ OTHER CRYPTOGRAPHY LIBRARIES
   Tink 1.15                    not known      not assessed (the policy has no rule for this library)
       Purpose: cryptography for Java programs   Path: /opt/tink.jar
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   None were found.
 
 === VERDICTS ===

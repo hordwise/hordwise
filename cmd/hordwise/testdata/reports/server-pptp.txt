@@ -1,8 +1,10 @@
 Share with care. This report describes weaknesses in the systems it covers. Think before you share or
 save it.
 
+=========================================================================================================
 HORDWISE SERVICE REPORT
-=======================
+=========================================================================================================
+
 Target:     host.example port 1 (IP address 192.0.2.1)
 Protocol:
 Detection:
@@ -12,22 +14,31 @@ Policy:     Hordwise standard policy, version (date) (built-in)
 Key establishment:  No PQ (PPTP has no post-quantum key establishment)
 PQ readiness:       Key establishment not ready
 
+
 COMPLIANT FINDINGS
-------------------
+=========================================================================================================
+
   This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
   a reason is given, the policy accepts it but would prefer something better.
+
   None were found, but the scan had problems and may have missed some. See the PROBLEMS section below.
 
+
 NON-COMPLIANT FINDINGS
-----------------------
+=========================================================================================================
+
   This section lists everything that the policy does not accept, with the reason. Each is a security risk
   that should be assessed.
+
   * VPN protocol: PPTP
     - broken login and encryption
 
+
 PPTP VPN SERVER
----------------
+=========================================================================================================
+
   This section shows what the PPTP server said about itself, and what protects connections to it.
+
   Server found:       yes
   Server reply:       accepted
   Protocol version:   1.0
@@ -35,16 +46,23 @@ PPTP VPN SERVER
   Vendor:             Example
   Firmware revision:  7
   Security:           MS-CHAPv2 and RC4 [non-compliant] (broken login and encryption)
+
   PPTP logins usually use MS-CHAPv2, and its encryption (MPPE) uses RC4. Both are broken.
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   * A problem.
 
+
 NOTES
------
+=========================================================================================================
+
   This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+
   * A note.
 
 === VERDICTS ===

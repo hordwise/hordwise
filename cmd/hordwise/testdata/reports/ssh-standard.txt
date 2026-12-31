@@ -1,8 +1,10 @@
 Share with care. This report describes weaknesses in the systems it covers. Think before you share or
 save it.
 
+=========================================================================================================
 HORDWISE MACHINE REPORT
-=======================
+=========================================================================================================
+
 Machine:        box.example
 System:
 Architecture:
@@ -17,18 +19,24 @@ Key establishment:  PQ in some software (no TLS found, SSH partly ready, no VPN 
 Authentication:     Classical
 PQ readiness:       Key establishment not ready
 
+
 SSH
----
+=========================================================================================================
+
   This section covers everything on this machine that makes or sets up SSH connections. That includes the
   software, its settings and, if the system has one, the crypto policy that limits which algorithms the
   software may use.
 
   SOFTWARE
+  --------
     These tables show whether each item can use post-quantum key establishment, and whether it meets the
     policy. Host keys, which prove the server's identity, are under SERVER SETTINGS.
 
     Programs (2 of 5 ready)
+    -----------------------
+
       NAME                 FOR  POST-QUANTUM  POLICY COMPLIANCE
+      -------------------  ---  ------------  -----------------
       OpenSSH server 10.6  SSH  ready         compliant
       OpenSSH client 10.0  SSH  ready         compliant
       OpenSSH client       SSH  unknown       not assessed
@@ -45,14 +53,17 @@ SSH
           Path:               /opt/ssh/ssh_config
 
   SERVER SETTINGS
+  ---------------
     This section shows how this machine's SSH server is set up: the algorithms it offers, and the host
     keys that prove its identity.
 
     /etc/ssh/sshd_config
+    --------------------
       Program:  /usr/sbin/sshd (version not known)
       Starts:   automatically, either with the machine or when somebody connects
 
       SETTING                      SET IN
+      ---------------------------  --------------------
       KexAlgorithms                /etc/ssh/sshd_config
           Value:  curve25519-sha256
       HostKeyAlgorithms
@@ -73,30 +84,42 @@ SSH
           Value:  -hmac-sha1
 
     Algorithms that these settings allow (/etc/ssh/sshd_config)
+    -----------------------------------------------------------
+
       NAME               TYPE                        POLICY COMPLIANCE
+      -----------------  --------------------------  ----------------------------------------------------
       curve25519-sha256  key establishment           non-compliant (X25519: quantum-vulnerable)
       rsa-sha2-512       login key algorithm         compliant (classical, accepted for now; PKCS1-v1.5:
                                                      older padding)
       ssh-ed25519        host-based login algorithm  compliant (classical, accepted for now)
       aes128-cbc         cipher                      compliant (AES-128: weaker against quantum
                                                      computers; CBC: no built-in integrity check)
+
       “Classical, accepted for now” means that a future quantum computer could break the key. The policy
       accepts it for now, because post-quantum certificates and keys are not yet widely available.
+
       PKCS1-v1.5 is an older way of preparing data for an RSA signature. The policy prefers RSA-PSS, but
       PKCS1-v1.5 is still widely used, especially in certificates.
+
       “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a
       risk today, as traffic can be recorded now. Authentication is a future risk.
+
       A future quantum computer could weaken ciphers that have a 128-bit key, such as AES-128, which is
       why the policy prefers a 256-bit key.
+
       GCM and ChaCha20-Poly1305 detect tampering by themselves. Other modes, such as CBC, rely on a
       separate integrity check.
 
     Host keys (/etc/ssh/sshd_config)
+    --------------------------------
       Host keys prove to a client which server it has reached. RSA, ECDSA and Ed25519 keys are classical,
       which means that a future quantum computer could forge them. A post-quantum type, such as OpenSSH's
       `ssh-mldsa44-ed25519`, protects against this.
+
       Some host keys may be missing from this report, as Hordwise could not read /etc/ssh/keys.conf.
+
       FILE            POLICY COMPLIANCE  FINGERPRINT
+      --------------  -----------------  -----------
       /etc/ssh/rsa    non-compliant      SHA256:one
           Key:                RSA 1024 bits
           Policy compliance:  (SHA-1: no longer safe for signatures; not offered, because it is shorter
@@ -107,11 +130,14 @@ SSH
                               leaves it out)
       /etc/ssh/lost
           Key:                no public key beside it
+
       An attacker can create two different documents with the same SHA-1 hash, which means that a
       signature on one is also valid for the other. SHA-1 is being phased out.
 
     Host certificates (HostCertificate) (/etc/ssh/sshd_config)
+    ----------------------------------------------------------
       Host certificate /etc/ssh/lost-cert.pub: not found
+
       /etc/ssh/ecdsa-cert.pub
         Key:              ECDSA P-256 [compliant] (classical, accepted for now)
         Certificate ID:   web
@@ -120,39 +146,54 @@ SSH
         Signed by key:    Ed25519, SHA256:ca [compliant] (classical, accepted for now)
 
     Trusted user certificate authorities (TrustedUserCAKeys) (/etc/ssh/sshd_config)
+    -------------------------------------------------------------------------------
+
       FOR                   KEY                    POLICY COMPLIANCE
+      --------------------  ---------------------  ---------------------------------------
       /etc/ssh/lost-ca.pub  not found
       (any user)            Ed25519, SHA256:users  compliant (classical, accepted for now)
+
       Certificates signed by these keys are not accepted, because `CASignatureAlgorithms` leaves out
       their kind: SHA256:users.
 
     SSH keys that users can log in with (/etc/ssh/sshd_config)
+    ----------------------------------------------------------
       This table counts the keys by kind. Hordwise found 4 keys for 2 users, in `.ssh/authorized_keys`.
       Keys that the policy rejects for another reason are also listed by user. The key files of 1 user
       could not be read. To read them, run Hordwise as root or administrator. More keys may come from the
       command `/usr/bin/keys` (set by `AuthorizedKeysCommand`), which Hordwise does not run.
+
       KIND           KEYS  USERS  POLICY COMPLIANCE
+      -------------  ----  -----  -----------------------------------------------------------------------
       RSA 1024 bits  2     1      non-compliant (RSA-1024: RSA key too small; not accepted, because it is
                                   shorter than `RequiredRSASize` allows)
       Ed25519        1     1      compliant (classical, accepted for now; not accepted, because
                                   `PubkeyAcceptedAlgorithms` leaves it out)
+
       Keys the policy rejects for another reason, by user:
+
         USER  POOR KEYS          POLICY COMPLIANCE
+        ----  -----------------  -----------------
         ann   2 × RSA 1024 bits  non-compliant (RSA key too small)
             Where:              /home/ann/.ssh/authorized_keys (line 1, 4)
+
       Certificate authorities trusted for logging in (cert-authority lines):
+
         USER  AUTHORITY KEY  WHERE                                    POLICY COMPLIANCE
+        ----  -------------  ---------------------------------------  -----------------------------------
         bob   Ed25519        /home/bob/.ssh/authorized_keys (line 3)  compliant (not preferred; not
                                                                       accepted, because
                                                                       `CASignatureAlgorithms` leaves it
                                                                       out)
 
     /usr/local/etc/ssh/sshd_config
+    ------------------------------
       Program:                      /usr/local/sbin/sshd (OpenSSH 10.6)
       Starts:                       not by itself
       Post-quantum authentication:  accepted (`ssh-mldsa44-ed25519`)
 
       SETTING
+      ------------------------
       KexAlgorithms
           Value:   not set, which means that sshd uses its own default
       HostKeyAlgorithms
@@ -169,24 +210,32 @@ SSH
           Value:   not set, which means that sshd uses its own default
 
     Host keys (/usr/local/etc/ssh/sshd_config)
+    ------------------------------------------
       None were found.
 
     Authorized keys, not accepted (/usr/local/etc/ssh/sshd_config)
+    --------------------------------------------------------------
       The server does not let anybody log in with a key, because of `PubkeyAuthentication` and
       `AuthenticationMethods`. These keys would work again if that setting changed.
+
       This table counts the keys by kind. Hordwise found 1 key for 1 user, in `.ssh/authorized_keys`.
+
       KIND     KEYS  USERS  POLICY COMPLIANCE
+      -------  ----  -----  ---------------------------------------
       Ed25519  1     1      compliant (classical, accepted for now)
 
   CLIENT SETTINGS
+  ---------------
     This section shows how this machine's SSH client is set up: the algorithms it offers when it connects
     to a server.
 
     /etc/ssh/ssh_config
+    -------------------
       Program:                      /usr/bin/ssh (OpenSSH 10.0)
       Post-quantum authentication:  not supported, as it needs OpenSSH 10.6 or later
 
       SETTING
+      ---------------------
       KexAlgorithms
           Value:   not set, which means that ssh uses its own default
       HostKeyAlgorithms
@@ -200,68 +249,95 @@ SSH
           Value: hmac-sha2-256   Set in: /etc/ssh/ssh_config
 
     Algorithms that these settings allow (/etc/ssh/ssh_config)
+    ----------------------------------------------------------
+
       NAME           TYPE                POLICY COMPLIANCE
+      -------------  ------------------  ----------------------------------------------------
       ssh-rsa        host key algorithm  non-compliant (SHA-1: no longer safe for signatures)
       aes256-ctr     cipher              compliant
       hmac-sha2-256  MAC                 compliant
 
     Trusted host certificate authorities (@cert-authority) (/etc/ssh/ssh_config)
+    ----------------------------------------------------------------------------
+
       FOR                        KEY                    POLICY COMPLIANCE
+      -------------------------  ---------------------  ---------------------------------------
       *.example.com              Ed25519, SHA256:hosts  compliant (classical, accepted for now)
       /etc/ssh/ssh_known_hosts2  damaged
+
       Certificates signed by these keys are not accepted, because `CASignatureAlgorithms` leaves out
       their kind: SHA256:hosts.
 
     Only for some hosts (/etc/ssh/ssh_config)
+    -----------------------------------------
+
       FILE                 CONDITION   SETTING                 POST-QUANTUM
+      -------------------  ----------  ----------------------  --------------------------------------
       /etc/ssh/ssh_config  Host old    -mlkem*,sntrup*         no post-quantum key establishment
       /etc/ssh/ssh_config  Host older  -mlkem768x25519-sha256  post-quantum key establishment offered
       /etc/ssh/ssh_config  Host new    mlkem*                  post-quantum key establishment offered
 
     /opt/ssh/ssh_config
+    -------------------
       Program:                      /opt/ssh/ssh (OpenSSH 10.6)
       Post-quantum authentication:  left out by `PubkeyAcceptedAlgorithms`. To allow it, add
                                     `ssh-mldsa44-ed25519`
 
       SETTING                   VALUE                                               SET IN
+      ------------------------  --------------------------------------------------  -------------------
       KexAlgorithms             curve25519-sha256                                   /opt/ssh/ssh_config
       PubkeyAcceptedAlgorithms  ssh-ed25519                                         /opt/ssh/ssh_config
       Ciphers                   not set, which means that ssh uses its own default
       MACs                      not set, which means that ssh uses its own default
 
     Algorithms that these settings allow (/opt/ssh/ssh_config)
+    ----------------------------------------------------------
+
       NAME               TYPE                 POLICY COMPLIANCE
+      -----------------  -------------------  ------------------------------------------
       curve25519-sha256  key establishment    non-compliant (X25519: quantum-vulnerable)
       ssh-ed25519        login key algorithm  compliant (classical, accepted for now)
 
     /opt/unknown/ssh_config
+    -----------------------
       Program:  /opt/unknown/ssh (version not known)
 
       SETTING        VALUE                                               SET IN
+      -------------  --------------------------------------------------  ------
       KexAlgorithms  not set, which means that ssh uses its own default
       Ciphers        not set, which means that ssh uses its own default
       MACs           not set, which means that ssh uses its own default
 
     Only for some hosts (/opt/unknown/ssh_config)
+    ---------------------------------------------
+
       FILE                     CONDITION  SETTING             POST-QUANTUM
+      -----------------------  ---------  ------------------  -------------------------------------------
       /opt/unknown/ssh_config  Host old   +curve25519-sha256  not known, as the version of ssh is not
                                                               known
 
+
 PLATFORMS
----------
+=========================================================================================================
+
   This section covers the cryptography settings of the operating system, and of runtimes such as Java and
   the .NET Framework. A runtime is software that other programs run on. Other software is listed in the
   TLS, SSH and VPN sections.
 
   JAVA
+  ----
     Java has its own TLS code and its own list of trusted root certificate authorities, which is why
     Hordwise assesses each installation separately. A Java program uses the cryptography of the
     installation it runs on.
+
     None were found.
 
+
 PROBLEMS
---------
+=========================================================================================================
+
   This section lists anything the scan could not do, which may leave the report incomplete.
+
   None were found.
 
 === VERDICTS ===

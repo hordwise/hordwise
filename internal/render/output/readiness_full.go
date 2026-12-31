@@ -77,7 +77,7 @@ func writeReadinessFull(w io.Writer, report *estate.Report, text *document) erro
 				fmt.Fprintln(text, "<a href=\"#overview\">↑ Overview</a>\n</div>")
 			}
 		} else {
-			fmt.Fprintln(text)
+			blankLines(text, 2) // as above a section
 		}
 		switch record := item.Record; record.Kind {
 		case results.KindService:

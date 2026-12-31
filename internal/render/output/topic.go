@@ -7,9 +7,6 @@ package output
 // all, so its heading is written when the first sub-section is.
 
 import (
-	"fmt"
-	"strings"
-
 	"github.com/hordwise/hordwise/internal/subject"
 )
 
@@ -97,19 +94,11 @@ func nestedHeading(text *document, title string, level int) {
 		mdHeading(text, level, title)
 	case level == 3: // plain text: a sub-section is in capitals, a part of one is not
 		text.topic.floor = 0
-		blankLine(text)
-		fmt.Fprintf(text, "  %s\n", oneLine(title))
+		startBlock(text, blockSubheading)
+		ruled(text, 2, title)
 	default:
 		text.topic.floor = 4
-		blankLine(text)
-		fmt.Fprintf(text, "    %s\n", oneLine(title))
-	}
-}
-
-// blankLine writes an empty line in plain text, unless the last line is
-// already empty, as it is after a table.
-func blankLine(text *document) {
-	if !strings.HasSuffix(text.String(), "\n\n") {
-		fmt.Fprintln(text)
+		startBlock(text, blockSubheading)
+		ruled(text, 4, title)
 	}
 }

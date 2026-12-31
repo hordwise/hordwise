@@ -42,11 +42,11 @@ func TestSoftwareTablesByKind(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := out.String()
-	order := []string{"TLS\n---", "Libraries (1 of 2 ready)", "OpenSSL 3.5.9", "OpenSSL 3.0.7",
+	order := []string{headed("TLS"), "Libraries (1 of 2 ready)", "OpenSSL 3.5.9", "OpenSSL 3.0.7",
 		"Programs (1 of 1 ready)", "Go program web",
 		"Runtimes (0 of 1 ready)", "are in Platforms.", "Java 21.0.1",
 		"Settings (1 holding back post-quantum key establishment)", "nginx setting ssl_protocols",
-		"SSH\n---", "Libraries (1 of 1 ready)", "libssh 0.12.2", "Programs (1 of 1 ready)", "OpenSSH server 9.9"}
+		headed("SSH"), "Libraries (1 of 1 ready)", "libssh 0.12.2", "Programs (1 of 1 ready)", "OpenSSH server 9.9"}
 	last := -1
 	for _, want := range order {
 		at := strings.Index(text[last+1:], want)

@@ -167,14 +167,12 @@ func writeHowToRead(text *document, of guideFor) {
 // writePlainHowToRead writes the explanation in a text or Markdown report.
 func writePlainHowToRead(text *document, of guideFor) {
 	heading(text, "HOW TO READ THIS REPORT")
-	for i, part := range guide(of) {
+	for _, part := range guide(of) {
 		if text.markdown {
 			fmt.Fprintf(text, "\n**%s**\n", part.heading)
 		} else {
-			if i > 0 {
-				fmt.Fprintln(text)
-			}
-			fmt.Fprintf(text, "  %s\n", part.heading)
+			startBlock(text, blockSubheading)
+			ruled(text, 2, part.heading)
 		}
 		noteAt(text, 4, part.text)
 		for _, answers := range part.tables {
