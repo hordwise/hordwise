@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -161,10 +162,15 @@ func TestOneServiceDoesNotEndTheCheck(t *testing.T) {
 		t.Errorf("problems: %q", report.Problems)
 	}
 
-	// Without the running programs nothing can be checked, and that is said.
+	// Without the running programs nothing can be checked, and that is said. On
+	// macOS, where they are never read, collectRunning says it instead.
+	problems := 1
+	if runtime.GOOS == "darwin" {
+		problems = 0
+	}
 	report = &machinereport.Report{}
 	probeServices(report, t.TempDir(), nil)
-	if report.ServiceCheck != nil || len(report.Problems) != 1 {
+	if report.ServiceCheck != nil || len(report.Problems) != problems {
 		t.Errorf("no programs: %+v, %q", report.ServiceCheck, report.Problems)
 	}
 }
