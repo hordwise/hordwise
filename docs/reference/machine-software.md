@@ -70,8 +70,8 @@ still use ML-KEM.
 ### Compliance
 
 The **policy compliance** column is what your [security policy](policies.md) says
-about each item. It gives a reason when there is more to say than "no
-post-quantum key establishment", such as *end of life*. For Java and Go it also
+about each item. It gives a reason when there is more to say than *no
+post-quantum key establishment*, such as *end of life*. For Java and Go it also
 says what else is allowed, such as SHA-1 signatures. Kerberos goes by its
 crypto policy list, or its settings (`krb5.conf`, a server's `kdc.conf`), in running
 containers too. With no list set, nothing is shown.
@@ -129,7 +129,7 @@ or Azure Linux's `symcryptprovider`. That OpenSSL is ready if `openssl.cnf` has 
 names an ML-KEM group in `Groups`. The policy still marks it.
 
 In FIPS mode, Red Hat's OpenSSL loads two itself, shown as
-"loaded automatically". Other copies ignore it. **If `openssl.cnf`
+*loaded automatically*. Other copies ignore it. **If `openssl.cnf`
 allows only the FIPS provider**, its version
 decides: 3.1.2 has no ML-KEM.
 
@@ -287,7 +287,7 @@ installed) choose their own TLS version and never use TLS 1.3, where ML-KEM is.
 
 | Found | Effect |
 | --- | --- |
-| `SystemDefaultTlsVersions` and `SchUseStrongCrypto` are 0, or .NET 3.5 is installed | Counts as "no" |
+| `SystemDefaultTlsVersions` and `SchUseStrongCrypto` are 0, or .NET 3.5 is installed | Counts as *no* |
 | Neither is set | Shown, not counted |
 | An old program, and neither is 1 | Listed as staying below TLS 1.3 |
 | A program whose `.config` turns both off | The same |
@@ -299,7 +299,7 @@ settings.
 
 Many installers, updaters and scripts use WinHTTP for HTTPS. If the registry
 value `DefaultSecureProtocols` is set without TLS 1.3, those programs never
-use ML-KEM, and the answer is "no".
+use ML-KEM, and the answer is *no*.
 
 ### Installed programs
 
@@ -348,10 +348,10 @@ program over 1 MB.
 - **Some built-in cryptography is missed:** Rust programs built without source
   paths, and OpenSSL built without its version text.
 - **Packed programs hide their contents,** such as KiTTY's main program.
-- **A renamed ("shaded") library** in a Java archive is found only if it keeps
+- **A renamed (shaded) library** in a Java archive is found only if it keeps
   its original package path.
 - **A Java archive with far more packed inside it than its own size** is read
-  only in part, and counted under "Not readable" in WHAT WAS SEARCHED. Hordwise
+  only in part, and counted under **Not readable** in WHAT WAS SEARCHED. Hordwise
   unpacks at most 16 times an archive's size (plus 4 MB) from it, so that a
   file made to unpack to gigabytes cannot hold up the scan.
 - **Windows users who are not logged on** are not looked at.
@@ -368,7 +368,7 @@ program over 1 MB.
 | FreeBSD | `/lib`, `/usr/lib`, `/usr/local/lib` |
 | Windows | `System32`, `SysWOW64` and the folders on `PATH` |
 
-A version that cannot be trusted is shown as "not known".
+A version that cannot be trusted is shown as *not known*.
 
 ### Packages
 

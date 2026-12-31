@@ -33,7 +33,7 @@ Traffic through this VPN could be recorded now, and decrypted once there is a la
 
 Hordwise offers the server post-quantum key establishment first, and sees whether it accepts.
 
-If the answer is *No PQ*, look for "ML-KEM" in the VPN server's documentation. Many need a newer
+If the answer is *No PQ*, look for ML-KEM in the VPN server's documentation. Many need a newer
 version, and a change to the proposals in their settings.
 
 A server can treat callers that it knows differently, such as another office. The scan sees only what

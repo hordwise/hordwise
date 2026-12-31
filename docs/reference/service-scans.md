@@ -108,7 +108,7 @@ the answer to a refused offer is silence.
 It cannot see the cipher that encrypts the traffic.
 
 A server that uses `tls-auth` or `tls-crypt` ignores anyone without its shared
-key ("no OpenVPN reply"). Give the key file:
+key (*no OpenVPN reply*). Give the key file:
 
 ```sh
 hordwise vpn.example.com 1194 --openvpn-key ta.key
@@ -129,7 +129,7 @@ If nothing answers as QUIC, Hordwise tries DTLS on the same port, because
 UDP 443 serves both. An SSL VPN's DTLS channel (Cisco AnyConnect, ocserv,
 Fortinet) answers only logged-in clients. Scan the VPN's TCP port instead.
 
-If ML-KEM offers are not answered, readiness is "unknown": a server or firewall
+If ML-KEM offers are not answered, readiness is *unknown*: a server or firewall
 may mishandle the larger first message. For nginx, check that `listen ...
 quic` has `reuseport`.
 
@@ -162,7 +162,7 @@ network that loses many packets, it can miss results.
 
 ### SQL Server and TLS 1.3
 
-Expect "TLS 1.3: no" in the usual mode on most servers. Microsoft documents TLS
+Expect *TLS 1.3: no* in the usual mode on most servers. Microsoft documents TLS
 1.3 as needing TDS 8.0, though SQL Server 2022 on Linux offers it in both.
 SQL Server's Linux images have no ML-KEM. On Linux, its own setting may allow
 TLS 1.0 and 1.1 while the system refuses them; the scan shows what is accepted.
@@ -208,7 +208,7 @@ are not scanned. An address that JavaScript builds from pieces is missed.
 `vpn.example.com` may lead to `gw2.example.com`, but not to another company's
 server. Each destination's report appears below the first.
 
-"Same domain" follows the [Public Suffix List](https://publicsuffix.org):
+*Same domain* follows the [Public Suffix List](https://publicsuffix.org):
 `one.herokuapp.com` to `two.herokuapp.com` is not followed. For a shared hosting provider missing from that list, those redirects would be followed too.
 
 ### When the request is made

@@ -250,6 +250,6 @@ results file.
 
 ## Next
 
-- [Reports and results](reports.md): every format, and what "ready" means.
+- [Reports and results](reports.md): every format, and what *ready* means.
 - [The results file and the JSON report](results-file.md): each field, for programs
   that store results.

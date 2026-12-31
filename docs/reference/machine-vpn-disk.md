@@ -16,7 +16,7 @@ rights for a full answer.
 VPN checks work on Linux and FreeBSD. The answer covers two things: the
 **software** installed and the **settings** of each connection.
 
-On Windows and macOS, the report says "VPN not checked" and has a note, as Hordwise does not read VPN settings there.
+On Windows and macOS, the report says *VPN not checked* and has a note, as Hordwise does not read VPN settings there.
 On Windows, the note also says when Routing and Remote Access is running, which is Windows' own VPN server. To
 check a VPN server, such as SSTP or IKEv2, [scan it over the network](service-scans.md).
 
@@ -42,8 +42,8 @@ strongSwan connection cstest
 
 NetBird's ML-KEM is switched on by the variable `NB_ENABLE_PQ_MLKEM=true` or by
 `netbird up --enable-pq-mlkem`. Hordwise reads the variable from a running NetBird, as
-root, and answers "ready" or "not ready" by it. It does not read the saved setting, as
-that file holds private keys. A new enough NetBird without the variable is "unknown".
+root, and answers *ready* or *not ready* by it. It does not read the saved setting, as
+that file holds private keys. A new enough NetBird without the variable is *unknown*.
 
 An older one is **not ready** even before a connection is set up. Copies that nothing runs are ignored when a running copy exists.
 
@@ -91,7 +91,7 @@ policy file changes the VPN answer only if it
 | WireGuard | `wg-quick`, systemd-networkd and NetworkManager files |
 
 These are usually readable by root only. Without root, the VPN answer is
-"unknown".
+*unknown*.
 
 A Libreswan or strongSwan connection in `ipsec.conf` is left out if it is never
 loaded: one with `auto=ignore`, or one with no `auto=` that others copy with
@@ -116,7 +116,7 @@ could someone with a copy of the disk open it one day with a quantum computer?
 | BitLocker certificate or recovery agent | **Yes** |
 | BitLocker Active Directory account or group | Not known |
 
-**One "yes" method exposes a volume**, even if it also has a passphrase. A
+**One method marked Yes exposes a volume**, even if it also has a passphrase. A
 method that must be combined with another does not count. A BitLocker volume with protection suspended is not ready: its key is on the disk.
 
 A TPM 1.2 is at less risk than network unlock, as it never stores its public
@@ -142,7 +142,7 @@ server addresses.
 ## The TPM
 
 The TPM is the security chip. The report gives its version, maker and firmware.
-If FreeBSD has not loaded its `tpm` driver, the version is shown as "unknown", and
+If FreeBSD has not loaded its `tpm` driver, the version is shown as *unknown*, and
 PROBLEMS says how to load it.
 It is for information only and changes no answer.
 
@@ -161,9 +161,9 @@ It is for information only and changes no answer.
 - **NetBird with Rosenpass** before 0.85 shows as not ready, as that setting is not read.
 - **Tailscale's link to its own control server** still uses classical keys. The answer is about
   the traffic between devices.
-- **Without root on Linux**, only unlocked disks are listed, as "unknown".
+- **Without root on Linux**, only unlocked disks are listed, as *unknown*.
 - **BitLocker is read with PowerShell.** Where PowerShell is restricted, the
-  answer is "unknown".
+  answer is *unknown*.
 
 ## Next
 

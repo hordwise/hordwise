@@ -69,7 +69,7 @@ The answers are the same three as [for a service](../start/results.md), but say 
 | Classical preferred | Classical first, and post-quantum after it. |
 | Encryption optional | Post-quantum, but also no encryption (a `NULL` or `none` cipher). Switch that cipher off. |
 | No PQ | Only classical. |
-| Unknown | Nothing Hordwise could read. Look under "Problems" in the full report. |
+| Unknown | Nothing Hordwise could read. Look under **Problems** in the full report. |
 
 **Authentication** says which kinds of certificate (for SSH, host key) the client accepts as proof of a
 server's identity: *PQ*, *Classical*, *PQ with fallback* for both, or *Not checked* for VPN (IKE)
@@ -78,7 +78,7 @@ clients.
 An IKE client is judged by its first proposal, which is the one it prefers. It is
 *PQ only* if every proposal requires post-quantum key establishment.
 
-A key establishment method marked "(pre-standard number)" comes from early ML-KEM
+A key establishment method marked *(pre-standard number)* comes from early ML-KEM
 software. Upgrade that client, as a server that knows only the standard numbers
 will not choose it.
 

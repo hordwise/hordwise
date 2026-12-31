@@ -64,15 +64,15 @@ more pages explain each kind of scan:
 
 Every report is built in three layers, kept apart on purpose:
 
-1. **Facts.** The scanners record only what they saw: "this server accepts
-   the X25519MLKEM768 group", "this is OpenSSL 3.0.7 in this file, from
-   this package".
+1. **Facts.** The scanners record only what they saw: *this server accepts
+   the X25519MLKEM768 group*, *this is OpenSSL 3.0.7 in this file, from
+   this package*.
 2. **Policy.** A policy file (JSON) gives each fact a classification:
    *compliant*, *compliant but not preferred* or *non-compliant*. Rules live in
    a file that you can edit, as they change more often than code
    (`hordwise policy write` prints a built-in one).
-3. **Readiness.** The yes / partly / no answer to "is this ready for
-   post-quantum cryptography?" is worked out from the **facts**, by
+3. **Readiness.** The yes / partly / no answer to *is this ready for
+   post-quantum cryptography?* is worked out from the **facts**, by
    Hordwise's own rules. A policy can say that classical certificates are
    accepted or refused, and which algorithms not to trust. It can never make
    classical key establishment count as ready.
@@ -210,7 +210,7 @@ next time a report is made.
 - **The JSON schema** is made from the program's own types, and a test fails
   if the two differ.
 - **The pages in `docs/`** are tested too: each needs its title, introduction,
-  contents list and "Next", stays within a length limit, and has no broken
+  contents list and **Next**, stays within a length limit, and has no broken
   links (`internal/doccheck`).
 - **Fuzz tests:** everything Hordwise reads comes from somewhere it does
   not control: a server's or a client's messages, files on a scanned

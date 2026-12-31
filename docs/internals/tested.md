@@ -4,7 +4,7 @@ This page lists the real products Hordwise has been tried against, and what each
 Read it when you want to know how far to trust a result for a particular product. If you try one that is not here, a report of the result is always welcome. For the short list of what is supported, see
 [Supported protocols](../reference/protocols.md).
 
-"Same comparison" means that every cipher suite and TLS 1.3 group in the report
+*Same comparison* means that every cipher suite and TLS 1.3 group in the report
 was compared with `openssl s_client`, as under
 [IMAP and POP3](#mail-chat-and-news).
 
@@ -342,7 +342,7 @@ IPsec VPNs agree their keys with IKEv2, on UDP ports 500 and 4500.
 - The key establishment groups, ciphers, PRFs, integrity algorithms and ML-KEM sizes reported matched the lists, including servers that allow some algorithms with some groups only, and servers that require ML-KEM.
 - IKEv1 was reported only when strongSwan accepted it.
 - strongSwan 6.2.0 with packets lost at random in both directions (2026-12-25): no wrong key establishment verdict, and every incomplete report says so. With 5% or 10% lost, 46 scans in 47 were complete, and took 9 to 22 seconds (32 to 59 before lost offers were sent again sooner). With 20% lost, one in six was, in just over a minute.
-- That strongSwan was built without IKEv1 (its log says so), and was reported as "not detected".
+- That strongSwan was built without IKEv1 (its log says so), and was reported as *not detected*.
 - Windows Server 2025's own IKE service, answering through a temporary IPsec rule: the groups, ciphers, PRFs and integrity algorithms matched its built-in default set (3DES, SHA-1 and 1024-bit DH among them) and a custom default set.
 - Windows accepts any post-quantum part of an offer, even a made-up one; Hordwise detects this and counts none.
 - strongSwan 6.0.6 (AlmaLinux 10, 2026-12-13) with its default proposal: 41 ciphers found, Camellia-CCM included, each key length listed 256, 192, 128 as offered; its own choice AES-CBC 128, HMAC-SHA2-256, P-256.
@@ -386,10 +386,10 @@ QUIC runs over UDP and is scanned with `--protocol quic`. It is also scanned aut
 - nginx 1.31 (official Alpine image, OpenSSL 3.5): the groups reported matched its settings, and openssl's QUIC client agreed on those checked.
 - Without `reuseport`, ML-KEM offers were answered only some of the time.
 - Caddy 2.11.9: the groups matched `openssl s_client` for default and restricted settings; scanned by IP address it needs `--sni NAME`.
-- IIS on Windows Server 2028 preview given the header `Alt-Svc: h3=":443"; ma=86400` (2026-12-13): the HTTPS scan read it and scanned QUIC on UDP 443 in the same run (HTTP/3 and SMB over QUIC, the same three ML-KEM groups as TCP), and the readiness report gave it its own line; by IP address without `--sni` the QUIC handshake was refused (CONNECTION_REFUSED), and its summary was "unknown".
+- IIS on Windows Server 2028 preview given the header `Alt-Svc: h3=":443"; ma=86400` (2026-12-13): the HTTPS scan read it and scanned QUIC on UDP 443 in the same run (HTTP/3 and SMB over QUIC, the same three ML-KEM groups as TCP), and the readiness report gave it its own line; by IP address without `--sni` the QUIC handshake was refused (CONNECTION_REFUSED), and its summary was *unknown*.
 - IIS sends no `Alt-Svc` by default.
 - Caddy 2 (2026-12-25) behind a firewall that dropped everything after 4 to 70 packets: *Unknown* wherever it was cut off. Before, it was wrongly *PQ only* when cut off between the ML-KEM offers and the classical ones.
-- The same server, asked by its address alone (2026-12-23), refuses with `CONNECTION_REFUSED`, the code a busy server also uses, and not with a TLS alert. Hordwise now says it could be either, and never takes it as a "no" for a key establishment group. With `--sni`, HTTP/3 and SMB over QUIC were reported as before.
+- The same server, asked by its address alone (2026-12-23), refuses with `CONNECTION_REFUSED`, the code a busy server also uses, and not with a TLS alert. Hordwise now says it could be either, and never takes it as a *no* for a key establishment group. With `--sni`, HTTP/3 and SMB over QUIC were reported as before.
 - A list with both `172.28.135.60 443` and the same with `protocol=quic` (both `sni=server2028.pqc.test`), 2026-12-13: QUIC was scanned twice (by advert and on its own) and the readiness report showed one QUIC line.
 - An OpenSSL 3.5 `s_server -dtls1_2` on AlmaLinux 10 FIPS scanned with `--protocol quic` (2026-12-13): no QUIC answer, after which DTLS was tried and the port scanned as DTLS 1.2 with its certificate; `s_server` serves one client at a time, and must be fresh for the one-hello check to be answered.
 - Envoy 1.31 to 1.40, and 1.41 in development (official Docker images, 2026-12-25), each with several settings: up to 1.38 *No PQ*, from 1.39 X25519MLKEM768 as well. Only 1.41 followed its `ecdh_curves`, which Envoy's own release notes for 1.41 agree with. No other QUIC client was used to compare.
@@ -408,7 +408,7 @@ DTLS runs over UDP and is scanned with `--protocol dtls`.
 - Packets lost at random in both directions (2026-12-25), OpenSSL and wolfSSL servers: no wrong key establishment verdict. With 5% or 10% lost, 100 scans in 102 were complete and the other two said what was missing. With 20% lost, 28 in 36 were complete, seven said so and one did not.
 - ocserv 1.3.0 (OpenConnect VPN): **cannot be scanned**.
 - Its UDP port ignores every client that has not already logged in over TCP (`gnutls-cli --udp` with a PSK was not answered either). The report says nothing answered, after 15 seconds.
-- Pre-shared-key servers (2026-12-10): libcoap (OpenSSL build) started with `-k`: DTLS 1.2, six PSK suites (five plain PSK, one `ECDHE_PSK`) listed with no certificate; a unit-test server that accepts only a plain PSK suite has the "no public-key cryptography" note.
+- Pre-shared-key servers (2026-12-10): libcoap (OpenSSL build) started with `-k`: DTLS 1.2, six PSK suites (five plain PSK, one `ECDHE_PSK`) listed with no certificate; a unit-test server that accepts only a plain PSK suite has the *no public-key cryptography* note.
 - The `ECDHE_PSK` suite's five curves are listed too (2026-12-10; an OpenSSL client was refused at once for two curves not listed, and passed the hello for two that were).
 - `DHE_PSK` is covered by a unit test only.
 - wolfSSL 5.9.4 example server (built with DTLS 1.3 and ML-KEM): DTLS 1.3 with three cipher suites, twelve groups of which X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024 are post-quantum hybrids (the same three its own client could negotiate), and the signature scheme of its ECDSA P-256 certificate; it asks every client for a cookie first, which the scan answers.
@@ -424,7 +424,7 @@ DTLS runs over UDP and is scanned with `--protocol dtls`.
 
 - Web interface: TLS 1.2 and 1.3 with X25519MLKEM768. SSH (OpenSSH 10.3)
   offers `mlkem768x25519-sha256` first.
-- IPsec (strongSwan 6.0.7) with the "default" proposal: the report matched.
+- IPsec (strongSwan 6.0.7) with the *default* proposal: the report matched.
   strongSwan's configured list. It includes 3DES and SHA-1, and no ML-KEM.
   The settings offer no post-quantum proposal to choose, although
   strongSwan itself supports ML-KEM.
@@ -493,7 +493,7 @@ DTLS runs over UDP and is scanned with `--protocol dtls`.
 
 ### Bouncy Castle's TLS (BCJSSE), Java client and server, jars from Maven Central (bctls 1.80 to 1.87, and the FIPS edition bctls-fips 2.1.25 with bc-fips 2.1.3), on Java 27
 
-- Clients with default settings: 1.80 offered x25519, x448, P-256/384/521, three brainpool groups and ffdhe2048/3072/4096, no ML-KEM. 1.81 to 1.85 added X25519MLKEM768 at the end, and 1.86 to 1.86.2 added SecP256r1MLKEM768 and SecP384r1MLKEM1024 too, each time with only an x25519 key share: an OpenSSL 3.5.10 server asked for X25519MLKEM768 with a HelloRetryRequest, and the client sent it. 1.87 offered X25519MLKEM768 first with its key share. 1.80 with `-Djdk.tls.namedGroups=MLKEM768,x25519` offered MLKEM768 as 0x0768, a number from before IANA's (0x0201), reported as "MLKEM768 (pre-standard number)" and classified non-compliant.
+- Clients with default settings: 1.80 offered x25519, x448, P-256/384/521, three brainpool groups and ffdhe2048/3072/4096, no ML-KEM. 1.81 to 1.85 added X25519MLKEM768 at the end, and 1.86 to 1.86.2 added SecP256r1MLKEM768 and SecP384r1MLKEM1024 too, each time with only an x25519 key share: an OpenSSL 3.5.10 server asked for X25519MLKEM768 with a HelloRetryRequest, and the client sent it. 1.87 offered X25519MLKEM768 first with its key share. 1.80 with `-Djdk.tls.namedGroups=MLKEM768,x25519` offered MLKEM768 as 0x0768, a number from before IANA's (0x0201), reported as *MLKEM768 (pre-standard number)* and classified non-compliant.
 - The FIPS edition offered P-256/384/521 and FFDHE only.
 - As servers, scanned by hordwise: 1.80 accepted no ML-KEM group; 1.81 accepted X25519MLKEM768, and 1.86 and 1.87 all three hybrid groups, following the client's order.
 
@@ -563,11 +563,11 @@ DTLS runs over UDP and is scanned with `--protocol dtls`.
 - A post-quantum proposal (X25519 with optional ML-KEM-768 in additional key exchange round 1, and P-384 with required ML-KEM-1024) decoded, with the intermediate exchange (RFC 9242) announced.
 - The client receives NO_PROPOSAL_CHOSEN and gives up.
 - CBOMs validate against CycloneDX 1.6.
-- strongSwan 6.0.6 (AlmaLinux 10, 2026-12-13): its default proposal's Camellia-CCM (IDs 25 to 27, RFC 5529, all three key lengths) named, where earlier versions of the scanner showed "unknown"
+- strongSwan 6.0.6 (AlmaLinux 10, 2026-12-13): its default proposal's Camellia-CCM (IDs 25 to 27, RFC 5529, all three key lengths) named, where earlier versions of the scanner showed *unknown*
 
 ### IKEv1 VPN clients (Main and Aggressive Mode)
 
-- strongSwan 6.0.7 in Aggressive Mode: each transform listed ("AES-CBC 256-bit, SHA2-256, pre-shared key, MODP-2048"), IKEv1 as a whole classified non-compliant, vendor IDs (XAUTH, DPD, fragmentation, NAT-T) named.
+- strongSwan 6.0.7 in Aggressive Mode: each transform listed (*AES-CBC 256-bit, SHA2-256, pre-shared key, MODP-2048*), IKEv1 as a whole classified non-compliant, vendor IDs (XAUTH, DPD, fragmentation, NAT-T) named.
 - Main Mode with the scanner's own probe in the tests.
 
 ## Other checks

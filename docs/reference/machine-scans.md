@@ -44,8 +44,8 @@ The scan works without root or administrator rights, but sees less:
 | --- | --- |
 | Not every running program is seen. | Everything found counts, used or not. |
 | Some settings and users' files cannot be read. | The report says which. |
-| Linux cannot list closed encrypted disks. | The disk answer is "unknown". |
-| VPN settings are usually closed to you. | The VPN answer is "unknown". |
+| Linux cannot list closed encrypted disks. | The disk answer is *unknown*. |
+| VPN settings are usually closed to you. | The VPN answer is *unknown*. |
 
 If `sudo` or `doas` creates the results file, it belongs to you, and you can read
 it without them. Only you and root can.
@@ -103,7 +103,7 @@ These are left out without being asked:
 
 Docker, Podman, containerd (used by Kubernetes) and Incus files are searched
 and labelled with their image or container. Each image also has its own
-answer. Storage moved by a setting, a link or `dockerd --data-root` is found too. "None found" means that no TLS or SSH software was recognised.
+answer. Storage moved by a setting, a link or `dockerd --data-root` is found too. *None found* means that no TLS or SSH software was recognised.
 
 An image is judged by the files a container made from it would see. A copy that
 a later step of the image's build deleted or replaced does not count. Its `openssl.cnf` counts
@@ -158,7 +158,7 @@ programs, as there are many.
 | No PQ | None does. |
 | None found | No such software. |
 
-Brackets show the answer for each kind, as in "TLS partly ready, SSH ready, no VPN found".
+Brackets show the answer for each kind, as in *TLS partly ready, SSH ready, no VPN found*.
 
 **Authentication** covers the machine's own certificates and
 [its SSH servers' keys](machine-ssh.md#does-a-key-change-the-answer): *PQ*, *PQ in some*, *Classical*,
@@ -183,7 +183,7 @@ other machines:
 
 | The report says | It means |
 | --- | --- |
-| Program names, "listening on ..." | A program other machines can reach is using it. |
+| Program names, *listening on ...* | A program other machines can reach is using it. |
 | Program names with ports in brackets, such as nginx (80, 443) | The same, in the web page: each program shows the ports it listens on (results saved by older versions give the ports of all the programs together). |
 | Program names | Running programs are using it. |
 | No running program uses it, but installed software links to it: ... | Nothing is using it now, but the software named is built to load it. |
@@ -195,7 +195,7 @@ other machines:
 
 When you run as administrator, software that nothing runs or needs does not
 count towards the TLS or SSH answer. An old library on the disk then does not
-turn a ready machine into "partly".
+turn a ready machine into *partly*.
 
 A library that a program on the disk needs still counts, as that program can
 start at any time. SSH server settings and .NET always count.
@@ -205,8 +205,8 @@ with the programs to **restart**, and judged too.
 
 ### Unused may not mean unused
 
-Running programs show what Hordwise saw happening. "Installed software that
-does" is different: Hordwise works it out from the files on the disk, without
+Running programs show what Hordwise saw happening. *Installed software that
+does* is different: Hordwise works it out from the files on the disk, without
 running anything.
 
 That can go wrong for an application that brings its own libraries and loads
@@ -223,7 +223,7 @@ loaded.
 - **It is a snapshot.** A nightly job may not be running when you scan.
 - **Some use is not seen:** libraries a program opens by name while running,
   and programs with their cryptography built in.
-- **"What is in use" does not look at programs in containers.** Files in
+- **The part WHAT IS IN USE does not look at programs in containers.** Files in
   container images always count.
 - **Stopped containers and virtual machines are only partly covered.** See
   [containers](#containers).

@@ -98,6 +98,6 @@ Leave a few minutes between scans of the same service. Some, especially MySQL, b
 
 ## Next
 
-- [Scan your machines](scan-machines.md): find out which software makes a service "not ready".
+- [Scan your machines](scan-machines.md): find out which software makes a service *not ready*.
 - [Share a report](share-reports.md): send the results to someone else.
 - [Scanning services](../reference/service-scans.md): every setting, protocol and special case.

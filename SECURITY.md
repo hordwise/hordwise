@@ -5,7 +5,7 @@
 Please report a security problem in Hordwise privately, not in a public
 issue. Open the
 [security advisory form](https://github.com/hordwise/hordwise/security/advisories/new)
-("Report a vulnerability" on the repository's Security tab). Only the
+(**Report a vulnerability** on the repository's Security tab). Only the
 maintainer can read it.
 
 Say which release you used (`hordwise version`), what happens, and how to

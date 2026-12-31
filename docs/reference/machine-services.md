@@ -44,7 +44,7 @@ The **listening services** table has a row for each service that answered:
 
 The full table also lists the key establishment groups each accepted. If a service
 accepted something the policy does not, such as TLS 1.0, the findings under the
-table say what and why, and the software tables mark it "non-compliant".
+table say what and why, and the software tables mark it *non-compliant*.
 
 ### What is connected to
 
@@ -88,7 +88,7 @@ then the other names it can find:
 | Windows | IIS and HTTP.sys bindings that use SNI (server name indication) |
 
 It tries up to ten names a port. A site that answers differently has a
-row, marked "for *name*", and counts towards the answer. Wildcards, patterns,
+row, marked *for NAME*, and counts towards the answer. Wildcards, patterns,
 variables and IP addresses cannot be sent, and are listed as skipped.
 
 A chat (XMPP) server can be checked only when a domain is found this way, as it answers
@@ -98,7 +98,7 @@ on another port is listed as not checked.
 ### Services in containers
 
 On Linux, as root, Hordwise checks the services in running containers too,
-with their own settings files. They are marked "in *container*".
+with their own settings files. They are marked *in CONTAINER*.
 
 Their [TLS settings](#services-tls-settings) are read as well, with or without
 `--probe-services`. The report can then name the line that holds a service back.
@@ -125,7 +125,7 @@ services as not checked.
 
 ### Java servers
 
-To the system, every Java program is just "java". Hordwise reads the command
+To the system, every Java program is just `java`. Hordwise reads the command
 line of those that listen, to tell which server it is. It keeps only the kind
 of server and its folder, as a command line can hold passwords.
 
@@ -162,7 +162,7 @@ that works:
 
 The row's reason says which gave the name, and its PATH column shows the jar.
 It never uses the title of a library on the class path: `ant-jsch.jar` is
-titled "Apache Ant", which names the library, not the program. Reading other
+titled *Apache Ant*, which names the library, not the program. Reading other
 users' programs needs root, as for every running program.
 
 **Certificate files.** These servers can also take their certificate from a PEM
@@ -220,7 +220,7 @@ the machine. The report names the file and line, and what to change.
 Every setting read has a row in the **Settings** table under **TLS**.
 Those that count against the machine come first, with the reason and
 fix. One that leaves nothing classical, even in TLS 1.2,
-says "PQ only", and the rest "no effect seen". A
+says *PQ only*, and the rest *no effect seen*. A
 [weak cipher list](policies.md#cipher-lists-in-services-settings) is named there.
 
 **Adding an ML-KEM name needs OpenSSL 3.5 or later.** With an older one,
@@ -272,7 +272,7 @@ In Postfix from 3.6.17, 3.7.13, 3.8.8 and 3.9.2, both lists empty also work.
   leaving TLS 1.3 on.
 - **lighttpd's `ssl-conf-cmd` for one port replaces the whole list for all ports.**
   Use `+=` to add instead.
-- The report says "has no effect" for an unused setting.
+- The report says *has no effect* for an unused setting.
 - A database open only to its own machine is listed but does not count.
 - PostgreSQL counts only with `ssl = on`. Its version needs root.
 - **A classical name in `tls_kex` beside MySQL's `force_pqc` leaves MySQL with no TLS at

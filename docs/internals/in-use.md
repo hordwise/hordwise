@@ -42,7 +42,7 @@ known, but their names and ports are. A scan without root still lists every
 listening port. On FreeBSD, `procstat` leaves out a program whose file was deleted or replaced
 after it started, as an update does. Hordwise then takes its path from its command line, and says
 under PROBLEMS that it could not read the file. FreeBSD names the program of each; Linux does not say which
-process another user's port belongs to. Such a port is shown as "unknown program"
+process another user's port belongs to. Such a port is shown as *unknown program*
 and is connected to only if its number is well known.
 
 ### The link check
@@ -80,7 +80,7 @@ in for the other.
    skipped on purpose, as they carry their own libraries. A running program
    is seen wherever it came from.
 
-4. **"Listening" is the most important answer, and only the running check
+4. **Listening is the most important answer, and only the running check
    can give it.** A library inside a program that accepts network
    connections is the first to look at, as an outsider can reach it.
    Links say nothing about the network.
@@ -107,7 +107,7 @@ installed program **counts as in use**.
 - A library marked **not seen** stops counting towards the readiness answer
   only when the scan could see every program (it was run as root or
   administrator) **and** something else for the same protocol is in use.
-- "no installed software was found that links to it" is shown only after a search of
+- *no installed software was found that links to it* is shown only after a search of
   the whole disk, as a partial search could have missed the program.
 - Parts that are settings rather than files (the SSH server's settings,
   .NET Framework) are always counted. Libraries in containers are too, as

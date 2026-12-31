@@ -14,7 +14,7 @@ import (
 //
 // A cell may still start with something that has its own spelling:
 //
-//   - code, such as `--sni`, or words in quotation marks, as they are what is typed or shown;
+//   - code, such as `--sni`, or words in quotation marks, as they are what is typed or quoted;
 //   - a name with a capital, digit or dot further on, such as macOS, strongSwan and x25519;
 //   - one of lowerCaseNames.
 //

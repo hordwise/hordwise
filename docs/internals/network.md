@@ -30,7 +30,7 @@ an address says nothing at all, and the report names it.
 Many services speak first (SSH, SMTP, IMAP, POP3, FTP, MySQL). Hordwise
 waits two seconds for a greeting, and recognises it. A silent service is
 judged by its port number, and otherwise treated as TLS. Labels such as
-"LDAPS" that come only from the port number are assumed, and the report
+*LDAPS* that come only from the port number are assumed, and the report
 says so. `--protocol` overrides all of this.
 
 ---
@@ -81,7 +81,7 @@ is happening.
 - **Site names:** a server that refuses every handshake is tried once more without
   the host name, and the report says if that was what it needed. Some servers, such as
   Caddy, choose the key establishment and only then refuse the name. Their key
-  establishment is reported, and what they did not say about TLS 1.2 is "unknown".
+  establishment is reported, and what they did not say about TLS 1.2 is *unknown*.
 - **STARTTLS** protocols (SMTP, IMAP, LDAP, PostgreSQL, XMPP and others)
   first have the plain conversation that leads to TLS, on every connection.
   SQL Server carries TLS inside its own packets and is scanned twice, as its
@@ -114,7 +114,7 @@ tested the same way, as the first exchange and as an additional one. If it is ac
 offer of the groups without it shows whether it is required: only an
 explicit refusal counts, so that a lost reply never makes a server look
 better than it is. In the same way, a server that never answers an offer of
-ML-KEM is "unknown", not without it.
+ML-KEM is *unknown*, not without it.
 
 A UDP packet can be lost. Each offer is therefore sent again until the timeout: soon at first,
 going by how quickly the server has answered before, and then further and further apart.
@@ -141,7 +141,7 @@ These are TLS carried over UDP.
   each TLS message into its DTLS form and back.
 - **Cut off:** if a QUIC server that has answered goes silent, Hordwise sends it one
   small offer of classical key establishment. No answer to that either ends the scan. A
-  server is "PQ only" if it refused classical key establishment, never if it said nothing.
+  server is *PQ only* if it refused classical key establishment, never if it said nothing.
   A DTLS server that goes silent is sent the first offer it answered, twice.
 - **Silence:** over UDP a refusal is often silence. The wait follows the
   measured round trip time. A silent probe is asked again once, so that a
@@ -170,7 +170,7 @@ These are TLS carried over UDP.
 ## Lists of servers and nmap
 
 `--targets` reads a plain list of servers. Hordwise does not scan nmap's
-output directly: "scan every open port" would probe printers and
+output directly: a scan of every open port would probe printers and
 industrial or medical equipment, which can misbehave. Instead
 `hordwise nmap-to-list` turns nmap's XML into a list for a person to read
 and edit, with risky ports already commented out. The edited list is the

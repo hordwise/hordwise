@@ -31,7 +31,7 @@ or, as a web page:
   ./hordwise report --name www.example.com:443 --format html
 ```
 
-"PQ" is short for post-quantum: safe from a future quantum computer. If yours says *No PQ*, you are
+*PQ* is short for post-quantum: safe from a future quantum computer. If yours says *No PQ*, you are
 in good company. [Understand the results](results.md) explains each answer.
 
 It works for mail, database, SSH, VPN and

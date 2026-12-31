@@ -34,7 +34,7 @@ Hordwise is a single executable file with nothing to install. It does not change
 | What you want to do | Read |
 | --- | --- |
 | Scan a list of services, or find them with nmap. | [Scan many services](guides/scan-many-services.md) |
-| See which software makes a service "not ready". | [Scan your machines](guides/scan-machines.md) |
+| See which software makes a service *not ready*. | [Scan your machines](guides/scan-machines.md) |
 | Check an IPsec, SSL or OpenVPN server. | [Scan a VPN](guides/scan-a-vpn.md) |
 | Find out what browsers and other clients offer. | [Check your clients](guides/check-clients.md) |
 | Send results to a colleague, manager or auditor. | [Share a report](guides/share-reports.md) |

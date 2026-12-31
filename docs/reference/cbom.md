@@ -17,7 +17,7 @@ make your first one, start with [Make an inventory](../guides/make-an-inventory.
 ## What it looks like
 
 The file is JSON, and `--compact` puts it on one line. Each algorithm, certificate, key and protocol is a
-"component". This is one algorithm, shortened:
+*component*. This is one algorithm, shortened:
 
 ```json
 {
@@ -82,8 +82,8 @@ that it connects to it.
 Each protocol version a server accepts is a protocol component. It points at
 the algorithms it uses.
 
-A TLS cipher suite also points at its parts. You can then ask "which servers
-still use 3DES?":
+A TLS cipher suite also points at its parts. You can then ask which servers
+still use 3DES:
 
 | Part | Example |
 | --- | --- |
@@ -201,12 +201,12 @@ version of Hordwise was released. They can change if a new attack is found.
 | `oid` | The algorithm's registered identifier. | 2.16.840.1.101.3.4.1.46 for AES-256-GCM |
 
 An algorithm's `name` is its registered name, such as `secp256r1`. Its
-`description` holds anything that Hordwise adds, such as "P-256", or which
+`description` holds anything that Hordwise adds, such as *P-256*, or which
 curves a signature scheme allows in TLS 1.2. Two components can therefore have
 the same name: use the `bom-ref` to tell them apart.
 
 The signature on a certificate is named with the key that made it, such as
-"RSA with SHA-256 (RSA 2048 bits)".
+*RSA with SHA-256 (RSA 2048 bits)*.
 
 A hybrid is two key establishment methods used together, one classical and one
 post-quantum. Its classical strength is that of the stronger part. A

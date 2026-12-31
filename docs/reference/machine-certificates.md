@@ -48,7 +48,7 @@ directly), are judged too.
 | Unknown | A method is not recognised. |
 
 A root's signature on itself does not count. If an issuer cannot be found, the
-chain is marked incomplete and the answer is at best "partly". An expired
+chain is marked incomplete and the answer is at best *partly*. An expired
 certificate is listed and not judged.
 
 This answer does not change the TLS, SSH or disk answers. It is part of **Authentication** in the summary, where
@@ -77,7 +77,7 @@ Certificates of authorities are not listed here, as the trust stores cover
 them. One is listed if its private key is kept next to it, because many
 self-signed server certificates are marked as authorities.
 
-A service that is set up but stopped shows as "not running". A settings file
+A service that is set up but stopped shows as *not running*. A settings file
 that names a certificate or key file that does not exist is reported as a
 problem.
 
@@ -174,7 +174,7 @@ The JSON report lists every root.
 A program in a container trusts the container's own list, whatever the machine's is. An
 authority that you removed from the machine can still be trusted in an old image.
 
-The table "In images and containers" shows how many roots each image and container trusts.
+The table **In images and containers** shows how many roots each image and container trusts.
 Those with the same list share a row. Expired roots are only counted. Authorities that somebody
 added are listed with your machine's own:
 
@@ -211,8 +211,8 @@ break, and only the CA can replace it.
 
 - **The standard policy** accepts these keys for now, as there are no
   post-quantum roots to move to yet.
-- **The strict policy** marks each one "non-compliant", with the reason
-  "quantum-vulnerable root key". This tells it apart from a key that you can change.
+- **The strict policy** marks each one *non-compliant*, with the reason
+  *quantum-vulnerable root key*. This tells it apart from a key that you can change.
 
 A machine trusts well over a hundred roots. Under the strict policy, the
 findings therefore count the ones that come with the system in a single line. A root that
@@ -257,7 +257,7 @@ can replace the key:
 Keys named by web address are not fetched, and signatures are not verified.
 Expired and revoked keys are listed and not assessed.
 
-Hordwise marks every other key "non-compliant", as it is classical. The findings count them in
+Hordwise marks every other key *non-compliant*, as it is classical. The findings count them in
 one line for each package manager, and the table lists each key.
 
 The kind of key of FreeBSD's own repositories cannot be told, as they keep
@@ -285,7 +285,7 @@ setup mode (in which any program can add keys), and the keys the firmware
 trusts.
 
 A certificate past its end date still works in firmware, and is marked
-"(expired)". **Microsoft's 2011 certificates passed their end dates in 2026.**
+*(expired)*. **Microsoft's 2011 certificates passed their end dates in 2026.**
 The report notes if you trust them without the 2023 replacements, as newly
 signed boot software will not then start.
 
@@ -298,7 +298,7 @@ On Linux, the report says whether drivers must be signed to load:
 | Shown | Meaning |
 | --- | --- |
 | Required | An unsigned driver is refused. |
-| Checked, but a module without one can still load | An unsigned driver loads, and the kernel is marked "tainted". |
+| Checked, but a module without one can still load | An unsigned driver loads, and the kernel is marked *tainted*. |
 | Not checked | No check is made. |
 
 As root, you also see the keys the kernel trusts, each once with its keyrings. An RSA key is judged as RSA

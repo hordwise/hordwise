@@ -100,7 +100,7 @@ not a separate data channel. Only the FortiGate (FortiOS 8.0.3) has been tried.
 | OpenConnect server (`ocserv`) | 443 |
 | SoftEther VPN | 443, 5555, 992 |
 
-Some "SSL VPNs" are OpenVPN underneath: OpenVPN Access Server, Sophos Firewall,
+Some SSL VPNs are OpenVPN underneath: OpenVPN Access Server, Sophos Firewall,
 WatchGuard Mobile VPN with SSL, pfSense and OPNsense. Scan them as
 [OpenVPN](service-scans.md#openvpn). Only OPNsense has been tried.
 

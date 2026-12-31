@@ -36,7 +36,7 @@ Read the full report as a web page:
 hordwise report --name web01 --format html
 ```
 
-Start with the software marked red that has a program and "listening on" beside it. Other machines can
+Start with the software marked red that has a program and *listening on* beside it. Other machines can
 reach it now. Then look at what is running, and last at what is only on the disk.
 
 **Do not delete a library because nothing seems to use it.** Hordwise

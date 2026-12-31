@@ -30,7 +30,7 @@ scanned, and can be searched, sorted and printed.
 | A ticket or a wiki | One report as Markdown | `hordwise report --name www.example.com:443 --format markdown` |
 | Someone with a spreadsheet | The comparison as a table | `hordwise report --format csv > readiness.csv` |
 
-Every report explains its own answers, under "How to read this report". The spreadsheet does not, as
+Every report explains its own answers, under **How to read this report**. The spreadsheet does not, as
 it holds only the table.
 
 ## Send only one network

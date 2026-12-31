@@ -182,7 +182,7 @@ Settings often say more than versions do.
 - **VPN software and settings** for strongSwan, Libreswan, WireGuard, and (by version) Tailscale and NetBird on
   Linux and FreeBSD. A VPN that only connects out is invisible to a network
   scan. The software is judged by its version (ML-KEM from strongSwan 6.0 and
-  Libreswan 5.4). For IPsec, "ready" means the first proposal asks for ML-KEM. WireGuard
+  Libreswan 5.4). For IPsec, *ready* means the first proposal asks for ML-KEM. WireGuard
   is ready only when every peer has a preshared key, as it always uses
   X25519.
 

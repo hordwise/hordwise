@@ -8,7 +8,7 @@ see.
 - [The command is not found](#the-command-is-not-found)
 - [Nothing is listening on the port](#nothing-is-listening-on-the-port)
 - [A name cannot be found](#a-name-cannot-be-found)
-- [The answer is "Unknown", or something is missing](#a-missing-result-is-not-a-no)
+- [The answer is Unknown, or something is missing](#a-missing-result-is-not-a-no)
 - [A second scan finds less than the first](#a-second-scan-finds-less-than-the-first)
 - [A VPN does not answer](#a-vpn-does-not-answer)
 - [A machine scan is slow](#a-machine-scan-is-slow)
@@ -34,7 +34,7 @@ also allow some machines and refuse others: try from another one.
 Check the spelling first. The Linux program does not find names that are known only through LDAP, SSSD
 or mDNS (`.local`). Scan the IP address instead, and give the name with `--sni NAME`.
 
-## A missing result is not a "no"
+## A missing result is not a No
 
 Hordwise finds out what a server does by trying things. Most servers answer plainly, and you can trust
 what they say. Some do not, and a result can then be missing or *Unknown*.
@@ -49,7 +49,7 @@ what they say. Some do not, and a result can then be missing or *Unknown*.
 | A UDP port is silent, at every address of the name. | It may be closed, or ignoring strangers: the report cannot say which. |
 
 If a server stops answering the offers that decide the post-quantum answer, Hordwise asks once more.
-If there is still no reply, the answer is *Unknown*, not "no".
+If there is still no reply, the answer is *Unknown*, not *No*.
 
 Before you rely on something being absent:
 

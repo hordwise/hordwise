@@ -85,7 +85,7 @@ hordwise example.com 443 --format json | jq -r '.judged.verdicts.tls.non_complia
 - `null` means not known, or does not apply: `"bits": null` is a key with no size.
 - An `items` entry names the list it judges (`part`) and the entry in it
   (`item`). Something not judged has no entry.
-- `notes` holds the policy's notes, such as what "quantum-vulnerable" means.
+- `notes` holds the policy's notes, such as what *quantum-vulnerable* means.
 - An SSH server's `authorized_keys` lists every key that can log in, under
   `user_keys`. Weak ones have a verdict with the part `weak_authorized_key`.
 
@@ -122,7 +122,7 @@ rate them.
 
 | Feature | Why it matters |
 | --- | --- |
-| Extended master secret | Stops the "triple handshake" attack. |
+| Extended master secret | Stops the *triple handshake* attack. |
 | Secure renegotiation | Stops an attacker adding data in front of a client's. |
 | Encrypt-then-MAC | Stops padding attacks such as Lucky Thirteen; only for CBC suites. |
 | Compression | Should be `none`: compression inside TLS leaks secrets (CRIME). |
@@ -184,7 +184,7 @@ with `--save FILE`, or change the file's owner.
 
 ### What is in it
 
-The file is "JSON Lines": one complete JSON record on each line. You can read it with jq, PowerShell's
+The file is *JSON Lines*: one complete JSON record on each line. You can read it with jq, PowerShell's
 `ConvertFrom-Json` or a text editor. It holds what the scan saw and no verdicts: `hordwise report`
 judges every record afresh, with the policy you give or the built-in one.
 [The results file and the JSON report](results-file.md) describes every field.

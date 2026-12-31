@@ -49,7 +49,7 @@ quantum computer could break all of it, and a bigger key does not help.
 The reasons:
 
 - **Key establishment comes first** because traffic recorded today can be decrypted
-  once there is a quantum computer ("harvest now, decrypt later"). A classical
+  once there is a quantum computer (*harvest now, decrypt later*). A classical
   certificate puts no recorded traffic at risk: it could be forged only once
   there is such a computer.
 - **A fallback** is what a server keeps for clients without post-quantum key
@@ -127,7 +127,7 @@ Two files hold a list for programs that do not set their own: `openssl.cnf`
 containers as well. A list that changes nothing about the suites, such as `NORMAL` or
 `DEFAULT@SECLEVEL=2` in these files, is not.
 
-- **"if its TLS library still has it"** is said of RC4, 3DES, IDEA and SEED, which most
+- *if its TLS library still has it* is said of RC4, 3DES, IDEA and SEED, which most
   builds of OpenSSL now leave out. They are listed only if the setting names them, or
   has `MEDIUM`.
 - A finding here does not change the machine's readiness answer, as no list can add
@@ -136,7 +136,7 @@ containers as well. A list that changes nothing about the suites, such as `NORMA
 
 ## Reading the results
 
-Every algorithm is broken into its building blocks ("primitives"). For example,
+Every algorithm is broken into its building blocks (*primitives*). For example,
 `ecdsa_secp256r1_sha256` is ECDSA, P-256 and SHA-256. An algorithm is given the
 **worst** verdict of its parts.
 
@@ -178,15 +178,15 @@ No policy can make classical key establishment count as ready.
 
 ### ECDSA names in TLS 1.2
 
-In TLS 1.2, `ecdsa_secp256r1_sha256` and its siblings only mean "ECDSA with
-this hash"; the curve comes from the certificate. A report shows:
+In TLS 1.2, `ecdsa_secp256r1_sha256` and its siblings only mean *ECDSA with
+this hash*; the curve comes from the certificate. A report shows:
 
 ```text
 ecdsa_secp256r1_sha256 (TLS 1.2: ECDSA with SHA-256, using the server's P-384 key)
 ```
 
-For a client without TLS 1.3 it says "on any curve". An
-`algorithms` rule needs the whole name, with "TLS 1.2" for DTLS too.
+For a client without TLS 1.3 it says *on any curve*. An
+`algorithms` rule needs the whole name, with `TLS 1.2` for DTLS too.
 
 ### RSA signatures: PKCS1-v1.5 and RSA-PSS
 
@@ -379,7 +379,7 @@ SHA-1 signature is not.
 
 Each certificate shows **Issuer found**: which certificate issued it, and how
 that was decided (by its signature; for SHA-1 signatures that Go will not
-check, by name and key identifier; or "no").
+check, by name and key identifier; or *no*).
 
 The JSON report and CBOM also keep
 [everything else a certificate says](reports.md#certificate-details).

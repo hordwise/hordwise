@@ -54,7 +54,7 @@ The server has to be running, and Hordwise needs root to see it.
 
 A running `sshd` can have been given settings on its command line, with `-o`, `-h` (a host
 key), `-c` (a host certificate) or `-p` (a port). They win over `sshd_config`, and the
-report says that they were set in "the command line".
+report says that they were set in *the command line*.
 
 ### Does a key change the answer?
 
@@ -89,8 +89,8 @@ The report shows each setting and its file. Nothing is listed for a list
 that only removes names from the default, as it does not say what is left.
 
 For the client, the order matters too, as a server takes the first method on the client's list
-that it supports. A client that lists a classical method first is "unknown", with the reason
-"supports ML-KEM, but tries classical first". macOS is set up this way.
+that it supports. A client that lists a classical method first is *unknown*, with the reason
+*supports ML-KEM, but tries classical first*. macOS is set up this way.
 
 The server is judged by the policy rules `SSH-server-post-quantum` and
 `SSH-server-no-post-quantum`, even when no setting names anything.
@@ -141,7 +141,7 @@ for an older release leaves them out, and a person with such a key then cannot l
 Post-quantum authentication:  left out by `PubkeyAcceptedAlgorithms`. To allow it, add `ssh-mldsa44-ed25519`
 ```
 
-Login keys and authorities that a list leaves out are marked "not accepted". If a
+Login keys and authorities that a list leaves out are marked *not accepted*. If a
 `Match` block sets a list for some connections, the report says so and marks
 none. The client's lists, in `ssh_config`, are read in the same way.
 
@@ -153,8 +153,8 @@ the list then has no effect.
 `RequiredRSASize` sets the fewest bits an RSA key may have (OpenSSH 9.1 or later). Red
 Hat's crypto policy sets it to 2048, or 3072 in `FUTURE`. With `RequiredRSASize 3072`:
 
-- a server does not offer its own 2048-bit RSA host key, which the report marks "not offered"
-- nobody can log in with a 2048-bit RSA key, which the report marks "not accepted"
+- a server does not offer its own 2048-bit RSA host key, which the report marks *not offered*
+- nobody can log in with a 2048-bit RSA key, which the report marks *not accepted*
 
 The setting does not apply to the keys of certificate authorities. OpenSSH refuses keys under 1024 bits whatever it says.
 
@@ -168,7 +168,7 @@ Nobody can log in with a key if `sshd_config` has either of these:
 The report says so, and login keys then have no part in the machine's answer, as there is no key to judge. The
 server's key establishment and host keys still count, because every connection uses them.
 
-Keys in `authorized_keys` are still listed and judged, marked "not accepted", because
+Keys in `authorized_keys` are still listed and judged, marked *not accepted*, because
 they would work again if the setting were changed.
 
 Login keys count as usual if a `Match` block may allow them for some connections, or if
@@ -187,7 +187,7 @@ Each of these has a heading of its own under **Server settings**: **Host keys**,
 that users can log in with**. If the machine has more than one `sshd`, each heading names its
 configuration file.
 
-A key that `HostKeyAlgorithms` cannot use is marked "not offered".
+A key that `HostKeyAlgorithms` cannot use is marked *not offered*.
 
 OpenSSH's post-quantum key type, `ssh-mldsa44-ed25519`, is read in host
 keys, certificates, `authorized_keys` and the settings above. It pairs
@@ -234,7 +234,7 @@ Windows'. It is judged like the server, from `ssh_config`, with the rules
 | Outside any block, or under `Host *` | Yes. |
 | `Match all`, or conditions always true | Yes. |
 | `Match final all`, where RHEL puts its crypto policy | Only if nothing in the rows above sets it, as OpenSSH reads it last. |
-| `Host` blocks for particular servers, and files included inside one | No: listed as "Only for some hosts", unless an earlier setting for every host makes them useless. |
+| `Host` blocks for particular servers, and files included inside one | No: listed as *Only for some hosts*, unless an earlier setting for every host makes them useless. |
 | `Match canonical` | No: it applies only when host names are made canonical. |
 | `Match exec` | No: the command is not run. |
 
@@ -247,17 +247,17 @@ Hordwise also finds `sshd` and `ssh` inside container images. It reads
 `KexAlgorithms`, `Ciphers` and `MACs` there as OpenSSH in a container would, with the files it
 includes. In an image of the Red Hat family, that is the image's own crypto policy.
 AlmaLinux 9's image has a new enough OpenSSH, for example, but its `DEFAULT` policy allows
-no post-quantum key establishment, and the answer is "not ready".
+no post-quantum key establishment, and the answer is *not ready*.
 
 - **Images can share a program and set it up differently.** The program is then as
-  ready as the worst of them, and the reason says "in 1 of the 2 images that have it".
+  ready as the worst of them, and the reason says *in 1 of the 2 images that have it*.
   Each image still has its own answer.
 - **A container that sets OpenSSH up differently from its image** is listed by name,
   whether it is running or stopped.
 - **A running container's `sshd` is read as the container sees it** (Linux, as root),
   which includes files mounted there.
 - **Ciphers and MACs never change whether SSH is ready.** Weak ones that a settings file allows
-  are listed under "Other non-compliant findings".
+  are listed under **Other non-compliant findings**.
 - **Keys and settings for particular hosts** are left out.
 
 ## Limits
@@ -268,7 +268,7 @@ no post-quantum key establishment, and the answer is "not ready".
   as root. If two servers share a settings file and were given different options, those
   options are not counted, and a note says so.
 - **RHEL lets only root read `sshd_config`.** Without it, the answer comes from
-  the crypto policy or the version, and says "sshd_config not read".
+  the crypto policy or the version, and says *sshd_config not read*.
 - **Users' own `~/.ssh/config` and `known_hosts` files** are not read.
 - **A copy of `ssh.exe` installed for one user** is judged by version alone.
 - **A Dropbear inside the start-up image** (initramfs) is not seen.

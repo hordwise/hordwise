@@ -147,7 +147,7 @@ These hold everywhere in a record of format 1.
 
 | Kind of value | How it is written | When it is not known |
 | --- | --- | --- |
-| Yes or no | `true` or `false` | `null`, which also means "does not apply". |
+| Yes or no | `true` or `false` | `null`, which also means *does not apply*. |
 | Port | A number: `443` | `null` |
 | Key size in bits | A number: `3072` | `null` (also for a thing with no key size). |
 | Count | A number | Always written. |
@@ -218,11 +218,11 @@ These rules decide what may be in a record. They are meant to stay fixed.
 
 ### 1. A record holds facts, and only facts
 
-A record says what the scan saw: "this server accepts the X25519MLKEM768
-group", "this file is OpenSSL 3.5.9 and the package manager says it belongs to
-`openssl-libs`". It never says what that means. It holds no verdict from a
-policy, no name of the policy, no readiness answer ("ready", "partly", "not
-ready"), and nothing about what a piece of software can do.
+A record says what the scan saw: *this server accepts the X25519MLKEM768
+group*, *this file is OpenSSL 3.5.9 and the package manager says it belongs to
+`openssl-libs`*. It never says what that means. It holds no verdict from a
+policy, no name of the policy, no readiness answer (*ready*, *partly*, *not
+ready*), and nothing about what a piece of software can do.
 
 This is on purpose. Results come from many machines, scanned at different
 times by different versions of Hordwise. If each record carried its own
@@ -234,8 +234,8 @@ does this every time it reads a results file.
 
 If a value follows from other facts in the record, it is not stored beside
 them; it is worked out when the record is read. A certificate's key algorithm
-and signature are facts. Whether that certificate is "ready for post-quantum
-cryptography" is a conclusion drawn from them, and is not in the record.
+and signature are facts. Whether that certificate is *ready for post-quantum
+cryptography* is a conclusion drawn from them, and is not in the record.
 
 The same goes for software. A record has a library's version, and the names
 that were looked for and found in its file. That this version has ML-KEM is

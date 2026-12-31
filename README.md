@@ -55,9 +55,9 @@ NON-COMPLIANT FINDINGS
     - RSA key transport: recorded traffic is at risk
 ```
 
-"Key establishment" says whether a client that prefers post-quantum cryptography
+**Key establishment** says whether a client that prefers post-quantum cryptography
 is given it. If not, traffic recorded today can be decrypted by a future quantum
-computer. "Authentication" is how the server proves who it is, and "PQ readiness" takes
+computer. **Authentication** is how the server proves who it is, and **PQ readiness** takes
 both into account.
 
 Each finding is **compliant** or **non-compliant** with a
@@ -136,7 +136,7 @@ could not be seen.
   detection system. Scan only services that you are allowed to scan.
 - **Protect the reports.** They list the weaknesses of your systems.
 - **Treat an absence with care.** Some servers do not answer plainly, and
-  [a missing result is not a "no"](docs/help/troubleshooting.md#a-missing-result-is-not-a-no).
+  [a missing result is not a No](docs/help/troubleshooting.md#a-missing-result-is-not-a-no).
 
 On the network, the three kinds of scan behave differently:
 

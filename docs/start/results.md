@@ -10,14 +10,14 @@ old.example.com port 443, TLS
   PQ readiness:      Key establishment not ready
 ```
 
-"PQ" is short for post-quantum: safe from a future quantum computer. "Classical" is everything
+*PQ* is short for post-quantum: safe from a future quantum computer. *Classical* is everything
 older.
 
 ## Key establishment
 
 **Look at this one first.** Key establishment is how two sides agree the keys that encrypt their
 traffic. If it is classical, someone can record the traffic today and decrypt it once a large quantum
-computer exists. This is known as "harvest now, decrypt later".
+computer exists. This is known as *harvest now, decrypt later*.
 
 | Answer | What it means |
 | --- | --- |
@@ -53,7 +53,7 @@ software* means that some programs are ready and others are not. The full report
 
 ## Fix what is not ready
 
-The full report says why, under "Non-compliant findings":
+The full report says why, under **Non-compliant findings**:
 
 ```sh
 hordwise report --name old.example.com:443
@@ -67,9 +67,9 @@ hordwise report --name old.example.com:443
 
 Then scan again. The new result is added to the file, and reports use the newest.
 
-## When the answer is "Unknown"
+## When the answer is Unknown
 
-Hordwise says *Unknown* when it could not find out. It is not a "no". *PQ readiness* is *Unknown* if one of
+Hordwise says *Unknown* when it could not find out. That does not mean *No PQ*. *PQ readiness* is *Unknown* if one of
 the other two is, and the result depends on it.
 [Troubleshooting](../help/troubleshooting.md) lists the usual causes.
 
