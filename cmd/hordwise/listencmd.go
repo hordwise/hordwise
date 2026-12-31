@@ -142,6 +142,7 @@ func listen(address string, options listener.Options, securityPolicy *policy.Pol
 			// As for servers: the summary in full when one client was
 			// asked for, and a line each in a list of several.
 			if options.Count == 1 {
+				dest.spaceAbove()
 				writeBrief(dest.messages(), name, brief)
 			} else {
 				fmt.Fprintln(dest.messages(), briefLine(name, brief))

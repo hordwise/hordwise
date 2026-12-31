@@ -95,6 +95,14 @@ func (d destination) messages() io.Writer {
 	return stdout
 }
 
+// spaceAbove writes a blank line between the command and the summary of its one
+// scan, if a person sees it on a screen.
+func (d destination) spaceAbove() {
+	if d.stdout && watched() || !d.stdout && onScreen() {
+		fmt.Fprintln(d.messages())
+	}
+}
+
 // briefLine is one line about a scan: its name and the verdicts, for a
 // list of many.
 func briefLine(name string, b output.Brief) string {

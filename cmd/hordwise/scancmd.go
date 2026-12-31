@@ -235,6 +235,9 @@ func runScans(o *scanOptions, targets []target, parallel int, options scanner.Op
 			failures++
 		}
 		if !o.wanted() {
+			if len(targets) == 1 {
+				dest.spaceAbove()
+			}
 			// A web server's HTTP/3 service has answers of its own.
 			for _, service := range []*netreport.Service{report, report.QUICScan} {
 				if service == nil {

@@ -153,6 +153,7 @@ func (o *hostOptions) run(command *cobra.Command) error {
 		}
 		notes = stderr // standard output holds the report
 	} else {
+		dest.spaceAbove()
 		writeBrief(notes, report.Machine.HostName+" (this machine)", output.BriefHost(subjects, report))
 	}
 	// A summary says that it may be incomplete; a full report does under Problems.

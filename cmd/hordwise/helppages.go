@@ -61,6 +61,16 @@ func wordHelpPages(root *cobra.Command) {
 		}
 	}
 	wordHelpOption(root)
+
+	// On the screen, a blank line comes between the command and the help, as
+	// above a report (reportWriter). The commands under root take this from it.
+	page := root.HelpFunc()
+	root.SetHelpFunc(func(command *cobra.Command, args []string) {
+		if onScreen() {
+			fmt.Fprintln(command.OutOrStdout())
+		}
+		page(command, args)
+	})
 }
 
 // wordHelpOption describes --help for a command and all under it.

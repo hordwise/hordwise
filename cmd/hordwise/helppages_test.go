@@ -39,3 +39,17 @@ func TestHelpPagesWording(t *testing.T) {
 	}
 	check(newRootCommand())
 }
+
+// Every way to ask for help has a blank line above the page on the screen, and
+// none in a file.
+func TestSpaceAboveTheHelp(t *testing.T) {
+	for _, screen := range []bool{true, false} {
+		atScreen(t, screen)
+		for _, args := range [][]string{{}, {"--help"}, {"help"}, {"help", "scan"}, {"host", "--help"}, {"policy", "write", "--help"}} {
+			o := runAll(t, args...)
+			if o.code != 0 || strings.HasPrefix(o.out, "\n") != screen || strings.HasPrefix(o.out, "\n\n") || !strings.Contains(o.out, "\nUsage:\n") {
+				t.Errorf("screen %v, %q: exit code %d, %.80q", screen, args, o.code, o.out)
+			}
+		}
+	}
+}

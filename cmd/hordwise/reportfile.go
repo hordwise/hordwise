@@ -27,6 +27,7 @@ var onScreen = func() bool { return term.IsTerminal(int(os.Stdout.Fd())) }
 type reportWriter struct {
 	name      string // what the report is of, for the file's name
 	extension string // ".html" or ".md"; "" to write to standard output
+	gap       bool   // a blank line goes above the report, which is not written yet
 
 	file   *os.File // made at the first write, so a report of nothing leaves none
 	failed bool     // no file could be made, so the screen it is
@@ -38,11 +39,20 @@ func newReportWriter(format, name string) *reportWriter {
 	w := &reportWriter{name: name}
 	if onScreen() {
 		w.extension = map[string]string{formatHTML: ".html", formatMarkdown: ".md"}[format]
+		// On the screen a text report follows the command, or a message. In a
+		// file it is alone, and starts at the first line.
+		w.gap = format == formatText
 	}
 	return w
 }
 
 func (w *reportWriter) Write(p []byte) (int, error) {
+	if w.gap {
+		w.gap = false // written with the report's first words, as an error may leave no report
+		if _, err := fmt.Println(); err != nil {
+			return 0, err
+		}
+	}
 	if w.extension == "" || w.failed {
 		return os.Stdout.Write(p)
 	}

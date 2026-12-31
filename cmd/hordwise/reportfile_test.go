@@ -49,9 +49,10 @@ func TestReportToFile(t *testing.T) {
 		}
 	}
 
-	// Other formats are read on the screen.
-	for _, format := range []string{formatText, formatJSON, formatCSV, formatCBOM} {
-		if printed := write(t, format, "web01", "report"); printed != "report" {
+	// Other formats are read on the screen, a text report with a blank line
+	// between it and the command.
+	for format, want := range map[string]string{formatText: "\nreport", formatJSON: "report", formatCSV: "report", formatCBOM: "report"} {
+		if printed := write(t, format, "web01", "report"); printed != want {
 			t.Errorf("%s: printed %q", format, printed)
 		}
 	}
@@ -60,6 +61,9 @@ func TestReportToFile(t *testing.T) {
 	atScreen(t, false)
 	if printed := write(t, formatHTML, "web02", "page"); printed != "page" {
 		t.Errorf("redirected: printed %q", printed)
+	}
+	if printed := write(t, formatText, "web02", "report"); printed != "report" {
+		t.Errorf("redirected text: printed %q", printed)
 	}
 	if _, err := os.Stat("web02.html"); !os.IsNotExist(err) {
 		t.Error("redirected: a file was made as well")
@@ -158,6 +162,35 @@ func TestSummaryHasNoWarning(t *testing.T) {
 		destination{path: defaultSaveFile}.afterScan(&out, 3, "", "", full)
 		if strings.Contains(out.String(), "with care") || !strings.HasPrefix(out.String(), "\nSaved to ") {
 			t.Errorf("full %v: got\n%s", full, out.String())
+		}
+	}
+}
+
+// TestSpaceAboveTheSummary: on the screen, a blank line comes between the
+// command and the summary of one scan. A list has a line for each instead.
+func TestSpaceAboveTheSummary(t *testing.T) {
+	madeUpScans(t)
+	t.Chdir(t.TempDir())
+	list := listOf(t, "web.example 443", "plain.example 443")
+	for _, screen := range []bool{true, false} {
+		atScreen(t, screen)
+		if o := runAll(t, "web.example", "443", "--no-save"); strings.HasPrefix(o.out, "\nweb.example port 443") != screen || strings.HasPrefix(o.out, "\n\n") {
+			t.Errorf("screen %v: %.80q", screen, o.out)
+		}
+		if o := runAll(t, "web.example", "443", "--no-save", "--full"); strings.HasPrefix(o.out, "\nShare") != screen {
+			t.Errorf("screen %v, in full: %.80q", screen, o.out)
+		}
+		if o := runAll(t, "scan", "--targets", list, "--no-save"); strings.HasPrefix(o.out, "\n") {
+			t.Errorf("screen %v, a list: %.80q", screen, o.out)
+		}
+	}
+	// With the results on standard output, the summary is on the other one.
+	old := watched
+	defer func() { watched = old }()
+	for _, person := range []bool{true, false} {
+		watched = func() bool { return person }
+		if o := runAll(t, "web.example", "443", "--save", "-"); strings.HasPrefix(o.message, "\nweb.example") != person || strings.HasPrefix(o.out, "\n") {
+			t.Errorf("a person watching %v: %.80q and %.40q", person, o.message, o.out)
 		}
 	}
 }
