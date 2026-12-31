@@ -298,7 +298,18 @@ The Windows VPN server (RRAS) on the same machine was scanned for IKEv2, IKEv1 a
 
 - By default: IKEv2 with 1024-bit Diffie-Hellman only (3DES and SHA-1 among the choices), IKEv1 accepted, PPTP answering, no post-quantum key establishment.
 - With a custom policy (P-384, AES-GCM-256, SHA-384) the IKEv2 report matched it.
-- SSTP shares IIS's HTTPS port; no SSTP connection was made.
+- With two more custom policies (2026-12-31), the IKEv2 report matched each: 2048-bit Diffie-Hellman with AES-CBC-256 and SHA-256, and P-256 with AES-GCM-128 and SHA-384.
+- SSTP (2026-12-31), with IIS stopped, and the server confirmed by a real SSTP request: *PQ with fallback*, as it uses Windows' own TLS.
+- PPTP (2026-12-31): reported when its ports were turned on, and nothing was listening on port 1723 when they were off.
+- IKEv1 was accepted whether L2TP was turned on or off, and with each custom policy. A separate check, which did not use Hordwise, agreed.
+
+The Windows VPN server on Windows Server 2022 (build 20348.2227) was scanned for IKEv2, IKEv1, PPTP and SSTP on 2026-12-31.
+
+- By default: the same IKEv2 answers as the Server 2028 preview, IKEv1 accepted, and PPTP answering.
+- With two custom policies (2048-bit Diffie-Hellman with AES-CBC-256 and SHA-256, and P-384 with AES-GCM-256 and SHA-384) the IKEv2 report matched each.
+- PPTP was no longer found once its ports were turned off. IKEv1 was still accepted with L2TP turned off.
+- SSTP, with IIS stopped, and the server confirmed by a real SSTP request: *No PQ*, with TLS 1.0 to 1.3 accepted. OpenSSL agreed on the TLS versions and on the TLS 1.3 groups it was asked about.
+- A machine scan listed the certificate of the SSTP service, and said that the machine may be a VPN server.
 
 ### VNC
 
