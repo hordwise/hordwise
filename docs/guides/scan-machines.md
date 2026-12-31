@@ -91,7 +91,6 @@ look like the same machine.
 
 ## Next
 
-- [Scan many services](scan-many-services.md): the view from the network. The report then shows each
-  service beside its machine.
+- [Scan a VPN](scan-a-vpn.md): check an IPsec, SSL or OpenVPN server.
 - [Make an inventory](make-an-inventory.md): list all the cryptography you found.
 - [Scanning this machine](../reference/machine-scans.md): containers, every option, and the limits.

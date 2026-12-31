@@ -76,6 +76,6 @@ the other two is, and the result depends on it.
 
 ## Next
 
+- [Scan many services](../guides/scan-many-services.md): find out which of yours are not ready.
 - [Scan your machines](../guides/scan-machines.md): find the software behind an answer.
-- [Share a report](../guides/share-reports.md): send what you found to someone else.
 - [Choose or write a policy](../guides/choose-a-policy.md): decide for yourself what is acceptable.

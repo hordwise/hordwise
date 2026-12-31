@@ -235,6 +235,6 @@ its containers use. Each container's settings are judged on their own.
 
 ## Next
 
-- [How a host scan works](machine.md): what is read on a machine.
+- [What has been tested](tested.md): the real products tried.
 - [Services](../reference/machine-services.md): how to use `--probe-services`, and its limits.
 - [How Hordwise works](overview.md): the ideas behind every scan.

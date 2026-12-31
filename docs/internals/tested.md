@@ -587,5 +587,6 @@ DTLS runs over UDP and is scanned with `--protocol dtls`.
 
 ## Next
 
+- [The front page of the guide](../README.md): every guide and reference page.
 - [Supported protocols](../reference/protocols.md): what can be scanned.
 - [Scanning services](../reference/service-scans.md): how to run a scan.

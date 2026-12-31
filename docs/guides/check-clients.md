@@ -86,5 +86,6 @@ kinds of client.
 
 ## Next
 
+- [Share a report](share-reports.md): send what you found to someone else.
 - [Scan many services](scan-many-services.md): check the other end.
 - [Listening mode](../reference/listening.md): every option, and what it cannot see.

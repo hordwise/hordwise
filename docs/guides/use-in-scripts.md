@@ -99,6 +99,6 @@ both.
 
 ## Next
 
+- [The reference pages](../reference/README.md): every option, protocol and file, to look things up.
 - [JSON recipes](../reference/json-recipes.md): expiring certificates, software in use, and more.
 - [The results file and the JSON report](../reference/results-file.md): what every field means.
-- [Commands and options](../reference/commands.md#exit-codes): the exit codes.

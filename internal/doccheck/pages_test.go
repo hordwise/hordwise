@@ -15,7 +15,7 @@ import (
 //   - a title, then a short introduction;
 //   - "## Contents", listing every section, on a page of over contentsWords;
 //   - the sections, those in sectionOrder in that order;
-//   - "## Next" last, with one to maxNext links;
+//   - "## Next" last, with one to maxNext links, the first of which leads onward (TestNextLeadsOnward);
 //   - at most maxWords words, except the pages in longPages. The pages to read through, rather
 //     than look things up in (docs/README.md, docs/start and docs/guides), have at most
 //     maxGuideWords.
@@ -241,6 +241,52 @@ func TestPageLinksResolve(t *testing.T) {
 			if anchor != "" && strings.HasSuffix(target, ".md") && !load(t, target).anchors[anchor] {
 				t.Errorf("%s: link %q: no such section", path, link)
 			}
+		}
+	}
+}
+
+// trailFrom follows the first link of "Next" from page to page, and gives the pages it comes to.
+// It ends at an index (a README.md), or at a page it has been to before, which is then there twice.
+func trailFrom(start string, firstLink func(path string) string) []string {
+	trail := []string{start}
+	for path := start; ; {
+		path = filepath.Join(filepath.Dir(path), firstLink(path))
+		seen := slices.Contains(trail, path)
+		trail = append(trail, path)
+		if seen || filepath.Base(path) == "README.md" {
+			return trail
+		}
+	}
+}
+
+// A reader who takes the first link of "Next" on every page must come to an index in the end, and
+// never go round in a circle.
+func TestNextLeadsOnward(t *testing.T) {
+	firstLink := func(path string) string {
+		sections := load(t, path).sections
+		if n := len(sections); n > 0 && len(sections[n-1].links) > 0 {
+			link, _, _ := strings.Cut(sections[n-1].links[0], "#")
+			return link
+		}
+		t.Fatalf("%s: \"Next\" has no links", path)
+		return ""
+	}
+	for _, path := range guidePages(t) {
+		if trail := trailFrom(path, firstLink); filepath.Base(trail[len(trail)-1]) != "README.md" {
+			t.Errorf("%s: the first links of \"Next\" go round in a circle: %s", path, strings.Join(trail, " > "))
+		}
+	}
+}
+
+func TestTrailFrom(t *testing.T) {
+	links := map[string]string{"g/a.md": "b.md", "g/b.md": "../r/c.md", "r/c.md": "README.md", "g/x.md": "y.md", "g/y.md": "x.md"}
+	for start, want := range map[string]string{
+		"g/a.md": "g/a.md g/b.md r/c.md r/README.md",
+		"g/x.md": "g/x.md g/y.md g/x.md",
+	} {
+		got := trailFrom(start, func(path string) string { return links[filepath.ToSlash(path)] })
+		if text := filepath.ToSlash(strings.Join(got, " ")); text != want {
+			t.Errorf("from %s: got %q, want %q", start, text, want)
 		}
 	}
 }

@@ -200,5 +200,6 @@ For a server the values are `yes` or `no`, and for a client `offered` or
 
 ## Next
 
+- [The reference pages](README.md): every other option, protocol and file.
 - [The CBOM](cbom.md): what else is in the file, and how to make one.
 - [The results schema](results-file.md): the same facts, as separate fields.

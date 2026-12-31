@@ -237,6 +237,6 @@ Hordwise leaves a field out rather than guess:
 
 ## Next
 
-- [Reports and results](reports.md): the other formats and the results file.
+- [CBOM property names](cbom-properties.md): the details that CycloneDX has no field for.
 - [Scan this machine](machine-scans.md): add your machines to the CBOM.
 - [Scanning services](service-scans.md): add many services from a list.

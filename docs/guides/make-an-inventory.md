@@ -74,5 +74,6 @@ Keep these files private, as they describe your systems in detail.
 
 ## Next
 
+- [Choose or write a policy](choose-a-policy.md): decide what counts as acceptable.
 - [The CBOM](../reference/cbom.md): how each thing Hordwise finds is written down.
 - [CBOM property names](../reference/cbom-properties.md): the details that CycloneDX has no field for.

@@ -83,5 +83,5 @@ saved results again within seconds.
 
 ## Next
 
+- [Use Hordwise in a script](use-in-scripts.md): judge by your policy on a schedule.
 - [Security policies](../reference/policies.md): every rule, and the standards behind the built-in ones.
-- [Share a report](share-reports.md): each one names the policy that judged it.
