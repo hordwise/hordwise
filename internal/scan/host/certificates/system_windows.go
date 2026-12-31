@@ -1,9 +1,13 @@
 package certificates
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 
 	"golang.org/x/sys/windows/registry"
+
+	"github.com/hordwise/hordwise/internal/scan/host/libfiles"
 )
 
 // rootRegistry reads one registry root (the machine's, or the users'),
@@ -68,7 +72,10 @@ func (r rootRegistry) Text(key, name string) (string, bool) {
 func ReadSystem() *Result {
 	machine := rootRegistry{root: registry.LOCAL_MACHINE}
 	result := Read(machine, "HKLM", "machine")
-	result.AttachWindowsServices(ReadWindowsServices(machine))
+	bindings := ReadWindowsServices(machine)
+	folder, shown := iisSettingsFolder()
+	bindings = append(bindings, result.readIISFTP(folder, shown)...)
+	result.AttachWindowsServices(bindings)
 	users, err := registry.OpenKey(registry.USERS, ``, registry.ENUMERATE_SUB_KEYS)
 	if err != nil {
 		return result
@@ -87,6 +94,17 @@ func ReadSystem() *Result {
 		result.Problems = append(result.Problems, more.Problems...)
 	}
 	return result
+}
+
+// iisSettingsFolder is where IIS keeps its settings, and what the report calls
+// that folder. A 32-bit hordwise reaches System32 as "Sysnative".
+func iisSettingsFolder() (folder, shown string) {
+	windowsFolder := os.Getenv("SystemRoot")
+	shown = filepath.Join(windowsFolder, "System32", "inetsrv", "config")
+	if libfiles.Uses32BitView() {
+		return filepath.Join(windowsFolder, "Sysnative", "inetsrv", "config"), shown
+	}
+	return shown, shown
 }
 
 // ReadOtherSystemStores reads the machine's other certificate stores (see

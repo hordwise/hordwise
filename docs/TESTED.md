@@ -221,6 +221,7 @@ FTP starts TLS with the `AUTH TLS` command.
 - Same comparison.
 - ProFTPD 1.3.9f on AlmaLinux 10 with a welcome message (`DisplayConnect`), on an unusual port (2026-12-23): found by itself, with X25519MLKEM768, SecP256r1MLKEM768 and SecP384r1MLKEM1024. The lines of its welcome message have no reply code in front, which FTP allows and mail does not.
 - The FTP service of IIS on Windows Server 2022 and the 2028 preview (2026-12-31), with `AUTH TLS` on port 21 and TLS from the start on port 990: both were found automatically. On both systems it accepted TLS 1.2 but not TLS 1.3, which means *No PQ*, even where WinRM on the same machine offered ML-KEM. OpenSSL agreed on the TLS versions, and on every TLS 1.2 cipher suite it could test (it had no 3DES, which Server 2022 also accepted).
+- A machine scan of the 2028 preview listed the certificate of an IIS FTP site, with each of the three ports the site listened on.
 
 ### LDAP
 

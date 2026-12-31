@@ -1,7 +1,7 @@
 package certificates
 
-// Which certificates Windows services use. Two places name them, both in
-// the registry and both by the certificate's SHA-1 thumbprint:
+// Which certificates Windows services use. Two places in the registry name
+// them (IIS's FTP is a third, in a file: see iis_ftp.go), both by the certificate's SHA-1 thumbprint:
 //
 //   - Remote Desktop: HKLM\SYSTEM\CurrentControlSet\Control\Terminal
 //     Server\WinStations\RDP-Tcp, value SSLCertificateSHA1Hash. Without it
@@ -14,7 +14,7 @@ package certificates
 //     certificate's hash in SslCertHash and the program's identifier in
 //     AppId; those of IIS, SSTP and WinRM are known.
 //
-// Only these values are read. Whether a service is running is told in
+// In the registry, only these values are read. Whether a service is running is told in
 // hostscan by the port it listens on.
 
 import (
@@ -38,7 +38,7 @@ type ServiceRegistry interface {
 // WindowsBinding is a service's use of a certificate, named by thumbprint.
 type WindowsBinding struct {
 	Service    string // "Remote Desktop", "IIS (HTTP.sys)"...
-	Where      string // the registry key that says so
+	Where      string // the registry key, or the file and site, that says so
 	Thumbprint string // SHA-1, upper case hex; "" for Remote Desktop with no certificate chosen
 	Port       int    // the port it listens on, if known
 	// Host is the host name of an SNI binding ("www.example.com" for

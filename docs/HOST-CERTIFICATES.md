@@ -358,7 +358,9 @@ vsftpd, ProFTPD, Samba, Squid, stunnel, lighttpd, Redis, Valkey, MongoDB,
 RabbitMQ, Caddy, Traefik and Envoy. For Caddy, that includes the certificates that it requests by itself. A short name in the settings
 of Caddy, Traefik or Envoy starts from the folder the program was started in, and is followed
 only while the program runs. On Windows, it reads
-those of Remote Desktop, IIS and other users of HTTP.sys.
+those of Remote Desktop, IIS (its web and FTP sites) and other users of HTTP.sys, which is
+the web server inside Windows. Only an administrator can read the settings of the FTP sites. Where several
+IIS servers share their settings, Hordwise says so, but does not read them.
 
 Certificates that a machine or its users log in with are found too:
 
