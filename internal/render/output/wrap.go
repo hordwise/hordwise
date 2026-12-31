@@ -392,13 +392,15 @@ const (
 )
 
 // splitAllows parts the verdict's reasons from what the program also allows:
-// "(end of life); also allowed (non-compliant): x" is "(end of life)" and "x".
+// "(end of life); also allowed (non-compliant): x" is "(end of life)" and "x". The mark
+// counts only at the start or after "; ", where policyColumn writes it: a reason
+// can hold any words.
 func splitAllows(cell string) (reasons, allows string) {
 	reasons, allows, found := strings.Cut(cell, allowsMark)
-	if !found {
+	if !found || reasons != "" && !strings.HasSuffix(reasons, "; ") {
 		return cell, ""
 	}
-	return strings.TrimSuffix(strings.TrimSpace(reasons), ";"), allows
+	return strings.TrimSuffix(reasons, "; "), allows
 }
 
 // cut wraps a name at its spaces into pieces of at most the given width. A

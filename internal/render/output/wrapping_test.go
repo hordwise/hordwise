@@ -111,6 +111,7 @@ func TestSplitAllows(t *testing.T) {
 		"also allowed (non-compliant): x, y": {"", "x, y"},
 		"(old; new); also allowed (non-compliant): x": {"(old; new)", "x"},
 		"compliant; also allowed (non-compliant): x":  {"compliant", "x"},
+		"(old, also allowed (non-compliant): x)":      {"(old, also allowed (non-compliant): x)", ""}, // words of a reason
 	} {
 		if reasons, allows := splitAllows(cell); reasons != want[0] || allows != want[1] {
 			t.Errorf("%q: %q and %q", cell, reasons, allows)

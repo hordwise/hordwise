@@ -118,6 +118,9 @@ func FuzzWrapLines(f *testing.F) {
 func FuzzWideTable(f *testing.F) {
 	f.Add("a name", "not ready", "a much longer reason "+strings.Repeat("why ", 30), "compliant; also allowed (non-compliant): x")
 	f.Add(strings.Repeat("n", 300), "", "b  c", "non-compliant (old)")
+	f.Add("0", "0", "a much longer reason "+strings.Repeat("why ", 30), "compliant, also allowed (non-compliant): x")
+	f.Add("0 0000", "000 00000", strings.Repeat("000 ", 30), "0also allowed (non-compliant): 0")
+	f.Add("0 0000", "000 00000", strings.Repeat("000 ", 30), "0;also allowed (non-compliant): 0")
 	f.Fuzz(func(t *testing.T, a, b, c, d string) {
 		atRealWidth(t)
 		row := []string{oneLine(a), oneLine(b), oneLine(c), oneLine(d)}
@@ -129,8 +132,9 @@ func FuzzWideTable(f *testing.F) {
 			got := plain(rows, headed, nil)
 			for _, cell := range row {
 				for _, word := range strings.Fields(cell) {
-					// The verdict's punctuation is dropped where it is split.
-					if !strings.Contains(got, strings.Trim(word, ";")) {
+					// The verdict's punctuation is dropped where it is split, and a part
+					// of it that becomes a label starts with a capital ("Also allowed").
+					if !strings.Contains(strings.ToLower(got), strings.ToLower(strings.Trim(word, ";"))) {
 						t.Errorf("headed %v: %q is missing from %q (row %q)", headed, word, got, row)
 					}
 				}
