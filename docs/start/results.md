@@ -21,11 +21,11 @@ computer exists. This is known as "harvest now, decrypt later".
 
 | Answer | What it means |
 | --- | --- |
-| PQ only | Only post-quantum key establishment is accepted |
-| PQ with fallback | Post-quantum if both sides support it, otherwise classical. This is a good answer today |
-| Classical preferred | Both are accepted, but classical is chosen first |
-| Encryption optional | Connections without encryption are accepted, which anyone can read today |
-| No PQ | Only classical is accepted |
+| PQ only | Only post-quantum key establishment is accepted. |
+| PQ with fallback | Post-quantum if both sides support it, otherwise classical. This is a good answer today. |
+| Classical preferred | Both are accepted, but classical is chosen first. |
+| Encryption optional | Connections without encryption are accepted, which anyone can read today. |
+| No PQ | Only classical is accepted. |
 
 ## Authentication
 
@@ -41,9 +41,9 @@ This puts the two together.
 
 | Answer | What to do |
 | --- | --- |
-| Ready | Nothing about post-quantum for now. Look at the full report too, as *Ready* does not mean that the service has no other weaknesses |
-| Key establishment not ready | Start here, with the services that carry your most sensitive traffic |
-| Authentication not ready | Plan for it. You see this answer only with a policy that asks for post-quantum certificates, such as `--policy strict` |
+| Ready | Nothing about post-quantum for now. Look at the full report too, as *Ready* does not mean that the service has no other weaknesses. |
+| Key establishment not ready | Start here, with the services that carry your most sensitive traffic. |
+| Authentication not ready | Plan for it. You see this answer only with a policy that asks for post-quantum certificates, such as `--policy strict`. |
 
 ## Results for a machine
 
@@ -61,9 +61,9 @@ hordwise report --name old.example.com:443
 
 | Answer | What usually helps |
 | --- | --- |
-| No PQ | Newer software. For many servers that means OpenSSL 3.5 or later, with TLS 1.3 switched on |
-| Classical preferred | Changing the order in the server's settings |
-| Encryption optional | Setting the server to require encryption |
+| No PQ | Newer software. For many servers that means OpenSSL 3.5 or later, with TLS 1.3 switched on. |
+| Classical preferred | Changing the order in the server's settings. |
+| Encryption optional | Setting the server to require encryption. |
 
 Then scan again. The new result is added to the file, and reports use the newest.
 

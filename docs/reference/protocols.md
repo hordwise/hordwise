@@ -45,11 +45,11 @@ see [when you need to](service-scans.md#protocols).
 
 | VPN | What the report shows | Port | NAME |
 | --- | --- | --- | --- |
-| IKEv2 / IPsec | Full scan, including ML-KEM. Tried with strongSwan, Windows, OPNsense, FortiGate | UDP 500, 4500 | `ike` |
+| IKEv2 / IPsec | Full scan, including ML-KEM. Tried with strongSwan, Windows, OPNsense, FortiGate. | UDP 500, 4500 | `ike` |
 | IKEv1, L2TP over IPsec | Detected, non-compliant; algorithms not listed | UDP 500, 4500 | `ike` |
-| OpenVPN | Full TLS scan. Tried with 2.6 and OPNsense | 1194 | `openvpn` |
+| OpenVPN | Full TLS scan. Tried with 2.6 and OPNsense. | 1194 | `openvpn` |
 | SSTP and SSL VPN portals | Scanned as TLS (below) | 443 | `tls` |
-| SSL VPN data channels (DTLS) | ocserv stays silent before login; others not tried | UDP 443 | `dtls` |
+| SSL VPN data channels (DTLS) | ocserv stays silent before login; others not tried. | UDP 443 | `dtls` |
 | PPTP | Detected, non-compliant: no public-key cryptography | 1723 | `pptp` |
 | WireGuard | **Not scanned** | UDP 51820 | |
 
@@ -150,11 +150,11 @@ QUIC clients are not read.
 | What | Why |
 | --- | --- |
 | WireGuard | See [VPNs](#vpns) |
-| Kerberos / PKINIT | Not TLS, and probing needs credentials |
+| Kerberos / PKINIT | Not TLS, and probing needs credentials. |
 | SMB, SNMP v1, v2c and v3 | No TLS or certificates |
 | IKE authentication (certificate or pre-shared key) | Sent encrypted |
-| SSL 2.0 and 3.0, SSH version 1 | Not tested on servers; a client offering SSL 3.0 is reported |
-| RDP, PostgreSQL or MySQL with TLS off | The server offers none, and the report says so |
+| SSL 2.0 and 3.0, SSH version 1 | Not tested on servers; a client offering SSL 3.0 is reported. |
+| RDP, PostgreSQL or MySQL with TLS off | The server offers none, and the report says so. |
 
 ## Next
 

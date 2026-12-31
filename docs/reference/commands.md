@@ -55,11 +55,11 @@ The pages on [listening](listening.md#reference) and on
 | Option | What it does | Commands |
 | --- | --- | --- |
 | `--full` | Print the full report, not only the summary; with `report`, every report after the overview | `scan`, `listen`, `host`, `report` |
-| `--format FORMAT` | The report's format: `text`, `markdown`, `html`, `json`, `cbom`; `report` also has `csv`. With a scan, any but `text` prints the full report. At the screen, `html` and `markdown` are [saved to a file](reports.md#choosing-the-output) | `scan`, `listen`, `host`, `report` |
+| `--format FORMAT` | The report's format: `text`, `markdown`, `html`, `json`, `cbom`; `report` also has `csv`. With a scan, any but `text` prints the full report. At the screen, `html` and `markdown` are [saved to a file](reports.md#choosing-the-output). | `scan`, `listen`, `host`, `report` |
 | `--compact` | With `json` or `cbom`: one line | `scan`, `listen`, `host`, `report` |
-| `--warning WORDS` | The warning to share a report with care, at the top of a full report in `text`, `markdown` or `html`. `random` (the default) changes the words each time a web page opens, and is the usual words elsewhere; `fixed` is always the usual words, `off` leaves it out, and any other sentence is shown as it is | `scan`, `listen`, `host`, `report` |
+| `--warning WORDS` | The warning to share a report with care, at the top of a full report in `text`, `markdown` or `html`. `random` (the default) changes the words each time a web page opens, and is the usual words elsewhere; `fixed` is always the usual words, `off` leaves it out, and any other sentence is shown as it is. | `scan`, `listen`, `host`, `report` |
 | `--policy FILE` | Judge with your own [policy](policies.md) | `scan`, `listen`, `host`, `report` |
-| `--save FILE` | The results file (default `hordwise.jsonl`); `-` writes JSON Lines to standard output, and cannot be used with `--full` or another `--format` | `scan`, `listen`, `host` |
+| `--save FILE` | The results file (default `hordwise.jsonl`); `-` writes JSON Lines to standard output, and cannot be used with `--full` or another `--format`. | `scan`, `listen`, `host` |
 | `--no-save` | Save nothing | `scan`, `listen`, `host` |
 | `--machine NAME` | The name to save for this machine | `scan`, `listen`, `host` |
 | `--site NAME` | The network scanned; with `report` and `policy check`, use that site's results only | `scan`, `listen`, `host`, `report`, `policy check` |
@@ -80,7 +80,7 @@ Hordwise can complete commands and options when you press Tab.
 | Code | Meaning |
 | --- | --- |
 | `0` | Everything was scanned |
-| `1` | A target could not be scanned, or a report could not be printed or saved |
+| `1` | A target could not be scanned, or a report could not be printed or saved. |
 | `2` | A mistake in the command line, policy file or targets file |
 
 The exit code says whether the scan **ran**, not whether the server passed.

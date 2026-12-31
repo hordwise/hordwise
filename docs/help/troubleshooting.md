@@ -41,12 +41,12 @@ what they say. Some do not, and a result can then be missing or *Unknown*.
 
 | Cause | What to do |
 | --- | --- |
-| The server wants a particular name, as many web servers do when scanned by address | Add `--sni NAME`, as the report suggests |
-| It is very slow (Hordwise waits up to 30 seconds for a slow reply) | Add `--timeout 30s` |
-| It wants a login first, as some VPN servers do on UDP | Scan its TCP port |
-| It serves one client at a time, as `openssl s_server` does | Check it another way |
-| The network loses packets (UDP scans) | Scan again |
-| A UDP port is silent, at every address of the name | It may be closed, or ignoring strangers: the report cannot say which |
+| The server wants a particular name, as many web servers do when scanned by address. | Add `--sni NAME`, as the report suggests. |
+| It is very slow (Hordwise waits up to 30 seconds for a slow reply). | Add `--timeout 30s`. |
+| It wants a login first, as some VPN servers do on UDP. | Scan its TCP port. |
+| It serves one client at a time, as `openssl s_server` does. | Check it another way. |
+| The network loses packets (UDP scans). | Scan again. |
+| A UDP port is silent, at every address of the name. | It may be closed, or ignoring strangers: the report cannot say which. |
 
 If a server stops answering the offers that decide the post-quantum answer, Hordwise asks once more.
 If there is still no reply, the answer is *Unknown*, not "no".

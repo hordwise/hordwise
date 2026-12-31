@@ -154,9 +154,9 @@ For a server the values are `yes` or `no`, and for a client `offered` or
 | `check` | A setting that was checked, with the result |
 | `go-version`, `main-module` | For a Go program, the Go version and the name of its code |
 | `uses-crypto-tls` | Whether a Go program contains Go's TLS |
-| `uses-openssl` | Red Hat's or Microsoft's Go built the program to use OpenSSL |
-| `tls-fips-only` | The Go program was built with BoringCrypto and `crypto/tls/fipsonly`, which has no ML-KEM |
-| `requires-fips` | Microsoft's Go built the program always to run in FIPS mode |
+| `uses-openssl` | Red Hat's or Microsoft's Go built the program to use OpenSSL. |
+| `tls-fips-only` | The Go program was built with BoringCrypto and `crypto/tls/fipsonly`, which has no ML-KEM. |
+| `requires-fips` | Microsoft's Go built the program always to run in FIPS mode. |
 | `crypto-module` | The FIPS module in a Go program |
 | `default-godebug` | The Go settings built into the program |
 | `running-godebug` | The Go settings a running copy was given |

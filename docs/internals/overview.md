@@ -79,7 +79,7 @@ There are two judges on purpose, because they answer different questions:
 | | The policy | Readiness |
 |---|---|---|
 | Asks | Do *you* allow this? | Can this be broken by a quantum computer? |
-| The rules are | Yours, in a file you can edit | Hordwise's own; your file can take algorithms away, and say whether classical certificates are accepted |
+| The rules are | Yours, in a file you can edit | Hordwise's own; your file can take algorithms away, and say whether classical certificates are accepted. |
 | Changes when | Your organisation's standard does | What is known about cryptography or a product does |
 | Gives | A verdict on every item | The summary at the top of a report, and the readiness report |
 
@@ -141,7 +141,7 @@ In the code, every command works in the same three steps, kept apart:
 
 | Step | Package | What it does |
 |---|---|---|
-| Scan | `internal/scan` | Gathers facts. It is not given a policy |
+| Scan | `internal/scan` | Gathers facts. It is not given a policy. |
 | Judge | `internal/judge` | Works out the verdicts and the readiness, for a report just made or one read from a results file |
 | Draw | `internal/render` | Writes the text, Markdown, web page, JSON or CBOM |
 

@@ -41,10 +41,10 @@ The scan works without root or administrator rights, but sees less:
 
 | Without administrator rights | What the report shows |
 | --- | --- |
-| Not every running program is seen | Everything found counts, used or not |
-| Some settings and users' files cannot be read | The report says which |
-| Linux cannot list closed encrypted disks | The disk answer is "unknown" |
-| VPN settings are usually closed to you | The VPN answer is "unknown" |
+| Not every running program is seen. | Everything found counts, used or not. |
+| Some settings and users' files cannot be read. | The report says which. |
+| Linux cannot list closed encrypted disks. | The disk answer is "unknown". |
+| VPN settings are usually closed to you. | The VPN answer is "unknown". |
 
 If `sudo` or `doas` creates the results file, it belongs to you, and you can read
 it without them. Only you and root can.
@@ -152,7 +152,7 @@ programs, as there are many.
 
 | Key establishment | Meaning |
 | --- | --- |
-| PQ in all software | All TLS (web and similar), SSH and VPN software supports post-quantum key establishment, and is set up to use it |
+| PQ in all software | All TLS (web and similar), SSH and VPN software supports post-quantum key establishment, and is set up to use it. |
 | PQ in some software | Some does |
 | No PQ | None does |
 | None found | No such software |
@@ -182,14 +182,14 @@ other machines:
 
 | The report says | It means |
 | --- | --- |
-| Program names, "listening on ..." | A program other machines can reach is using it |
-| Program names with ports in brackets, such as nginx (80, 443) | The same, in the web page: each program shows the ports it listens on (results saved by older versions give the ports of all the programs together) |
-| Program names | Running programs are using it |
-| No running program uses it, but installed software links to it: ... | Nothing is using it now, but the software named is built to load it |
-| No running program uses it, and no installed software was found that links to it | Nothing found uses it |
-| No running program uses it, but installed software may link to it, as the disk was not fully searched | The search was limited to some folders |
-| No running program was seen using it; ... | The same, but the scan could not see every program (it was not run as root) |
-| Not running, but set to start; or not set to start | The same, for [an SSH server](machine-ssh.md#is-the-server-in-use). It still counts |
+| Program names, "listening on ..." | A program other machines can reach is using it. |
+| Program names with ports in brackets, such as nginx (80, 443) | The same, in the web page: each program shows the ports it listens on (results saved by older versions give the ports of all the programs together). |
+| Program names | Running programs are using it. |
+| No running program uses it, but installed software links to it: ... | Nothing is using it now, but the software named is built to load it. |
+| No running program uses it, and no installed software was found that links to it | Nothing found uses it. |
+| No running program uses it, but installed software may link to it, as the disk was not fully searched | The search was limited to some folders. |
+| No running program was seen using it; ... | The same, but the scan could not see every program (it was not run as root). |
+| Not running, but set to start; or not set to start | The same, for [an SSH server](machine-ssh.md#is-the-server-in-use). It still counts. |
 | Not running, or not seen running | The same, for a program or a setting rather than a library |
 
 When you run as administrator, software that nothing runs or needs does not
@@ -298,7 +298,7 @@ against the TLS answer if it does not ask for ML-KEM, or switches TLS 1.3 off.
 | Option | What it does |
 | --- | --- |
 | `--full` | Print the full report, not only the summary |
-| `--format FORMAT` | The report's format: `text`, `markdown`, `html`, `json` or `cbom` (a [CBOM](cbom.md), a standard list of your cryptography). Any but `text` prints the full report |
+| `--format FORMAT` | The report's format: `text`, `markdown`, `html`, `json` or `cbom` (a [CBOM](cbom.md), a standard list of your cryptography). Any but `text` prints the full report. |
 | `--compact` | With `json` or `cbom`: no indentation |
 | `--save FILE` | The results file (default `hordwise.jsonl`) |
 | `--no-save` | Save nothing |

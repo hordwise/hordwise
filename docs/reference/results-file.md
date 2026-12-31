@@ -134,7 +134,7 @@ certificate's SHA-256 fingerprint or a file's path. `software` uses the same two
 | You asked for | What Hordwise writes |
 | --- | --- |
 | One service, client or machine | One document, indented (one line with `--compact`) |
-| Several targets, clients or results | JSON Lines: one document on each line. A target that could not be scanned is an `error` record |
+| Several targets, clients or results | JSON Lines: one document on each line. A target that could not be scanned is an `error` record. |
 | `hordwise report FILE` | One document with `"record": "readiness"`, which has the overview in `readiness_report` |
 | `hordwise report FILE --full` | JSON Lines: the overview, then every report |
 
@@ -151,7 +151,7 @@ These hold everywhere in a record of format 1.
 | Port | A number: `443` | `null` |
 | Key size in bits | A number: `3072` | `null` (also for a thing with no key size) |
 | Count | A number | Always written |
-| List | `[...]` | An empty list is `[]`, never `null` |
+| List | `[...]` | An empty list is `[]`, never `null`. |
 | A part of a report, such as `tpm` or `ssh` | An object | `null` when there is none |
 | Text | A string | Usually left out when empty |
 | Time | RFC 3339, in UTC, to the second | |

@@ -17,8 +17,8 @@ them.
 
 | Answer | Meaning |
 | --- | --- |
-| Ready | Post-quantum key establishment is offered |
-| Not ready | It is not |
+| Ready | Post-quantum key establishment is offered. |
+| Not ready | It is not. |
 
 The answer depends on `KexAlgorithms`, the list of key establishment methods. The report shows it under
 **Server settings** in the **SSH** section:
@@ -63,8 +63,8 @@ Keys never change the key establishment answer. They have their own, in the summ
 
 | Keys | Post-quantum when |
 | --- | --- |
-| Host keys | The server has a post-quantum one and offers it. Classical ones may be there too |
-| Login keys | The server accepts post-quantum ones. The keys that people have in `authorized_keys` do not count, as each person chooses their own. A server that [refuses every login key](#servers-that-refuse-every-login-key) has no such line |
+| Host keys | The server has a post-quantum one and offers it. Classical ones may be there too. |
+| Login keys | The server accepts post-quantum ones. The keys that people have in `authorized_keys` do not count, as each person chooses their own. A server that [refuses every login key](#servers-that-refuse-every-login-key) has no such line. |
 
 The `standard` [policy](policies.md) allows classical keys, and they do not stop a
 machine being *Ready*. With `--policy strict` it is *Authentication not ready* until both
@@ -235,8 +235,8 @@ Windows'. It is judged like the server, from `ssh_config`, with the rules
 | `Match all`, or conditions always true | Yes |
 | `Match final all`, where RHEL puts its crypto policy | Only if nothing in the rows above sets it, as OpenSSH reads it last |
 | `Host` blocks for particular servers, and files included inside one | No: listed as "Only for some hosts", unless an earlier setting for every host makes them useless |
-| `Match canonical` | No: it applies only when host names are made canonical |
-| `Match exec` | No: the command is not run |
+| `Match canonical` | No: it applies only when host names are made canonical. |
+| `Match exec` | No: the command is not run. |
 
 The report also lists certificate authorities that the machine-wide
 `ssh_known_hosts` files trust, or the files that `GlobalKnownHostsFile` names instead, for all hosts or some.

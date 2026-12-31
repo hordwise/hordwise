@@ -100,7 +100,7 @@ Download the file for your system from the
 | System | Notes |
 | --- | --- |
 | Linux, Windows, FreeBSD | Tested |
-| macOS | Tested on one Intel Mac with macOS 26. On Apple silicon the automated tests pass, but no real scan has been tried. Machine scans do not read libraries or packages |
+| macOS | Tested on one Intel Mac with macOS 26. On Apple silicon the automated tests pass, but no real scan has been tried. Machine scans do not read libraries or packages. |
 
 [Install](docs/start/install.md) explains how to check
 a download, how to respond to warnings from Windows or macOS, and how to build

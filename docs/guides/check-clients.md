@@ -31,9 +31,9 @@ They mean the same as [for a service](../start/results.md), but say what the cli
 
 | Key establishment | What to do |
 | --- | --- |
-| PQ only, or PQ with fallback | Nothing. Check that your servers are ready too |
-| Classical preferred | Change the order in the client's settings |
-| No PQ | Update the client. If it is already new, look in its settings |
+| PQ only, or PQ with fallback | Nothing. Check that your servers are ready too. |
+| Classical preferred | Change the order in the client's settings. |
+| No PQ | Update the client. If it is already new, look in its settings. |
 
 ## Check several clients
 

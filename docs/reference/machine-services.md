@@ -193,7 +193,7 @@ as root, Hordwise also reads them for the services that run in containers.
 | MariaDB, MySQL | `tls_version`, `tls_kex`, `force_pqc`, `ssl_cipher`, `tls_ciphersuites`; for MySQL's other ports `mysqlx_tls_kex`, `admin_tls_version` and the like; for a replica `replication_tls_kex`; for a replication group `group_replication_tls_kex` and `group_replication_recovery_tls_version` |
 | Postfix | `tls_eecdh_auto_curves`, `tls_ffdhe_auto_groups`, and `smtpd_tls_`, `smtp_tls_`, `lmtp_tls_` and `tlsproxy_tls_` with `protocols`, `ciphers` or `exclude_ciphers` (also `mandatory_`), `tls_high_cipherlist`, `tls_medium_cipherlist`, in `main.cf` and `master.cf`; `protocols` in `smtp_tls_policy_maps` |
 | Dovecot | `ssl_curve_list`, `ssl_min_protocol`, `ssl_cipher_list`, `ssl_cipher_suites` |
-| HAProxy | For its clients, `ssl-default-bind-` options and those on `bind` lines. For the servers behind it, `ssl-default-server-` options and those on `default-server`, `server`, `server-template` and `peer` lines |
+| HAProxy | For its clients, `ssl-default-bind-` options and those on `bind` lines. For the servers behind it, `ssl-default-server-` options and those on `default-server`, `server`, `server-template` and `peer` lines. |
 | Exim | `tls_eccurve`, `openssl_options`, `tls_require_ciphers`, also in transports |
 | ProFTPD | `TLSECDHCurve`, `TLSProtocol`, `TLSCipherSuite` |
 | vsftpd | `ssl_ciphers`, `ssl_ciphersuites` and the version switches |
@@ -203,8 +203,8 @@ as root, Hordwise also reads them for the services that run in containers.
 | Squid | `options`, `tls-dh`, `tls-min-version` and `cipher` on `https_port` lines, and on `http_port` lines with `ssl-bump` |
 | Redis, Valkey | `tls-protocols`, `tls-groups`, `tls-ciphers`, `tls-ciphersuites` |
 | coturn | `ec-curve-name`, `cipher-list` |
-| Caddy | `curves`, `protocols` and `ciphers` in `tls` blocks of the Caddyfile. For the servers behind it, `tls_curves`. The same in a running Caddy's JSON |
-| Traefik | `curvePreferences`, `minVersion`, `maxVersion` and `cipherSuites` of the TLS options, in YAML and TOML. For the servers behind it, the same in `serversTransports` |
+| Caddy | `curves`, `protocols` and `ciphers` in `tls` blocks of the Caddyfile. For the servers behind it, `tls_curves`. The same in a running Caddy's JSON. |
+| Traefik | `curvePreferences`, `minVersion`, `maxVersion` and `cipherSuites` of the TLS options, in YAML and TOML. For the servers behind it, the same in `serversTransports`. |
 | Envoy | `ecdh_curves`, `tls_minimum_protocol_version`, `tls_maximum_protocol_version`, `cipher_suites` and `compliance_policies` of its listeners and clusters; for HTTP/3 see below |
 | MongoDB | `net.tls.disabledProtocols`, `opensslCipherConfig`, `opensslCipherSuiteConfig` |
 | RabbitMQ | `ssl_options.versions`, `ssl_options.supported_groups`, `ssl.versions` of `management`, `prometheus`, `web_mqtt`, `web_stomp` |
@@ -240,25 +240,25 @@ Without a setting, most servers use their library's list. These differ:
 
 | Server | What to do |
 | --- | --- |
-| nginx before 1.23.4 | Add `ssl_protocols`, or it may not offer TLS 1.3 (Red Hat's packages do), and `proxy_ssl_protocols` |
-| PostgreSQL before 18 | Upgrade, then set `ssl_groups` |
-| PostgreSQL 18 | Set `ssl_groups = 'X25519MLKEM768:SecP256r1MLKEM768:prime256v1'` |
-| MySQL 8 and 9 | Upgrade to 26.7 or later: they have no setting for this |
-| MySQL group replication over XCom | XCom has no ML-KEM. From 26.7, use MySQL's own connections instead: `group_replication_communication_stack = MYSQL` |
-| RabbitMQ on Erlang before 28.3, or on one built with OpenSSL before 3.5 | Run it on Erlang 29 or later, built with OpenSSL 3.5 or later. RabbitMQ uses Erlang's own TLS library |
-| Envoy before 1.40 | Upgrade, or from 1.33 set `ecdh_curves: [X25519MLKEM768, X25519, P-256]` |
-| Envoy, for the servers behind it | Set `tls_maximum_protocol_version: TLSv1_3` in the cluster: before 1.41, its own highest is TLS 1.2 |
-| Envoy's HTTP/3 before 1.39 | Upgrade: it has no ML-KEM, whatever `ecdh_curves` says. Later releases have it; from 1.41 the settings decide, for clients only |
-| Postfix 3.10 | Its own list has no ML-KEM. Set `tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1` |
-| Postfix before 3.10 | Upgrade to 3.11 or later, whose own list has ML-KEM |
-| Exim | **Never put an ML-KEM name in `tls_eccurve`**: every connection then fails. Remove the line, or set `auto` |
-| vsftpd | Only switching TLS 1.3 off matters; there is no setting for groups |
-| coturn | Remove `ec-curve-name`: whatever it says, coturn then uses classical key establishment only |
-| Prosody | Its own list has no ML-KEM in 13.0. Set `curveslist = { "X25519MLKEM768", "X25519", "P-256", "P-384" }` in the global `ssl` table |
-| Samba, as a domain controller | Its directory (LDAP) uses GnuTLS's `NORMAL` set, which has no ML-KEM. Set `tls priority = NORMAL:-VERS-SSL3.0:+GROUP-X25519-MLKEM768`, if its GnuTLS is 3.8.8 or later and built with ML-KEM |
-| CUPS built with GnuTLS | `SSLOptions NoSystem` leaves the crypto policy for the same `NORMAL` set. Take `NoSystem` out |
-| Exim built with GnuTLS (Debian, Ubuntu) | Without `tls_require_ciphers` it uses `NORMAL` too. Nothing cures it yet: their GnuTLS has no ML-KEM |
-| stunnel | Its own list has no ML-KEM in older releases (5.72 has none, 5.82 does). Set `curves = X25519MLKEM768:X25519:P-256` |
+| nginx before 1.23.4 | Add `ssl_protocols`, or it may not offer TLS 1.3 (Red Hat's packages do), and `proxy_ssl_protocols`. |
+| PostgreSQL before 18 | Upgrade, then set `ssl_groups`. |
+| PostgreSQL 18 | Set `ssl_groups = 'X25519MLKEM768:SecP256r1MLKEM768:prime256v1'`. |
+| MySQL 8 and 9 | Upgrade to 26.7 or later: they have no setting for this. |
+| MySQL group replication over XCom | XCom has no ML-KEM. From 26.7, use MySQL's own connections instead: `group_replication_communication_stack = MYSQL`. |
+| RabbitMQ on Erlang before 28.3, or on one built with OpenSSL before 3.5 | Run it on Erlang 29 or later, built with OpenSSL 3.5 or later. RabbitMQ uses Erlang's own TLS library. |
+| Envoy before 1.40 | Upgrade, or from 1.33 set `ecdh_curves: [X25519MLKEM768, X25519, P-256]`. |
+| Envoy, for the servers behind it | Set `tls_maximum_protocol_version: TLSv1_3` in the cluster: before 1.41, its own highest is TLS 1.2. |
+| Envoy's HTTP/3 before 1.39 | Upgrade: it has no ML-KEM, whatever `ecdh_curves` says. Later releases have it; from 1.41 the settings decide, for clients only. |
+| Postfix 3.10 | Its own list has no ML-KEM. Set `tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1`. |
+| Postfix before 3.10 | Upgrade to 3.11 or later, whose own list has ML-KEM. |
+| Exim | **Never put an ML-KEM name in `tls_eccurve`**: every connection then fails. Remove the line, or set `auto`. |
+| vsftpd | Only switching TLS 1.3 off matters; there is no setting for groups. |
+| coturn | Remove `ec-curve-name`: whatever it says, coturn then uses classical key establishment only. |
+| Prosody | Its own list has no ML-KEM in 13.0. Set `curveslist = { "X25519MLKEM768", "X25519", "P-256", "P-384" }` in the global `ssl` table. |
+| Samba, as a domain controller | Its directory (LDAP) uses GnuTLS's `NORMAL` set, which has no ML-KEM. Set `tls priority = NORMAL:-VERS-SSL3.0:+GROUP-X25519-MLKEM768`, if its GnuTLS is 3.8.8 or later and built with ML-KEM. |
+| CUPS built with GnuTLS | `SSLOptions NoSystem` leaves the crypto policy for the same `NORMAL` set. Take `NoSystem` out. |
+| Exim built with GnuTLS (Debian, Ubuntu) | Without `tls_require_ciphers` it uses `NORMAL` too. Nothing cures it yet: their GnuTLS has no ML-KEM. |
+| stunnel | Its own list has no ML-KEM in older releases (5.72 has none, 5.82 does). Set `curves = X25519MLKEM768:X25519:P-256`. |
 
 In Postfix from 3.6.17, 3.7.13, 3.8.8 and 3.9.2, both lists empty also work.
 
@@ -301,7 +301,7 @@ ready, the report names the cause:
 | A named setting | Follow the advice |
 | Its settings or the service itself | The library supports ML-KEM: check them, or upgrade the service |
 | The library | Upgrade it |
-| Unknown | The library was not identified, or several differ |
+| Unknown | The library was not identified, or several differ. |
 
 A Java server's cause is its Java: a version without ML-KEM, or
 FIPS mode. All that a service accepts is judged by your

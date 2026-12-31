@@ -25,7 +25,7 @@ Hordwise usually works out what a client speaks. Some clients need a hint:
 | SMTP, IMAP, POP3, FTP, MySQL, LMTP, NNTP, ManageSieve | Listen on the usual port (25 or 587, 143, 110, 21, 3306, 24, 119, 4190), or add `--protocol` and its name, such as `--protocol smtp` |
 | IKE (IPsec VPN), over UDP | Listen on port 500 or 4500, or add `--protocol ike` |
 | VNC (remote desktop) | Listen on port 5900 to 5909, or add `--protocol vnc` |
-| OpenVPN | Listen on port 1194 for UDP; over TCP, any other port will do. For a client that uses `tls-auth` or `tls-crypt`, add `--openvpn-key` and the key file. For `tls-crypt-v2`, the server's key file reads every client |
+| OpenVPN | Listen on port 1194 for UDP; over TCP, any other port will do. For a client that uses `tls-auth` or `tls-crypt`, add `--openvpn-key` and the key file. For `tls-crypt-v2`, the server's key file reads every client. |
 | DTLS (TLS over UDP) | Add `--protocol dtls`, or listen on port 5684 (CoAP) |
 
 **Some clients wait for the server to speak first,** such as mail, news, FTP
@@ -67,9 +67,9 @@ The answers are the same three as [for a service](../start/results.md), but say 
 | PQ only | Only post-quantum key establishment |
 | PQ with fallback | Post-quantum first, and classical after it |
 | Classical preferred | Classical first, and post-quantum after it |
-| Encryption optional | Post-quantum, but also no encryption (a `NULL` or `none` cipher). Switch that cipher off |
+| Encryption optional | Post-quantum, but also no encryption (a `NULL` or `none` cipher). Switch that cipher off. |
 | No PQ | Only classical |
-| Unknown | Nothing Hordwise could read. Look under "Problems" in the full report |
+| Unknown | Nothing Hordwise could read. Look under "Problems" in the full report. |
 
 **Authentication** says which kinds of certificate (for SSH, host key) the client accepts as proof of a
 server's identity: *PQ*, *Classical*, *PQ with fallback* for both, or *Not checked* for VPN (IKE)
@@ -116,7 +116,7 @@ An address of `127.0.0.1:8443` accepts only this machine.
 | `--openvpn-key FILE` | OpenVPN clients' `tls-auth` or `tls-crypt` key, or their server's `tls-crypt-v2` key | |
 | `--timeout TIME` | How long to wait for a client's messages | `5s` |
 | `--full` | Print full reports | Summary only |
-| `--format FORMAT` | The reports' format: `text`, `markdown`, `html`, `json` or `cbom`. Any but `text` prints full reports | `text` |
+| `--format FORMAT` | The reports' format: `text`, `markdown`, `html`, `json` or `cbom`. Any but `text` prints full reports. | `text` |
 | `--compact` | With `json` or `cbom`: no indentation | |
 | `--save FILE` | The results file | `hordwise.jsonl` |
 | `--no-save` | Save nothing | |

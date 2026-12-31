@@ -50,13 +50,13 @@ stay in the file as history.
 
 | In the CBOM | What happens |
 | --- | --- |
-| Servers and clients | Each is a component |
+| Servers and clients | Each is a component. |
 | Algorithms and certificates | Listed once, however many use them |
 | Dependencies | Link each server to its protocols and algorithms, and each certificate to its issuer |
-| Failed scans | Targets whose latest scan failed are listed, to show the gaps |
+| Failed scans | Targets whose latest scan failed are listed, to show the gaps. |
 | Which machine a service runs on | A `hordwise:runs-on` property, [where it can be told](reports.md#which-machine-a-service-runs-on) |
-| Counts | The file's metadata says how many servers were linked to a machine, such as `2 of 5` |
-| Software on several machines | Listed once if it is the same everywhere. A copy that differs, such as OpenSSL built without ML-KEM, is a component of its own, named after its machine |
+| Counts | The file's metadata says how many servers were linked to a machine, such as `2 of 5`. |
+| Software on several machines | Listed once if it is the same everywhere. A copy that differs, such as OpenSSL built without ML-KEM, is a component of its own, named after its machine. |
 | Private keys, Java settings and service settings | Always each machine's own, even at the same path |
 
 To build the CBOM of one [site](reports.md#machines-and-sites) (network) only:
@@ -109,7 +109,7 @@ is kept once, by its machine ID and site, and a new scan replaces the old one.
 
 | Found on the machine | In the CBOM |
 | --- | --- |
-| Library | `library`, with its package URL (`purl`, a standard package name). One package on many machines is one component |
+| Library | `library`, with its package URL (`purl`, a standard package name). One package on many machines is one component. |
 | Crypto policy (Linux's system-wide setting) | TLS and SSH protocol components |
 | Crypto policy of a container image or container | TLS protocol components for what OpenSSL may use there, shared by images with the same policy; a machine property for each image |
 | Java installation | `framework`, with its settings and checks as properties |
@@ -118,7 +118,7 @@ is kept once, by its machine ID and site, and a new scan replaces the old one.
 | Windows TLS (SChannel) | Protocol components for each version, with the usable cipher suites |
 | Windows cryptography files | `library`; the CNG algorithm list is a property of `bcryptprimitives.dll` |
 | Installed Windows program with its own cryptography | `application` |
-| Library that programs need | `hordwise:linked-by`, with the number and the first ten (JSON lists all). In a CBOM of everything, one for each machine, starting with its name |
+| Library that programs need | `hordwise:linked-by`, with the number and the first ten (JSON lists all). In a CBOM of everything, one for each machine, starting with its name. |
 
 The crypto policy and SChannel point at the same algorithm components as a
 network scan. You can compare what a machine allows with what its servers
@@ -182,7 +182,7 @@ to a machine's CBOM; an environment CBOM lists each root once.
 | `serialNumber` | The serial number |
 | `fingerprint` | SHA-256 of the certificate without its signature, as CycloneDX 1.7 defines it |
 | `hashes` | The usual fingerprint, of the whole certificate |
-| `certificateExtensions` | In the certificate's order, written as OpenSSL does, such as `CA:TRUE, pathlen:0`, with `critical;` first if critical. One CycloneDX does not name has its name and number only |
+| `certificateExtensions` | In the certificate's order, written as OpenSSL does, such as `CA:TRUE, pathlen:0`, with `critical;` first if critical. One CycloneDX does not name has its name and number only. |
 | `hordwise:certificate-der-base64` | The whole certificate, so that nothing is lost |
 | `hordwise:issued-by` | The certificate that issued it, also in `dependencies` |
 

@@ -125,9 +125,9 @@ rate them.
 | Extended master secret | Stops the "triple handshake" attack |
 | Secure renegotiation | Stops an attacker adding data in front of a client's |
 | Encrypt-then-MAC | Stops padding attacks such as Lucky Thirteen; only for CBC suites |
-| Compression | Should be `none`: compression inside TLS leaks secrets (CRIME) |
+| Compression | Should be `none`: compression inside TLS leaks secrets (CRIME). |
 | Session tickets | A stolen or unchanged ticket key undoes forward secrecy |
-| OCSP stapling | The server sends proof that its certificate is not revoked |
+| OCSP stapling | The server sends proof that its certificate is not revoked. |
 
 In JSON they are under `session_features`. A feature that could not be tested
 is left out.
@@ -157,7 +157,7 @@ Hordwise makes a **new** file private:
 
 | System | Who can read a new results file |
 | --- | --- |
-| Linux, FreeBSD, macOS | Its owner only (0600); after `sudo` or `doas`, that is you |
+| Linux, FreeBSD, macOS | Its owner only (0600); after `sudo` or `doas`, that is you. |
 | Windows | You, administrators and Windows itself |
 
 It leaves an existing file's owner and permissions alone. FAT and exFAT drives, such as
@@ -172,9 +172,9 @@ root, or as an elevated administrator, it does not add to a file that:
 
 | The file | Why it is refused |
 | --- | --- |
-| Is a link | It could lead to any file on the machine |
+| Is a link | It could lead to any file on the machine. |
 | Has a second name (a hard link) | The same |
-| Belongs to another user | They could read your results |
+| Belongs to another user | They could read your results. |
 
 Your own file is fine, including under `sudo` or `doas`. On Windows,
 Administrators and Windows itself may own it too.
@@ -318,10 +318,10 @@ sntrup761:
 
 | What | How it is judged |
 | --- | --- |
-| Service | By what it accepts, and what it chooses first. A web server and its HTTP/3 service have a line each. Oracle Net without TLS and PPTP are always *No PQ* |
-| Machine | By its TLS and SSH software and its VPN settings. Each part that cannot use a post-quantum key establishment method is named: what is in use first, then what programs on the disk need |
-| Container image | By its software; it has a key establishment answer only |
-| Client | By what it offers, and what it puts first |
+| Service | By what it accepts, and what it chooses first. A web server and its HTTP/3 service have a line each. Oracle Net without TLS and PPTP are always *No PQ*. |
+| Machine | By its TLS and SSH software and its VPN settings. Each part that cannot use a post-quantum key establishment method is named: what is in use first, then what programs on the disk need. |
+| Container image | By its software; it has a key establishment answer only. |
+| Client | By what it offers, and what it puts first. |
 
 A machine also lists its certificates, with the service that uses each, and its SSH
 servers' keys.

@@ -37,7 +37,7 @@ strongSwan connection cstest
 | --- | --- |
 | strongSwan | 6.0 |
 | Libreswan | 5.4 (use 5.4.2, which fixes CVE-2026-115846); never in FIPS mode |
-| Tailscale | 1.106, between two devices that both have it. Nothing to set |
+| Tailscale | 1.106, between two devices that both have it. Nothing to set. |
 | NetBird | 0.85, if it is switched on at both devices |
 
 NetBird's ML-KEM is switched on by the variable `NB_ENABLE_PQ_MLKEM=true` or by
@@ -58,11 +58,11 @@ the ML-KEM choice, or a classical proposal after the first. The reason says so.
 
 | These are not ready | Why |
 | --- | --- |
-| A classical choice first (`ke1_none-ke1_mlkem768`, or a classical proposal before the one with ML-KEM) | The connection is classical, even if the other side supports both |
-| No proposals of its own | Neither program's defaults include ML-KEM |
-| IKEv1 only | IKEv1 has no post-quantum exchange |
-| Libreswan in FIPS mode | It will not load the connection |
-| Libreswan 5.4 and 5.4.1 | The other side can skip the ML-KEM step |
+| A classical choice first (`ke1_none-ke1_mlkem768`, or a classical proposal before the one with ML-KEM) | The connection is classical, even if the other side supports both. |
+| No proposals of its own | Neither program's defaults include ML-KEM. |
+| IKEv1 only | IKEv1 has no post-quantum exchange. |
+| Libreswan in FIPS mode | It will not load the connection. |
+| Libreswan 5.4 and 5.4.1 | The other side can skip the ML-KEM step. |
 
 ### WireGuard
 

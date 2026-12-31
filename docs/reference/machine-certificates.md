@@ -42,10 +42,10 @@ directly), are judged too.
 
 | Answer | Meaning |
 | --- | --- |
-| Ready | The key, signature and every issuer's are post-quantum (ML-DSA or SLH-DSA, two standard post-quantum signature methods) |
+| Ready | The key, signature and every issuer's are post-quantum (ML-DSA or SLH-DSA, two standard post-quantum signature methods). |
 | Partly | Some are |
 | Not ready | None are |
-| Unknown | A method is not recognised |
+| Unknown | A method is not recognised. |
 
 A root's signature on itself does not count. If an issuer cannot be found, the
 chain is marked incomplete and the answer is at best "partly". An expired
@@ -297,9 +297,9 @@ On Linux, the report says whether drivers must be signed to load:
 
 | Shown | Meaning |
 | --- | --- |
-| Required | An unsigned driver is refused |
-| Checked, but a module without one can still load | An unsigned driver loads, and the kernel is marked "tainted" |
-| Not checked | No check is made |
+| Required | An unsigned driver is refused. |
+| Checked, but a module without one can still load | An unsigned driver loads, and the kernel is marked "tainted". |
+| Not checked | No check is made. |
 
 As root, you also see the keys the kernel trusts, each once with its keyrings. An RSA key is judged as RSA
 alone, as its size is not given.

@@ -174,13 +174,13 @@ A server that refuses strict mode logs error 17821 about five times.
 
 | Server | What happens |
 | --- | --- |
-| Mail, FTP and MySQL saying they are busy | Hordwise waits 1, 2, then 4 seconds and retries |
-| Mail servers that greet late | Detection waits 2 seconds; add `--protocol smtp` |
-| Silent servers (SQL Server, RDP, LDAP and others) | Detection takes 2 seconds longer; `--protocol NAME` skips the wait |
-| Servers that need ALPN (an application's name), or refuse the host name | The scan retries with common ones, then without a host name |
-| Servers that hang up on quick connections (FortiGate) | The scan slows down, and says so |
-| OpenSSH 9.8 and later | May refuse a repeat scan for a few minutes, and host keys may be missing |
-| strongSwan | Ignores an address for about 30 seconds after several quick IKE scans |
+| Mail, FTP and MySQL saying they are busy | Hordwise waits 1, 2, then 4 seconds and retries. |
+| Mail servers that greet late | Detection waits 2 seconds; add `--protocol smtp`. |
+| Silent servers (SQL Server, RDP, LDAP and others) | Detection takes 2 seconds longer; `--protocol NAME` skips the wait. |
+| Servers that need ALPN (an application's name), or refuse the host name | The scan retries with common ones, then without a host name. |
+| Servers that hang up on quick connections (FortiGate) | The scan slows down, and says so. |
+| OpenSSH 9.8 and later | It may refuse a repeat scan for a few minutes, and host keys may be missing. |
+| strongSwan | It ignores an address for about 30 seconds after several quick IKE scans. |
 
 **MySQL and MariaDB can block the scanning machine.** After 100 unfinished
 connections (`max_connect_errors`) they refuse the address, and anything else
@@ -316,7 +316,7 @@ keeps a record of what you chose to scan.
 | --- | --- |
 | Ports | Every open TCP port, plus UDP 443 (QUIC), 500 and 4500 (IKE) and 1194 (OpenVPN) if you ran a UDP scan (`nmap -sU`) |
 | Names | The host names you gave nmap, so that certificates match; otherwise IP addresses |
-| nmap's guess | With `nmap -sV`, the service name as a comment. Hordwise does not rely on it |
+| nmap's guess | With `nmap -sV`, the service name as a comment. Hordwise does not rely on it. |
 
 **Risky ports are commented out**, with a warning. To scan one anyway, delete the `#` at the start of its
 line.

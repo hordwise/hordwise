@@ -65,7 +65,7 @@ answers below. A service or client also has a `protocol_name`, a machine an
 | `summary.key_establishment.state` | For a service or client: `No PQ`, `Encryption optional`, `Classical preferred`, `PQ with fallback` or `PQ only`; for a machine or image: `No PQ`, `PQ in some software`, `PQ in all software` or `None found` (no such software); for any: `Unknown` |
 | `summary.authentication.state` | `PQ`, `PQ with fallback`, `PQ in some` (a machine), `Classical`, `Unknown`, `Not checked` or `None found`; empty if the protocol has neither certificate nor host key |
 | `summary.pq_readiness.state` | `Key establishment not ready`, `Authentication not ready`, `Ready` or `Unknown`; for a machine with no TLS, SSH or VPN software, `None found` |
-| `answer` | Whether a post-quantum key establishment method can be used: `yes`, `partly`, `no`, `unknown` or `none`. `reasons` says why. It is `yes` even where classical is preferred or encryption is optional: to test whether something is ready, use `summary.pq_readiness.state` |
+| `answer` | Whether a post-quantum key establishment method can be used: `yes`, `partly`, `no`, `unknown` or `none`. `reasons` says why. It is `yes` even where classical is preferred or encryption is optional: to test whether something is ready, use `summary.pq_readiness.state`. |
 
 A web server and the HTTP/3 service it advertised have an entry each. A
 container image has `summary.key_establishment` and `answer` only. A machine's
@@ -130,10 +130,10 @@ cryptography (`post_quantum`) and, where known, which `programs` use it and the
 
 | `use` | Meaning |
 | --- | --- |
-| `listening` | A program using it is waiting for connections |
-| `running` | A program using it is running |
-| `linked` | An installed program is built to use it, but none was seen running |
-| `not seen` | No user was found |
+| `listening` | A program using it is waiting for connections. |
+| `running` | A program using it is running. |
+| `linked` | An installed program is built to use it, but none was seen running. |
+| `not seen` | No user was found. |
 | `set to start`, `switched off` | An SSH server that was not running, and whether it starts by itself |
 | Missing | Not known |
 
@@ -241,9 +241,9 @@ hordwise report results.jsonl --name example.com:443 --format json |
 | Limit | What to do |
 | --- | --- |
 | `reasons` and other sentences are written for people, and their wording changes | Decide on `summary.pq_readiness.state` and `post_quantum`, not on reasons |
-| The [published layout](results-file.md) is still a draft | Check `format`, and run your script again after you upgrade |
-| The results file's records hold no answers | Use `hordwise report` for answers |
-| Several targets in one run print one document on each line | jq reads them; in PowerShell, convert each line, as for the results file |
+| The [published layout](results-file.md) is still a draft. | Check `format`, and run your script again after you upgrade. |
+| The results file's records hold no answers. | Use `hordwise report` for answers. |
+| Several targets in one run print one document on each line. | jq reads them; in PowerShell, convert each line, as for the results file. |
 
 These reports list your weak systems. Keep the files you save as safe as the
 results file.

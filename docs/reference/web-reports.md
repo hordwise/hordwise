@@ -41,9 +41,9 @@ boxes side by side, and **How to read this report** says what each means.
 
 | Report | Its parts |
 | --- | --- |
-| A service or client | **Findings** says what follows the policy and what does not, **Details** has everything behind those findings, and **Problems and notes** says what else to know about the scan |
-| A machine | No **Findings** part, as each finding is beside the software or key it is about |
-| Several results | An overview with one toolbar, then a card for each report. The stripe on a card's left edge gives its PQ readiness, and a link leads back to the overview |
+| A service or client | **Findings** says what follows the policy and what does not, **Details** has everything behind those findings, and **Problems and notes** says what else to know about the scan. |
+| A machine | There is no **Findings** part, as each finding is beside the software or key it is about. |
+| Several results | An overview with one toolbar, then a card for each report. The stripe on a card's left edge gives its PQ readiness, and a link leads back to the overview. |
 
 A report with more than four sections has a contents list under the toolbar.
 
@@ -88,11 +88,11 @@ A toolbar stays at the top of the window as you scroll.
 
 | Use | What it does |
 | --- | --- |
-| The search box | Hides every row, heading and section without the words you type, and opens those that have them. A heading that matches keeps its whole table. The explanations behind **?** buttons are not searched |
-| The **Show** menu | Keeps the rows that need attention (any verdict that is not green), or those that are ready |
-| A column heading | Sorts a table of five or more rows by that column. Click again to reverse the order |
-| The **Policy compliance** heading | Puts what is non-compliant first |
-| The **Ref** heading | Goes back to the first order |
+| The search box | Hides every row, heading and section without the words you type, and opens those that have them. A heading that matches keeps its whole table. The explanations behind **?** buttons are not searched. |
+| The **Show** menu | Keeps the rows that need attention (any verdict that is not green), or those that are ready. |
+| A column heading | Sorts a table of five or more rows by that column. Click again to reverse the order. |
+| The **Policy compliance** heading | Puts what is non-compliant first. |
+| The **Ref** heading | Goes back to the first order. |
 
 Clear the box and the menu to put the page back as it was.
 

@@ -41,9 +41,9 @@ For a TLS connection, being post-quantum depends on **ML-KEM**, a new way of agr
 
 | Answer | Meaning |
 | --- | --- |
-| Ready | It can use post-quantum key establishment |
-| Not ready | It cannot |
-| Unknown | It depends on something the scan cannot see; the reason says what |
+| Ready | It can use post-quantum key establishment. |
+| Not ready | It cannot. |
+| Unknown | It depends on something the scan cannot see; the reason says what. |
 
 The machine has one answer for TLS and one for SSH: **ready** (all can),
 **partly** (some can), **not ready** (none can) or **none found**. The JSON
@@ -57,8 +57,8 @@ The answer takes into account:
 
 | What | Effect |
 | --- | --- |
-| Version | Each library and Java is judged on what it can do |
-| Crypto policy | Limits the system's OpenSSL, GnuTLS, NSS, libssh and SSH server; images have their own |
+| Version | Each library and Java is judged on what it can do. |
+| Crypto policy | Limits the system's OpenSSL, GnuTLS, NSS, libssh and SSH server; images have their own. |
 | FIPS mode | Can remove ML-KEM (see below) |
 | Settings | Java's, SChannel's and the SSH server's lists |
 
@@ -80,9 +80,9 @@ containers too. With no list set, nothing is shown.
 
 | Shown | Meaning |
 | --- | --- |
-| `(bundled copy)` | It came with other software, and system updates do not update it |
-| `in chrome` | The library is built into that program's file |
-| `(not from a package)` | Installed by hand or by other software; system updates miss it |
+| `(bundled copy)` | It came with other software, and system updates do not update it. |
+| `in chrome` | The library is built into that program's file. |
+| `(not from a package)` | Installed by hand or by other software; system updates miss it. |
 | `(and 148 other paths)` | The same file under other names (hard links), and any copies |
 
 FreeBSD's `/rescue` tools are an example. The JSON report has every name, in
@@ -102,8 +102,8 @@ Hordwise lists a copy here only when it can show that:
 
 | Library | Shown to be unused for TLS when |
 | --- | --- |
-| Botan | Programs need it, and none takes a TLS function from it (Linux and FreeBSD) |
-| Mbed TLS | Programs need it, and nothing needs its TLS library, `libmbedtls` |
+| Botan | Programs need it, and none takes a TLS function from it (Linux and FreeBSD). |
+| Mbed TLS | Programs need it, and nothing needs its TLS library, `libmbedtls`. |
 
 This needs a search of the whole disk, and `--search-path` turns it off.
 
@@ -148,7 +148,7 @@ built with ML-KEM, from 3.8.8 on (Debian 13's is not).
 | Allowed by Red Hat's or Fedora's crypto policy | Ready |
 | The system's copy, with no crypto policy | Ready if `/etc/gnutls/config` asks for ML-KEM |
 | An image's or a container's own copy | Goes by the file or crypto policy there |
-| A bundled copy | Unknown: its settings cannot be told |
+| A bundled copy | Unknown: its settings cannot be told. |
 
 To ask for it there, put this under `[overrides]`:
 `default-priority-string = NORMAL:+GROUP-X25519-MLKEM768`. A program can also choose itself.
@@ -209,9 +209,9 @@ versions, such as 25.0.5. Hordwise therefore reads Java's own TLS code:
 | --- | --- |
 | Not there | Not ready, whatever the version |
 | On by default | Ready |
-| There, but off by default | Not ready: programs must ask for it with `jdk.tls.namedGroups` |
+| There, but off by default | Not ready: programs must ask for it with `jdk.tls.namedGroups`. |
 | There, but the default cannot be read | Unknown, and non-compliant: scan a server that runs on it |
-| Code cannot be read | Decided by the version |
+| Code that cannot be read | Decided by the version |
 
 Two settings can remove ML-KEM. In Red Hat's FIPS mode, Java cannot use it.
 `jdk.tls.disabledAlgorithms` can refuse X25519MLKEM768 or TLS 1.3.
@@ -257,7 +257,7 @@ use it. The report shows:
 
 | Shown | Notes |
 | --- | --- |
-| TLS versions, as server and as client | An unset version has the default for that Windows build |
+| TLS versions, as server and as client | An unset version has the default for that Windows build. |
 | Cipher suites, groups, signatures | In Windows' order, from group policy if set |
 | Smallest key sizes | Only when suites that use them are on |
 
@@ -316,9 +316,9 @@ The disk search looks for software that does not use the system's libraries:
 | --- | --- |
 | Bundled libraries | OpenSSL, LibreSSL, AWS-LC, GnuTLS, wolfSSL, Mbed TLS |
 | OpenSSL, LibreSSL or AWS-LC built into programs | Node.js, Python's `cryptography` package and others |
-| Rust programs (rustls) | Ready depends on how it was built |
+| Rust programs (rustls) | Ready depends on how it was built. |
 | Chrome, Edge, Envoy and Electron apps | BoringSSL |
-| Erlang's TLS (RabbitMQ, CouchDB) | Ready depends on its version and the OpenSSL it was built with |
+| Erlang's TLS (RabbitMQ, CouchDB) | Ready depends on its version and the OpenSSL it was built with. |
 | SSH libraries | Paramiko, AsyncSSH, ssh2, Net::SSH, phpseclib, SSH.NET; Java's JSch, SSHJ and Apache MINA SSHD |
 | Go programs | Version, whether they use TLS, and their TLS defaults |
 | SSH programs | PuTTY, WinSCP, FileZilla, MobaXterm, Dropbear, Windows' `ssh.exe` |
@@ -378,7 +378,7 @@ A version that cannot be trusted is shown as "not known".
 | Debian, Ubuntu | `dpkg` | `libssl3t64 3.5.10-1~deb13u1` |
 | Alpine | `apk` | `libcrypto3 3.5.10-r0` |
 | Arch Linux | `pacman` | `openssl 4.1.1-1` |
-| FreeBSD | `pkg` | Ports only; the base system is not packaged |
+| FreeBSD | `pkg` | Ports only; the base system is not packaged. |
 | Windows | Registry | Installed programs only |
 
 Other cryptography packages are listed in the JSON report and the CBOM, and

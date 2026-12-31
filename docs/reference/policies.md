@@ -71,8 +71,8 @@ separately from the cipher, and CBC and CTR ciphers depend on it:
 
 | MACs on offer | CBC and CTR |
 | --- | --- |
-| All sound | The mode does not count against the cipher |
-| A weak one (such as `hmac-sha1`) could be chosen | **Non-compliant** |
+| All sound | The mode does not count against the cipher. |
+| A weak one (such as `hmac-sha1`) could be chosen. | **Non-compliant** |
 | Not known, or disk encryption | Compliant; a mode with its own check is preferred |
 
 In an OpenSSH settings file, a missing `MACs` line, or one starting with `+` or
@@ -95,8 +95,8 @@ The policies are stricter in places:
 
 | What they refuse | What the standards say |
 | --- | --- |
-| Classical key establishment with no post-quantum beside it | NIST deprecates it after 2030 and disallows it after 2035 |
-| SHA-224 and HMAC-SHA-1 | NIST accepts both today, and its 2024 draft disallows them after 2030. RFC 9846 already rules out SHA-224 signatures |
+| Classical key establishment with no post-quantum beside it | NIST deprecates it after 2030 and disallows it after 2035. |
+| SHA-224 and HMAC-SHA-1 | NIST accepts both today, and its 2024 draft disallows them after 2030. RFC 9846 already rules out SHA-224 signatures. |
 
 A compliant result does not prove that you meet these standards. If you must
 follow one, [write a policy](#write-your-own-policy) for it.
@@ -109,8 +109,8 @@ or GnuTLS, and judges each. The built-in policies fail two groups that common li
 
 | Suites | Why | To leave them out, add |
 | --- | --- | --- |
-| `AES128-SHA`, `AES256-GCM-SHA384` and others with no `ECDHE` or `DHE` in the name | Whoever obtains the private key can decrypt recorded traffic | `:!kRSA` |
-| Those that end in `-SHA` | SHA-1 is being phased out | `:!SHA1` |
+| `AES128-SHA`, `AES256-GCM-SHA384` and others with no `ECDHE` or `DHE` in the name | Whoever obtains the private key can decrypt recorded traffic. | `:!kRSA` |
+| Those that end in `-SHA` | SHA-1 is being phased out. | `:!SHA1` |
 
 This list has neither: `ECDHE+AESGCM:ECDHE+CHACHA20`.
 
@@ -142,10 +142,10 @@ Every algorithm is broken into its building blocks ("primitives"). For example,
 
 | Verdict | Meaning |
 | --- | --- |
-| Compliant | It follows the policy |
-| Compliant, with a reason after it | It follows the policy, but something else would be better |
-| **Non-compliant** | The policy does not accept it: evaluate the risk |
-| **Not covered** | The policy says nothing about it |
+| Compliant | It follows the policy. |
+| Compliant, with a reason after it | It follows the policy, but something else would be better. |
+| **Non-compliant** | The policy does not accept it: evaluate the risk. |
+| **Not covered** | The policy says nothing about it. |
 
 In a policy file and in JSON, the second is `compliant-not-preferred`. In JSON,
 the last is `not-covered`. A web page shows the first green and the second
@@ -195,9 +195,9 @@ Both are compliant, but not post-quantum. RSA-PSS is better where you can choose
 
 | Where | Can you use RSA-PSS? |
 | --- | --- |
-| TLS connections | Yes: TLS 1.3 requires it, and most current TLS 1.2 software has it |
-| Certificates | Sometimes: the certificate authority decides, and some software cannot read it |
-| SSH | No: SSH's standard RSA methods use PKCS1-v1.5 |
+| TLS connections | Yes: TLS 1.3 requires it, and most current TLS 1.2 software has it. |
+| Certificates | Sometimes: the certificate authority decides, and some software cannot read it. |
+| SSH | No: SSH's standard RSA methods use PKCS1-v1.5. |
 
 ## Write your own policy
 
@@ -293,11 +293,11 @@ list is in `internal/judge/policy/aliases.go`). Reports use the standard's own n
 
 | Mistake | What happens |
 | --- | --- |
-| A misspelt setting | The file is refused |
-| The same name twice in one section | The file is refused |
-| Text after the end of the policy | The file is refused |
-| One primitive named twice in a section, such as `P-256` and `p256` | The file is refused |
-| A primitive Hordwise never reports, such as `P-257` | A warning; the scan goes ahead |
+| A misspelt setting | The file is refused. |
+| The same name twice in one section | The file is refused. |
+| Text after the end of the policy | The file is refused. |
+| One primitive named twice in a section, such as `P-256` and `p256` | The file is refused. |
+| A primitive Hordwise never reports, such as `P-257` | A warning; the scan goes ahead. |
 | `Kyber768`, `Dilithium3` or SPHINCS+ (pre-standard versions) | A warning with a hint |
 | An algorithm name close to a known one | A warning with a suggestion |
 
@@ -369,10 +369,10 @@ server's own as `end-entity`, the others as intermediate or root.
 
 | Point | What happens |
 | --- | --- |
-| A root's signature on itself, or any self-signed one | Not judged: it is trusted because it is in a trust store. Its key is judged |
+| A root's signature on itself, or any self-signed one | Not judged: it is trusted because it is in a trust store. Its key is judged. |
 | Which key signed | Found by checking the signature, and shown: `ECDSA with SHA-256 by ECDSA P-256` |
 | A weak signing key | Reported once, on its own certificate |
-| Servers rarely send the root | Hordwise adds it from this machine's trust store, and says so. Another machine may trust a different root |
+| Servers rarely send the root | Hordwise adds it from this machine's trust store, and says so. Another machine may trust a different root. |
 
 An intermediate that a root signed with SHA-1 is flagged, but the root's own
 SHA-1 signature is not.
