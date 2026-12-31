@@ -1,13 +1,10 @@
 # Security policies
 
-A security policy decides which cryptography follows your organisation's
-standard. This page explains the two built-in ones, and helps you write your own.
-
-For a shorter introduction, see [Choose or write a policy](../guides/choose-a-policy.md).
+What the two built-in policies accept and why, and every setting of a policy file. To choose one or write your
+first, start with [Choose or write a policy](../guides/choose-a-policy.md).
 
 ## Contents
 
-- [Quick start](#quick-start)
 - [The two built-in policies](#the-two-built-in-policies)
 - [Reading the results](#reading-the-results)
 - [Write your own policy](#write-your-own-policy)
@@ -15,18 +12,6 @@ For a shorter introduction, see [Choose or write a policy](../guides/choose-a-po
 - [How certificates are judged](#how-certificates-are-judged)
 - [Check your policy](#check-your-policy)
 - [Next](#next)
-
-## Quick start
-
-```sh
-hordwise example.com 443 --full                             # the standard policy
-hordwise example.com 443 --full --policy strict             # the strict one
-hordwise policy write > my-policy.json                      # copy the standard policy
-hordwise example.com 443 --full --policy my-policy.json     # scan with yours
-```
-
-A policy changes the verdicts, never the facts. Saved results can be judged
-again: `hordwise report --policy strict --name web01`.
 
 ## The two built-in policies
 
@@ -40,6 +25,9 @@ Each one answers a different question:
 Today `strict` refuses two things that `standard` accepts: **classical certificates and
 host keys**, as post-quantum ones are not yet widely available, and **TLS 1.2 as a
 fallback**. Once everyone can do without them, `standard` will refuse them too.
+
+A policy changes the verdicts, never the facts. Saved results can be judged
+again: `hordwise report --policy strict --name web01`.
 
 *Classical* means the public-key cryptography used until now: RSA, ECDSA,
 Ed25519 and Diffie-Hellman of every kind (X25519, P-256, ECDHE, DHE). A large

@@ -1,11 +1,11 @@
-# Host scan: services
+# Services on a machine
 
-A machine's libraries show what its services **can** do. A service's own
-settings can still switch post-quantum key establishment off. This page helps you find the line in a settings file that holds a service back.
+A machine's libraries show what its services **can** do. A service's own settings can still switch
+post-quantum key establishment off. This page covers how `hordwise host` checks both the settings and the
+services themselves.
 
 ## Contents
 
-- [Quick start](#quick-start)
 - [Two ways of checking](#two-ways-of-checking)
 - [Connect to the services](#connect-to-the-services)
 - [Sites, containers and Java](#sites-containers-and-java)
@@ -13,25 +13,6 @@ settings can still switch post-quantum key establishment off. This page helps yo
 - [Reading the results](#reading-the-results)
 - [Limits](#limits)
 - [Next](#next)
-
-## Quick start
-
-```sh
-hordwise host --probe-services
-hordwise report --name web01 --format html > web01.html
-```
-
-The **listening services** table has a row for each service that answered:
-
-| Port | Program | Service | TLS versions | Post-quantum |
-| --- | --- | --- | --- | --- |
-| 25 | exim | SMTP (STARTTLS) | TLS 1.3 | ready |
-| 443 | httpd | HTTPS (TLS) | TLS 1.2, TLS 1.3 | ready |
-| 3389 | unknown program | RDP (TLS) | TLS 1.2, TLS 1.3 | ready |
-
-The full table also lists the key establishment groups each accepted. If a service
-accepted something the policy does not, such as TLS 1.0, the findings under the
-table say what and why, and the software tables mark it "non-compliant".
 
 ## Two ways of checking
 
@@ -48,11 +29,22 @@ With `--probe-services`, Hordwise connects to the services listening on the
 machine, from the machine itself. Run it as administrator: otherwise Linux does
 not name other users' programs, and those are tried only on well-known ports.
 
-### Before you use it
+It is off by default, as it makes many short connections to each service. They appear in logs, and a tool such
+as fail2ban could block the machine for them.
 
-- **It makes many short connections** to each service. They appear in logs, and
-  a tool such as fail2ban could block the machine for them.
-- **It is off by default** for that reason.
+### What the report shows
+
+The **listening services** table has a row for each service that answered:
+
+| Port | Program | Service | TLS versions | Post-quantum |
+| --- | --- | --- | --- | --- |
+| 25 | exim | SMTP (STARTTLS) | TLS 1.3 | ready |
+| 443 | httpd | HTTPS (TLS) | TLS 1.2, TLS 1.3 | ready |
+| 3389 | unknown program | RDP (TLS) | TLS 1.2, TLS 1.3 | ready |
+
+The full table also lists the key establishment groups each accepted. If a service
+accepted something the policy does not, such as TLS 1.0, the findings under the
+table say what and why, and the software tables mark it "non-compliant".
 
 ### What is connected to
 

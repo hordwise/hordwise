@@ -1,14 +1,11 @@
 # Scanning services
 
-This page helps you find out what cryptography your services accept, one at a
-time or from a list. A service is a program that answers at an address and port, such as a website.
-
-To scan a list for the first time, start with [Scan many services](../guides/scan-many-services.md).
+Everything about scanning a service from the network. To scan a list for the first time, start with
+[Scan many services](../guides/scan-many-services.md).
 
 ## Contents
 
-- [Quick start](#quick-start)
-- [Scan one service](#scan-one-service)
+- [Ways to name a service](#ways-to-name-a-service)
 - [Reading the results](#reading-the-results)
 - [Protocols](#protocols)
 - [HTTPS redirects](#https-redirects)
@@ -17,117 +14,28 @@ To scan a list for the first time, start with [Scan many services](../guides/sca
 - [Limits](#limits)
 - [Next](#next)
 
-## Quick start
-
-Give a host name or address, and a port:
+## Ways to name a service
 
 ```sh
 hordwise example.com 443
-```
-
-```text
-example.com port 443, TLS
-  Key establishment: No PQ (no post-quantum key establishment)
-  Authentication:    Classical
-  PQ readiness:      Key establishment not ready
-
-Saved to hordwise.jsonl. To read the full report:
-  hordwise report --name example.com:443
-or, as a web page:
-  hordwise report --name example.com:443 --format html
-```
-
-Only scan services you are allowed to scan.
-
-## Scan one service
-
-```sh
-hordwise example.com:443                 # the same as above
+hordwise example.com:443                 # the same
 hordwise [2001:db8::1]:22                # IPv6 goes in square brackets
-hordwise example.com 443 --full          # print the full report too
 ```
 
-Hordwise works out the [protocol](#protocols). A scan usually takes a few
-seconds and 50 to 80 connections.
+The full command is `hordwise scan example.com 443`, and you can leave `scan` out. You need it only for
+a host with the name of a command, such as `hordwise scan host 443`.
 
-| Option | What it does |
-| --- | --- |
-| `--protocol NAME` | skip detection, such as `--protocol smtp` |
-| `--sni NAME` | TLS only: the server name to ask for, such as `--sni www.example.com` when you scan an IP address |
-| `--timeout TIME` | how long to wait for each reply (default `5s`), such as `--timeout 10s` |
-
-The command `scan` in `hordwise scan example.com 443` is the default, and you
-can leave it out. You need it only for a machine with the name of a command, such
-as `hordwise scan host 443`. (`hordwise host` [scans this
-machine](machine-scans.md).)
+A scan usually takes a few seconds and 50 to 80 connections. [Commands and
+options](commands.md#options-for-scanning-a-service) lists the options.
 
 ## Reading the results
 
-This is part of a full report:
+[Understand the results](../start/results.md) explains the three answers. A full report then lists what
+meets your [security policy](policies.md), what does not, and the details: versions, key establishment,
+cipher suites, signature schemes, certificates and problems.
 
-```text
-Target:     example.com port 443 (IP address 192.0.2.10)
-Protocol:   HTTPS (TLS)
-
-COMPLIANT FINDINGS
-=========================================================================================================
-
-  * Protocol version: TLS 1.3
-
-  * TLS 1.3 key establishment group: X25519MLKEM768
-
-  * Protocol version: TLS 1.2
-    - TLS 1.2 fallback
-
-  * 2 TLS 1.3 key establishment groups: x25519, secp256r1 (P-256)
-    - classical fallback
-
-NON-COMPLIANT FINDINGS
-=========================================================================================================
-
-  * Protocol version: TLS 1.0
-    - deprecated by RFC 8996
-```
-
-Start with those two lists: what is good, then what is a risk.
-The verdicts come from your [security policy](policies.md). The report then
-lists versions, key establishment, cipher suites, signature schemes, certificates
-and problems.
-
-### The answers
-
-Every report starts with three lines. "PQ" is short for post-quantum: safe from a
-future quantum computer. "Classical" is everything older.
-
-**Key establishment** is how two parties agree their encryption keys
-([why it matters](../start/results.md#key-establishment)):
-
-| Answer | Meaning |
-| --- | --- |
-| PQ only | the server accepts only post-quantum key establishment |
-| PQ with fallback | post-quantum if both sides support it, otherwise classical key establishment is used |
-| Unknown | could not be determined |
-| Classical preferred | classical key establishment is preferred over post-quantum |
-| Encryption optional | unencrypted connections are accepted, which anyone can read today |
-| No PQ | post-quantum key establishment is not supported, only classical |
-
-*PQ with fallback* is as good as *PQ only* here.
-
-**Authentication** is how the server proves its identity, with a certificate or, for
-SSH, a host key: *PQ*, *Classical*, *PQ with fallback* for both, *Unknown*, or
-*Not checked* for VPN (IKE) servers.
-
-**PQ readiness** puts the two together, under your [security policy](policies.md):
-
-| Answer | Meaning |
-| --- | --- |
-| Ready | post-quantum key establishment is used whenever both sides support it, and authentication meets the policy |
-| Authentication not ready | key establishment is post-quantum, but authentication is a future risk: classical proof could be forged |
-| Key establishment not ready | a security risk today: key establishment is one of the last three above |
-| Unknown | one of the two is not known, and it matters |
-
-The standard policy accepts classical certificates and host keys, as
-post-quantum ones are rare. `--policy strict` does not.
+*Authentication* can also be *PQ*, *PQ with fallback* (the service has both kinds of certificate or
+host key), or *Not checked* for VPN (IKE) servers.
 
 ### Signatures
 
@@ -147,16 +55,11 @@ A TLS 1.3 client can send a key for one group in advance. The server may then
 use that group to save time.
 
 If a server ranks a classical group (such as x25519) above a post-quantum one,
-a client that offers both is given the classical one. The summary then says
+a client that offers both is given the classical one. The answer is then
 *Classical preferred*. The order is usually in the server's settings.
 
-For SSH, the client's list always decides.
-
-### IKE (IPsec VPNs)
-
-Hordwise offers a VPN server ML-KEM first and classical second, and reports
-which one it chooses. [VPNs](protocols.md#what-an-ike-scan-tells-you) explains the
-answers.
+For SSH, the client's list always decides. For IPsec VPNs, see
+[what an IKE scan tells you](protocols.md#what-an-ike-scan-tells-you).
 
 ## Protocols
 
@@ -396,32 +299,18 @@ at the end. You can pipe a list in: `cat services.txt | hordwise scan --targets 
 
 ### One page for the whole list
 
-```sh
-hordwise scan --targets services.txt --format html > services.html
-```
+`hordwise scan --targets services.txt --format html` makes one page: the overview of a
+[readiness report](reports.md#post-quantum-readiness-report), and then each service's report. The
+worst come first, and a service that could not be scanned is listed with the reason.
 
-The page starts with the [readiness report's](reports.md#post-quantum-readiness-report)
-overview: totals, search and sorting, with a link to each
-service's report. The worst come first, and a service that could not be scanned
-is listed with the reason. `--format markdown` keeps the order of your list;
-`--full` prints each report as its scan finishes.
-
-To follow readiness over time, use the saved results instead:
-`hordwise report`.
+`--format markdown` keeps the order of your list. `--full` prints each report as its scan finishes.
 
 ### From nmap
 
-Hordwise does not search networks for services; nmap does that well. Turn
-nmap's output into a list, **read it**, then scan it:
-
-```sh
-nmap -p 22,443,993,3389 -oX scan.xml 10.0.0.0/24
-hordwise nmap-to-list scan.xml > targets.txt   # nothing is scanned yet
-hordwise scan --targets targets.txt            # after you have read the list
-```
-
-Hordwise does not scan nmap's output directly, because probing every open
-port can disturb printers and industrial or medical equipment. The list also keeps a record of what you chose to scan.
+`hordwise nmap-to-list scan.xml` turns nmap's XML output into a list
+([how to use it](../guides/scan-many-services.md#make-the-list-with-nmap)). It does not scan anything,
+because probing every open port can disturb printers and industrial or medical equipment. The list also
+keeps a record of what you chose to scan.
 
 | In the list | Details |
 | --- | --- |
@@ -429,14 +318,8 @@ port can disturb printers and industrial or medical equipment. The list also kee
 | Names | the host names you gave nmap, so that certificates match; otherwise IP addresses |
 | nmap's guess | with `nmap -sV`, the service name as a comment. Hordwise does not rely on it |
 
-**Risky ports are commented out**, with a warning:
-
-```text
-192.0.2.10 443
-# 192.0.2.7 9100   # LEFT OUT: often a printer, which may print what a scan sends
-```
-
-To scan one anyway, delete the `#` at the start of its line.
+**Risky ports are commented out**, with a warning. To scan one anyway, delete the `#` at the start of its
+line.
 
 | Left out | Ports |
 | --- | --- |

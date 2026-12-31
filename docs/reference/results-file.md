@@ -1,38 +1,31 @@
-# The results file and the JSON report: what they hold
+# The results file and the JSON report
 
-This page is for anyone who wants to build something around Hordwise, such as
-a collector, a database or a web page. It says what is in a record, and what a
-program reading it can rely on.
+What is in a record, and what a program reading it can rely on. This page is for anyone who wants to build
+something around Hordwise, such as a collector, a database or a web page. To read a report yourself, see
+[Reports and results](reports.md).
 
 There is one layout to learn. A line of the results file and a report printed
-with `--format json` are the same record; the report adds
+with `--format json` are the same record. The report adds
 [one block](#the-json-report-and-its-judged-block), `judged`, for what
 Hordwise worked out.
 
-If you only want to read a report, start with the [user guide](../README.md) and
-[Reports and results](reports.md).
-
-> **Draft.** This page describes format 1, which Hordwise writes. The principles below are settled, and every field is listed in the
-> [formal schema](#the-formal-schema). Fields may still change until the
-> schema is called stable.
-
----
+> **Draft.** This page describes format 1, which Hordwise writes. The principles below are settled, and every
+> field is listed in the [formal schema](#the-formal-schema). Fields may still change until the schema is called
+> stable.
 
 ## Contents
 
-1. [The shape of the file](#the-shape-of-the-file)
-2. [The four kinds of record](#the-four-kinds-of-record)
-3. [The JSON report and its `judged` block](#the-json-report-and-its-judged-block)
-4. [How values are written](#how-values-are-written)
-5. [How much a scan covered](#how-much-a-scan-covered)
-6. [The formal schema](#the-formal-schema)
-7. [The principles](#the-principles)
-8. [Changes over time](#changes-over-time)
-9. [If you are building a collector or a database](#if-you-are-building-a-collector-or-a-database)
-10. [Open points](#open-points)
-11. [Next](#next)
-
----
+- [The shape of the file](#the-shape-of-the-file)
+- [The four kinds of record](#the-four-kinds-of-record)
+- [The JSON report and its `judged` block](#the-json-report-and-its-judged-block)
+- [How values are written](#how-values-are-written)
+- [How much a scan covered](#how-much-a-scan-covered)
+- [The formal schema](#the-formal-schema)
+- [The principles](#the-principles)
+- [Changes over time](#changes-over-time)
+- [If you are building a collector or a database](#if-you-are-building-a-collector-or-a-database)
+- [Open points](#open-points)
+- [Next](#next)
 
 ## The shape of the file
 
@@ -68,8 +61,6 @@ Every record starts with the same few fields, followed by the report itself:
 
 The report is in a field named for the kind: `service_report`, `client_report`
 or `machine_report`.
-
----
 
 ## The four kinds of record
 
@@ -113,8 +104,6 @@ anyone who can write a record can choose them.
 clock may be wrong. A central store should record for itself when a record
 arrived and who sent it.
 
----
-
 ## The JSON report and its `judged` block
 
 `--format json` prints the record above with one more field, `judged`. It holds
@@ -152,8 +141,6 @@ certificate's SHA-256 fingerprint or a file's path. `software` uses the same two
 `hordwise report` also reads documents printed on one line each. It ignores
 `judged` and judges the facts again.
 
----
-
 ## How values are written
 
 These hold everywhere in a record of format 1.
@@ -175,8 +162,6 @@ that the scan looked and FIPS mode is off; `"fips_mode":null` says that it
 could not tell. A program should not treat the two alike.
 
 Every field name is lower case with underscores.
-
----
 
 ## How much a scan covered
 
@@ -200,8 +185,6 @@ The report's `problems` and `notes` explain, in sentences, what happened.
 - **An `error` record** has none: the scan did not happen.
 - **Records from older releases** have `"coverage": null`, or no such field.
 
----
-
 ## The formal schema
 
 [schema/record.schema.json](../schema/record.schema.json) describes one line of a
@@ -213,7 +196,7 @@ types from it.
 A few things to know when using it:
 
 - **Check one line at a time,** not the whole file, and only lines whose
-  `format` is 5.
+  `format` is 1.
 - **It allows fields it does not list,** because a later Hordwise may add
   some. Do not tighten it to reject them.
 - **Fixed words are listed under `examples`.** Where a text field holds one of
@@ -228,8 +211,6 @@ A few things to know when using it:
 
 The schema is made from the program's own types, and Hordwise's tests fail if
 the two differ or a field has no description.
-
----
 
 ## The principles
 
@@ -287,8 +268,6 @@ copied, sent to a server or stored without the lines around it.
 A record is written once. A correction is a new scan, which becomes the newest
 record for that thing.
 
----
-
 ## Changes over time
 
 Hordwise reads one format, 1. It skips a record of an earlier format, and
@@ -304,8 +283,6 @@ reads the results before the machines that write them.
   rewritten. Check `format` on each line.
 - **A field Hordwise does not know** gives a warning, once, and the rest of
   the record is read.
-
----
 
 ## If you are building a collector or a database
 
@@ -334,16 +311,12 @@ reads the results before the machines that write them.
   [private](reports.md#the-results-file); a central
   store deserves the same care.
 
----
-
 ## Open points
 
 This is undecided:
 
 - The judging code is inside the program. How a separate web page applies a
   policy to the records is to be decided.
-
----
 
 ## Next
 

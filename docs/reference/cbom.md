@@ -1,14 +1,11 @@
 # The CBOM
 
-A CBOM (Cryptography Bill of Materials) is a list of the cryptography you use,
-in a standard format called CycloneDX. Inventory and compliance tools can read
-it. This page shows what Hordwise puts in one, and what your inventory tool will receive.
-
-To make your first one, see [Make an inventory](../guides/make-an-inventory.md).
+How Hordwise writes what it found as a CBOM (Cryptography Bill of Materials), in the CycloneDX 1.7 format. To
+make your first one, start with [Make an inventory](../guides/make-an-inventory.md).
 
 ## Contents
 
-- [Quick start](#quick-start)
+- [What it looks like](#what-it-looks-like)
 - [One CBOM for everything](#one-cbom-for-everything)
 - [Servers and clients](#servers-and-clients)
 - [Machines](#machines)
@@ -17,15 +14,9 @@ To make your first one, see [Make an inventory](../guides/make-an-inventory.md).
 - [Limits](#limits)
 - [Next](#next)
 
-## Quick start
+## What it looks like
 
-Add `--format cbom` to a scan:
-
-```sh
-hordwise example.com 443 --format cbom > example.cbom.json
-```
-
-The file is JSON. Each algorithm, certificate, key and protocol is a
+The file is JSON, and `--compact` puts it on one line. Each algorithm, certificate, key and protocol is a
 "component". This is one algorithm, shortened:
 
 ```json
@@ -43,7 +34,7 @@ The file is JSON. Each algorithm, certificate, key and protocol is a
 }
 ```
 
-Hordwise writes CycloneDX 1.7. Add `--compact` for JSON on one line.
+A scan can print a CBOM of its own result, as in `hordwise example.com 443 --format cbom`.
 
 ## One CBOM for everything
 

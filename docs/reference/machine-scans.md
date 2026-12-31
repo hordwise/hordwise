@@ -1,34 +1,31 @@
-# Scan this machine (`hordwise host`)
+# Scanning this machine
 
-A network scan shows what a service offers. `hordwise host` looks inside a
-machine: the software that makes encrypted connections, its settings, its
-certificates and its disks. It tells you what is ready for post-quantum
-cryptography (encryption that a quantum computer cannot break) and what is not.
-
-It runs on Linux, Windows and FreeBSD, and partly on [macOS](#limits). You can run it on a live server, as it only reads: apart from writing its results file, it changes nothing on the machine. It makes no network connections unless
-you ask for them with [`--probe-services`](machine-services.md).
-
+Everything about running `hordwise host`: what it searches, what counts as in use, and what it cannot see.
 If this is your first machine scan, start with [Scan your machines](../guides/scan-machines.md).
+
+It runs on Linux, Windows and FreeBSD, and partly on [macOS](#limits). It only reads: apart from writing its
+results file, it changes nothing on the machine. It makes no network connections unless you ask for them with
+[`--probe-services`](machine-services.md).
 
 ## Contents
 
-- [The host pages](#the-host-pages)
-- [Quick start](#quick-start)
+- [The other machine pages](#the-other-machine-pages)
 - [Run it as administrator](#run-it-as-administrator)
-- [Scan many machines](#scan-many-machines)
+- [Progress messages](#progress-messages)
+- [Several machines](#several-machines)
 - [Choose what is searched](#choose-what-is-searched)
 - [Containers](#containers)
 - [Reading the results](#reading-the-results)
 - [What is in use](#what-is-in-use)
 - [Limits](#limits)
-- [Settings given to running programs](#settings-given-to-running-programs)
 - [See what is running on Windows](#see-what-is-running-on-windows)
+- [Settings given to running programs](#settings-given-to-running-programs)
 - [Reference](#reference)
 - [Next](#next)
 
-## The host pages
+## The other machine pages
 
-This page covers running the scan. Five more pages explain what it finds:
+This page covers running the scan. Five more explain what it finds:
 
 | Section of the report | Read |
 | --- | --- |
@@ -38,57 +35,9 @@ This page covers running the scan. Five more pages explain what it finds:
 | Certificates, trusted authorities and signing keys | [Certificates and keys](machine-certificates.md) |
 | VPN, disk encryption and the security chip (TPM) | [VPN and disks](machine-vpn-disk.md) |
 
-## Quick start
-
-Copy Hordwise to the machine and run:
-
-```sh
-hordwise host
-```
-
-It searches the disks, which can take a few minutes, and prints a summary:
-
-```text
-web01 (this machine)
-  Key establishment: PQ in some software (TLS partly ready, SSH partly ready, no VPN found)
-  Authentication:    Classical
-  PQ readiness:      Key establishment not ready
-
-Saved to hordwise.jsonl. To read the full report:
-  hordwise report --name web01
-or, as a web page:
-  hordwise report --name web01 --format html
-```
-
-The full report is in the results file. A web page is the easiest to read:
-
-```sh
-hordwise report --name web01 --format html > web01.html
-```
-
-This works as an ordinary user, and the summary then says that some things
-could not be seen. For a more thorough scan,
-[run it as administrator](#run-it-as-administrator).
-
-While it works, Hordwise shows which part of the scan it has reached, how long
-that part has taken and, during the disk search, how many files it has looked
-at:
-
-```text
-Scanning this machine. This can take several minutes.
-  Reading libraries and settings...
-  Searching the disks... 376624 files, 1m10s
-```
-
-These lines go to the error output, and `>` and `|` still receive only your
-results. Where the error output is not a screen, as in most scripts and
-scheduled jobs, Hordwise leaves them out.
-
 ## Run it as administrator
 
-If you can, run it as root or administrator: the answers are more complete. On Linux and FreeBSD, put `sudo` in
-front; on Windows, use an administrator prompt. Without those rights the scan
-still works, but it sees less:
+The scan works without root or administrator rights, but sees less:
 
 | Without administrator rights | What the report shows |
 | --- | --- |
@@ -100,31 +49,27 @@ still works, but it sees less:
 If `sudo` or `doas` creates the results file, it belongs to you, and you can read
 it without them. Only you and root can.
 
-## Scan many machines
+## Progress messages
 
-Run Hordwise on each machine, from a USB stick or a file share. There is
-nothing to install.
+While it works, Hordwise shows which part of the scan it has reached, how long that part has taken and,
+during the disk search, how many files it has looked at:
 
-Use `--site NAME` to say which network a machine is on, and `--save FILE` to
-choose where its result goes:
-
-```sh
-hordwise host --site london --save web01.jsonl
+```text
+Scanning this machine. This can take several minutes.
+  Reading libraries and settings...
+  Searching the disks... 376624 files, 1m10s
 ```
 
-Give each machine its own file. Two machines writing to one file at the same
-time can damage lines in it. Join the files afterwards, then ask for the
-readiness report, which covers them all:
+These lines go to the error output, and `>` and `|` still receive only your results. Where the error output is
+not a screen, as in most scripts and scheduled jobs, Hordwise leaves them out.
 
-```sh
-cat *.jsonl > ../all.jsonl
-hordwise report ../all.jsonl --format html > readiness.html
-```
+## Several machines
 
-On Windows, use `type *.jsonl > ..\all.jsonl` to join them.
+Give each machine [its own results file](../guides/scan-machines.md#scan-many-machines), as two machines
+writing to one file at the same time can damage lines in it.
 
-Cloned virtual machines can share a machine ID. Give each its own name with
-`--machine NAME`.
+Use `--site NAME` to say which network a machine is on. Cloned virtual machines can share a machine ID: give
+each its own name with `--machine NAME`.
 
 ## Choose what is searched
 
@@ -202,43 +147,29 @@ inside it.
 
 ### The answers
 
-The report starts with three short answers, then explains each one.
+[Understand the results](../start/results.md) explains the three answers. For a machine they count its
+programs, as there are many.
 
-"PQ" is short for post-quantum: safe from a future quantum computer. "Classical"
-is everything older.
-
-**Key establishment** is how two parties agree their encryption keys
-([why it matters](../start/results.md#key-establishment)). The answer counts a machine's programs, as
-there are many:
-
-| Answer | Meaning |
+| Key establishment | Meaning |
 | --- | --- |
 | PQ in all software | all TLS (web and similar), SSH and VPN software supports post-quantum key establishment, and is set up to use it |
 | PQ in some software | some does |
 | No PQ | none does |
 | None found | no such software |
 
-Brackets show the answer for TLS, SSH and VPN.
+Brackets show the answer for each kind, as in "TLS partly ready, SSH ready, no VPN found".
 
-**Authentication** is how a machine proves its identity, using certificates and SSH keys.
-The answer is *PQ*, *PQ in some*, *Classical*, *None found* or *Unknown*. It covers the
-machine's own certificates, and [its SSH servers' keys](machine-ssh.md#does-a-key-change-the-answer).
+**Authentication** covers the machine's own certificates and
+[its SSH servers' keys](machine-ssh.md#does-a-key-change-the-answer): *PQ*, *PQ in some*, *Classical*,
+*None found* or *Unknown*.
 
-**PQ readiness** combines the two, under your [security policy](policies.md):
-
-| Answer | Meaning |
-| --- | --- |
-| Ready | all software is ready, and the policy accepts the certificates and SSH keys. It means able to use post-quantum, not that classical is refused |
-| Authentication not ready | the software is ready, but authentication is a future risk: the policy asks for post-quantum, as `--policy strict` does |
-| Key establishment not ready | a security risk today: the full report names the software |
+**PQ readiness** is *Ready* when all the software is ready, and your [security policy](policies.md) accepts the
+certificates and SSH keys. It means able to use post-quantum, not that classical is refused.
 
 ### The full report
 
-Each section starts with a sentence saying what it covers. Verdicts from your
-[security policy](policies.md) appear beside each finding.
-
-The report has a section for each kind of finding. [The host pages](#the-host-pages)
-explain each one.
+There is a section for each kind of finding. Each starts with a sentence saying what it covers, and has the
+verdicts of your policy beside each finding.
 
 The report starts with the machine's name and ID, operating system,
 addresses, and whether FIPS mode (a US government security setting) is on.

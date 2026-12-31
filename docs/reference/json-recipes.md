@@ -1,36 +1,17 @@
 # JSON recipes
 
-The text report is for reading. To search, count or check results from a script,
-use JSON. This page gives ready-made commands for [jq](https://jqlang.org) and
-for PowerShell, which needs nothing extra on Windows.
-
-To run Hordwise as a job, see [Use Hordwise in a script](../guides/use-in-scripts.md).
+Ready-made commands that search, count or check results, for [jq](https://jqlang.org) and for PowerShell, which
+needs nothing extra on Windows. To run Hordwise as a job, start with
+[Use Hordwise in a script](../guides/use-in-scripts.md).
 
 ## Contents
 
-- [Quick start](#quick-start)
 - [Choose the JSON](#choose-the-json)
 - [What is not ready](#what-is-not-ready)
 - [What is in use on a machine](#what-is-in-use-on-a-machine)
 - [Across every service you scanned](#across-every-service-you-scanned)
 - [Limits](#limits)
 - [Next](#next)
-
-## Quick start
-
-List each service, machine and client with its post-quantum answer, using the
-newest result for each:
-
-```sh
-hordwise report results.jsonl --format json |
-  jq -r '.readiness_report | .services[], .machines[], .clients[]
-    | [.answer, .name] | @tsv'
-```
-
-```text
-no	192.0.2.10:8443 (intranet.example.com)
-yes	192.0.2.10:443 (www.example.com)
-```
 
 ## Choose the JSON
 

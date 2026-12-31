@@ -1,15 +1,10 @@
 # Reports and results
 
-Hordwise saves what every scan finds, and turns it into reports. This page
-helps you choose a format, look after the results file and see which systems
-are not ready for post-quantum cryptography (encryption that a quantum computer
-cannot break).
-
-To choose what to send to someone, see [Share a report](../guides/share-reports.md).
+Every format, how the results file is kept, and how reports are made from it. To choose what to send to
+someone, start with [Share a report](../guides/share-reports.md).
 
 ## Contents
 
-- [Quick start](#quick-start)
 - [Choosing the output](#choosing-the-output)
 - [The results file](#the-results-file)
 - [Machines and sites](#machines-and-sites)
@@ -17,50 +12,24 @@ To choose what to send to someone, see [Share a report](../guides/share-reports.
 - [Post-quantum readiness report](#post-quantum-readiness-report)
 - [Next](#next)
 
-## Quick start
-
-Scan a service:
-
-```sh
-hordwise example.com 443
-```
-
-Hordwise prints a short summary and saves the full result:
-
-```text
-example.com port 443, TLS
-  Key establishment: No PQ (no post-quantum key establishment)
-  Authentication:    Classical
-  PQ readiness:      Key establishment not ready
-
-Saved to hordwise.jsonl. To read the full report:
-  hordwise report --name example.com:443
-or, as a web page:
-  hordwise report --name example.com:443 --format html
-```
-
-You never need to scan again for another format, as you can make every report from the results file later.
-With `scan --targets` or `listen`, Hordwise prints one line for each service or client.
-
 ## Choosing the output
 
-To also print the full report, add `--full`. For another format than text, add
-`--format`, which prints the full report on its own:
+A scan prints a short summary, or one line for each result with `scan --targets` and `listen --count`.
+To print the full report too, add `--full`. For another format than text, add `--format`, which prints
+the full report on its own:
 
 | Option | What it makes | Good for |
 | --- | --- | --- |
 | `--full` | a readable report | the terminal |
-| `--format markdown` | the same report as Markdown | a ticket, wiki or pull request |
-| `--format html` | one web page | a browser or an email attachment |
+| `--format markdown` | the same report as [Markdown](web-reports.md) | a ticket, wiki or pull request |
+| `--format html` | one [web page](web-reports.md) | a browser or an email attachment |
 | `--format json` | every detail as [JSON](#the-json-report) | other programs |
 | `--format cbom` | a [CBOM](cbom.md), a standard list of your cryptography | inventory tools |
 | `--compact` | with `json` or `cbom`: one line, not indented | sending to another program |
 | `--warning WORDS` | for the warning to share with care, in `text`, `markdown` and `html`, not in the data formats: `random` (the default; only a web page changes its words), `fixed`, `off` or your own words | an organisation's own wording |
 
-```sh
-hordwise example.com 443 --format html > example.html
-hordwise example.com 443 --format cbom > example.cbom.json
-```
+You never need to scan again for another format, as `hordwise report` can make every one of them from the
+results file.
 
 Reports go to standard output; progress messages and errors to standard error.
 
@@ -75,12 +44,6 @@ use [the JSON report in a script](json-recipes.md).
 **`{U+202E}` in a name** stands for an invisible character that would reverse
 the letters after it, and make the name read as another one. Be wary of a
 certificate that has one. The JSON keeps the name as it was found.
-
-### Web pages and Markdown
-
-Both mark each verdict with a colour or a symbol, and a web page folds its
-sections away, so that a long report is easy to read. See
-[Web pages and Markdown reports](web-reports.md).
 
 ### The JSON report
 
@@ -221,17 +184,10 @@ with `--save FILE`, or change the file's owner.
 
 ### What is in it
 
-The file is "JSON Lines": one complete JSON record on each line. You can
-read it with jq, PowerShell's `ConvertFrom-Json` or a text editor. Each record
-holds:
-
-- the full facts, without the `judged` block;
-- the record's format number and the Hordwise version that wrote it;
-- when it was saved, which machine made it, and the site if you gave one;
-- for a target that could not be scanned, the error.
-
-Reports made with `hordwise report` judge every record afresh, with the policy you give
-with `--policy FILE` or the built-in one.
+The file is "JSON Lines": one complete JSON record on each line. You can read it with jq, PowerShell's
+`ConvertFrom-Json` or a text editor. It holds what the scan saw and no verdicts: `hordwise report`
+judges every record afresh, with the policy you give or the built-in one.
+[The results file and the JSON report](results-file.md) describes every field.
 
 | Question | Answer |
 | --- | --- |
@@ -239,8 +195,6 @@ with `--policy FILE` or the built-in one.
 | Can one file collect many machines? | Yes. Carry it from machine to machine. |
 | Can they write at the same time? | No: lines can mix, and are then skipped. Give each its own file. |
 | Can it read files from another version? | A later version may change the layout of the file. Hordwise then warns you, and says whether to scan again or use a newer version. |
-
-The [results schema](results-file.md) describes every field.
 
 ## Machines and sites
 
@@ -353,15 +307,8 @@ its answers and the reason, and any target whose latest scan failed.
 
 ### The answers
 
-Each line has the three answers that head that result's own report, and the two
-always agree. [Getting started](../start/results.md) explains
-them.
-
-| Answer | It is about |
-| --- | --- |
-| Key establishment | how two parties agree their encryption keys, which decides whether traffic recorded today could be decrypted later |
-| Authentication | how a system proves its identity, using a certificate or SSH key |
-| PQ readiness | the two together, under your policy |
+Each line has the [three answers](../start/results.md) that head that result's own report, and the two
+always agree.
 
 The report names the [security policy](policies.md) it was made with. The policy
 decides whether a system with a classical certificate can be *Ready*, and an

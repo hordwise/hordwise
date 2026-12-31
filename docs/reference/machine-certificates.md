@@ -1,10 +1,10 @@
-# Host scan: certificates and keys
+# Certificates and keys on a machine
 
-Certificates and keys prove who a machine, person or publisher is. This page explains what `hordwise host` finds, how it judges it, and what it does not look at. It should help you decide which findings need your attention.
+What `hordwise host` finds of the certificates and keys that prove who a machine, person or publisher is, how it
+judges them, and what it does not look at.
 
 ## Contents
 
-- [Quick start](#quick-start)
 - [What is found](#what-is-found)
 - [Reading the results](#reading-the-results)
 - [Machine certificates](#machine-certificates)
@@ -14,27 +14,6 @@ Certificates and keys prove who a machine, person or publisher is. This page exp
 - [Limits](#limits)
 - [Reference](#reference)
 - [Next](#next)
-
-## Quick start
-
-Run the scan, then make a web page of the report, using your machine's name:
-
-```sh
-hordwise host
-hordwise report --name web01 --format html > web01.html
-```
-
-For a more thorough scan, [run it as administrator](machine-scans.md#run-it-as-administrator).
-
-The summary at the top tells you where certificates stand:
-
-```text
-Authentication:     Classical
-```
-
-That means the usual RSA and elliptic curve methods, called **classical**, which
-a future quantum computer could break. Certificates are classical almost
-everywhere today. This answer says where things stand, not that something is wrong.
 
 ## What is found
 
@@ -72,7 +51,8 @@ A root's signature on itself does not count. If an issuer cannot be found, the
 chain is marked incomplete and the answer is at best "partly". An expired
 certificate is listed and not judged.
 
-This answer does not change the TLS, SSH or disk answers.
+This answer does not change the TLS, SSH or disk answers. It is part of **Authentication** in the summary, where
+*Classical* is [normal today](../start/results.md#authentication).
 
 ## Machine certificates
 
@@ -216,10 +196,6 @@ row that names the program:
 A Java's own list (`cacerts`) is in the first table, with the machine's.
 
 ### What to look for
-
-These findings are the ones most worth a few minutes of your time:
-
-
 
 - **Not in system store.** A Java or application list with roots the system
   lacks may be an old copy. It will not receive post-quantum roots when the

@@ -1,10 +1,10 @@
-# Host scan: SSH
+# SSH on a machine
 
-SSH is how most servers are managed. This page explains what `hordwise host` reads about the SSH server, the SSH client and the keys that can log in. The good news first: with a recent OpenSSH and its default settings, SSH is usually ready already.
+What `hordwise host` reads about the SSH server, the SSH client and the keys that can log in, and how it judges
+them.
 
 ## Contents
 
-- [Quick start](#quick-start)
 - [Reading the results](#reading-the-results)
 - [The SSH server](#the-ssh-server)
 - [Keys that can log in](#keys-that-can-log-in)
@@ -13,13 +13,15 @@ SSH is how most servers are managed. This page explains what `hordwise host` rea
 - [Limits](#limits)
 - [Next](#next)
 
-## Quick start
+## Reading the results
 
-```sh
-hordwise host --full
-```
+| Answer | Meaning |
+| --- | --- |
+| ready | post-quantum key establishment is offered |
+| not ready | it is not |
 
-Look for **Server settings** in the **SSH** section:
+The answer depends on `KexAlgorithms`, the list of key establishment methods. The report shows it under
+**Server settings** in the **SSH** section:
 
 ```text
 /etc/ssh/sshd_config
@@ -28,16 +30,6 @@ Look for **Server settings** in the **SSH** section:
   SETTING        VALUE
   KexAlgorithms  not set, which means that sshd uses its own default
 ```
-
-`KexAlgorithms` is the list of key establishment methods: how two parties agree
-their encryption keys. It decides whether SSH is ready.
-
-## Reading the results
-
-| Answer | Meaning |
-| --- | --- |
-| ready | post-quantum key establishment is offered |
-| not ready | it is not |
 
 With OpenSSH 9.0 or later the default list is post-quantum. Microsoft's build
 for Windows has it only from 10.0. The 9.5 in Windows Server 2025 does not have it.

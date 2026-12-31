@@ -69,7 +69,8 @@ Then scan again. The new result is added to the file, and reports use the newest
 
 ## When the answer is "Unknown"
 
-Hordwise says *Unknown* when it could not find out. It is not a "no".
+Hordwise says *Unknown* when it could not find out. It is not a "no". *PQ readiness* is *Unknown* if one of
+the other two is, and the result depends on it.
 [Troubleshooting](../help/troubleshooting.md) lists the usual causes.
 
 ## Next

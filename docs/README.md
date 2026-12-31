@@ -41,16 +41,7 @@ If a scan finds less than you expected, see [Troubleshooting](help/troubleshooti
 
 ## Reference
 
-These pages have every detail, to look things up in.
-
-| About | Pages |
-| --- | --- |
-| Commands | [Commands and options](reference/commands.md) |
-| Scanning services | [Scanning services](reference/service-scans.md), [Supported protocols](reference/protocols.md), [Listening mode](reference/listening.md) |
-| Scanning a machine | [Scanning this machine](reference/machine-scans.md), [TLS libraries, Java and Windows](reference/machine-software.md), [SSH](reference/machine-ssh.md), [Services](reference/machine-services.md), [Certificates and keys](reference/machine-certificates.md), [VPN and disks](reference/machine-vpn-disk.md) |
-| Results | [Reports and results](reference/reports.md), [Web pages and Markdown](reference/web-reports.md), [The results file](reference/results-file.md), [JSON recipes](reference/json-recipes.md) |
-| The CBOM | [The CBOM](reference/cbom.md), [Property names](reference/cbom-properties.md) |
-| Policies | [Security policies](reference/policies.md) |
+To look up an option, a protocol or a detail of a report, see the [reference pages](reference/README.md).
 
 ## Behind the scenes
 

@@ -1,32 +1,15 @@
-# Host scan: VPN and disks
+# VPN and disks on a machine
 
-A VPN that only connects out cannot be found by scanning the network, and an
-encrypted disk cannot be seen at all. Both are easy to overlook, and this page helps you check them with `hordwise host`.
+How `hordwise host` judges a machine's VPN connections and its encrypted disks. Both need root or administrator
+rights for a full answer.
 
 ## Contents
 
-- [Quick start](#quick-start)
 - [VPN](#vpn)
 - [Disk encryption](#disk-encryption)
 - [The TPM](#the-tpm)
 - [Limits](#limits)
 - [Next](#next)
-
-## Quick start
-
-Both need administrator rights for a full answer:
-
-```sh
-sudo hordwise host --full
-```
-
-```text
-strongSwan connection cstest
-  IKE version:                     IKEv2
-  IKE proposals:                   aes256gcm16-prfsha384-ecp256-ke1_mlkem768-ke1_none
-  Post-quantum key establishment:  ready
-  Reason:                          asks for ML-KEM-768 first, but also accepts connections without it
-```
 
 ## VPN
 
@@ -38,7 +21,15 @@ On Windows, the note also says when Routing and Remote Access is running, which 
 check a VPN server, such as SSTP or IKEv2, [scan it over the network](service-scans.md).
 
 Hordwise judges only key establishment. The other algorithms in a connection's proposals,
-such as its ciphers, are listed but not judged.
+such as its ciphers, are listed but not judged:
+
+```text
+strongSwan connection cstest
+  IKE version:                     IKEv2
+  IKE proposals:                   aes256gcm16-prfsha384-ecp256-ke1_mlkem768-ke1_none
+  Post-quantum key establishment:  ready
+  Reason:                          asks for ML-KEM-768 first, but also accepts connections without it
+```
 
 ### The software
 

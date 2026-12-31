@@ -1,12 +1,10 @@
-# Host scan: TLS libraries, Java and Windows
+# TLS libraries, Java and Windows
 
-Encrypted connections are only as ready as the software that makes them. This page explains how `hordwise host` judges it, and helps you decide what to change.
-
+How `hordwise host` judges the software that makes encrypted connections, and what each version can do.
 SSH has [its own page](machine-ssh.md).
 
 ## Contents
 
-- [Quick start](#quick-start)
 - [What is found](#what-is-found)
 - [Reading the results](#reading-the-results)
 - [Libraries](#libraries)
@@ -16,30 +14,6 @@ SSH has [its own page](machine-ssh.md).
 - [Limits](#limits)
 - [Reference](#reference)
 - [Next](#next)
-
-## Quick start
-
-Run the scan, then make a web page of the report, using your machine's name:
-
-```sh
-hordwise host
-hordwise report --name web01 --format html > web01.html
-```
-
-For more, [run it as administrator](machine-scans.md#run-it-as-administrator).
-
-Look for **Software** in the **TLS** section and the **SSH** section. They list
-each library and program that makes TLS (the encryption behind HTTPS) or SSH
-connections, in a table for each kind (libraries, programs, runtimes such as
-Java, services, settings), best first:
-
-| Name | Post-quantum | Reason | In use by |
-| --- | --- | --- | --- |
-| OpenSSL 3.5.10 | ready | Supports ML-KEM | code, gnome-calendar, and others |
-| BoringSSL in chrome | ready | Supports ML-KEM | Not seen running |
-| Java 27.0.1.0.3 | ready | TLS offers X25519MLKEM768 | Not seen running |
-
-In the web page, a "?" beside a reason explains it.
 
 ## What is found
 
@@ -56,12 +30,14 @@ In the web page, a "?" beside a reason explains it.
 
 Nothing found is ever run, only read.
 
+The report lists these under **Software**, in the **TLS** and **SSH** sections. There is a table for each kind
+(libraries, programs, runtimes such as Java, services, settings).
+
 ## Reading the results
 
 ### Post-quantum
 
-**Post-quantum** means safe against a future quantum computer. For a TLS
-connection it depends on **ML-KEM**, a new way of agreeing encryption keys.
+For a TLS connection, being post-quantum depends on **ML-KEM**, a new way of agreeing encryption keys.
 
 | Answer | Meaning |
 | --- | --- |

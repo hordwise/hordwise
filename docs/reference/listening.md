@@ -1,66 +1,16 @@
-# Listening mode: check which clients are ready
+# Listening mode
 
-A server can only use post-quantum cryptography (encryption that a quantum
-computer cannot break) if the client connecting to it offers it too. Listening mode shows you what your browsers, SSH clients, mail programs and VPN clients offer. It takes only a few minutes to try, and it never accepts a login.
-
-For a shorter introduction, see [Check your clients](../guides/check-clients.md).
+Everything about `hordwise listen`, which reports what a client offers. To try it for the first time,
+start with [Check your clients](../guides/check-clients.md).
 
 ## Contents
 
-- [Quick start](#quick-start)
-- [Check several clients](#check-several-clients)
 - [Check a mail, database or VPN client](#check-a-mail-database-or-vpn-client)
-- [Read the full report](#read-the-full-report)
+- [The results](#the-results)
 - [Reading the results](#reading-the-results)
 - [Limits](#limits)
 - [Reference](#reference)
 - [Next](#next)
-
-## Quick start
-
-Start Hordwise on a free port:
-
-```sh
-hordwise listen :8443
-```
-
-Then connect your client to that machine and port, for example by browsing to
-`https://scan-box:8443/`, with your machine's name in place of `scan-box`.
-Hordwise prints its answer and stops:
-
-```text
-Listening on port 8443 for 1 client. To stop, press Ctrl-C.
-192.0.2.10 port 49792, TLS client
-  Key establishment: PQ with fallback (X25519MLKEM768; also offers classical key establishment)
-  Authentication:    PQ with fallback (accepts both post-quantum and classical certificates from a server)
-  PQ readiness:      Ready
-```
-
-**Expect the client to report a failed connection.** That is normal: Hordwise reads what the
-client offers, then refuses it. No data is exchanged, no login is accepted and
-no password is recorded.
-
-## Check several clients
-
-Use `--count` to say how many clients to wait for. `0` means carry on until you
-press Ctrl-C.
-
-```sh
-hordwise listen :8443 --count 3   # three clients, then stop
-hordwise listen :8443 --count 0   # every client, until Ctrl-C
-```
-
-Here each client has one line, so that the list stays easy to scan:
-
-```text
-192.0.2.10 port 49792, TLS: key establishment "PQ with fallback", PQ readiness "Ready"
-```
-
-To make one web page with the readiness overview (totals, search and sorting) and then each client's report:
-
-```sh
-hordwise listen :8443 --count 0 --format html > clients.html   # press Ctrl-C when done
-```
 
 ## Check a mail, database or VPN client
 
@@ -95,57 +45,35 @@ Mail, database and similar clients often start in plain text and then switch
 to TLS (called STARTTLS). Hordwise plays the server's part until that
 switch.
 
-## Read the full report
+## The results
 
-Every client is added to the results file, `hordwise.jsonl`, in the folder
-you run Hordwise from. To see a client's full report, give its address:
+Hordwise prints a full summary for a single client, and one line for each when it waits for several
+(`--count`). Every client is added to the results file, `hordwise.jsonl`.
 
-```sh
-hordwise report --name 192.0.2.10
-```
+`hordwise report --name 192.0.2.10` shows a client's full report. If several clients came from that
+address, such as a browser and an SSH client, it shows each one's.
 
-If several clients came from that address, such as a browser and an SSH
-client, Hordwise shows each one's report.
+`--format html` with `--count` makes one page: the readiness overview, and then each client's report.
 
-Leave out `--name` for a readiness report: a table of every service, machine
-and client in the file. Add `--full` to have every full report after it. If the
-file holds only one result, Hordwise shows its full report.
-
-To label the clients with the network they are on, add `--site london`. They
-then appear beside your services in the environment CBOM (a Cryptography Bill
-of Materials: a standard list of the cryptography you use).
+To label the clients with the network they are on, add `--site london`. They then appear beside your
+services in the environment [CBOM](cbom.md).
 
 ## Reading the results
 
-Each client has the same three answers as a service. "PQ" is short for
-post-quantum: safe from a future quantum computer. "Classical" is everything
-older.
+The answers are the same three as [for a service](../start/results.md), but say what the client offers:
 
-**Key establishment** is how the two sides agree their encryption keys. Someone could
-record the traffic today and decrypt it with a future quantum computer, unless
-the key establishment is post-quantum.
-
-| Answer | The client offers | What to do |
-| --- | --- | --- |
-| PQ only | only post-quantum key establishment | nothing |
-| PQ with fallback | post-quantum first, and classical after it | nothing here. Check that your servers choose post-quantum |
-| Classical preferred | classical first, and post-quantum after it | change the order in the client's settings |
-| Encryption optional | post-quantum, but also no encryption (a `NULL` or `none` cipher) | switch that cipher off |
-| No PQ | only classical | upgrade the client, or change its settings |
-| Unknown | nothing Hordwise could read | look under "Problems" in the full report |
-
-**Authentication**: which kinds of certificate (for SSH, host key) will the client
-accept as proof of a server's identity? *PQ*, *Classical*, *PQ with fallback*
-for both, or *Not checked* for VPN (IKE) clients.
-
-**PQ readiness** puts the two together, under your [security policy](policies.md):
-
-| Answer | Meaning |
+| Key establishment | The client offers |
 | --- | --- |
-| Ready | post-quantum key establishment is used whenever both sides support it, and authentication meets the policy |
-| Authentication not ready | key establishment is post-quantum, but authentication is a future risk: the client takes only classical certificates, which a quantum computer could forge |
-| Key establishment not ready | key establishment is a security risk today, as it is *Classical preferred*, *Encryption optional* or *No PQ* |
-| Unknown | one of the two lines above is not known, and it matters |
+| PQ only | only post-quantum key establishment |
+| PQ with fallback | post-quantum first, and classical after it |
+| Classical preferred | classical first, and post-quantum after it |
+| Encryption optional | post-quantum, but also no encryption (a `NULL` or `none` cipher). Switch that cipher off |
+| No PQ | only classical |
+| Unknown | nothing Hordwise could read. Look under "Problems" in the full report |
+
+**Authentication** says which kinds of certificate (for SSH, host key) the client accepts as proof of a
+server's identity: *PQ*, *Classical*, *PQ with fallback* for both, or *Not checked* for VPN (IKE)
+clients.
 
 An IKE client is judged by its first proposal, which is the one it prefers. It is
 *PQ only* if every proposal requires post-quantum key establishment.
