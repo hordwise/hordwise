@@ -241,16 +241,12 @@ func runScans(o *scanOptions, targets []target, parallel int, options scanner.Op
 			if len(targets) == 1 {
 				dest.spaceAbove()
 			}
-			// A web server's HTTP/3 service has answers of its own.
-			for _, service := range []*netreport.Service{report, report.QUICScan} {
-				if service == nil {
-					continue
-				}
-				name, brief := service.Target.Host+" port "+service.Target.Port.String(), output.BriefServer(subjects, service)
+			for _, service := range servicesIn(report) {
+				brief := output.BriefServer(subjects, service.report)
 				if len(targets) == 1 {
-					writeBrief(messages, name, brief)
+					writeBrief(messages, service.name, brief)
 				} else {
-					fmt.Fprintln(messages, briefLine(name, brief))
+					fmt.Fprintln(messages, briefLine(service.name, brief))
 				}
 			}
 			return
@@ -293,4 +289,29 @@ func runScans(o *scanOptions, targets []target, parallel int, options scanner.Op
 		return errReported
 	}
 	return nil
+}
+
+// namedService is a service that has answers of its own in the summary of a scan.
+type namedService struct {
+	name   string
+	report *netreport.Service
+}
+
+// servicesIn lists the services that one scan covered: the target, the servers its
+// redirects led to (--follow-redirects), and the HTTP/3 service of each. A redirect leads
+// to a server that nobody typed, and its name says where it came from.
+func servicesIn(report *netreport.Service) []namedService {
+	nameOf := func(service *netreport.Service) string {
+		return service.Target.Host + " port " + service.Target.Port.String()
+	}
+	var services []namedService
+	from := ""
+	for server := report; server != nil; server = server.RedirectScan {
+		services = append(services, namedService{nameOf(server) + from, server})
+		if server.QUICScan != nil {
+			services = append(services, namedService{nameOf(server.QUICScan) + from, server.QUICScan})
+		}
+		from = " (redirected from " + nameOf(server) + ")"
+	}
+	return services
 }

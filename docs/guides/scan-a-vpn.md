@@ -60,8 +60,7 @@ Some SSL VPN portals send visitors on to another server. To scan that server as 
 hordwise vpn.example.com 443 --follow-redirects
 ```
 
-The summary on screen is about the first server only. The full report has a report for each, the first
-server's at the top.
+The summary then has the answers for each server, as either may be the one that is not ready.
 
 ## Check the clients too
 

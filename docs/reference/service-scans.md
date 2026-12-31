@@ -206,7 +206,7 @@ Only redirects within the same domain are followed, at most three in a row, and
 a circle is scanned once. Redirects to plain HTTP, or that happen after a login,
 are not scanned. An address that JavaScript builds from pieces is missed.
 `vpn.example.com` may lead to `gw2.example.com`, but not to another company's
-server. Each destination's report appears below the first.
+server. Each destination has its own answers in the summary, and its report appears below the first.
 
 *Same domain* follows the [Public Suffix List](https://publicsuffix.org):
 `one.herokuapp.com` to `two.herokuapp.com` is not followed. For a shared hosting provider missing from that list, those redirects would be followed too.

@@ -57,6 +57,16 @@ func madeUpScans(t *testing.T) map[string]scanner.Options {
 		if strings.HasPrefix(options.Host, "plain") {
 			report.QUICScan = nil
 		}
+		if options.FollowRedirects { // to a second server, and from there to a third
+			for _, host := range []string{"last.example", "gw.example"} {
+				next := report
+				next.Target.Host, next.QUICScan = host, nil
+				if host == "gw.example" {
+					next.RedirectScan = report.RedirectScan
+				}
+				report.RedirectScan = &next
+			}
+		}
 		return &report, nil
 	}
 	return made
@@ -91,6 +101,25 @@ func wantNone(t *testing.T, what, printed string, pieces ...string) {
 		if strings.Contains(printed, piece) {
 			t.Errorf("%s: %q should not be in:\n%.1500s", what, piece, printed)
 		}
+	}
+}
+
+// A server that a redirect led to has its answers in the summary too, as it may be less
+// ready than the one that was typed.
+func TestRedirectedServers(t *testing.T) {
+	madeUpScans(t)
+	t.Chdir(t.TempDir())
+	names := []string{"web.example port 443, ", "gw.example port 443 (redirected from web.example port 443), ", "last.example port 443 (redirected from gw.example port 443), "}
+	o := runAll(t, "web.example", "443", "--follow-redirects")
+	wantAll(t, "the summary", o.out, names...)
+	if n := strings.Count(o.out, "  PQ readiness:"); n != 4 { // one is for HTTP/3
+		t.Errorf("%d summaries, want 4:\n%s", n, o.out)
+	}
+	wantAll(t, "the hint", o.out, " report --name web.example:443\n") // the first, whose report holds the others
+	o = runAll(t, "scan", "--targets", listOf(t, "web.example 443", "plain.example 443"), "--follow-redirects", "--no-save")
+	wantAll(t, "a line for each", o.out, names...)
+	if n := strings.Count(o.out, "key establishment \""); n != 7 {
+		t.Errorf("%d lines, want 7:\n%s", n, o.out)
 	}
 }
 
