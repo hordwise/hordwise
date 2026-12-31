@@ -10,12 +10,12 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
-	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
-	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/util/vercmp"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/scan/host/libfiles"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
+	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
+	"github.com/hordwise/hordwise/internal/util/vercmp"
 )
 
 // erlangFolders are where Erlang's libraries are: Debian's and Red Hat's packages,

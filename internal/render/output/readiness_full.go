@@ -1,7 +1,7 @@
 package output
 
 // This file writes the readiness report followed by the full report of
-// everything in it (dernspur report --full): the overview first, as a
+// everything in it (hordwise report --full): the overview first, as a
 // reader of many reports needs to know which to read. As Markdown or a web
 // page each report is under a heading naming what it is of, as in a combined
 // page (combined.go), and the web page's overview links down to it. As plain
@@ -11,9 +11,9 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/judge/estate"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/judge/estate"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // WriteReadinessFullText writes the overview and every report as plain text.

@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/certreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/certreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 )
 
 // The file of an expired certificate is looked up too, though it has no part in the answer.

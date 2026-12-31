@@ -17,14 +17,14 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // InstallationsName is the finder's name.
@@ -113,7 +113,7 @@ func (InstallationFinder) Stacks(report *machinereport.Report) []subject.StackPa
 		case slices.Contains(j.Capabilities, catalogue.JavaTLSMLKEM):
 			part.Ready("TLS offers X25519MLKEM768")
 		case slices.Contains(j.Capabilities, catalogue.JavaTLSMLKEMBackport):
-			part.NotKnown("X25519MLKEM768 was added to this Java, but Dernspur could not tell whether it is on by default")
+			part.NotKnown("X25519MLKEM768 was added to this Java, but Hordwise could not tell whether it is on by default")
 		case j.CapabilitiesNote != "":
 			if j.MLKEMSwitchedOff { // in the files, or as a program is run
 				part.NotReadyBySettings(j.CapabilitiesNote)
@@ -123,7 +123,7 @@ func (InstallationFinder) Stacks(report *machinereport.Report) []subject.StackPa
 		case j.Version == "":
 			part.NotKnown("neither this Java's version nor its TLS code could be read")
 		default:
-			part.NotReady("Java has X25519MLKEM768 from version 27. Dernspur judged this one by its version, as it could not search its files")
+			part.NotReady("Java has X25519MLKEM768 from version 27. Hordwise judged this one by its version, as it could not search its files")
 		}
 		parts = append(parts, subject.StackPart{PQPart: part, File: j.Path, Folder: true})
 	}
@@ -200,46 +200,46 @@ func componentRef(j javareport.Installation) string {
 func (InstallationFinder) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 	for _, j := range report.Java {
 		properties := []subject.Property{
-			{Name: "dernspur:path", Value: j.Path},
-			{Name: "dernspur:found-by", Value: j.FoundBy},
-			{Name: "dernspur:image-type", Value: j.ImageType},
-			{Name: "dernspur:follows-crypto-policy", Value: policyWord(j.FollowsCryptoPolicy)},
+			{Name: "hordwise:path", Value: j.Path},
+			{Name: "hordwise:found-by", Value: j.FoundBy},
+			{Name: "hordwise:image-type", Value: j.ImageType},
+			{Name: "hordwise:follows-crypto-policy", Value: policyWord(j.FollowsCryptoPolicy)},
 		}
 		purl := ""
 		if j.Package != nil {
 			purl = j.Package.PURL
-			properties = append(properties, subject.Property{Name: "dernspur:package", Value: j.Package.Name + " " + j.Package.Version})
+			properties = append(properties, subject.Property{Name: "hordwise:package", Value: j.Package.Name + " " + j.Package.Version})
 		}
 		if j.CryptoPolicyHow != "" {
-			properties = append(properties, subject.Property{Name: "dernspur:crypto-policy-how", Value: j.CryptoPolicyHow})
+			properties = append(properties, subject.Property{Name: "hordwise:crypto-policy-how", Value: j.CryptoPolicyHow})
 		}
-		if j.TrustStore != "" { // its list of trusted CAs, as named in the host's dernspur:trust-store properties
-			properties = append(properties, subject.Property{Name: "dernspur:trust-store", Value: j.TrustStore})
+		if j.TrustStore != "" { // its list of trusted CAs, as named in the host's hordwise:trust-store properties
+			properties = append(properties, subject.Property{Name: "hordwise:trust-store", Value: j.TrustStore})
 		}
 		for _, capability := range j.Capabilities {
-			properties = append(properties, subject.Property{Name: "dernspur:capability", Value: capability})
+			properties = append(properties, subject.Property{Name: "hordwise:capability", Value: capability})
 		}
 		if j.CapabilitiesNote != "" {
-			properties = append(properties, subject.Property{Name: "dernspur:capabilities-note", Value: j.CapabilitiesNote})
+			properties = append(properties, subject.Property{Name: "hordwise:capabilities-note", Value: j.CapabilitiesNote})
 		}
 		for _, file := range j.SettingsFiles {
-			properties = append(properties, subject.Property{Name: "dernspur:settings-file", Value: file})
+			properties = append(properties, subject.Property{Name: "hordwise:settings-file", Value: file})
 		}
 		for i, provider := range j.Providers {
-			properties = append(properties, subject.Property{Name: "dernspur:security-provider", Value: strconv.Itoa(i+1) + ". " + provider})
+			properties = append(properties, subject.Property{Name: "hordwise:security-provider", Value: strconv.Itoa(i+1) + ". " + provider})
 		}
 		properties = append(properties,
-			subject.Property{Name: "dernspur:tls-disabled-algorithms", Value: strings.Join(j.TLSDisabledAlgorithms, ", ")},
-			subject.Property{Name: "dernspur:certpath-disabled-algorithms", Value: strings.Join(j.CertPathDisabledAlgorithms, ", ")})
+			subject.Property{Name: "hordwise:tls-disabled-algorithms", Value: strings.Join(j.TLSDisabledAlgorithms, ", ")},
+			subject.Property{Name: "hordwise:certpath-disabled-algorithms", Value: strings.Join(j.CertPathDisabledAlgorithms, ", ")})
 		for _, check := range j.Checks {
 			text := check.Name + ": " + check.Status
 			if check.Detail != "" {
 				text += " (" + check.Detail + ")"
 			}
-			properties = append(properties, subject.Property{Name: "dernspur:check", Value: text})
+			properties = append(properties, subject.Property{Name: "hordwise:check", Value: text})
 		}
 		for _, setting := range j.RunningSettings {
-			properties = append(properties, subject.Property{Name: "dernspur:running-setting", Value: setting})
+			properties = append(properties, subject.Property{Name: "hordwise:running-setting", Value: setting})
 		}
 		b.AddApplication(subject.ApplicationComponent{
 			Ref: componentRef(j), Name: strings.TrimSpace("Java " + j.ImageType), Version: j.Version,
@@ -267,7 +267,7 @@ func (InstallationFinder) Place() subject.Place { return subject.PlaceLate }
 // on a line of their own.
 func (InstallationFinder) Draw(report *machinereport.Report, v *judgement.Report, readiness *machinereport.PQReadiness, d subject.Drawing) {
 	d.Heading("JAVA")
-	d.Explain("Java has its own TLS code and its own list of trusted root certificate authorities, which is why Dernspur assesses each installation separately. " +
+	d.Explain("Java has its own TLS code and its own list of trusted root certificate authorities, which is why Hordwise assesses each installation separately. " +
 		"A Java program uses the cryptography of the installation it runs on.")
 	if len(report.Java) == 0 {
 		d.Note("None were found.")
@@ -347,7 +347,7 @@ func facts(j javareport.Installation, answer machinereport.PQPart, v *judgement.
 	rows = append(rows, []string{"Path:", j.Path}, []string{"Package:", d.NoneIfEmpty(installed)})
 
 	// This is the machine's own crypto policy (update-crypto-policies, on the Red
-	// Hat family), not Dernspur's. Most machines have none to follow.
+	// Hat family), not Hordwise's. Most machines have none to follow.
 	if j.FollowsCryptoPolicy != scalar.Unknown {
 		follows := policyWord(j.FollowsCryptoPolicy)
 		if j.CryptoPolicyHow != "" {
@@ -483,7 +483,7 @@ func javaProgramUse(program javareport.Program) string {
 func nameSource(program javareport.Program) string {
 	switch program.NameFrom {
 	case "known server":
-		return "Dernspur recognises it as " + program.Name + " from how it was started."
+		return "Hordwise recognises it as " + program.Name + " from how it was started."
 	case "jar manifest":
 		return "The name is from the manifest of its jar."
 	case "jar file name":

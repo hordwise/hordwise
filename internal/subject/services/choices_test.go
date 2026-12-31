@@ -4,12 +4,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // What cannot be told of a service's cause is said to be unknown.

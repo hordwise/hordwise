@@ -17,14 +17,14 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/containerpaths"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/scan/host/containers"
-	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
-	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
+	"github.com/hordwise/hordwise/internal/data/containerpaths"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/opensslreport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/scan/host/containers"
+	"github.com/hordwise/hordwise/internal/scan/host/libfiles"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/scan/host/sysconfig"
 )
 
 // ownProviders are those that come with OpenSSL. None adds a key exchange group that

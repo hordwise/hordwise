@@ -8,14 +8,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/vpnreport"
-	"github.com/dernspur/dernspur/internal/judge/policy"
-	"github.com/dernspur/dernspur/internal/subject/list"
-	"github.com/dernspur/dernspur/internal/subject/vpn"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/vpnreport"
+	"github.com/hordwise/hordwise/internal/judge/policy"
+	"github.com/hordwise/hordwise/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/subject/vpn"
 )
 
 // TestJudgeKeyEstablishmentMethods checks that the key exchanges of an IPsec

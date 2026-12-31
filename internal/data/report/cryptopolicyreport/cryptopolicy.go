@@ -5,8 +5,8 @@ package cryptopolicyreport
 import (
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/data/containerpaths"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/containerpaths"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
 )
 
 // Policy is Red Hat's system-wide crypto policy: its name, and the

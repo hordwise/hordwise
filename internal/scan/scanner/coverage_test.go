@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 func TestServerCoverage(t *testing.T) {

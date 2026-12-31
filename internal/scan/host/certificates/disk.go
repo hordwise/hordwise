@@ -17,9 +17,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/certread"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/scan/host/certread"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // diskExtensions are the file name endings of certificate files:

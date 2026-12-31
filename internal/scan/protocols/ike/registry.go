@@ -1,6 +1,6 @@
 package ike
 
-import "github.com/dernspur/dernspur/internal/data/report/ikereport"
+import "github.com/hordwise/hordwise/internal/data/report/ikereport"
 
 // This file is the "dictionary" of IKEv2 algorithms the scanner tests.
 //

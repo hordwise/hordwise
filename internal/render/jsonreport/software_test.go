@@ -4,14 +4,14 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/goreport"
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/judge/policy"
-	"github.com/dernspur/dernspur/internal/judge/readiness"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/goreport"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/judge/policy"
+	"github.com/hordwise/hordwise/internal/judge/readiness"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // The "software" list names each entry as the verdicts do, so that a reader of

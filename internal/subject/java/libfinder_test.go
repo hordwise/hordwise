@@ -3,11 +3,11 @@ package java_test
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/java"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/java"
 )
 
 // sample is two libraries in one archive and Bouncy Castle's TLS part in

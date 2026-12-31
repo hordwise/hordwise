@@ -12,16 +12,16 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/containerpaths"
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/containers"
-	"github.com/dernspur/dernspur/internal/scan/host/policyfiles"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
-	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
+	"github.com/hordwise/hordwise/internal/data/containerpaths"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/containers"
+	"github.com/hordwise/hordwise/internal/scan/host/policyfiles"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/scan/host/sysconfig"
 )
 
 const (

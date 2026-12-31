@@ -9,8 +9,8 @@
 package collecting
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
 )
 
 // AfterRunning is implemented by a collector that says, once the running

@@ -2,7 +2,7 @@
 // configuration files.
 package opensslreport
 
-import "github.com/dernspur/dernspur/internal/data/containerpaths"
+import "github.com/hordwise/hordwise/internal/data/containerpaths"
 
 // IncludedSetting is a TLS setting that is not in the configuration file itself
 // but in one that it includes.

@@ -17,9 +17,9 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/scan/protocol"
-	"github.com/dernspur/dernspur/internal/scan/protocols/tlsscan"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/scan/protocol"
+	"github.com/hordwise/hordwise/internal/scan/protocols/tlsscan"
 )
 
 // Listening reads the DTLS clients that connect in listening mode. It holds nothing.

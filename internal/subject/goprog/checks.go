@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
 )
 
 // allowed is the status of a behaviour the program has.

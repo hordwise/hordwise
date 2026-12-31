@@ -4,15 +4,15 @@ package estate
 // client that connected in listening mode.
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // clientItem answers for a client, from what it offered.
 func clientItem(subjects subject.Set, client *netreport.Client) Item {
 	item := Item{ProtocolName: netreport.ProtocolLabel(client.Protocol)}
 	item.Summary = subjects.ClientSummary(client)
-	answer, why := Unknown, "Dernspur could not read what the client offered"
+	answer, why := Unknown, "Hordwise could not read what the client offered"
 	// The protocols that are subjects answer for themselves.
 	for _, s := range subjects.Clients {
 		if s.Present(client) {

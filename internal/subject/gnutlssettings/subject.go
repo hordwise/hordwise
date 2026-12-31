@@ -9,12 +9,12 @@ package gnutlssettings
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/gnutlsrules"
-	"github.com/dernspur/dernspur/internal/data/report/gnutlsreport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/cipherlists"
+	"github.com/hordwise/hordwise/internal/data/gnutlsrules"
+	"github.com/hordwise/hordwise/internal/data/report/gnutlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/cipherlists"
 )
 
 // Name is the subject's name.
@@ -136,10 +136,10 @@ func (Subject) AddToCBOM(*machinereport.Report, subject.CBOM) {}
 func (Subject) MachineProperties(report *machinereport.Report) []subject.Property {
 	properties := []subject.Property{}
 	if c := report.GnuTLSConfig; c != nil {
-		properties = append(properties, subject.Property{Name: "dernspur:gnutls-config", Value: strings.Join(append([]string{c.Path}, c.Settings...), "; ")})
+		properties = append(properties, subject.Property{Name: "hordwise:gnutls-config", Value: strings.Join(append([]string{c.Path}, c.Settings...), "; ")})
 	}
 	for _, c := range report.ContainerGnuTLSConfigs {
-		properties = append(properties, subject.Property{Name: "dernspur:gnutls-container-config",
+		properties = append(properties, subject.Property{Name: "hordwise:gnutls-container-config",
 			Value: strings.Join(append([]string{c.Path + inContainer(c.Container)}, c.Settings...), "; ")})
 	}
 	for _, c := range report.RunningGnuTLSConfigs {
@@ -147,7 +147,7 @@ func (Subject) MachineProperties(report *machinereport.Report) []subject.Propert
 		if why := leavesOut(c); why != "" {
 			text += "; " + why
 		}
-		properties = append(properties, subject.Property{Name: "dernspur:gnutls-run-config", Value: text})
+		properties = append(properties, subject.Property{Name: "hordwise:gnutls-run-config", Value: text})
 	}
 	return properties
 }

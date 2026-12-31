@@ -17,11 +17,11 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/certreport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/certreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // postQuantum says whether the primitives of a key or signature are

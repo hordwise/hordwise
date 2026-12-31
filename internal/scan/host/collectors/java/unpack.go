@@ -34,7 +34,7 @@ const (
 
 // ErrReadInPart is given by ScanArchive, with what it found, for an archive
 // that has more packed inside it than its limit.
-var ErrReadInPart = errors.New("it has more packed inside it than Dernspur unpacks, which means that it was read only in part")
+var ErrReadInPart = errors.New("it has more packed inside it than Hordwise unpacks, which means that it was read only in part")
 
 // unpackBudget is what may still be unpacked from one archive on disk.
 type unpackBudget struct {

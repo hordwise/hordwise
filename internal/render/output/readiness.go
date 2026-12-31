@@ -1,7 +1,7 @@
 package output
 
 // This file writes the post-quantum readiness report of a whole
-// environment (dernspur report results.jsonl) as plain text or Markdown,
+// environment (hordwise report results.jsonl) as plain text or Markdown,
 // with the same layout helpers as every other report. The report itself is
 // built by package estate (estate.Build). The web page with its site filter
 // (readiness_html.go) and the CSV (readiness_csv.go) are laid out
@@ -19,10 +19,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/judge/estate"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/judge/estate"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // WriteReadinessText writes the readiness report as plain text.
@@ -45,7 +45,7 @@ func WriteReadinessMarkdown(subjects subject.Set, w io.Writer, report *estate.Re
 // have the same boxes, filters and sorting: overview is that overview, as
 // the page writes it, and is empty for the other formats.
 func writeReadiness(text *document, report *estate.Report, overview string) {
-	title(text, "DERNSPUR POST-QUANTUM READINESS REPORT")
+	title(text, "HORDWISE POST-QUANTUM READINESS REPORT")
 	made := report.Made.UTC().Format("2006-01-02 15:04:05 UTC")
 	if overview != "" { // a web page: one line, and how to read it folded away (frame.go)
 		writeHeader(text, [][]string{{"Results file:", report.Source}, {"Made:", made}, {policyLabel, policyText(report.Policy)}, {notTrustedLabel, notTrustedText(report.Trust)}},
@@ -74,10 +74,10 @@ func writeReadiness(text *document, report *estate.Report, overview string) {
 	readinessTable(text, rows, "No scans of services in the results file.")
 
 	heading(text, "MACHINES")
-	explain(text, "This section lists every machine scanned with `dernspur host`, with the answers of its own summary. "+worstFirst("Machines"))
+	explain(text, "This section lists every machine scanned with `hordwise host`, with the answers of its own summary. "+worstFirst("Machines"))
 	if len(report.Machines) == 0 {
 		note(text, "None were found.")
-		note(text, "Run `dernspur host` on each machine to see why its services are not ready.")
+		note(text, "Run `hordwise host` on each machine to see why its services are not ready.")
 	}
 	for _, item := range report.Machines {
 		writeReadinessMachine(text, item, report.Answers)

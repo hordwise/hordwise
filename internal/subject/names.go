@@ -9,7 +9,7 @@ const (
 	ProtocolSSH = "ssh"
 	ProtocolIKE = "ike"
 	ProtocolVNC = "vnc"
-	// ProtocolMachine is for what "dernspur host" finds on a machine, such
+	// ProtocolMachine is for what "hordwise host" finds on a machine, such
 	// as a library by its name.
 	ProtocolMachine = "machine"
 )

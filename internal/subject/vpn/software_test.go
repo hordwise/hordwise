@@ -3,11 +3,11 @@ package vpn
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/goreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/data/report/vpnreport"
+	"github.com/hordwise/hordwise/internal/data/report/goreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/vpnreport"
 )
 
 // TestSoftwareParts checks each version rule: strongSwan has ML-KEM from

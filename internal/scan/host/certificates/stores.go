@@ -17,8 +17,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/certread"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/scan/host/certread"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
 )
 
 // StoreCertificate is one certificate in one of the machine's other
@@ -128,7 +128,7 @@ func ReadOtherStores(registry Registry) (found []StoreCertificate, problems []st
 					// The place and the thumbprint are the row's, and so is
 					// that it could not be read: only the cause is left.
 					why := strings.Replace(problem, " in "+place, "", 1)
-					why = strings.TrimPrefix(strings.TrimPrefix(why, "Dernspur could not read the certificate: "), "x509: ")
+					why = strings.TrimPrefix(strings.TrimPrefix(why, "Hordwise could not read the certificate: "), "x509: ")
 					found = append(found, StoreCertificate{Store: `HKLM\` + key, Name: name, From: p.from,
 						NotRead: why, Thumbprint: thumbprint})
 					continue

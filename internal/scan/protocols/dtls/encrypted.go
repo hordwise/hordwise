@@ -25,7 +25,7 @@ import (
 
 	"golang.org/x/crypto/chacha20"
 
-	"github.com/dernspur/dernspur/internal/scan/protocols/tlsscan"
+	"github.com/hordwise/hordwise/internal/scan/protocols/tlsscan"
 )
 
 const (

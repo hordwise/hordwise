@@ -8,12 +8,12 @@ import (
 	"io/fs"
 	"runtime"
 
-	"github.com/dernspur/dernspur/internal/data/report/diskreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors/disk/diskcrypt"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/data/report/diskreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/disk/diskcrypt"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
 )
 
 // Collector reads the encrypted volumes. It holds nothing.

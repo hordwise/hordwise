@@ -7,12 +7,12 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/subject/java"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/subject/java"
 )
 
 func TestStartSettings(t *testing.T) {

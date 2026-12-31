@@ -3,8 +3,8 @@ package servicesettings
 // coturn, the relay of many video call systems.
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
 )
 
 // readCoturn gives the TLS settings of a coturn that has a certificate, and

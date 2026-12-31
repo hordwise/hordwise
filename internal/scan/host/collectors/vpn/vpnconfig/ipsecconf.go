@@ -37,8 +37,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/ikeproposal"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/data/ikeproposal"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 // IPsecConfResult is what was found in one ipsec.conf.

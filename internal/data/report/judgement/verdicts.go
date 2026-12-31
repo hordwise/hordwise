@@ -1,6 +1,6 @@
 package judgement
 
-import "github.com/dernspur/dernspur/internal/data/report/policyinfo"
+import "github.com/hordwise/hordwise/internal/data/report/policyinfo"
 
 // Verdicts is a policy's judgement of a server's or a client's report: which
 // policy judged it, and one judgement for each protocol the report holds,

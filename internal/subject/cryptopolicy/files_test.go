@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // Each section names only the policy files behind its own lists, and a file that belongs

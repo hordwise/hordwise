@@ -4,7 +4,7 @@
 // and FreeBSD's pkg (pkg.go) are supported so far, all through the Manager
 // interface (manager.go).
 //
-// The package manager is a program that dernspur runs, which is
+// The package manager is a program that hordwise runs, which is
 // something it otherwise avoids. So it is run carefully (run below):
 // only from fixed system folders, never through a shell, with a time
 // limit and a fixed language, and not at all on macOS.

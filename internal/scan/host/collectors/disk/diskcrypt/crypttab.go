@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 // headers are the files with the headers of volumes: by the name a volume is opened under, and

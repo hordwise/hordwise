@@ -8,10 +8,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/opensslrules"
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/data/servicerules"
-	"github.com/dernspur/dernspur/internal/util/vercmp"
+	"github.com/hordwise/hordwise/internal/data/opensslrules"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/servicerules"
+	"github.com/hordwise/hordwise/internal/util/vercmp"
 )
 
 var postgreSQL = service{

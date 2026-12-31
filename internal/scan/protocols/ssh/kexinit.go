@@ -22,12 +22,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/util/connect"
 )
 
 // clientBanner is the banner we send. Servers expect one before they reply.
-const clientBanner = "SSH-2.0-dernspur\r\n"
+const clientBanner = "SSH-2.0-hordwise\r\n"
 
 // messageKexInit is the SSH message number of KEXINIT.
 const messageKexInit = 20
@@ -73,7 +73,7 @@ func readServerHello(via connect.Way, address string, timeout time.Duration) (st
 		return "", nil, err
 	}
 	if !strings.HasPrefix(banner, "SSH-2.0-") && !strings.HasPrefix(banner, "SSH-1.99-") {
-		return banner, nil, fmt.Errorf("the server supports only SSH version 1 (its banner is %q), which Dernspur does not read", banner)
+		return banner, nil, fmt.Errorf("the server supports only SSH version 1 (its banner is %q), which Hordwise does not read", banner)
 	}
 
 	payload, err := readPacket(reader)

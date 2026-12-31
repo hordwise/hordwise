@@ -13,9 +13,9 @@
 package installed
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // Name is the subject's name.
@@ -72,7 +72,7 @@ func (Subject) Draw(report *machinereport.Report, _ *judgement.Report, _ *machin
 		return
 	}
 	d.Heading("INSTALLED PROGRAMS WITH THEIR OWN CRYPTOGRAPHY")
-	d.Explain("This section lists the installed programs that are known to bring cryptography of their own, such as browsers, Java and Git. The TLS and SSH sections list the libraries that Dernspur found in them.")
+	d.Explain("This section lists the installed programs that are known to bring cryptography of their own, such as browsers, Java and Git. The TLS and SSH sections list the libraries that Hordwise found in them.")
 	rows := [][]string{}
 	for _, p := range report.Packages {
 		rows = append(rows, []string{p.Name, d.NoneIfEmpty(p.Version), p.Publisher})
@@ -93,7 +93,7 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 			Ref: ref, Name: p.Name, Version: p.Version, PURL: p.PURL,
 			Library:    p.Manager != "windows",
 			Publisher:  p.Publisher,
-			Properties: []subject.Property{{Name: "dernspur:package-manager", Value: p.Manager}},
+			Properties: []subject.Property{{Name: "hordwise:package-manager", Value: p.Manager}},
 		})
 	}
 }

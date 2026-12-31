@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
 )
 
 // standIn is a small DTLS 1.2 server for the tests. It has no state: it asks

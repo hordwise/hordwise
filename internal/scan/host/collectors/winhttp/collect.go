@@ -4,10 +4,10 @@
 package winhttp
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/windowsreport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/libfiles"
 )
 
 // Collector reads WinHTTP's setting. It holds nothing.

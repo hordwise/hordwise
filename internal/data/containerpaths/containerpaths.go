@@ -17,7 +17,7 @@ var tops = []*regexp.Regexp{
 	regexp.MustCompile(`^.*?/overlay/[0-9a-f]{64}/diff`),                                      // the same, moved to a folder of another name
 	regexp.MustCompile(`^.*?/storage-pools/[^/]+/containers(-snapshots/[^/]+)?/[^/]+/rootfs`), // Incus
 	regexp.MustCompile(`^.*?/snapshots/[0-9]+/fs`),                                            // containerd
-	regexp.MustCompile(`^/run/dernspur-mount-[^/]+(/[^/]+)*?/rootfs`),                         // mounted by us (zfs.go)
+	regexp.MustCompile(`^/run/hordwise-mount-[^/]+(/[^/]+)*?/rootfs`),                         // mounted by us (zfs.go)
 }
 
 // Top gives the container folder a path is inside, or "" for the host's own
@@ -37,5 +37,5 @@ func Top(path string) string {
 // the files of a container (Incus). What is in it alone can then mislead: a setting
 // may be in another layer.
 func IsLayer(top string) bool {
-	return !strings.Contains(top, "/storage-pools/") && !strings.HasPrefix(top, "/run/dernspur-mount-")
+	return !strings.Contains(top, "/storage-pools/") && !strings.HasPrefix(top, "/run/hordwise-mount-")
 }

@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	ikesubject "github.com/dernspur/dernspur/internal/subject/ike"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	ikesubject "github.com/hordwise/hordwise/internal/subject/ike"
 )
 
 // serverPolicy says what the stand-in server supports.

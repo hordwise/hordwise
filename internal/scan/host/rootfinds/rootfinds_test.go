@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
 )
 
 // TestOpenSSL: what one part of the scan keeps, a later one gets; before that

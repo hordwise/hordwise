@@ -9,7 +9,7 @@ package output
 // Scripts should read the JSON report, not this layout.
 
 import (
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/util/wording"
 	"regexp"
 	"slices"
 	"strings"

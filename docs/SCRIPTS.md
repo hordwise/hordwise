@@ -20,7 +20,7 @@ List each service, machine and client with its post-quantum answer, using the
 newest result for each:
 
 ```sh
-dernspur report results.jsonl --format json |
+hordwise report results.jsonl --format json |
   jq -r '.readiness_report | .services[], .machines[], .clients[]
     | [.answer, .name] | @tsv'
 ```
@@ -44,7 +44,7 @@ You can also make a service's or machine's document later, without scanning agai
 add `--name NAME` to `report results.jsonl --format json`.
 
 Each document has what the scan saw in `service_report`, `client_report` or
-`machine_report`, and what Dernspur made of it in `judged`. See
+`machine_report`, and what Hordwise made of it in `judged`. See
 [the JSON report](REPORTS.md#the-json-report).
 
 In PowerShell, read a report into a variable first. The first line makes sure
@@ -52,7 +52,7 @@ that names with accents arrive intact:
 
 ```powershell
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$document = .\dernspur.exe report results.jsonl --format json | Out-String | ConvertFrom-Json
+$document = .\hordwise.exe report results.jsonl --format json | Out-String | ConvertFrom-Json
 $report = $document.readiness_report
 $all = @($report.services) + @($report.machines) + @($report.clients) + @($report.images)
 ```
@@ -69,7 +69,7 @@ These use the report from `report results.jsonl --format json`. Save it once if
 you have several questions:
 
 ```sh
-dernspur report results.jsonl --format json > ready.json
+hordwise report results.jsonl --format json > ready.json
 ```
 
 Its `readiness_report` holds four lists: `services`, `machines`, `clients` and
@@ -119,7 +119,7 @@ $all | Where-Object { $_.answer -ne 'yes' } | ForEach-Object {
 }
 ```
 
-**Fail a job if any service is not ready.** `dernspur` exits with `0` when the
+**Fail a job if any service is not ready.** `hordwise` exits with `0` when the
 scan ran, whatever it found. Test the answer yourself:
 
 ```sh
@@ -153,7 +153,7 @@ cryptography (`post_quantum`) and, where known, which `programs` use it and the
 **Software that is not ready and in use now:**
 
 ```sh
-dernspur host --probe-services --format json > machine.json
+hordwise host --probe-services --format json > machine.json
 jq -r '.judged.readiness.parts[]
   | select(.answer_id != "certificates" and .post_quantum == "no"
       and (.use == "listening" or .use == "running"))
@@ -166,7 +166,7 @@ nginx on port 8444	nginx	8444
 ```
 
 ```powershell
-$machine = .\dernspur.exe host --probe-services --format json | Out-String | ConvertFrom-Json
+$machine = .\hordwise.exe host --probe-services --format json | Out-String | ConvertFrom-Json
 $machine.judged.readiness.parts |
   Where-Object { $_.answer_id -ne 'certificates' -and $_.post_quantum -eq 'no' -and
     $_.use -in 'listening', 'running' } |
@@ -245,7 +245,7 @@ $records | Where-Object { $_.record -eq 'service' } | ForEach-Object {
 results file holds no verdicts:
 
 ```sh
-dernspur report results.jsonl --name example.com:443 --format json |
+hordwise report results.jsonl --name example.com:443 --format json |
   jq -r '.judged.verdicts.tls.non_compliant[]'
 ```
 
@@ -255,7 +255,7 @@ dernspur report results.jsonl --name example.com:443 --format json |
 | --- | --- |
 | `reasons` and other sentences are written for people, and their wording changes | decide on `answer` and `post_quantum`, not on text |
 | the [published layout](SCHEMA.md) is still a draft | check `format`, and run your script again after you upgrade |
-| the results file's records hold no answers | use `dernspur report` for answers |
+| the results file's records hold no answers | use `hordwise report` for answers |
 | several targets in one run print one document on each line | jq reads them; in PowerShell, convert each line, as for the results file |
 
 These reports list your weak systems. Keep the files you save as safe as the

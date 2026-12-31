@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/scan/host/containers"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/scan/host/containers"
 )
 
 // Every mention of a mount folder is renamed, the unsaved fields are kept,
@@ -17,14 +17,14 @@ func TestRenameMounted(t *testing.T) {
 	for _, name := range []string{"web", "db"} {
 		mounted = append(mounted, containers.Mounted{
 			Dataset: containers.Dataset{Container: name, Pool: "tank-incus"},
-			Folder:  map[string]string{"web": "/run/dernspur-mount-x/1", "db": "/run/dernspur-mount-x/10"}[name],
+			Folder:  map[string]string{"web": "/run/hordwise-mount-x/1", "db": "/run/hordwise-mount-x/10"}[name],
 		})
 	}
 	web, db := mounted[0].Path(), mounted[1].Path()
 	report := &machinereport.Report{
-		Libraries:  []softwarereport.Library{{Path: "/run/dernspur-mount-x/1/lib/libssl.so.3"}},
-		DiskSearch: &machinereport.DiskSearch{Started: []string{"/", "/run/dernspur-mount-x/1"}},
-		Problems:   []string{"could not read /run/dernspur-mount-x/10/etc/shadow"},
+		Libraries:  []softwarereport.Library{{Path: "/run/hordwise-mount-x/1/lib/libssl.so.3"}},
+		DiskSearch: &machinereport.DiskSearch{Started: []string{"/", "/run/hordwise-mount-x/1"}},
+		Problems:   []string{"could not read /run/hordwise-mount-x/10/etc/shadow"},
 	}
 
 	renameMounted(report, mounted)

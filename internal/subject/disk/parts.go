@@ -9,10 +9,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/diskreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/diskreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // addNew adds a text to a list that does not have it yet: a volume can have two

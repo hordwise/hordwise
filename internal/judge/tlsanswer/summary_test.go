@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 var (

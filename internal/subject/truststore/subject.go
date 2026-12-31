@@ -12,13 +12,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/trustreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/layout"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/trustreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/layout"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // Name is the subject's name.
@@ -378,7 +378,7 @@ func systemStoreName(stores []trustreport.Store) string {
 }
 
 // AddToCBOM describes the trust stores on the machine's component (one
-// dernspur:trust-store property each, and the refused CAs), and adds a
+// hordwise:trust-store property each, and the refused CAs), and adds a
 // certificate component for every trusted root. All of them, not only the
 // weak ones: an inventory must answer questions such as "which machines
 // still trust this CA?" when a CA is distrusted. In an environment CBOM
@@ -389,15 +389,15 @@ func systemStoreName(stores []trustreport.Store) string {
 // environment CBOM can share it between hosts and with the servers whose
 // chains lead to it. A root with something more to say on this machine
 // (added locally, from Group Policy, trusted only for some uses, not a CA)
-// also gets a dernspur:trusted-root property of the host, naming its store.
+// also gets a hordwise:trusted-root property of the host, naming its store.
 // A plain root from the operating system's list gets none: hundreds of
 // identical lines would say nothing the host's dependencies do not, and the
 // JSON report says which stores hold it.
 func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 	for i, store := range allStores(report) {
-		name, kind := "dernspur:trust-store", store.Kind
+		name, kind := "hordwise:trust-store", store.Kind
 		if i >= len(report.TrustStores) {
-			name = "dernspur:container-trust-store"
+			name = "hordwise:container-trust-store"
 		}
 		text := store.Path + " (" + kind + "): " + wording.Count(len(store.Roots), "root")
 		for _, part := range []struct {
@@ -442,11 +442,11 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 			if root.NotACA {
 				text += "; not a CA certificate, trusted only as itself"
 			}
-			b.AddMachineProperty(subject.Property{Name: "dernspur:trusted-root", Value: text})
+			b.AddMachineProperty(subject.Property{Name: "hordwise:trusted-root", Value: text})
 		}
 	}
 	for _, refused := range report.RefusedCAs {
-		b.AddMachineProperty(subject.Property{Name: "dernspur:refused-cas",
+		b.AddMachineProperty(subject.Property{Name: "hordwise:refused-cas",
 			Value: fmt.Sprintf("%s: %d", refused.Path, refused.Count)})
 	}
 }

@@ -13,7 +13,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 // ApkKeyrings lists the keys that apk trusts, a file each, and the repositories if their

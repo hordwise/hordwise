@@ -14,7 +14,7 @@ package ike
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
 )
 
 // FuzzServerReply checks the reading of a server's answer to an IKEv2

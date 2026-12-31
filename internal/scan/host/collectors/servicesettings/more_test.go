@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/subject/servicesettings"
+	"github.com/hordwise/hordwise/internal/subject/servicesettings"
 )
 
 // fileTest is one configuration, and what is found in it (see found).

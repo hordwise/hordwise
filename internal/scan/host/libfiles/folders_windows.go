@@ -15,7 +15,7 @@ import (
 //   - the folders on the PATH, where programs such as OpenSSL's Windows
 //     installers put their libraries.
 //
-// A 32-bit dernspur asking for System32 would be shown SysWOW64
+// A 32-bit hordwise asking for System32 would be shown SysWOW64
 // instead (Windows redirects it), so it uses the "Sysnative" name, which
 // reaches the real System32.
 func windowsFolders() []string {
@@ -64,7 +64,7 @@ func displayPath(path string) string {
 	return path
 }
 
-// Uses32BitView says whether this is the 32-bit dernspur on 64-bit
+// Uses32BitView says whether this is the 32-bit hordwise on 64-bit
 // Windows, which Windows shows SysWOW64 in place of System32 when it
 // walks the disk (the disk search).
 func Uses32BitView() bool {

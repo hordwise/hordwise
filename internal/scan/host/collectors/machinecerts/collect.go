@@ -23,19 +23,19 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/certreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/scan/host/certificates"
-	"github.com/dernspur/dernspur/internal/scan/host/certread"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors/truststore"
-	"github.com/dernspur/dernspur/internal/scan/host/containers"
-	"github.com/dernspur/dernspur/internal/scan/host/namedfiles"
-	"github.com/dernspur/dernspur/internal/scan/host/running"
-	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/certreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/scan/host/certificates"
+	"github.com/hordwise/hordwise/internal/scan/host/certread"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/truststore"
+	"github.com/hordwise/hordwise/internal/scan/host/containers"
+	"github.com/hordwise/hordwise/internal/scan/host/namedfiles"
+	"github.com/hordwise/hordwise/internal/scan/host/running"
+	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // Collector reads the machine's own certificates. It holds nothing.
@@ -123,7 +123,7 @@ func collectContainerCertificates(report *machinereport.Report, kept *state, roo
 		}
 	}
 	if len(runningContainers) > 0 {
-		report.Notes = append(report.Notes, "Dernspur read the certificates of "+wording.Count(len(runningContainers), "running container")+
+		report.Notes = append(report.Notes, "Hordwise read the certificates of "+wording.Count(len(runningContainers), "running container")+
 			", and of the services in them, as each container sees them. It did not read those of stopped containers and images.")
 	}
 }

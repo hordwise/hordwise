@@ -8,7 +8,7 @@ package servicesettings
 // both accept ML-KEM, though the help says that the default is prime256v1.
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
 )
 
 var coturn = service{

@@ -24,15 +24,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/containerpaths"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/data/report/trustreport"
-	"github.com/dernspur/dernspur/internal/scan/host/certread"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/containers"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/data/containerpaths"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/trustreport"
+	"github.com/hordwise/hordwise/internal/scan/host/certread"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/containers"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 var _ collecting.Started = Collector{}

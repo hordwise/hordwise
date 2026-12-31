@@ -6,7 +6,7 @@ package policy
 // Names are compared loosely (see looseName: no capitals, hyphens,
 // underscores, dots or spaces), so the table is written in that form: the
 // key "secp256r1" also covers "SECP256R1" and "secp256-r1". The value is
-// the name dernspur reports and shows. A rule under an alias is stored
+// the name hordwise reports and shows. A rule under an alias is stored
 // under that name (spellPrimitivesProperly), so two names for one primitive
 // in the same section are an error, as with two spellings of one name.
 //
@@ -16,7 +16,7 @@ package policy
 // not silently become a rule for the other. They get a hint instead
 // (preStandardHint).
 //
-// A test checks that every value is a name dernspur reports and no key is
+// A test checks that every value is a name hordwise reports and no key is
 // the loose form of one (a canonical name needs no alias).
 
 import "strings"

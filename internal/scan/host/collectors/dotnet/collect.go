@@ -5,10 +5,10 @@
 package dotnet
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/dotnetreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
+	"github.com/hordwise/hordwise/internal/data/report/dotnetreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/libfiles"
 )
 
 // Collector reads the .NET Framework's settings. It holds nothing.

@@ -24,7 +24,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
 )
 
 // deleted is what Linux adds to the path of a file that has been replaced

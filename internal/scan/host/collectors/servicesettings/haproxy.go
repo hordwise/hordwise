@@ -17,8 +17,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
 )
 
 // haproxyDefaults are the settings for every bind line that are kept.

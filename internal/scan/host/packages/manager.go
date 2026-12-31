@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// Manager is a package manager dernspur can ask: rpm, dpkg, apk,
+// Manager is a package manager hordwise can ask: rpm, dpkg, apk,
 // pacman or FreeBSD's pkg so far.
 // (Windows has no package manager; its installed programs are read
 // separately, see windows.go.)
@@ -112,5 +112,5 @@ func purlVersion(version string) string {
 // SupportedNote says which package managers are read, for a report on a
 // system where none was found.
 func SupportedNote() string {
-	return "Dernspur found no package manager that it can read, which means that library versions come from the files alone. It can read rpm (the Red Hat family), dpkg (Debian and Ubuntu), apk (Alpine), pacman (Arch Linux) and pkg (FreeBSD)."
+	return "Hordwise found no package manager that it can read, which means that library versions come from the files alone. It can read rpm (the Red Hat family), dpkg (Debian and Ubuntu), apk (Alpine), pacman (Arch Linux) and pkg (FreeBSD)."
 }

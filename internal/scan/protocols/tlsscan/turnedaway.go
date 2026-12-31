@@ -19,9 +19,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/util/connect"
 )
 
 // errHungUp is errRefused for a server that ended the connection without an

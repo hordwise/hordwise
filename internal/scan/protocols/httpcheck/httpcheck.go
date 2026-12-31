@@ -26,10 +26,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/httpreport"
-	"github.com/dernspur/dernspur/internal/scan/protocols/tlsscan"
-	"github.com/dernspur/dernspur/internal/util/connect"
-	"github.com/dernspur/dernspur/internal/util/hostname"
+	"github.com/hordwise/hordwise/internal/data/report/httpreport"
+	"github.com/hordwise/hordwise/internal/scan/protocols/tlsscan"
+	"github.com/hordwise/hordwise/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/util/hostname"
 )
 
 // Checker says which server to check.
@@ -93,7 +93,7 @@ func (c Checker) Check() *httpreport.Report {
 		report.Problem = err.Error()
 		return report
 	}
-	request.Header.Set("User-Agent", "dernspur")
+	request.Header.Set("User-Agent", "hordwise")
 
 	response, err := transport.RoundTrip(request)
 	if err != nil {

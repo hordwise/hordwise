@@ -21,9 +21,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
 )
 
 // The check results.

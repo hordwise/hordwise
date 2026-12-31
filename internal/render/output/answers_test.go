@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/judge/estate"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/judge/estate"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // TestAddedAnswerIsShownEverywhere: an answer that no code here names is

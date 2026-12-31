@@ -16,14 +16,14 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/vncreport"
-	"github.com/dernspur/dernspur/internal/judge/tlsanswer"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/layout"
-	"github.com/dernspur/dernspur/internal/subject/tls"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/vncreport"
+	"github.com/hordwise/hordwise/internal/judge/tlsanswer"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/layout"
+	"github.com/hordwise/hordwise/internal/subject/tls"
 )
 
 // Name is the subject's name: the key of its verdicts in the JSON, and the
@@ -221,7 +221,7 @@ func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 		assets := []subject.Asset{}
 		properties := []subject.Property{}
 		for _, t := range vnc.SecurityTypes {
-			properties = append(properties, subject.Property{Name: "dernspur:vnc-security-type", Value: t.Name})
+			properties = append(properties, subject.Property{Name: "hordwise:vnc-security-type", Value: t.Name})
 			if t.KeyBits == 0 {
 				continue
 			}

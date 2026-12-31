@@ -4,11 +4,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
-	"github.com/dernspur/dernspur/internal/judge/policy"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors/schannel"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/windowsreport"
+	"github.com/hordwise/hordwise/internal/judge/policy"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/schannel"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // sampleSChannel is SChannel as Windows Server 2025 (build 26100) has it

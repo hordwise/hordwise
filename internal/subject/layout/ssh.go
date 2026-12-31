@@ -7,9 +7,9 @@ package layout
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // The column names of the SSH tables that have no verdict column.

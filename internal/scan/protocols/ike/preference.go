@@ -7,8 +7,8 @@ import (
 	"encoding/binary"
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
 )
 
 // preferenceTries is how many offers prefersMLKEM makes at most. Usually one

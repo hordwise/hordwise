@@ -131,7 +131,7 @@ func TestPowerShellLoadsOnlyWindowsModules(t *testing.T) {
 // What is said of each protector and state.
 func TestBitLockerDetails(t *testing.T) {
 	const old = "TPM 1.2 seals the key with its RSA-2048 root key, whose private half stays in the chip"
-	const oldAndMore = "TPM 1.2 uses RSA; Dernspur does not know whether the PIN or startup key also protects the key"
+	const oldAndMore = "TPM 1.2 uses RSA; Hordwise does not know whether the PIN or startup key also protects the key"
 	const unread = "the TPM's version could not be read, and a TPM 1.2 would use RSA"
 	for _, test := range []struct {
 		tpm       string
@@ -148,8 +148,8 @@ func TestBitLockerDetails(t *testing.T) {
 		{"", 3, "recovery password///false/false"},
 		{"", 7, "certificate/smart card or data recovery agent: RSA or elliptic curve//true/false"},
 		{"", 9, "Network Unlock/a server's certificate (RSA)//true/false"},
-		{"", 10, "Active Directory account or group/Dernspur does not know whether this uses public-key cryptography//false/true"},
-		{"", 11, "other/a kind of key protector that Dernspur does not know//false/true"},
+		{"", 10, "Active Directory account or group/Hordwise does not know whether this uses public-key cryptography//false/true"},
+		{"", 11, "other/a kind of key protector that Hordwise does not know//false/true"},
 	} {
 		result, err := parseBitLocker(fmt.Appendf(nil, `{"tpm":%q,"volumes":[{"drive":"C:","protection":1,"conversion":1,"method":7,"protectors":[{"type":%d}]}]}`, test.tpm, test.protector))
 		if err != nil {

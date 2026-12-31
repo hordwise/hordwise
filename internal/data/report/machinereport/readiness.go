@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
 )
 
 // The answers, for the whole machine and for each part.
@@ -20,7 +20,7 @@ const (
 )
 
 // AnswerWord is how an answer reads in every readable report (the host
-// report and the readiness report made by dernspur report): "ready", "partly",
+// report and the readiness report made by hordwise report): "ready", "partly",
 // "not ready", "unknown" (the user's choice, 2026-12-12). The JSON report
 // keeps the short values above, which programs reading it rely on.
 func AnswerWord(answer string) string {

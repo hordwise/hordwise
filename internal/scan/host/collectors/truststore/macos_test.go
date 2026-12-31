@@ -62,7 +62,7 @@ func TestReadMacOS(t *testing.T) {
 	if store.Path != MacOSAnchors || store.Kind != KindSystem || len(store.Certificates) != 1 || store.Certificates[0].Subject.CommonName != "Trusted" {
 		t.Errorf("got %+v", store)
 	}
-	if want := "Dernspur could not read 1 certificate in " + MacOSAnchors; len(result.Problems) != 1 || result.Problems[0] != want {
+	if want := "Hordwise could not read 1 certificate in " + MacOSAnchors; len(result.Problems) != 1 || result.Problems[0] != want {
 		t.Errorf("got %q, want %q", result.Problems, want)
 	}
 }
@@ -77,7 +77,7 @@ func TestReadMacOSList(t *testing.T) {
 	} {
 		root := t.TempDir()
 		put(t, root, macOSAnchorList, text)
-		if result := Read(root, nil); len(result.Stores) != 0 || len(result.Problems) != 1 || !strings.HasPrefix(result.Problems[0], "Dernspur could not read macOS's own list") {
+		if result := Read(root, nil); len(result.Stores) != 0 || len(result.Problems) != 1 || !strings.HasPrefix(result.Problems[0], "Hordwise could not read macOS's own list") {
 			t.Errorf("%s: %+v", name, result)
 		}
 	}

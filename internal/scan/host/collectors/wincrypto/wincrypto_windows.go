@@ -10,7 +10,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
 )
 
 // systemFiles are the files described, under System32 (cng.sys under
@@ -68,7 +68,7 @@ func SystemFiles() (files []SystemFile, problems []string) {
 	return files, problems
 }
 
-// systemFolder is System32. A 32-bit dernspur asking for System32 would
+// systemFolder is System32. A 32-bit hordwise asking for System32 would
 // be shown SysWOW64 instead, so it uses "Sysnative", which reaches the
 // real one.
 func systemFolder() string {

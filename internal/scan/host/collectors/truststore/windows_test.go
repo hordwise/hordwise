@@ -10,7 +10,7 @@ import (
 	"testing"
 	"unicode/utf16"
 
-	"github.com/dernspur/dernspur/internal/scan/host/certread"
+	"github.com/hordwise/hordwise/internal/scan/host/certread"
 )
 
 // fakeRegistry holds registry values for tests: key -> value name -> data.

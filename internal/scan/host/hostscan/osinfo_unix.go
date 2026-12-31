@@ -5,7 +5,7 @@ package hostscan
 import (
 	"errors"
 
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 // operatingSystem reads the operating system's name and version from

@@ -1,6 +1,6 @@
 package vncreport
 
-import "github.com/dernspur/dernspur/internal/data/report/scalar"
+import "github.com/hordwise/hordwise/internal/data/report/scalar"
 
 // Report is the result of scanning one VNC server. If it offers TLS, the TLS
 // results are reported separately (see netreport.Service).

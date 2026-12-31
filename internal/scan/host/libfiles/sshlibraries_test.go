@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
 )
 
 // fixedVersion is a version as Windows programs hold it.

@@ -1,6 +1,6 @@
 package results
 
-// This file works out which scanned machine ("dernspur host") a server
+// This file works out which scanned machine ("hordwise host") a server
 // or client seen on the network runs on. The environment CBOM and the
 // readiness report both use it.
 //

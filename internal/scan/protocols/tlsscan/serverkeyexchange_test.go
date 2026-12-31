@@ -3,7 +3,7 @@ package tlsscan
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // The key exchange of the pre-shared key suites starts with an identity

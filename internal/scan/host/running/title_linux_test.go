@@ -29,7 +29,7 @@ func TestCommandOf(t *testing.T) {
 // nothing else is known.
 func TestBehindTitle(t *testing.T) {
 	folder := t.TempDir()
-	if err := os.WriteFile(folder+"/cgroup", []byte("0::/system.slice/dernspur-none.service\n"), 0o644); err != nil {
+	if err := os.WriteFile(folder+"/cgroup", []byte("0::/system.slice/hordwise-none.service\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	for _, command := range [][]string{{"redis-server", "/r.conf"}, {"redis-server"}, {"redis-server *:6379"}, nil} {

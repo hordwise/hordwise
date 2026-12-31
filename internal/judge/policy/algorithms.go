@@ -6,8 +6,8 @@ package policy
 // ("TLS_AES_128_GCM_SHA256", "mlkem768x25519-sha256"), so a misspelt name
 // makes a rule that never applies, and the user would believe it does.
 //
-// What dernspur can check is limited. A protocol such as SSH lets a server
-// offer any name, and a policy may deliberately name one dernspur has never
+// What hordwise can check is limited. A protocol such as SSH lets a server
+// offer any name, and a policy may deliberately name one hordwise has never
 // seen, so a name that is not known is NOT an error and gets no warning of
 // its own. Two things are done instead:
 //
@@ -25,8 +25,8 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // maxNameDistance is how many characters a name may differ from a known one
@@ -37,7 +37,7 @@ const maxNameDistance = 2
 // letters changed in "RSA" or "DES" give other real names.
 const minNearNameLength = 6
 
-// knownAlgorithmNames lists the names dernspur reports for a protocol, or
+// knownAlgorithmNames lists the names hordwise reports for a protocol, or
 // nil for a protocol that is not checked.
 func knownAlgorithmNames(protocol string, subjects subject.Set) []string {
 	switch protocol {
@@ -79,7 +79,7 @@ func spellAlgorithmsProperly(file *Policy) (warnings []string, err error) {
 			default:
 				if near := nearestName(name, known); near != "" {
 					warnings = append(warnings, fmt.Sprintf(
-						"%q, under \"algorithms\", %q, is not a name that Dernspur uses. The rule applies only if a server uses exactly that name. The nearest name is %q",
+						"%q, under \"algorithms\", %q, is not a name that Hordwise uses. The rule applies only if a server uses exactly that name. The nearest name is %q",
 						name, protocol, near))
 				}
 			}

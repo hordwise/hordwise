@@ -10,13 +10,13 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/dernspur/dernspur/internal/data/containerpaths"
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
-	"github.com/dernspur/dernspur/internal/scan/host/running"
+	"github.com/hordwise/hordwise/internal/data/containerpaths"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
+	"github.com/hordwise/hordwise/internal/scan/host/running"
 )
 
 // securityFileProperty names a file of security settings. It and the other properties
@@ -247,7 +247,7 @@ func addContainers(report *machinereport.Report, inContainers []collecting.Start
 			if installation != "" {
 				runs[installation] = append(runs[installation], run)
 			} else if unsure {
-				report.Notes = append(report.Notes, run.Program+" in "+container.Name+" was started with Java options that change its TLS. They are not in the answers, because Dernspur could not tell which Java it runs on.")
+				report.Notes = append(report.Notes, run.Program+" in "+container.Name+" was started with Java options that change its TLS. They are not in the answers, because Hordwise could not tell which Java it runs on.")
 			}
 		}
 	}

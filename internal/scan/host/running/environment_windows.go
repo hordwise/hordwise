@@ -30,7 +30,7 @@ func windowsEnvironment(pid uint32) environmentOpener {
 }
 
 // environmentOf gives a reader of a process's environment. A 32-bit
-// dernspur cannot follow a 64-bit process's addresses, so that fails.
+// hordwise cannot follow a 64-bit process's addresses, so that fails.
 func environmentOf(process windows.Handle) (io.Reader, error) {
 	var ownWow, theirWow bool
 	if windows.IsWow64Process(windows.CurrentProcess(), &ownWow) == nil && ownWow {

@@ -5,12 +5,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/scan/protocol"
-	oraclesubject "github.com/dernspur/dernspur/internal/subject/oracle"
-	"github.com/dernspur/dernspur/internal/util/connect/connecttest"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/scan/protocol"
+	oraclesubject "github.com/hordwise/hordwise/internal/subject/oracle"
+	"github.com/hordwise/hordwise/internal/util/connect/connecttest"
 )
 
 // TestReasonGiven: wherever the conversation stops, the report says why, and

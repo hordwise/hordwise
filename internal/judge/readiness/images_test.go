@@ -3,7 +3,7 @@ package readiness
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 )
 
 // The images named beside a file are those that use it.

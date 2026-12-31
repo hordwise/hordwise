@@ -6,7 +6,7 @@ package serviceconf
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
 )
 
 // MongoDB is where its files are: those of the server, and of the router in front of

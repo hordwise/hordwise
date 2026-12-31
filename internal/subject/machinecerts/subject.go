@@ -14,12 +14,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/certreport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/layout"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/certreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/layout"
 )
 
 // Name is the subject's name.
@@ -333,7 +333,7 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		if c.Expired {
 			text += "; expired"
 		}
-		b.AddMachineProperty(subject.Property{Name: "dernspur:machine-certificate", Value: text})
+		b.AddMachineProperty(subject.Property{Name: "hordwise:machine-certificate", Value: text})
 	}
 }
 

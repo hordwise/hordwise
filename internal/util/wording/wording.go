@@ -1,4 +1,4 @@
-// Package wording holds small helpers for the sentences dernspur writes,
+// Package wording holds small helpers for the sentences hordwise writes,
 // so that every report says things the same way.
 package wording
 
@@ -11,7 +11,7 @@ import (
 // Count writes a number with a noun that agrees with it: "1 server",
 // "3 servers", "0 servers". The plural is the noun with "s" added, or "es"
 // after a noun ending in "s" ("3 processes"), which is right for every
-// noun dernspur counts; one that is not would need its own case here.
+// noun hordwise counts; one that is not would need its own case here.
 func Count(n int, noun string) string {
 	if n == 1 {
 		return "1 " + noun
@@ -102,7 +102,7 @@ func leadingNumber(text string) (number, rest string) {
 }
 
 // UpperFirst gives a phrase a capital first letter, as a sentence has. It is for
-// Dernspur's own phrases, which start with a plain letter.
+// Hordwise's own phrases, which start with a plain letter.
 func UpperFirst(words string) string {
 	if words == "" {
 		return words

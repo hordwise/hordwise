@@ -1,6 +1,6 @@
-// Package licences holds the licences of Dernspur and of the libraries built
+// Package licences holds the licences of Hordwise and of the libraries built
 // into it. Those libraries' licences ask that their text goes with every copy
-// of the program, so it is part of the program ("dernspur licences"), and a
+// of the program, so it is part of the program ("hordwise licences"), and a
 // release offers the same file beside its downloads.
 //
 // licences.txt is made from the licence files of the libraries themselves.

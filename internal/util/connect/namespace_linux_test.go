@@ -33,7 +33,7 @@ import (
 )
 
 // insideEnv marks the copy of the test that runs in its own namespaces.
-const insideEnv = "DERNSPUR_TEST_INSIDE_NAMESPACES"
+const insideEnv = "HORDWISE_TEST_INSIDE_NAMESPACES"
 
 func TestNamespace(t *testing.T) {
 	command := exec.Command(os.Args[0], "-test.run=^TestInsideNamespaces$", "-test.v")

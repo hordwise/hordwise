@@ -12,9 +12,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
-	"github.com/dernspur/dernspur/internal/scan/host/kerberosconf"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/scan/host/kerberosconf"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 // Policy is Red Hat's system-wide crypto policy (RHEL 8 and later,

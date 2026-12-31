@@ -1,6 +1,6 @@
 package serviceconf
 
-import "github.com/dernspur/dernspur/internal/data/report/servicereport"
+import "github.com/hordwise/hordwise/internal/data/report/servicereport"
 
 // Where the configuration of each service is, on Linux and FreeBSD.
 

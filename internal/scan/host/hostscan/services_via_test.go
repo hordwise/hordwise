@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
 )
 
 // elsewhere is a way to connect that sends every connection to one address,

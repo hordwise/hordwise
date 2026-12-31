@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	ikesubject "github.com/dernspur/dernspur/internal/subject/ike"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	ikesubject "github.com/hordwise/hordwise/internal/subject/ike"
 )
 
 // has says whether a proposal offers this algorithm.

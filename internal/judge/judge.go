@@ -9,7 +9,7 @@
 // There are two kinds of answer, and they are kept apart on purpose:
 //
 //   - whether something is ready for post-quantum cryptography (package
-//     readiness, and each subject's Summary) follows Dernspur's own
+//     readiness, and each subject's Summary) follows Hordwise's own
 //     standard. A policy file can only make it stricter, by naming algorithms
 //     not to trust (judgement.Trust).
 //   - whether something follows the policy (package policy) is a decision, and
@@ -17,11 +17,11 @@
 package judge
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/judge/policy"
-	"github.com/dernspur/dernspur/internal/judge/readiness"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/judge/policy"
+	"github.com/hordwise/hordwise/internal/judge/readiness"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // Server judges a server's report, with those of the redirect and QUIC scans

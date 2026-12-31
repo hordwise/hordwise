@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/util/vercmp"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/util/vercmp"
 )
 
 // AllowsMLKEM says whether an OpenSSL group list leaves an ML-KEM group

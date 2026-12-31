@@ -7,13 +7,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/subject/list"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // TestRedirectedServer: a server that another redirected to has a line of its
@@ -206,7 +206,7 @@ func TestCertificateLine(t *testing.T) {
 // TestClientService: a client is called by the name its protocol gives it.
 func TestClientService(t *testing.T) {
 	item := clientItem(list.All(), &netreport.Client{Protocol: "odd"})
-	if item.ProtocolName != "ODD" || item.Answer != Unknown || item.Reasons[0].Text != "Dernspur could not read what the client offered" {
+	if item.ProtocolName != "ODD" || item.Answer != Unknown || item.Reasons[0].Text != "Hordwise could not read what the client offered" {
 		t.Errorf("nothing read: %+v", item)
 	}
 	item = clientItem(list.All(), &netreport.Client{Protocol: "ssh", SSH: &sshreport.ClientReport{ClientBanner: "SSH-2.0-PuTTY"}})

@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/servicerules"
-	"github.com/dernspur/dernspur/internal/subject/servicesettings"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/servicerules"
+	"github.com/hordwise/hordwise/internal/subject/servicesettings"
 )
 
 // found is like summary, but judges each setting beside the others.

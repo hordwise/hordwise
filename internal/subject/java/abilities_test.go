@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 )
 
 // Java's own reading of the list, tried with Java 21 and 27: an empty one keeps

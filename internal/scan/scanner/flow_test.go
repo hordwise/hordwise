@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/httpreport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/data/report/vncreport"
-	"github.com/dernspur/dernspur/internal/scan/protocols/starttls"
+	"github.com/hordwise/hordwise/internal/data/report/httpreport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/vncreport"
+	"github.com/hordwise/hordwise/internal/scan/protocols/starttls"
 )
 
 // sqlConn is a connection whose TLS travels inside SQL Server's packets.

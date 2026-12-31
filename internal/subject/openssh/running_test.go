@@ -3,8 +3,8 @@ package openssh
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/opensshreport"
 )
 
 func TestRunningText(t *testing.T) {

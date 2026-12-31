@@ -39,7 +39,7 @@ func negotiateSMTPFamily(conn net.Conn, reader *bufio.Reader, hello string) erro
 	}
 
 	// The hello introduces us and asks what the server supports.
-	if err := sendLine(conn, hello+" dernspur"); err != nil {
+	if err := sendLine(conn, hello+" hordwise"); err != nil {
 		return err
 	}
 	features, err := readNumberedReply(reader, "250")

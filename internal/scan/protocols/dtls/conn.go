@@ -45,7 +45,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/scan/protocols/udppace"
+	"github.com/hordwise/hordwise/internal/scan/protocols/udppace"
 )
 
 // TLS and DTLS numbers used here.

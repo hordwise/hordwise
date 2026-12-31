@@ -18,9 +18,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // rsaPSSOnly is the kind of an RSA key whose certificate allows only RSA-PSS
@@ -55,14 +55,14 @@ func (s *Scanner) readOtherCertificates(report *tlsreport.Report, certificates *
 			// It went on with the handshake, and then found that it has no such
 			// certificate.
 		case err != nil && s.blocked == nil:
-			s.addProblem("Dernspur could not read the server's " + kind + " certificate, and this report leaves it out: " + err.Error())
+			s.addProblem("Hordwise could not read the server's " + kind + " certificate, and this report leaves it out: " + err.Error())
 			s.incomplete = coverage.Add(s.incomplete, coverage.CertificateNotRead)
 		case err == nil:
 			name := "TLS"
 			if s.Datagram {
 				name = "DTLS"
 			}
-			certificates.add(chain, name+" 1.3 handshake read by Dernspur")
+			certificates.add(chain, name+" 1.3 handshake read by Hordwise")
 			if keyKind(chain[0]) != kind {
 				return // the server sends the same one whatever it is asked for
 			}

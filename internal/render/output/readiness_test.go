@@ -1,6 +1,6 @@
 package output
 
-// These tests check the readiness report (dernspur report) in text and Markdown.
+// These tests check the readiness report (hordwise report) in text and Markdown.
 
 import (
 	"regexp"
@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/judge/estate"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/judge/estate"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // readinessReport is a small readiness report, worst first as estate.Build
@@ -43,7 +43,7 @@ func TestReadinessText(t *testing.T) {
 	}
 	text := out.String()
 	for _, want := range []string{
-		"DERNSPUR POST-QUANTUM READINESS REPORT\n===========================",
+		"HORDWISE POST-QUANTUM READINESS REPORT\n===========================",
 		"Results file:  results.jsonl",
 		"Made:          2026-12-12 08:30:00 UTC",
 		"KEY ESTABLISHMENT  NO PQ  ENCRYPTION OPTIONAL  CLASSICAL PREFERRED  UNKNOWN  PQ WITH FALLBACK  PQ ONLY  TOTAL",
@@ -87,7 +87,7 @@ func TestReadinessEmpty(t *testing.T) {
 	var out strings.Builder
 	_ = WriteReadinessText(list.All(), &out, &estate.Report{Source: "empty.jsonl"})
 	text := out.String()
-	for _, want := range []string{"SERVICES\n--------\n  This section lists every service", "None were found.", "No scans of services in the results file.", "Run `dernspur host`"} {
+	for _, want := range []string{"SERVICES\n--------\n  This section lists every service", "None were found.", "No scans of services in the results file.", "Run `hordwise host`"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("the text lacks %q:\n%s", want, text)
 		}
@@ -101,7 +101,7 @@ func TestReadinessMarkdown(t *testing.T) {
 	}
 	text := out.String()
 	for _, want := range []string{
-		"# Dernspur post-quantum readiness report", "## Services", "## Machines", "### box (Debian 13)", "## Not scanned",
+		"# Hordwise post-quantum readiness report", "## Services", "## Machines", "### box (Debian 13)", "## Not scanned",
 		"| old.example:443 | HTTPS | ❌ **No PQ** |", "| ready.example:443 | HTTPS | ✅ PQ only |",
 		"- **Key establishment:** ⚠️ PQ in some software",
 	} {
@@ -150,7 +150,7 @@ func TestReadinessHostileNames(t *testing.T) {
 		}
 	}
 	for _, line := range strings.Split(markdown, "\n") {
-		if strings.HasPrefix(line, "#") && !strings.HasPrefix(line, "# Dernspur") && !strings.HasPrefix(line, "## ") && !strings.HasPrefix(line, "### evil") {
+		if strings.HasPrefix(line, "#") && !strings.HasPrefix(line, "# Hordwise") && !strings.HasPrefix(line, "## ") && !strings.HasPrefix(line, "### evil") {
 			t.Errorf("a heading that is not ours: %q", line)
 		}
 	}

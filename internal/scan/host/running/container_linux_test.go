@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
 )
 
 // readCommand splits a command line at its zero bytes, stops at its limit,
@@ -54,7 +54,7 @@ func TestReadContainer(t *testing.T) {
 }
 
 // Only the processes that share the first one's file system are in its
-// container, the ports are those of its network, and Dernspur leaves out
+// container, the ports are those of its network, and Hordwise leaves out
 // itself.
 func TestReadContainerOnly(t *testing.T) {
 	tcp := func(port string) string {
@@ -64,7 +64,7 @@ func TestReadContainerOnly(t *testing.T) {
 		"net/tcp":   tcp("0016"),
 		"7/net/tcp": tcp("01BB"), "7/ns/mnt": "->mnt:[7]", "7/exe": "->/srv", "7/maps": mapped("/srv"), "7/fd/3": "->socket:[501]",
 		"8/ns/mnt": "->mnt:[7]", "8/exe": "->/worker", "8/maps": mapped("/worker"),
-		"9/ns/mnt": "->mnt:[7]", "9/exe": "->/dernspur", "9/maps": mapped("/dernspur"),
+		"9/ns/mnt": "->mnt:[7]", "9/exe": "->/hordwise", "9/maps": mapped("/hordwise"),
 		"10/ns/mnt": "->mnt:[1]", "10/exe": "->/usr/sbin/sshd", "10/maps": mapped("/usr/sbin/sshd"),
 		"11/exe": "->/unknown", "11/maps": mapped("/unknown"),
 	})

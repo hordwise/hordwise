@@ -27,7 +27,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
 )
 
 // CommandLine stands in the report where the file of a setting would.

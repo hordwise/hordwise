@@ -4,15 +4,15 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/judge/readiness"
-	"github.com/dernspur/dernspur/internal/scan/host/running"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/judge/readiness"
+	"github.com/hordwise/hordwise/internal/scan/host/running"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // A saved result holds no readiness answer. Worked out again from the

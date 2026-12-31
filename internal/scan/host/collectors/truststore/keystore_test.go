@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/scan/host/certread"
+	"github.com/hordwise/hordwise/internal/scan/host/certread"
 )
 
 // The keystores in testdata were made with keytool from Java 21

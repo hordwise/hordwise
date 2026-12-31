@@ -3,8 +3,8 @@ package readiness
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // A copy in a container's image is never "not in use", as containers are not looked into,

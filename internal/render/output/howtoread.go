@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"html"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
 )
 
 // guidePart is one heading of the explanation, with its sentences and the
@@ -114,7 +114,7 @@ func guide(of guideFor) []guidePart {
 		{heading: "Policy",
 			text: "A policy is the set of rules that decides which cryptography is acceptable. " +
 				"It covers key establishment, authentication, ciphers, hashes and protocol versions. " +
-				"Dernspur has two policies built in. The standard policy accepts the future risk of classical certificates and SSH keys for now, " +
+				"Hordwise has two policies built in. The standard policy accepts the future risk of classical certificates and SSH keys for now, " +
 				"as post-quantum ones are not yet widely available. It also accepts TLS 1.2 as a fallback, but only where TLS 1.3 with post-quantum key establishment is used whenever both sides support it. The strict policy accepts neither. " +
 				"An organisation can also write its own, to match the risks it is willing to accept."},
 	}

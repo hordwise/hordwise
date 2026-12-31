@@ -17,14 +17,14 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/layout"
-	tlssubject "github.com/dernspur/dernspur/internal/subject/tls"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/windowsreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/layout"
+	tlssubject "github.com/hordwise/hordwise/internal/subject/tls"
 )
 
 // Name is the subject's name.
@@ -279,7 +279,7 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 	d.NamedTable(4, []string{"ALGORITHM", "SMALLEST", "SETTING", d.VerdictColumn()}, rows)
 	if len(s.OtherSettings) > 0 {
 		d.Subheading("Other SChannel settings")
-		d.NoteAt(4, "Dernspur does not take these settings into account in the lists above.")
+		d.NoteAt(4, "Hordwise does not take these settings into account in the lists above.")
 		for _, setting := range s.OtherSettings {
 			d.Line(4, setting)
 		}
@@ -321,7 +321,7 @@ func drawVersions(s *windowsreport.SChannel, v *judgement.Report, d subject.Draw
 	}
 	d.NamedTable(4, []string{"VERSION", "SERVER", "CLIENT", d.VerdictColumn()}, rows)
 	if dtls {
-		d.NoteAt(4, "DTLS is TLS for UDP connections, and few programs use it. Dernspur cannot tell whether any program on this machine does, which means that its verdicts show what Windows allows, not what is in use.")
+		d.NoteAt(4, "DTLS is TLS for UDP connections, and few programs use it. Hordwise cannot tell whether any program on this machine does, which means that its verdicts show what Windows allows, not what is in use.")
 	}
 	if len(set) > 0 {
 		d.Subheading("Protocol versions that were changed from Windows' default")
@@ -432,12 +432,12 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		}
 		sides[p.Name] = append(sides[p.Name], p.Side+": "+p.Status+" ("+p.Setting+")")
 	}
-	source := subject.Property{Name: "dernspur:source", Value: "SChannel settings in the registry (Windows build " + fmt.Sprint(s.WindowsBuild) + ")"}
+	source := subject.Property{Name: "hordwise:source", Value: "SChannel settings in the registry (Windows build " + fmt.Sprint(s.WindowsBuild) + ")"}
 	for _, version := range order {
 		suites := []subject.CipherSuite{}
 		properties := []subject.Property{source}
 		for _, side := range sides[version] {
-			properties = append(properties, subject.Property{Name: "dernspur:schannel-side", Value: side})
+			properties = append(properties, subject.Property{Name: "hordwise:schannel-side", Value: side})
 		}
 		for _, suite := range s.CipherSuites {
 			isTLS13 := !strings.Contains(suite.Name, "_WITH_")
@@ -450,7 +450,7 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 			}
 			suites = append(suites, cs)
 			if suite.Status != "enabled" {
-				properties = append(properties, subject.Property{Name: "dernspur:cipher-suite", Value: suite.Name + ": " + suite.Status})
+				properties = append(properties, subject.Property{Name: "hordwise:cipher-suite", Value: suite.Name + ": " + suite.Status})
 			}
 		}
 		b.AddProtocol(subject.ProtocolComponent{

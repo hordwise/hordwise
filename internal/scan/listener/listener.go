@@ -1,5 +1,5 @@
-// Package listener is the front door of dernspur's listening mode
-// (dernspur listen). Instead of scanning a server, dernspur waits for
+// Package listener is the front door of hordwise's listening mode
+// (hordwise listen). Instead of scanning a server, hordwise waits for
 // clients to connect and reports what each one offers: TLS versions,
 // cipher suites, key exchange groups (including post-quantum ones) and
 // signature schemes, or SSH key exchange and host key algorithms.
@@ -16,7 +16,7 @@
 // few seconds each one takes.
 //
 // Clients that start in plain text and switch to TLS (STARTTLS: mail,
-// news, chat, LDAP, RDP and database clients) are supported too. dernspur plays
+// news, chat, LDAP, RDP and database clients) are supported too. hordwise plays
 // the server's part of the conversation up to "go ahead with TLS"
 // (starttls.Accept), then reads the ClientHello as for any TLS client.
 //
@@ -36,20 +36,20 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/scan/protocol"
-	"github.com/dernspur/dernspur/internal/scan/protocols/dtls"
-	"github.com/dernspur/dernspur/internal/scan/protocols/ike"
-	"github.com/dernspur/dernspur/internal/scan/protocols/openvpn"
-	"github.com/dernspur/dernspur/internal/scan/protocols/ssh"
-	"github.com/dernspur/dernspur/internal/scan/protocols/starttls"
-	"github.com/dernspur/dernspur/internal/scan/protocols/tlsscan"
-	"github.com/dernspur/dernspur/internal/scan/protocols/vnc"
-	"github.com/dernspur/dernspur/internal/scan/scanner"
-	"github.com/dernspur/dernspur/internal/util/connect"
-	"github.com/dernspur/dernspur/internal/util/crash"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/scan/protocol"
+	"github.com/hordwise/hordwise/internal/scan/protocols/dtls"
+	"github.com/hordwise/hordwise/internal/scan/protocols/ike"
+	"github.com/hordwise/hordwise/internal/scan/protocols/openvpn"
+	"github.com/hordwise/hordwise/internal/scan/protocols/ssh"
+	"github.com/hordwise/hordwise/internal/scan/protocols/starttls"
+	"github.com/hordwise/hordwise/internal/scan/protocols/tlsscan"
+	"github.com/hordwise/hordwise/internal/scan/protocols/vnc"
+	"github.com/hordwise/hordwise/internal/scan/scanner"
+	"github.com/hordwise/hordwise/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/util/crash"
 )
 
 // Protocol names accepted in Options.Protocol.
@@ -125,7 +125,7 @@ func isSupported(protocol string) bool {
 }
 
 // greetsOnPort says which protocol a client that sends nothing at first
-// probably expects, by the port dernspur listens on: one whose servers speak
+// probably expects, by the port hordwise listens on: one whose servers speak
 // first (a greeting), so that their clients wait silently and cannot be
 // recognised by what they send. A silent client on any other port is taken to
 // be an SSH client waiting for the server's banner.
@@ -393,7 +393,7 @@ func detectProtocol(conn net.Conn, reader *bufio.Reader, chosen string, listenin
 	if slices.ContainsFunc([]string{"GET ", "HEAD ", "POST ", "PUT ", "OPTIONS "}, func(method string) bool { return strings.HasPrefix(text, method) }) {
 		return "", "a web request without TLS", errors.New(netreport.WebRequestWithoutTLS)
 	}
-	return "", "not recognised", errors.New("the client sent something that Dernspur does not recognise, starting with " + readable(start) + ". " +
+	return "", "not recognised", errors.New("the client sent something that Hordwise does not recognise, starting with " + readable(start) + ". " +
 		"If the client uses STARTTLS, name its protocol, for example with `--protocol smtp`")
 }
 

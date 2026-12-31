@@ -36,10 +36,10 @@ import (
 	"path"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
-	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/util/vercmp"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
+	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
+	"github.com/hordwise/hordwise/internal/util/vercmp"
 )
 
 // maxVersionFile is the largest version file read.

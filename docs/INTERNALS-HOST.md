@@ -1,7 +1,7 @@
 # How a host scan works
 
 A network scan sees only what a service shows on the network.
-`dernspur host` runs **on** the machine and looks at the software
+`hordwise host` runs **on** the machine and looks at the software
 itself: which cryptographic libraries and runtimes are installed, what each
 can do, which programs use them, and how the system is set up. It works on
 Linux, FreeBSD and Windows, and partly on macOS. It never logs in to
@@ -9,7 +9,7 @@ another machine; to cover many machines, run it on each with the same
 results file.
 
 This page explains how it reads each part. It is part of
-[How Dernspur works](INTERNALS.md), which covers the ideas behind every scan.
+[How Hordwise works](INTERNALS.md), which covers the ideas behind every scan.
 
 ---
 
@@ -211,7 +211,7 @@ Settings often say more than versions do.
 
 ## Private key files
 
-For the list of key files, Dernspur reads a key file a byte at a time and
+For the list of key files, Hordwise reads a key file a byte at a time and
 stops before the secret. It takes the kind of key from what comes first: the
 PEM label, the public modulus of an RSA or DSA key, the algorithm of a PKCS #8
 key, or the public key that OpenSSH and PuTTY files keep in clear. For an EC
@@ -220,7 +220,7 @@ with its `.pub` file beside it is not opened. The operating system still reads
 whole disk blocks into its cache. In a file that holds certificates too, the
 key's lines are passed over, neither decoded nor kept.
 
-OpenPGP package-signing keys are read by Dernspur itself. A composite key is
+OpenPGP package-signing keys are read by Hordwise itself. A composite key is
 judged by its ML-DSA half, and encryption subkeys are left out.
 
 ---
@@ -252,7 +252,7 @@ file is mounted into one container.
 
 An image can also hold a settings file that its OpenSSL no longer reads, because the image
 replaced or deleted the link that led to it. Such a file does not count in that image's
-answer. It still counts for the image it came from, and wherever Dernspur could not
+answer. It still counts for the image it came from, and wherever Hordwise could not
 read everything needed to be sure.
 
 A **crypto policy** in an image or a container is found the same way, and applies to the
@@ -283,7 +283,7 @@ differently, the program has the worst of their answers. A running `sshd` is lis
 itself if the file that sets its key establishment is not an image's.
 
 A program running in a container has another path there from the one it was found
-at. Dernspur takes the two for one file if the name inside the container, the
+at. Hordwise takes the two for one file if the name inside the container, the
 inode number, the size and the time of the last change are all the same: overlayfs, which
 stacks the layers, changes only the device number. A container's program of the same name that does not match leaves a note that
 its settings were not checked.
@@ -317,4 +317,4 @@ example, other users' programs cannot be seen as running.
 - [How a host scan finds what is in use](INTERNALS-SERVICES.md): which of
   what is found matters.
 - [Scan this machine](HOST.md): run the scan and read its report.
-- [How Dernspur works](INTERNALS.md): the ideas behind every scan.
+- [How Hordwise works](INTERNALS.md): the ideas behind every scan.

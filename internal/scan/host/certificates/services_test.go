@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
+	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
 )
 
 // TestServices: certificates named in services' configuration are found
@@ -107,7 +107,7 @@ func TestProblemsSaidOnce(t *testing.T) {
 	for _, want := range []string{
 		"could not find the certificate file /srv/tls/gone.pem, which is named in HAProxy's settings (/usr/local/etc/haproxy.conf)",
 		"could not find the certificate file /srv/tls/gone.pem, which is named in nginx's settings (/etc/nginx/nginx.conf)",
-		"Dernspur could not read a certificate in /srv/tls/bad.pem",
+		"Hordwise could not read a certificate in /srv/tls/bad.pem",
 	} {
 		if n := strings.Count(strings.Join(problems, "\n"), want); n != 1 {
 			t.Errorf("%q is said %d times, want once: %q", want, n, problems)

@@ -1,7 +1,7 @@
 package machinereport
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
 )
 
 // Ability is what one piece of software on a machine can do. It is worked out

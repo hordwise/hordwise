@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/scan/protocol"
-	"github.com/dernspur/dernspur/internal/scan/protocols/dtls"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/scan/protocol"
+	"github.com/hordwise/hordwise/internal/scan/protocols/dtls"
 )
 
 // A DTLS scan of the listener is a DTLS client: it asks for one version at a time.

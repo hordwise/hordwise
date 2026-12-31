@@ -11,8 +11,8 @@ package protocol
 import (
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/util/connect"
 )
 
 // Scanning is a protocol that has a part of the report of its own (SSH): how a server of it

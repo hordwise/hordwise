@@ -28,7 +28,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // suiteCiphers are the cipher primitives a suite can name.
@@ -179,7 +179,7 @@ func signsFor(suite string, scheme []string) bool {
 	return false // nothing is signed
 }
 
-// registeredName is the name of a group or scheme without what Dernspur adds to it:
+// registeredName is the name of a group or scheme without what Hordwise adds to it:
 // "secp256r1 (P-256)", "ecdsa_sha1 (legacy)".
 func registeredName(name string) string {
 	name, _, _ = strings.Cut(name, " (")

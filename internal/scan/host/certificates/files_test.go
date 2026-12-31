@@ -160,7 +160,7 @@ func TestFilesAndKeysProblems(t *testing.T) {
 
 	result := ReadFiles(root, nil)
 	problems := strings.Join(result.Problems, "\n")
-	for _, want := range []string{"Dernspur could not read a certificate in /etc/ssl/certs/bad.crt", "could not find the key file /srv/gone.key, which is named in nginx's settings"} {
+	for _, want := range []string{"Hordwise could not read a certificate in /etc/ssl/certs/bad.crt", "could not find the key file /srv/gone.key, which is named in nginx's settings"} {
 		if !strings.Contains(problems, want) {
 			t.Errorf("not said: %q in %q", want, problems)
 		}

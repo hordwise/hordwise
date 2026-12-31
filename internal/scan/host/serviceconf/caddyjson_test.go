@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
 )
 
 // asJSON is a Caddy that was started with this file.

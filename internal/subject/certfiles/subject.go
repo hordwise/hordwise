@@ -13,15 +13,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/certreport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/layout"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/certreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/layout"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // Name is the subject's name.
@@ -218,7 +218,7 @@ func drawStoreCertificates(report *machinereport.Report, v *judgement.Report, d 
 	}
 	d.Heading("WINDOWS CERTIFICATE STORES")
 	d.Explain("This section lists the certificates in the machine's other certificate stores. They may not be in use, " +
-		"which is why they do not change the Authentication answer. Dernspur does not read the stores of each user.")
+		"which is why they do not change the Authentication answer. Hordwise does not read the stores of each user.")
 	left := [][]string{}
 	for _, l := range report.StoreCertificatesLeftOut {
 		left = append(left, []string{strconv.Itoa(l.Certificates), l.Reason})
@@ -320,7 +320,7 @@ func drawKeyFiles(keys []certreport.KeyFile, v *judgement.Report, d subject.Draw
 		return
 	}
 	d.Heading("PRIVATE KEY FILES")
-	d.Explain("This section lists the private keys that the disk search found in files. Dernspur reads only enough to tell " +
+	d.Explain("This section lists the private keys that the disk search found in files. Hordwise reads only enough to tell " +
 		"the kind of key, and never shows or saves the secret part. A key that is next to its certificate is listed with it, " +
 		"under CERTIFICATE FILES. OpenSSH's host keys are under SSH.")
 	rows := [][]string{{"PATH", "BELONGS TO", "KEY", "FORMAT", "READ FROM", "PASSWORD-PROTECTED", d.VerdictColumn()}}
@@ -374,7 +374,7 @@ func commonNameOf(name string) string {
 
 // AddToCBOM adds the certificates found in files or in the machine's other
 // Windows stores, each saying on the machine where it is
-// (dernspur:certificate-file, or dernspur:store-certificate); their
+// (hordwise:certificate-file, or hordwise:store-certificate); their
 // issuers are not looked for, as they are an inventory. Then the private key
 // files, from their public part (the secret is never read): the kind of
 // key, its size, and for SSH keys the public key's fingerprint.
@@ -399,7 +399,7 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 				text += " without the password"
 			}
 		}
-		b.AddMachineProperty(subject.Property{Name: "dernspur:key-file", Value: text})
+		b.AddMachineProperty(subject.Property{Name: "hordwise:key-file", Value: text})
 	}
 }
 
@@ -447,9 +447,9 @@ func addCertificateFiles(files []certreport.CertificateFile, b subject.CBOM) {
 		if c.PrivateKey != "" {
 			text += "; private key: " + c.PrivateKey
 		}
-		name := "dernspur:certificate-file"
+		name := "hordwise:certificate-file"
 		if c.Store != "" {
-			name = "dernspur:store-certificate"
+			name = "hordwise:store-certificate"
 		}
 		b.AddMachineProperty(subject.Property{Name: name, Value: text})
 	}

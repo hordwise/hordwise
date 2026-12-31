@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/vncreport"
-	"github.com/dernspur/dernspur/internal/scan/protocol"
-	"github.com/dernspur/dernspur/internal/util/connect/connecttest"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/vncreport"
+	"github.com/hordwise/hordwise/internal/scan/protocol"
+	"github.com/hordwise/hordwise/internal/util/connect/connecttest"
 )
 
 // TestReasonGiven: wherever a conversation stops, by the server hanging up or

@@ -28,7 +28,7 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"github.com/dernspur/dernspur/internal/data/sshkey"
+	"github.com/hordwise/hordwise/internal/data/sshkey"
 )
 
 // FuzzServerHello checks the reading of a server's banner and KEXINIT, the

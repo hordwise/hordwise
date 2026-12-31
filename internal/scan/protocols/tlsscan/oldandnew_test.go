@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // TestOldServerInFull checks everything the scan reports of an old server
@@ -87,7 +87,7 @@ func TestOldServerInFull(t *testing.T) {
 }
 
 // TestServerThatFollowsTheClient: the same servers, going by the client's
-// order. The lists of groups are then in Dernspur's usual order.
+// order. The lists of groups are then in Hordwise's usual order.
 func TestServerThatFollowsTheClient(t *testing.T) {
 	t.Parallel()
 	old := oldServer(t)

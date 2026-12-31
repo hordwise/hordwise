@@ -8,14 +8,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/policyinfo"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // baseClientReport is the part of a client report every test shares.
@@ -57,7 +57,7 @@ func TestWriteClientTextTLS(t *testing.T) {
 	}
 	output := text.String()
 	for _, want := range []string{
-		"DERNSPUR CLIENT REPORT",
+		"HORDWISE CLIENT REPORT",
 		"Client:         192.0.2.7\n",
 		"Client's port:  50000 (temporary, and usually different for each connection)",
 		"Listening on:   127.0.0.1 port 8443",
@@ -133,7 +133,7 @@ func TestWriteClientTextSSHAndFailure(t *testing.T) {
 	// A STARTTLS client shows the conversation before TLS.
 	mail := baseClientReport()
 	mail.Protocol, mail.StartTLS = "tls", "smtp"
-	mail.StartTLSTranscript = []string{"server: 220 dernspur ESMTP ready", "client: EHLO laptop.test"}
+	mail.StartTLSTranscript = []string{"server: 220 hordwise ESMTP ready", "client: EHLO laptop.test"}
 	mail.TLS = &tlsreport.ClientReport{}
 	text.Reset()
 	_ = WriteClientText(list.All(), &text, mail)

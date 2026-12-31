@@ -1,6 +1,6 @@
-# Dernspur
+# Hordwise
 
-**Dernspur inventories the cryptography used across your IT infrastructure,
+**Hordwise inventories the cryptography used across your IT infrastructure,
 giving you visibility of which systems are ready for post-quantum cryptography
 and which are not.**
 
@@ -9,16 +9,16 @@ cryptography. Today these secure most network connections, sign certificates
 and software, and protect the keys to some stored data. Traffic recorded or
 files copied now could be decrypted once such a computer exists. Post-quantum
 algorithms, such as ML-KEM, are designed to resist it. Moving to them takes
-time, and begins with knowing what you have. Dernspur helps you with that
+time, and begins with knowing what you have. Hordwise helps you with that
 first step.
 
 ## What it examines
 
-| Subject | Command | What Dernspur reports |
+| Subject | Command | What Hordwise reports |
 | --- | --- | --- |
-| A service | `dernspur example.com 443` | the protocol versions, key establishment methods, ciphers, certificates and host keys it accepts |
-| A client | `dernspur listen :8443` | what the client offers when it connects |
-| The machine it runs on | `dernspur host` | its cryptographic libraries, settings, certificates, keys, services, containers, VPNs and disk encryption |
+| A service | `hordwise example.com 443` | the protocol versions, key establishment methods, ciphers, certificates and host keys it accepts |
+| A client | `hordwise listen :8443` | what the client offers when it connects |
+| The machine it runs on | `hordwise host` | its cryptographic libraries, settings, certificates, keys, services, containers, VPNs and disk encryption |
 
 Services may use TLS, SSH, QUIC, IPsec, OpenVPN, RDP, VNC and
 [other protocols](docs/PROTOCOLS.md), including those of common databases and
@@ -60,7 +60,7 @@ computer. "Authentication" is how the server proves who it is, and "PQ readiness
 both into account.
 
 Each finding is **compliant** or **non-compliant** with a
-[security policy](docs/POLICIES.md). Dernspur has two, and you can write your
+[security policy](docs/POLICIES.md). Hordwise has two, and you can write your
 own:
 
 | Policy | The question it answers |
@@ -78,12 +78,12 @@ it in a browser.
 
 ## The readiness report
 
-Each scan adds its results to a file. From that file, Dernspur produces a
+Each scan adds its results to a file. From that file, Hordwise produces a
 single report showing whether the key establishment of each system is ready for
 quantum computers, and why. It also shows how each system proves its
 identity (authentication), and whether the system is ready for post-quantum cryptography as a whole.
 
-To scan many services at once, give Dernspur a list of them. It can prepare
+To scan many services at once, give Hordwise a list of them. It can prepare
 the list from `nmap` results.
 
 Reports are available as text, Markdown, web pages, JSON, CSV (readiness only)
@@ -92,9 +92,9 @@ a standard inventory format.
 
 ## Installing
 
-Dernspur is a single program file, with no database and nothing to install.
+Hordwise is a single program file, with no database and nothing to install.
 Download the file for your system from the
-[latest release](https://github.com/dernspur/dernspur/releases/latest).
+[latest release](https://github.com/hordwise/hordwise/releases/latest).
 
 | System | Notes |
 | --- | --- |
@@ -103,26 +103,26 @@ Download the file for your system from the
 
 [Getting the program](docs/README.md#getting-the-program) explains how to check
 a download, how to respond to warnings from Windows or macOS, and how to build
-Dernspur yourself.
+Hordwise yourself.
 
 ## Quick start
 
 On Linux, macOS or FreeBSD, rename the downloaded file and make it executable:
 
 ```sh
-mv dernspur-linux-amd64 dernspur        # use the name of your file
-chmod +x dernspur
+mv hordwise-linux-amd64 hordwise        # use the name of your file
+chmod +x hordwise
 ```
 
 Then:
 
 ```sh
-./dernspur example.com 443   # scan a service
-sudo ./dernspur host         # scan this machine
-./dernspur report            # report on readiness
+./hordwise example.com 443   # scan a service
+sudo ./hordwise host         # scan this machine
+./hordwise report            # report on readiness
 ```
 
-On Windows, type `.\dernspur-windows-amd64.exe` in place of `./dernspur`,
+On Windows, type `.\hordwise-windows-amd64.exe` in place of `./hordwise`,
 and run the machine scan from an administrator's terminal, without `sudo`.
 
 A machine scan also works without these rights, and states that some things
@@ -139,11 +139,11 @@ could not be seen.
 
 On the network, the three kinds of scan behave differently:
 
-| Scan | Connections Dernspur makes |
+| Scan | Connections Hordwise makes |
 | --- | --- |
 | A service | to the service you name |
-| A client (`dernspur listen`) | none: it waits for the client to connect |
-| The machine it runs on (`dernspur host`) | none, unless you add `--probe-services`, which connects to that machine's own services |
+| A client (`hordwise listen`) | none: it waits for the client to connect |
+| The machine it runs on (`hordwise host`) | none, unless you add `--probe-services`, which connects to that machine's own services |
 
 A scan of the machine changes nothing on it apart from writing report files.
 
@@ -154,12 +154,12 @@ A scan of the machine changes nothing on it apart from writing report files.
 | [Getting started](docs/GETTING-STARTED.md) | your first scans |
 | [User guide](docs/README.md) | every guide and option |
 | [Supported protocols](docs/PROTOCOLS.md) | what can be scanned |
-| [What has been tested](docs/TESTED.md) | the products Dernspur has been tried against |
+| [What has been tested](docs/TESTED.md) | the products Hordwise has been tried against |
 | [Security](SECURITY.md) | how to report a security problem |
 
 ## Licence
 
-Dernspur is available under the Apache License 2.0. See [LICENSE](LICENSE).
+Hordwise is available under the Apache License 2.0. See [LICENSE](LICENSE).
 
-The program also contains libraries from other projects. `dernspur licences`
+The program also contains libraries from other projects. `hordwise licences`
 prints their licences.

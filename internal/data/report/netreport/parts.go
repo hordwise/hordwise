@@ -1,6 +1,6 @@
 package netreport
 
-import "github.com/dernspur/dernspur/internal/data/report/coverage"
+import "github.com/hordwise/hordwise/internal/data/report/coverage"
 
 // Incomplete gives the words (package coverage) for what the scan could not cover, in every
 // part that the report has. A redirect's report and a QUIC scan's have their own.

@@ -204,12 +204,12 @@ func acceptPostgres(conn net.Conn, reader *bufio.Reader, a *Accepted) error {
 // MySQL and MariaDB
 // ---------------------------------------------------------------------------
 
-// mysqlServerVersion is the version dernspur's greeting gives. Clients
+// mysqlServerVersion is the version hordwise's greeting gives. Clients
 // look at it, so it is a plausible MySQL version.
-const mysqlServerVersion = "8.0.40-dernspur"
+const mysqlServerVersion = "8.0.40-hordwise"
 
 // mysqlGreeting builds the greeting ("initial handshake packet") that
-// dernspur sends. Its layout is explained in mysql.go. The capability
+// hordwise sends. Its layout is explained in mysql.go. The capability
 // flags offer TLS (CLIENT_SSL) along with the usual features of a MySQL 8
 // server; the password challenge is a fixed, meaningless value, because no
 // login is ever accepted.
@@ -226,7 +226,7 @@ func mysqlGreeting() []byte {
 	content = append(content, 0xff, 0x01)            // capability flags, upper half (includes plugin authentication)
 	content = append(content, 21)                    // length of the whole challenge
 	content = append(content, make([]byte, 10)...)   // reserved
-	content = append(content, "dernspur1234\x00"...) // rest of the challenge (12 bytes) and a zero byte
+	content = append(content, "hordwise1234\x00"...) // rest of the challenge (12 bytes) and a zero byte
 	content = append(content, "mysql_native_password\x00"...)
 	n := len(content)
 	return append([]byte{byte(n), byte(n >> 8), byte(n >> 16), 0}, content...)
@@ -302,7 +302,7 @@ func acceptMSSQL(conn net.Conn, reader *bufio.Reader, a *Accepted) error {
 	return nil
 }
 
-// tdsPreLoginResponse builds dernspur's pre-login answer: the same
+// tdsPreLoginResponse builds hordwise's pre-login answer: the same
 // options a real SQL Server sends, with encryption on.
 func tdsPreLoginResponse() []byte {
 	content := []byte{

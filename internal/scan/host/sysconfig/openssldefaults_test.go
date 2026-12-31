@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/opensslrules"
+	"github.com/hordwise/hordwise/internal/data/opensslrules"
 )
 
 // openssl.cnf is judged by the section its chain of names leads to.

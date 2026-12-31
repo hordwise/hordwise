@@ -16,12 +16,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/vercmp"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/vercmp"
 )
 
 // Name is the finder's name.
@@ -288,28 +288,28 @@ func linkedByText(paths []string) string {
 // AddToCBOM adds a component of type "library" for each library.
 func (Finder) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 	for _, l := range report.Libraries {
-		properties := []subject.Property{{Name: "dernspur:path", Value: l.Path}, {Name: "dernspur:found-by", Value: l.FoundBy}}
+		properties := []subject.Property{{Name: "hordwise:path", Value: l.Path}, {Name: "hordwise:found-by", Value: l.FoundBy}}
 		for _, path := range l.OtherPaths {
-			properties = append(properties, subject.Property{Name: "dernspur:other-path", Value: path})
+			properties = append(properties, subject.Property{Name: "hordwise:other-path", Value: path})
 		}
 		purl := ""
 		if l.Package != nil {
 			purl = l.Package.PURL
-			properties = append(properties, subject.Property{Name: "dernspur:package", Value: l.Package.Name + " " + l.Package.Version})
+			properties = append(properties, subject.Property{Name: "hordwise:package", Value: l.Package.Name + " " + l.Package.Version})
 		}
 		for _, capability := range l.Capabilities {
-			properties = append(properties, subject.Property{Name: "dernspur:capability", Value: capability})
+			properties = append(properties, subject.Property{Name: "hordwise:capability", Value: capability})
 		}
 		for _, added := range report.OpenSSLProviders {
 			if added.Library == l.Path {
-				properties = append(properties, subject.Property{Name: "dernspur:openssl-provider", Value: providerText(added)})
+				properties = append(properties, subject.Property{Name: "hordwise:openssl-provider", Value: providerText(added)})
 			}
 		}
 		for _, only := range fipsOnly(report, l) {
-			properties = append(properties, subject.Property{Name: "dernspur:openssl-fips-only", Value: fipsOnlyText(only)})
+			properties = append(properties, subject.Property{Name: "hordwise:openssl-fips-only", Value: fipsOnlyText(only)})
 		}
 		if text := linkedByText(l.LinkedBy); text != "" {
-			properties = append(properties, subject.Property{Name: "dernspur:linked-by", Value: text})
+			properties = append(properties, subject.Property{Name: "hordwise:linked-by", Value: text})
 		}
 		b.AddApplication(subject.ApplicationComponent{
 			Ref: ref(l), Name: l.Name, Version: l.UpstreamVersion, PURL: purl, Library: true,

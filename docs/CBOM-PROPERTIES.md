@@ -1,7 +1,7 @@
 # CBOM property names
 
-CycloneDX has no field for some of what Dernspur finds. Those facts are in the
-CBOM as `properties`: a name that starts with `dernspur:`, and a value in plain
+CycloneDX has no field for some of what Hordwise finds. Those facts are in the
+CBOM as `properties`: a name that starts with `hordwise:`, and a value in plain
 text. This page lists every name, for anyone who reads a CBOM with their own
 tools. [The CBOM](CBOM.md) explains the rest of the file.
 
@@ -22,7 +22,7 @@ tools. [The CBOM](CBOM.md) explains the rest of the file.
 A property looks like this:
 
 ```json
-{ "name": "dernspur:starttls", "value": "smtp" }
+{ "name": "hordwise:starttls", "value": "smtp" }
 ```
 
 - **A name can appear more than once** in a component, once for each value.
@@ -30,7 +30,7 @@ A property looks like this:
 - **The value is for people.** Use the JSON report, described in
   [the results schema](SCHEMA.md), if your program needs each part separately.
 
-Leave out `dernspur:` when you look a name up below.
+Leave out `hordwise:` when you look a name up below.
 
 ## The file and its results
 
@@ -58,7 +58,7 @@ Leave out `dernspur:` when you look a name up below.
 | `quic-scan` | the HTTP/3 service that was scanned with the web server |
 | `runs-on` | the scanned machine that the server or client runs on, and how that was told |
 | `client-port` | the port a client connected from |
-| `listening-on` | the address where Dernspur listened for the client |
+| `listening-on` | the address where Hordwise listened for the client |
 
 ## TLS and SSH
 
@@ -195,7 +195,7 @@ For a server the values are `yes` or `no`, and for a client `offered` or
 | `secure-boot`, `secure-boot-key` | whether Secure Boot is on, and what it trusts |
 | `ssh-authorized-keys` | how many SSH keys can log in, for how many users |
 | `ssh-weak-authorized-keys` | a weak key among them |
-| `ssh-unread-authorized-keys` | a line among them that Dernspur could not read as a key |
+| `ssh-unread-authorized-keys` | a line among them that Hordwise could not read as a key |
 | `ssh-authorized-authority` | an authority trusted to let SSH users in |
 
 ## Next

@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
 )
 
 // This file describes an algorithm in CycloneDX's terms, working from

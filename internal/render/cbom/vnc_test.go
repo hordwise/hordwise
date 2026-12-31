@@ -3,11 +3,11 @@ package cbom
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/vncreport"
-	"github.com/dernspur/dernspur/internal/scan/protocols/tlsscan"
-	"github.com/dernspur/dernspur/internal/subject/list"
-	"github.com/dernspur/dernspur/internal/subject/vnc"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/vncreport"
+	"github.com/hordwise/hordwise/internal/scan/protocols/tlsscan"
+	"github.com/hordwise/hordwise/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/subject/vnc"
 )
 
 // A VNC server that offers TLS must have both parts in its CBOM.

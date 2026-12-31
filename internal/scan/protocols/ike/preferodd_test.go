@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
 )
 
 // TestPreferenceAnswers: what each answer to the offer of a choice shows, and

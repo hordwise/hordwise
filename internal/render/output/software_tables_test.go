@@ -5,18 +5,18 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/certreport"
-	"github.com/dernspur/dernspur/internal/data/report/goreport"
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/data/report/signingreport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/goprog"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/certreport"
+	"github.com/hordwise/hordwise/internal/data/report/goreport"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/report/signingreport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/goprog"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // TestSoftwareTablesByKind checks that the TLS section and the SSH section have
@@ -377,7 +377,7 @@ func TestToFixStartsALine(t *testing.T) {
 	}
 }
 
-// TestInUseByStartsWithACapital checks that Dernspur's own phrases in the
+// TestInUseByStartsWithACapital checks that Hordwise's own phrases in the
 // IN USE BY column start with a capital, and a list of programs does not.
 func TestInUseByStartsWithACapital(t *testing.T) {
 	report := &machinereport.Report{Running: &machinereport.RunningPrograms{Complete: true, Seen: 5}, DiskSearch: &machinereport.DiskSearch{WholeDisk: true, LinkFiles: 3}}

@@ -8,7 +8,7 @@ package libraries
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
 )
 
 // tlsUnused says whether the programs found that need a library use only its

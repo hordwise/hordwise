@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/scan/protocol"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/scan/protocol"
 )
 
 // First packets of real clients (2026-12-25): "openssl s_client -dtls" 3.5.10 and

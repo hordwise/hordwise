@@ -3,8 +3,8 @@ package hostscan
 import (
 	"runtime"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 )
 
 // hostCoverage gathers how much a host scan covered, once the report holds

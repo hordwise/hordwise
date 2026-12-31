@@ -32,8 +32,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
-	"github.com/dernspur/dernspur/internal/util/xmltext"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
+	"github.com/hordwise/hordwise/internal/util/xmltext"
 )
 
 // maxServerXML is the most of server.xml that is read.

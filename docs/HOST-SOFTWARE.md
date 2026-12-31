@@ -1,6 +1,6 @@
 # Host scan: TLS libraries, Java and Windows
 
-Encrypted connections are only as ready as the software that makes them. This page explains how `dernspur host` judges it, and helps you decide what to change.
+Encrypted connections are only as ready as the software that makes them. This page explains how `hordwise host` judges it, and helps you decide what to change.
 
 SSH has [its own page](HOST-SSH.md).
 
@@ -22,8 +22,8 @@ SSH has [its own page](HOST-SSH.md).
 Run the scan, then make a web page of the report, using your machine's name:
 
 ```sh
-dernspur host
-dernspur report --name web01 --format html > web01.html
+hordwise host
+hordwise report --name web01 --format html > web01.html
 ```
 
 For more, [run it as administrator](HOST.md#run-it-as-administrator).
@@ -122,7 +122,7 @@ inside Java archives. The policy still judges those it has a rule for.
 
 Botan and Mbed TLS also hold ordinary cryptography, and many programs
 use only that: KeePassXC encrypts its database with Botan.
-Dernspur lists a copy here only when it can show that:
+Hordwise lists a copy here only when it can show that:
 
 | Library | Shown to be unused for TLS when |
 | --- | --- |
@@ -213,7 +213,7 @@ Amazon's library can use OpenSSL's file name, `libcrypto.so`.
 
 ## Java
 
-Dernspur finds Java through `JAVA_HOME`, the usual Java folders, the Windows
+Hordwise finds Java through `JAVA_HOME`, the usual Java folders, the Windows
 registry and the disk search. For each it shows the version, vendor, package,
 security providers, the list of trusted certificate authorities and whether it
 follows the crypto policy.
@@ -227,7 +227,7 @@ follows the crypto policy.
 Java 24 to 26 have ML-KEM and ML-DSA only for programs to call, not in TLS.
 
 **The version is not the whole story.** Vendors are adding ML-KEM to older
-versions, such as 25.0.5. Dernspur therefore reads Java's own TLS code:
+versions, such as 25.0.5. Hordwise therefore reads Java's own TLS code:
 
 | ML-KEM group | Answer |
 | --- | --- |
@@ -247,7 +247,7 @@ what is **switched off**: `jdk.tls.disabledAlgorithms` for connections and
 `jdk.certpath.disabledAlgorithms` for certificates. Anything not listed
 can be used.
 
-Dernspur checks those two lists for twelve known weaknesses, such as TLS
+Hordwise checks those two lists for twelve known weaknesses, such as TLS
 1.0, SHA-1 signatures and small keys. It reports each as disabled, partly
 disabled or allowed in the JSON report, and the policy judges any not
 fully disabled.
@@ -286,7 +286,7 @@ use it. The report shows:
 | Smallest key sizes | only when suites that use them are on |
 
 Windows Server 2025 and Windows 11 24H2 and 26H2 have TLS 1.0 and 1.1 on by
-default. The Server 2028 preview (build 29706) has them off, and Dernspur
+default. The Server 2028 preview (build 29706) has them off, and Hordwise
 assumes the same for later builds.
 
 The standard policy accepts DTLS 1.2 here, as Windows has no DTLS 1.3.
@@ -355,7 +355,7 @@ not counted, as Python's own TLS uses the system's OpenSSL.
 **A new Go can keep old defaults, and `GODEBUG` can change them.** Docker built
 with Go 1.24 had ML-KEM switched off and TLS 1.0 allowed;
 `GODEBUG=tlsmlkem=1` turns it back on. `tlskex=pq` (Go 1.26.12, 1.27.5 and later) accepts
-nothing classical. Run as root, Dernspur reads only
+nothing classical. Run as root, Hordwise reads only
 [Go's own settings](HOST.md#settings-given-to-running-programs) from a running Go program's environment. A Go program is compliant if it offers ML-KEM.
 
 The search for code built into programs is slow, as it reads every
@@ -375,7 +375,7 @@ program over 1 MB.
 - **A renamed ("shaded") library** in a Java archive is found only if it keeps
   its original package path.
 - **A Java archive with far more packed inside it than its own size** is read
-  only in part, and counted under "Not readable" in WHAT WAS SEARCHED. Dernspur
+  only in part, and counted under "Not readable" in WHAT WAS SEARCHED. Hordwise
   unpacks at most 16 times an archive's size (plus 4 MB) from it, so that a
   file made to unpack to gigabytes cannot hold up the scan.
 - **Windows users who are not logged on** are not looked at.

@@ -6,7 +6,7 @@
 // know the other.
 package rootfinds
 
-import "github.com/dernspur/dernspur/internal/scan/host/collecting"
+import "github.com/hordwise/hordwise/internal/scan/host/collecting"
 
 // The topics that the disk search notes programs under (collecting.Found), each a
 // kind of program that carries a list of root certificates of its own.

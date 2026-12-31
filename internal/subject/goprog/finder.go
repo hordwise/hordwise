@@ -13,13 +13,13 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/goreport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/goreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // Name is the finder's name.
@@ -188,51 +188,51 @@ func ref(g goreport.Program) string { return "go:" + g.Path + "@" + g.GoVersion 
 func (Finder) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 	for _, g := range report.GoPrograms {
 		properties := []subject.Property{
-			{Name: "dernspur:path", Value: g.Path},
-			{Name: "dernspur:go-version", Value: g.GoVersion},
-			{Name: "dernspur:uses-crypto-tls", Value: boolText(g.UsesTLS)},
+			{Name: "hordwise:path", Value: g.Path},
+			{Name: "hordwise:go-version", Value: g.GoVersion},
+			{Name: "hordwise:uses-crypto-tls", Value: boolText(g.UsesTLS)},
 		}
 		for _, path := range g.OtherPaths {
-			properties = append(properties, subject.Property{Name: "dernspur:other-path", Value: path})
+			properties = append(properties, subject.Property{Name: "hordwise:other-path", Value: path})
 		}
 		if g.MainModule != "" {
-			properties = append(properties, subject.Property{Name: "dernspur:main-module", Value: strings.TrimSpace(g.MainModule + " " + g.Version)})
+			properties = append(properties, subject.Property{Name: "hordwise:main-module", Value: strings.TrimSpace(g.MainModule + " " + g.Version)})
 		}
 		if g.Package != nil {
-			properties = append(properties, subject.Property{Name: "dernspur:package", Value: g.Package.Name + " " + g.Package.Version})
+			properties = append(properties, subject.Property{Name: "hordwise:package", Value: g.Package.Name + " " + g.Package.Version})
 		}
 		if g.DefaultGODEBUG != "" {
-			properties = append(properties, subject.Property{Name: "dernspur:default-godebug", Value: g.DefaultGODEBUG})
+			properties = append(properties, subject.Property{Name: "hordwise:default-godebug", Value: g.DefaultGODEBUG})
 		}
 		if g.OpenSSL {
-			properties = append(properties, subject.Property{Name: "dernspur:uses-openssl", Value: boolText(true)})
+			properties = append(properties, subject.Property{Name: "hordwise:uses-openssl", Value: boolText(true)})
 		}
 		if g.FIPSOnly {
-			properties = append(properties, subject.Property{Name: "dernspur:tls-fips-only", Value: boolText(true)})
+			properties = append(properties, subject.Property{Name: "hordwise:tls-fips-only", Value: boolText(true)})
 		}
 		if g.RequiresFIPS {
-			properties = append(properties, subject.Property{Name: "dernspur:requires-fips", Value: boolText(true)})
+			properties = append(properties, subject.Property{Name: "hordwise:requires-fips", Value: boolText(true)})
 		}
 		for _, effect := range g.RunningFIPS {
-			properties = append(properties, subject.Property{Name: "dernspur:running-golang-fips", Value: effect})
+			properties = append(properties, subject.Property{Name: "hordwise:running-golang-fips", Value: effect})
 		}
 		for _, setting := range g.RunningGODEBUG {
-			properties = append(properties, subject.Property{Name: "dernspur:running-godebug", Value: setting})
+			properties = append(properties, subject.Property{Name: "hordwise:running-godebug", Value: setting})
 		}
 		for _, one := range g.ContainerCopies {
-			properties = append(properties, subject.Property{Name: "dernspur:running-in", Value: one.Container})
+			properties = append(properties, subject.Property{Name: "hordwise:running-in", Value: one.Container})
 		}
 		if g.RunningUnchecked != "" {
-			properties = append(properties, subject.Property{Name: "dernspur:running-godebug-unchecked", Value: uncheckedText(g.RunningUnchecked)})
+			properties = append(properties, subject.Property{Name: "hordwise:running-godebug-unchecked", Value: uncheckedText(g.RunningUnchecked)})
 		}
 		for _, module := range g.CryptoModules {
-			properties = append(properties, subject.Property{Name: "dernspur:crypto-module", Value: module})
+			properties = append(properties, subject.Property{Name: "hordwise:crypto-module", Value: module})
 		}
 		for _, capability := range g.Capabilities {
-			properties = append(properties, subject.Property{Name: "dernspur:capability", Value: capability})
+			properties = append(properties, subject.Property{Name: "hordwise:capability", Value: capability})
 		}
 		for _, check := range g.Checks {
-			properties = append(properties, subject.Property{Name: "dernspur:check", Value: check.Name + ": " + check.Status + " (" + check.Setting + ")"})
+			properties = append(properties, subject.Property{Name: "hordwise:check", Value: check.Name + ": " + check.Status + " (" + check.Setting + ")"})
 		}
 		purl := ""
 		if g.Package != nil {

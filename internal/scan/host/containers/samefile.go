@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/dernspur/dernspur/internal/data/containerpaths"
+	"github.com/hordwise/hordwise/internal/data/containerpaths"
 )
 
 // Matcher tells which file on this machine a running container's program is.

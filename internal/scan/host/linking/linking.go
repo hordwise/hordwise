@@ -50,7 +50,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 // object is one program or library file and what it asks for.

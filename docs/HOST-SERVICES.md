@@ -17,8 +17,8 @@ settings can still switch post-quantum key establishment off. This page helps yo
 ## Quick start
 
 ```sh
-dernspur host --probe-services
-dernspur report --name web01 --format html > web01.html
+hordwise host --probe-services
+hordwise report --name web01 --format html > web01.html
 ```
 
 The **listening services** table has a row for each service that answered:
@@ -44,7 +44,7 @@ table say what and why, and the software tables mark it "non-compliant".
 
 ## Connect to the services
 
-With `--probe-services`, Dernspur connects to the services listening on the
+With `--probe-services`, Hordwise connects to the services listening on the
 machine, from the machine itself. Run it as administrator: otherwise Linux does
 not name other users' programs, and those are tried only on well-known ports.
 
@@ -56,7 +56,7 @@ not name other users' programs, and those are tried only on well-known ports.
 
 ### What is connected to
 
-Dernspur connects only to ports and programs known to speak TLS: web, mail, directory, database,
+Hordwise connects only to ports and programs known to speak TLS: web, mail, directory, database,
 file transfer and messaging services, and Windows' Remote Desktop and HTTPS.
 Every other port is listed as not checked.
 
@@ -74,7 +74,7 @@ default 100. Two scans can reach that.
 | bound to one network address | left alone |
 | port 3306 used by anything else, such as Docker | left alone |
 
-On every other port, Dernspur first connects once and waits up to two seconds
+On every other port, Hordwise first connects once and waits up to two seconds
 for a greeting. A database behind a proxy, or on an unusual port, greets first
 and is then left alone.
 
@@ -83,7 +83,7 @@ and is then left alone.
 ### Several sites on one port
 
 One web server port can serve many sites, each with its own settings. The
-client picks one by sending its name. Dernspur tries the machine's own name,
+client picks one by sending its name. Hordwise tries the machine's own name,
 then the other names it can find:
 
 | Found in | Names used |
@@ -100,22 +100,22 @@ row, marked "for *name*", and counts towards the answer. Wildcards, patterns,
 variables and IP addresses cannot be sent, and are listed as skipped.
 
 A chat (XMPP) server can be checked only when a domain is found this way, as it answers
-only for its own domains. Dernspur checks ports 5222, 5223 and 5269: a chat server
+only for its own domains. Hordwise checks ports 5222, 5223 and 5269: a chat server
 on another port is listed as not checked.
 
 ### Services in containers
 
-On Linux, as root, Dernspur checks the services in running containers too,
+On Linux, as root, Hordwise checks the services in running containers too,
 with their own settings files. They are marked "in *container*".
 
 Their [TLS settings](#services-tls-settings) are read as well, with or without
 `--probe-services`. The report can then name the line that holds a service back.
 
 In Kubernetes, Traefik's TLS options can also be `TLSOption` resources, which are
-kept in the cluster and not in files. Dernspur does not read them. If a Traefik
+kept in the cluster and not in files. Hordwise does not read them. If a Traefik
 there accepts no ML-KEM and no file says why, the report says how to list them.
 
-A container usually has a network of its own. Dernspur connects to its
+A container usually has a network of its own. Hordwise connects to its
 services from inside that network, not from the machine's own:
 
 - The scan can only reach what the container itself can reach. A container
@@ -125,15 +125,15 @@ services from inside that network, not from the machine's own:
 - For a service open on every address, the address shown is `127.0.0.1`: the
   container's own loopback, not the machine's.
 
-Dernspur enters the container's network only. It runs nothing in the
+Hordwise enters the container's network only. It runs nothing in the
 container, and changes nothing there.
 
-Without root, Dernspur cannot enter a container's network, and lists its
+Without root, Hordwise cannot enter a container's network, and lists its
 services as not checked.
 
 ### Java servers
 
-To the system, every Java program is just "java". Dernspur reads the command
+To the system, every Java program is just "java". Hordwise reads the command
 line of those that listen, to tell which server it is. It keeps only the kind
 of server and its folder, as a command line can hold passwords.
 
@@ -153,12 +153,12 @@ listed (see below).
 
 Every running Java program has a row in the **Programs** table, not only the
 servers above. A Java program has no TLS code of its own: it uses the Java it
-runs on. Its row shows that Java's answer and says so, and Dernspur does not
+runs on. Its row shows that Java's answer and says so, and Hordwise does not
 count it again. Three programs on one old Java are one finding, not four.
 The Java's own row, in **Runtimes**, names the programs in its IN USE BY
 column.
 
-Dernspur names a program the way a person would, using the first of these
+Hordwise names a program the way a person would, using the first of these
 that works:
 
 | Name from | Example |
@@ -174,11 +174,11 @@ titled "Apache Ant", which names the library, not the program. Reading other
 users' programs needs root, as for every running program.
 
 **Certificate files.** These servers can also take their certificate from a PEM
-file, as Keycloak's `https-certificate-file` does. Dernspur reads the host names
+file, as Keycloak's `https-certificate-file` does. Hordwise reads the host names
 in it. No password is needed for that.
 
 **Keystore passwords.** To read the host names in a server's certificates,
-Dernspur opens the keystore with the password written in that server's own
+Hordwise opens the keystore with the password written in that server's own
 settings. It never guesses one. The password stays in memory and is not saved.
 
 A password held in a credential store, a vault, a variable or a scrambled form
@@ -191,7 +191,7 @@ reported as not TLS.
 ## Services' TLS settings
 
 These are read on Linux and FreeBSD, whether or not the service is running. On Linux,
-as root, Dernspur also reads them for the services that run in containers.
+as root, Hordwise also reads them for the services that run in containers.
 
 | Service | Settings read |
 | --- | --- |
@@ -235,7 +235,7 @@ says "PQ only", and the rest "no effect seen". A
 some do not start. Removing the line, where offered, is safer. Caddy, Traefik and Envoy do not
 use OpenSSL: they know the name from Caddy 2.10, Traefik 3.5 and Envoy 1.33.
 
-**A service can be told where its settings are when it starts.** Dernspur follows
+**A service can be told where its settings are when it starts.** Hordwise follows
 this for running copies of the services with
 [these options](HOST.md#settings-given-to-running-programs). Seeing
 another user's needs root. Caddy and Traefik also read a file in the folder they start in, and
@@ -290,7 +290,7 @@ In Postfix from 3.6.17, 3.7.13, 3.8.8 and 3.9.2, both lists empty also work.
 - MySQL's second port, 33060 (the X Protocol), is open to every address unless
   `mysqlx_bind_address` limits it, **even if `bind_address` is `127.0.0.1`**. If unused,
   close it with `mysqlx = 0`.
-- MySQL's settings made with the SQL command `SET PERSIST` win over `my.cnf`. Dernspur
+- MySQL's settings made with the SQL command `SET PERSIST` win over `my.cnf`. Hordwise
   reads them, with root. Use `RESET PERSIST tls_version`, then restart.
 - Settings for the servers behind a proxy count unless all are on this
   machine.

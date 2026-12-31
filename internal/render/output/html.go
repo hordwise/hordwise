@@ -38,9 +38,9 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // WriteHTML writes the report as a web page.
@@ -220,7 +220,7 @@ func writeHTMLPage(w io.Writer, text *document) error {
 	closePart(text)
 	title := text.pageTitle
 	if title == "" {
-		title = "Dernspur report"
+		title = "Hordwise report"
 	}
 	body := text.String()
 	// Each report's contents goes in, last first so the places stay right.
@@ -295,7 +295,7 @@ func htmlValue(value string, monospace bool) string {
 func htmlCell(value string) string { return htmlCellIn(value, false) }
 
 // htmlCellIn is htmlCell; in a column of paths (monospace) prose is true, and
-// the messages Dernspur adds beside a path are drawn in the ordinary font.
+// the messages Hordwise adds beside a path are drawn in the ordinary font.
 func htmlCellIn(value string, prose bool) string {
 	if list, listed := htmlItems(value, func(item string) string { return htmlCellIn(item, prose) }); listed {
 		return list

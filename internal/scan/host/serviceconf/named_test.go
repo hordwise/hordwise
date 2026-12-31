@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
 )
 
 // named gives what a program started like this in /srv was told of.

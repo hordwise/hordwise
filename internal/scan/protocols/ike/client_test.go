@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
 )
 
 // mlkemRound is an optional ML-KEM-768 additional key exchange (round 1),

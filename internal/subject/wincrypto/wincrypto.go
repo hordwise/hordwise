@@ -3,8 +3,8 @@ package wincrypto
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/windowsreport"
 )
 
 // Capabilities picks out notable algorithms from CNG's list: the

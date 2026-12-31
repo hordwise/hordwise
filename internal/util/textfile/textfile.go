@@ -1,10 +1,10 @@
-// Package textfile reads the text files that the user hands to Dernspur (a
+// Package textfile reads the text files that the user hands to Hordwise (a
 // policy, a list of targets, results, nmap's output), whichever way Windows
 // wrote them.
 //
 // Windows PowerShell 5.1, the one that comes with Windows, writes
-// "dernspur policy write > my-policy.json" as UTF-16, not the UTF-8 that
-// Dernspur printed, and its "Out-File -Encoding utf8" puts a byte order mark
+// "hordwise policy write > my-policy.json" as UTF-16, not the UTF-8 that
+// Hordwise printed, and its "Out-File -Encoding utf8" puts a byte order mark
 // in front. Both files look right in any editor. Reader gives plain UTF-8
 // for either.
 package textfile

@@ -22,7 +22,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
 )
 
 // Layout says where one service's configuration is and how its lines are

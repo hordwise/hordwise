@@ -1,4 +1,4 @@
-// Package machineid works out which machine dernspur is running on, so
+// Package machineid works out which machine hordwise is running on, so
 // that each record in the results file says where it was made.
 //
 // Why it matters: "localhost:443" scanned on server 1 and "localhost:443"
@@ -37,10 +37,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/results"
+	"github.com/hordwise/hordwise/internal/data/results"
 )
 
-// ThisMachine works out the identity of the machine dernspur is running
+// ThisMachine works out the identity of the machine hordwise is running
 // on. If chosen is not empty (the --machine option), it is used as both the
 // name and the ID instead.
 func ThisMachine(chosen string) results.Origin {

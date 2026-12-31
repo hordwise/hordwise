@@ -5,14 +5,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/policyinfo"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/judge/estate"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/judge/estate"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // verdictsOf are verdicts of a policy with this name.
@@ -28,7 +28,7 @@ func checkJudged(t *testing.T, what string, j *Judged, name string) {
 		t.Errorf("%s: not judged", what)
 	case j.Policy == nil || j.Policy.Name != name || j.Verdicts[name] == nil:
 		t.Errorf("%s: policy %+v, verdicts %v; want those of %s", what, j.Policy, j.Verdicts, name)
-	case j.DernspurVersion == "":
+	case j.HordwiseVersion == "":
 		t.Errorf("%s: no version", what)
 	}
 }

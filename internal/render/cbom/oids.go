@@ -39,8 +39,8 @@ package cbom
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
 )
 
 // cipherOIDs are the ciphers with a mode, keyed "cipher mode".

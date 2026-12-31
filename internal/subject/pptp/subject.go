@@ -4,11 +4,11 @@
 package pptp
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/pptpreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/pptpreport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // Name is the subject's name: the key of its verdicts in the JSON.
@@ -97,11 +97,11 @@ func (Subject) Draw(report *netreport.Service, v *judgement.Report, _ subject.Ve
 func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 	pptp := report.PPTP
 	if pptp.ServerDetected {
-		properties := []subject.Property{{Name: "dernspur:server-reply", Value: pptp.ServerReply}}
+		properties := []subject.Property{{Name: "hordwise:server-reply", Value: pptp.ServerReply}}
 		for _, detail := range []struct{ name, value string }{
-			{"dernspur:host-name", pptp.HostName},
-			{"dernspur:vendor", pptp.Vendor},
-			{"dernspur:firmware-revision", pptp.FirmwareRevision},
+			{"hordwise:host-name", pptp.HostName},
+			{"hordwise:vendor", pptp.Vendor},
+			{"hordwise:firmware-revision", pptp.FirmwareRevision},
 		} {
 			if detail.value != "" {
 				properties = append(properties, subject.Property{Name: detail.name, Value: detail.value})

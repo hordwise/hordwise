@@ -263,7 +263,7 @@ func TestLayoutProblems(t *testing.T) {
 func TestAnchorOf(t *testing.T) {
 	for heading, want := range map[string]string{
 		"HTTP/3":                               "http3",
-		"Scanning a machine (`dernspur host`)": "scanning-a-machine-dernspur-host",
+		"Scanning a machine (`hordwise host`)": "scanning-a-machine-hordwise-host",
 		"A missing result is not a \"no\"":     "a-missing-result-is-not-a-no",
 	} {
 		if got := anchorOf(heading); got != want {

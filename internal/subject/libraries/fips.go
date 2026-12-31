@@ -7,11 +7,11 @@ package libraries
 import (
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/data/opensslrules"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/opensslrules"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/opensslreport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // fipsOnlyPhrase begins the reasons, which help.go explains.

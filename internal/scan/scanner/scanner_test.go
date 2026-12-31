@@ -19,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/scan/protocols/starttls"
+	"github.com/hordwise/hordwise/internal/scan/protocols/starttls"
 )
 
 // startListener starts a server on a free local port. Each connection is

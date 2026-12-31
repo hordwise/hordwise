@@ -31,8 +31,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 // cryptoPolicyFile is the crypto policy's settings for Java (RHEL family).

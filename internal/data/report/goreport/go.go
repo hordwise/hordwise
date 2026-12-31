@@ -3,8 +3,8 @@
 package goreport
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
 )
 
 // Program is a program written in Go, found by the disk search (see
@@ -92,7 +92,7 @@ type ContainerCopy struct {
 // Why the GODEBUG settings of running copies were not all seen
 // (Program.RunningUnchecked).
 const (
-	UncheckedSystem    = "not-supported"     // Dernspur does not read them on this system
+	UncheckedSystem    = "not-supported"     // Hordwise does not read them on this system
 	UncheckedNoList    = "not-listed"        // the running programs could not be listed
 	UncheckedContainer = "container"         // a copy in a container could not be looked at
 	UncheckedRights    = "not-administrator" // the scan was not run as root or administrator

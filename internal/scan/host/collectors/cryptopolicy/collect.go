@@ -6,16 +6,16 @@ package cryptopolicy
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
-	"github.com/dernspur/dernspur/internal/data/report/kerberosreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/policyfiles"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/data/report/kerberosreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/policyfiles"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
 )
 
 // Collector reads the crypto policies. It holds nothing.

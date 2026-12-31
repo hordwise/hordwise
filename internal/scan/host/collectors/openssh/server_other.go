@@ -5,7 +5,7 @@ package openssh
 import (
 	"runtime"
 
-	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
+	"github.com/hordwise/hordwise/internal/scan/host/sysconfig"
 )
 
 // sshdServiceProgram is only needed on Windows (server_windows.go).

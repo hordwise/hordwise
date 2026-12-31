@@ -17,8 +17,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
 )
 
 // sshClients maps a file name (without ".exe", in small letters) to the

@@ -1,18 +1,18 @@
 package cbom
 
 // This file connects the servers and clients seen on the network with the
-// machines scanned with "dernspur host", so that "this server offers no ML-KEM" can
+// machines scanned with "hordwise host", so that "this server offers no ML-KEM" can
 // be followed to "and it runs on a machine with OpenSSL 1.1.1".
 //
 // results.MatchHost decides which machine that is.
 //
 // The link is a "dependencies" entry from the server to the host, and a
-// dernspur:runs-on property saying how it was matched.
+// hordwise:runs-on property saying how it was matched.
 
 import (
 	"fmt"
 
-	"github.com/dernspur/dernspur/internal/data/results"
+	"github.com/hordwise/hordwise/internal/data/results"
 )
 
 // linkHosts adds those links. hosts must not be empty for there to be
@@ -31,7 +31,7 @@ func (b *builder) linkHosts(servers, clients, hosts []results.Record) {
 	}
 	if len(servers) > 0 {
 		b.bom.Metadata.Properties = append(b.bom.Metadata.Properties,
-			Property{"dernspur:services-linked-to-machines", fmt.Sprintf("%d of %d", linked, len(servers))})
+			Property{"hordwise:services-linked-to-machines", fmt.Sprintf("%d of %d", linked, len(servers))})
 	}
 
 	for _, record := range clients {
@@ -47,11 +47,11 @@ func (b *builder) linkHost(ref string, record results.Record, address string, lo
 	if match.Host != nil {
 		hostRef := "machine:" + results.HostKey(*match.Host)
 		b.dependsOn(ref, hostRef)
-		b.addProperty(ref, Property{"dernspur:runs-on", hostRef + " (" + match.How + ")"})
+		b.addProperty(ref, Property{"hordwise:runs-on", hostRef + " (" + match.How + ")"})
 		return true
 	}
 	if match.Why != "" {
-		b.addProperty(ref, Property{"dernspur:runs-on", "not linked: " + match.Why})
+		b.addProperty(ref, Property{"hordwise:runs-on", "not linked: " + match.Why})
 	}
 	return false
 }

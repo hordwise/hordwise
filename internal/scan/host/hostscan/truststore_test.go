@@ -16,14 +16,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/trustreport"
-	"github.com/dernspur/dernspur/internal/judge/policy"
-	"github.com/dernspur/dernspur/internal/scan/host/certread"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors/libraries"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors/truststore"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/trustreport"
+	"github.com/hordwise/hordwise/internal/judge/policy"
+	"github.com/hordwise/hordwise/internal/scan/host/certread"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/libraries"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/truststore"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // testCA is a sample certificate and its key.

@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/judge/tlsanswer"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/judge/tlsanswer"
 )
 
 // pqOnlyServer accepts only TLS 1.3 with X25519MLKEM768.
@@ -82,7 +82,7 @@ func TestCertificateOfMLKEM1024Server(t *testing.T) {
 }
 
 // TestOwnHandshakeNamesApplication: a server that insists on an application
-// protocol name insists on it in Dernspur's own handshake too.
+// protocol name insists on it in Hordwise's own handshake too.
 func TestOwnHandshakeNamesApplication(t *testing.T) {
 	t.Parallel()
 	config := testServerConfig(t)

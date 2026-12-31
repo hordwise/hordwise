@@ -9,7 +9,7 @@ type Info struct {
 	Source      string `json:"source"`
 
 	// DoNotTrust lists the post-quantum algorithms the policy file says not
-	// to trust, which makes the readiness answers stricter than Dernspur's
+	// to trust, which makes the readiness answers stricter than Hordwise's
 	// own. Empty for a policy that leaves them alone.
 	DoNotTrust []Untrusted `json:"do_not_trust"`
 }

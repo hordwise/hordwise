@@ -18,9 +18,9 @@ package servicesettings
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/opensslrules"
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/subject/cipherlists"
+	"github.com/hordwise/hordwise/internal/data/opensslrules"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/subject/cipherlists"
 )
 
 // What a list with ML-KEM alone does.

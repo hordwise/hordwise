@@ -24,7 +24,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
 )
 
 // Envoy is what the settings are listed as.

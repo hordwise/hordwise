@@ -25,7 +25,7 @@ func TestIsLayer(t *testing.T) {
 		"/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/12/fs/etc/x":              true,
 		"/var/lib/incus/storage-pools/default/containers/web/rootfs/etc/x":                              false,
 		"/var/lib/incus/storage-pools/default/containers-snapshots/web/first/rootfs/etc/x":              false,
-		"/run/dernspur-mount-41-a/web/rootfs/etc/x":                                                     false,
+		"/run/hordwise-mount-41-a/web/rootfs/etc/x":                                                     false,
 	} {
 		top := Top(path)
 		if top == "" || path != top+"/etc/x" || IsLayer(top) != want {

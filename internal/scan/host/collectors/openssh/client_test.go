@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
+	"github.com/hordwise/hordwise/internal/scan/host/sysconfig"
 )
 
 // TestReadSSHClientConfig: only settings that apply to every connection

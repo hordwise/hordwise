@@ -28,10 +28,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/pptpreport"
-	"github.com/dernspur/dernspur/internal/util/connect"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/pptpreport"
+	"github.com/hordwise/hordwise/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // Scanner holds the settings for checking one PPTP server.
@@ -86,7 +86,7 @@ func (s *Scanner) Scan() *pptpreport.Report {
 		"PPTP cannot be made post-quantum, as it has no public-key cryptography. "+
 			"PPTP logins usually use MS-CHAPv2, which has been broken since 2012. Its encryption (MPPE) uses RC4, which is broken too"+
 			wording.Advice+"consider moving to IKEv2/IPsec or a TLS-based VPN.",
-		"Dernspur only opened PPTP's control connection and closed it again. It did not try to log in.")
+		"Hordwise only opened PPTP's control connection and closed it again. It did not try to log in.")
 	return report
 }
 
@@ -157,8 +157,8 @@ func buildStartRequest() []byte {
 	binary.BigEndian.PutUint16(message[12:], protocolVersion1)
 	binary.BigEndian.PutUint32(message[16:], 3) // framing: asynchronous and synchronous
 	binary.BigEndian.PutUint32(message[20:], 3) // bearer: analogue and digital
-	copy(message[28:92], "dernspur")            // host name
-	copy(message[92:156], "dernspur")           // vendor
+	copy(message[28:92], "hordwise")            // host name
+	copy(message[92:156], "hordwise")           // vendor
 	return message
 }
 

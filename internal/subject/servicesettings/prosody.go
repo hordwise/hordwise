@@ -22,7 +22,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
 )
 
 const prosodyFix = "set `curveslist = { \"X25519MLKEM768\", \"X25519\", \"P-256\", \"P-384\" }` in the global `ssl` table (in FIPS mode, `{ \"SecP256r1MLKEM768\", \"P-256\", \"P-384\" }`). Only do this " + needsNewSSL

@@ -7,15 +7,15 @@ package scanner
 // scan knows nothing of.
 
 import (
-	"github.com/dernspur/dernspur/internal/scan/protocol"
-	"github.com/dernspur/dernspur/internal/scan/protocols/dtls"
-	"github.com/dernspur/dernspur/internal/scan/protocols/ike"
-	"github.com/dernspur/dernspur/internal/scan/protocols/openvpn"
-	"github.com/dernspur/dernspur/internal/scan/protocols/oracle"
-	"github.com/dernspur/dernspur/internal/scan/protocols/pptp"
-	"github.com/dernspur/dernspur/internal/scan/protocols/quic"
-	"github.com/dernspur/dernspur/internal/scan/protocols/ssh"
-	"github.com/dernspur/dernspur/internal/scan/protocols/vnc"
+	"github.com/hordwise/hordwise/internal/scan/protocol"
+	"github.com/hordwise/hordwise/internal/scan/protocols/dtls"
+	"github.com/hordwise/hordwise/internal/scan/protocols/ike"
+	"github.com/hordwise/hordwise/internal/scan/protocols/openvpn"
+	"github.com/hordwise/hordwise/internal/scan/protocols/oracle"
+	"github.com/hordwise/hordwise/internal/scan/protocols/pptp"
+	"github.com/hordwise/hordwise/internal/scan/protocols/quic"
+	"github.com/hordwise/hordwise/internal/scan/protocols/ssh"
+	"github.com/hordwise/hordwise/internal/scan/protocols/vnc"
 )
 
 // carriers are the protocols whose scan fills in a TLS report. They have no part of

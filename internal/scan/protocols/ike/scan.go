@@ -46,11 +46,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/scan/protocols/udppace"
-	"github.com/dernspur/dernspur/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/scan/protocols/udppace"
+	"github.com/hordwise/hordwise/internal/util/connect"
 )
 
 // Scanner holds the settings for scanning one IKE server.
@@ -151,7 +151,7 @@ func (s *Scanner) Scan() *ikereport.Report {
 
 	if report.IKEv2Supported || report.IKEv1Detected {
 		report.Notes = append([]string{
-			"Dernspur cannot see the server's certificate or its method of authentication (a certificate or a pre-shared key), as IKE encrypts them.",
+			"Hordwise cannot see the server's certificate or its method of authentication (a certificate or a pre-shared key), as IKE encrypts them.",
 		}, report.Notes...)
 	}
 
@@ -221,7 +221,7 @@ func (s *Scanner) scanIKEv2(report *ikereport.Report) {
 			s.addUnanswered(unanswered)
 		}
 		if !s.cutOff { // which has been said, and explains it better
-			s.addProblem("Dernspur could not test the server's other algorithms, as it accepted none of the key establishment groups offered")
+			s.addProblem("Hordwise could not test the server's other algorithms, as it accepted none of the key establishment groups offered")
 		}
 		return
 	}
@@ -348,7 +348,7 @@ func (s *Scanner) requiresMLKEM(supportedGroups []uint16) *bool {
 		}
 	}
 	s.incomplete = coverage.Add(s.incomplete, coverage.NoAnswer)
-	s.addProblem("Dernspur could not tell whether ML-KEM is required, as the offer without it was not clearly answered")
+	s.addProblem("Hordwise could not tell whether ML-KEM is required, as the offer without it was not clearly answered")
 	return nil
 }
 
@@ -411,12 +411,12 @@ func (s *Scanner) realOffer(report *ikereport.Report, supportedGroups []uint16) 
 
 	if tried == 0 {
 		s.incomplete = coverage.Add(s.incomplete, coverage.NotTested)
-		s.addProblem("Dernspur did not check the server's own choice or the features it announces, as it could not make a key for any group the server accepts")
+		s.addProblem("Hordwise did not check the server's own choice or the features it announces, as it could not make a key for any group the server accepts")
 		return
 	}
 	if response == nil {
 		s.incomplete = coverage.Add(s.incomplete, coverage.NotTested)
-		s.addProblem("Dernspur could not check the server's own choice or the features it announces, as the server did not accept the full offer")
+		s.addProblem("Hordwise could not check the server's own choice or the features it announces, as the server did not accept the full offer")
 		return
 	}
 	if len(refused) > 0 {

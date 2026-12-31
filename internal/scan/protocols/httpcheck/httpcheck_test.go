@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/httpreport"
+	"github.com/hordwise/hordwise/internal/data/report/httpreport"
 )
 
 // checkerFor returns a Checker for a local test server.

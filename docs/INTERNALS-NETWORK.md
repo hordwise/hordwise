@@ -1,8 +1,8 @@
 # How a network scan works
 
-This page explains how Dernspur scans a server over the network, and how
+This page explains how Hordwise scans a server over the network, and how
 listening mode reads what a client offers. It is part of
-[How Dernspur works](INTERNALS.md), which covers the ideas behind every scan.
+[How Hordwise works](INTERNALS.md), which covers the ideas behind every scan.
 
 ---
 
@@ -23,11 +23,11 @@ listening mode reads what a client offers. It is part of
 ## Choosing the protocol
 
 The name is looked up once, so that every probe reaches the same address. If the name
-has several, Dernspur scans the first that accepts a TCP connection, trying up
+has several, Hordwise scans the first that accepts a TCP connection, trying up
 to four. Over UDP the scan moves on only when
 an address says nothing at all, and the report names it.
 
-Many services speak first (SSH, SMTP, IMAP, POP3, FTP, MySQL). Dernspur
+Many services speak first (SSH, SMTP, IMAP, POP3, FTP, MySQL). Hordwise
 waits two seconds for a greeting, and recognises it. A silent service is
 judged by its port number, and otherwise treated as TLS. Labels such as
 "LDAPS" that come only from the port number are assumed, and the report
@@ -40,7 +40,7 @@ says so. `--protocol` overrides all of this.
 TLS has the most thorough scan, as it is where most post-quantum work
 is happening.
 
-- **How:** Dernspur writes its own TLS opening messages (ClientHellos)
+- **How:** Hordwise writes its own TLS opening messages (ClientHellos)
   rather than using Go's TLS library, which cannot offer only chosen
   signature schemes and has no classic Diffie-Hellman. It never completes a
   handshake.
@@ -49,9 +49,9 @@ is happening.
   again. This finds everything with few connections.
 - **Refused, or turned away?** Some servers refuse an offer by hanging up;
   others hang up on an address that connects too quickly. When a server hangs up,
-  Dernspur waits a second and asks again. If it hangs up again, an offer it
+  Hordwise waits a second and asks again. If it hangs up again, an offer it
   has already answered shows which of the two it is.
-- **TLS 1.3 groups, including ML-KEM:** Dernspur sends no key, and the
+- **TLS 1.3 groups, including ML-KEM:** Hordwise sends no key, and the
   server has to name the group it wants. This means no post-quantum keys
   have to be made to find out whether ML-KEM is accepted. Erlang 28.3 and 28.4
   fail when they should name a post-quantum group, though they accept one from
@@ -69,13 +69,13 @@ is happening.
   and the report shows that order. A server that ranks a classical group
   above a post-quantum one has a finding in the report.
 - **Every certificate:** a server can hold one for each kind of key, such as
-  RSA and ML-DSA. Dernspur follows one more handshake for each kind
+  RSA and ML-DSA. Hordwise follows one more handshake for each kind
   that the server accepts and has not shown yet, as TLS 1.3 encrypts them. A
   QUIC scan reads only the one that the server sends first.
 - **Certificates** are checked against the system's trusted roots, with the
   name checked separately, so that the root is known even when the name does not
   match.
-- **Cut off:** when connections could be made and then no longer can, Dernspur tries
+- **Cut off:** when connections could be made and then no longer can, Hordwise tries
   again: once after a timeout, twice after a refusal. Then it stops, as each
   further offer would wait for nothing and could prolong a block.
 - **Site names:** a server that refuses every handshake is tried once more without
@@ -106,7 +106,7 @@ for each host key type fetches the host keys.
 
 ## IKE (IPsec VPNs)
 
-Only the first, unencrypted exchange is used. Dernspur proposes an
+Only the first, unencrypted exchange is used. Hordwise proposes an
 algorithm together with a key for a *different* group. A reply of "wrong
 key" means the algorithm is accepted, and "no proposal chosen" means it is
 not. No real keys are made and the server keeps no state. ML-KEM is
@@ -119,11 +119,11 @@ ML-KEM is "unknown", not without it.
 A UDP packet can be lost. Each offer is therefore sent again until the timeout: soon at first,
 going by how quickly the server has answered before, and then further and further apart.
 
-When an offer is not answered, Dernspur repeats the one that every scan starts with,
+When an offer is not answered, Hordwise repeats the one that every scan starts with,
 which this server has answered before. If that is not answered either, the server has
 stopped answering altogether, and the scan ends there.
 
-If ML-KEM is accepted but not required, Dernspur also makes an offer with two
+If ML-KEM is accepted but not required, Hordwise also makes an offer with two
 proposals: one with ML-KEM, then one without it. The answer says which the server
 chose, and that is what a client that prefers ML-KEM would be given. strongSwan goes by
 its own order, and FortiOS by the client's.
@@ -134,12 +134,12 @@ its own order, and FortiOS by the client's.
 
 These are TLS carried over UDP.
 
-- **QUIC** is encrypted from its first packet. Dernspur completes
+- **QUIC** is encrypted from its first packet. Hordwise completes
   real handshakes with Go's QUIC and TLS code, one for each group. It can
   only test the groups Go knows, and no signature schemes.
 - **DTLS** is scanned with the same code as TLS. A translating layer turns
   each TLS message into its DTLS form and back.
-- **Cut off:** if a QUIC server that has answered goes silent, Dernspur sends it one
+- **Cut off:** if a QUIC server that has answered goes silent, Hordwise sends it one
   small offer of classical key establishment. No answer to that either ends the scan. A
   server is "PQ only" if it refused classical key establishment, never if it said nothing.
   A DTLS server that goes silent is sent the first offer it answered, twice.
@@ -169,10 +169,10 @@ These are TLS carried over UDP.
 
 ## Lists of servers and nmap
 
-`--targets` reads a plain list of servers. Dernspur does not scan nmap's
+`--targets` reads a plain list of servers. Hordwise does not scan nmap's
 output directly: "scan every open port" would probe printers and
 industrial or medical equipment, which can misbehave. Instead
-`dernspur nmap-to-list` turns nmap's XML into a list for a person to read
+`hordwise nmap-to-list` turns nmap's XML into a list for a person to read
 and edit, with risky ports already commented out. The edited list is the
 scope of the scan, and can be kept as its record.
 
@@ -180,7 +180,7 @@ scope of the scan, and can be kept as its record.
 
 ## Listening mode: scanning clients
 
-`dernspur listen` turns the scan round. Dernspur waits for a client to connect,
+`hordwise listen` turns the scan round. Hordwise waits for a client to connect,
 reads its first message (the TLS ClientHello, SSH's algorithm list or IKE's
 first proposal), records what it offers, and then refuses politely. For
 STARTTLS protocols it plays the server only as far as the start of TLS.

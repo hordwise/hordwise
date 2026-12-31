@@ -24,9 +24,9 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
-	"github.com/dernspur/dernspur/internal/util/vercmp"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/util/vercmp"
 )
 
 // sshLibrary is one of them.

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/judge/estate"
+	"github.com/hordwise/hordwise/internal/judge/estate"
 )
 
 // TestCSVStartsWithByteOrderMark checks the mark that lets Excel read the

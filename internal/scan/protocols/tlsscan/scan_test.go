@@ -21,8 +21,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/scan/protocols/starttls"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/scan/protocols/starttls"
 )
 
 // startTestServer starts a TLS server on a free local port and returns its

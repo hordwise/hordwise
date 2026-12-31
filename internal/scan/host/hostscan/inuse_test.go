@@ -9,12 +9,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/judge/readiness"
-	"github.com/dernspur/dernspur/internal/scan/host/running"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/judge/readiness"
+	"github.com/hordwise/hordwise/internal/scan/host/running"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 func TestMarkUse(t *testing.T) {

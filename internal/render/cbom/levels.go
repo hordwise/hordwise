@@ -38,8 +38,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
 )
 
 // cipherFamilies are the cipher primitives' families; the key size is in

@@ -7,8 +7,8 @@ import (
 	"path"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/sshkey"
-	"github.com/dernspur/dernspur/internal/util/vercmp"
+	"github.com/hordwise/hordwise/internal/data/sshkey"
+	"github.com/hordwise/hordwise/internal/util/vercmp"
 )
 
 // ListAllows says whether a list of algorithms, as written in a setting, allows

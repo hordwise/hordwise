@@ -21,7 +21,7 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
 )
 
 // startTestServer starts an SSH server on a free local port and returns its

@@ -3,7 +3,7 @@
 //
 // For a server (Scanner.Scan) it reads the list of algorithms the server
 // sends, then fetches each kind of host key it has. For a client that
-// connects to dernspur's listening mode (ScanClient) it reads the list the
+// connects to hordwise's listening mode (ScanClient) it reads the list the
 // client sends. registry.go names every algorithm, with the building blocks
 // ("primitives") a security policy classifies. Start reading at scan.go.
 package ssh

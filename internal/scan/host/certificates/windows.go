@@ -25,8 +25,8 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/scan/host/certread"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/scan/host/certread"
 )
 
 // Registry reads one registry root: the machine's, or one user's.

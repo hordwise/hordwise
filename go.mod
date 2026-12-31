@@ -1,4 +1,4 @@
-module github.com/dernspur/dernspur
+module github.com/hordwise/hordwise
 
 go 1.27.5
 

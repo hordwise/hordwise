@@ -9,27 +9,27 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/certreport"
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
-	"github.com/dernspur/dernspur/internal/data/report/goreport"
-	"github.com/dernspur/dernspur/internal/data/report/httpreport"
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/oraclereport"
-	"github.com/dernspur/dernspur/internal/data/report/pptpreport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/signingreport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/data/report/trustreport"
-	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/certreport"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/data/report/goreport"
+	"github.com/hordwise/hordwise/internal/data/report/httpreport"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/oraclereport"
+	"github.com/hordwise/hordwise/internal/data/report/pptpreport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/signingreport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/trustreport"
+	"github.com/hordwise/hordwise/internal/data/report/windowsreport"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // baseReport is the part of a report every test shares.
@@ -240,23 +240,23 @@ func TestTLS(t *testing.T) {
 	wantExtensions := []CertificateExtension{
 		{CommonExtensionName: "keyUsage", CommonExtensionValue: "critical; digitalSignature"},
 		{CommonExtensionName: "subjectAlternativeName", CommonExtensionValue: "DNS:server.test"},
-		{CustomExtensionName: "TLS Feature (1.3.6.1.5.5.7.1.24)", CustomExtensionValue: "not decoded; the whole certificate is in the dernspur:certificate-der-base64 property"},
+		{CustomExtensionName: "TLS Feature (1.3.6.1.5.5.7.1.24)", CustomExtensionValue: "not decoded; the whole certificate is in the hordwise:certificate-der-base64 property"},
 	}
 	if !reflect.DeepEqual(properties.CertificateExtensions, wantExtensions) {
 		t.Errorf("extensions = %+v", properties.CertificateExtensions)
 	}
-	if property(cert, "dernspur:certificate-der-base64") != "MIIB" {
+	if property(cert, "hordwise:certificate-der-base64") != "MIIB" {
 		t.Error("the whole certificate is not kept")
 	}
 	if root := byRef["certificate:bb22"]; root.CryptoProperties.CertificateProperties.Fingerprint != nil || len(root.CryptoProperties.CertificateProperties.CertificateExtensions) != 0 {
 		t.Error("a certificate without details should have no fingerprint or extensions")
 	}
-	if root, found := byRef["certificate:bb22"]; !found || property(root, "dernspur:certificate-source") == "" {
+	if root, found := byRef["certificate:bb22"]; !found || property(root, "hordwise:certificate-source") == "" {
 		t.Errorf("root from the trust store missing or not marked: %+v", root)
 	}
 	// The certificate names its issuer and depends on it.
-	if property(cert, "dernspur:issued-by") != "certificate:bb22 (signature checked)" {
-		t.Errorf("issued-by = %q", property(cert, "dernspur:issued-by"))
+	if property(cert, "hordwise:issued-by") != "certificate:bb22 (signature checked)" {
+		t.Errorf("issued-by = %q", property(cert, "hordwise:issued-by"))
 	}
 	if len(bom.Dependencies) != 1 || bom.Dependencies[0].Ref != "certificate:aa11" || strings.Join(bom.Dependencies[0].DependsOn, ",") != "certificate:bb22" {
 		t.Errorf("dependencies = %+v", bom.Dependencies)
@@ -266,7 +266,7 @@ func TestTLS(t *testing.T) {
 	// has no issuer key, so it stays a separate component.
 	signed := byRef["algorithm:ECDSA with SHA-384 (ECDSA P-384)"]
 	if relatedOfType(cert.CryptoProperties.CertificateProperties.RelatedCryptographicAssets, "algorithm") != "algorithm:ECDSA with SHA-384 (ECDSA P-384)" ||
-		property(signed, "dernspur:primitives") != "ECDSA, SHA-384, P-384" {
+		property(signed, "hordwise:primitives") != "ECDSA, SHA-384, P-384" {
 		t.Errorf("signature algorithm = %+v", signed)
 	}
 	if _, found := byRef["algorithm:ECDSA with SHA-384"]; !found {
@@ -382,7 +382,7 @@ func TestPPTP(t *testing.T) {
 	if p := protocol.CryptoProperties.ProtocolProperties; p.Type != "other" || p.Version != "1.0" {
 		t.Errorf("protocol properties = %+v", p)
 	}
-	if property(protocol, "dernspur:vendor") != "Linux" {
+	if property(protocol, "hordwise:vendor") != "Linux" {
 		t.Errorf("vendor property missing")
 	}
 
@@ -426,7 +426,7 @@ func TestSSH(t *testing.T) {
 	if protocol.CryptoProperties == nil || protocol.CryptoProperties.ProtocolProperties.Type != "ssh" {
 		t.Fatalf("SSH protocol component missing: %+v", protocol)
 	}
-	if property(protocol, "dernspur:ssh-feature") == "" {
+	if property(protocol, "hordwise:ssh-feature") == "" {
 		t.Error("extension marker not recorded")
 	}
 	// Ciphers and MACs are algorithm components, kept apart even when both
@@ -437,7 +437,7 @@ func TestSSH(t *testing.T) {
 	if byRef["algorithm:ssh-encryption:none"].BOMRef == "" || byRef["algorithm:ssh-mac:none"].BOMRef == "" {
 		t.Error("the two \"none\" algorithms are not both there")
 	}
-	if property(protocol, "dernspur:ssh-compression") == "" || property(protocol, "dernspur:ssh-encryption-direction") != "none: server to client only" {
+	if property(protocol, "hordwise:ssh-compression") == "" || property(protocol, "hordwise:ssh-encryption-direction") != "none: server to client only" {
 		t.Errorf("protocol properties = %+v", protocol.Properties)
 	}
 	// sntrup761 has no NIST level, so none is given.
@@ -526,11 +526,11 @@ func TestTLSClient(t *testing.T) {
 	bom := BuildClient(list.All(), report)
 	byRef := checkStructure(t, bom)
 
-	if bom.Metadata.Component == nil || property(*bom.Metadata.Component, "dernspur:role") != "client" ||
-		property(*bom.Metadata.Component, "dernspur:server-name-requested") != "www.example.test" {
+	if bom.Metadata.Component == nil || property(*bom.Metadata.Component, "hordwise:role") != "client" ||
+		property(*bom.Metadata.Component, "hordwise:server-name-requested") != "www.example.test" {
 		t.Errorf("subject = %+v", bom.Metadata.Component)
 	}
-	if property(*bom.Metadata.Component, "dernspur:starttls") != "smtp" || bom.Metadata.Component.Description != "SMTP client (STARTTLS)" {
+	if property(*bom.Metadata.Component, "hordwise:starttls") != "smtp" || bom.Metadata.Component.Description != "SMTP client (STARTTLS)" {
 		t.Errorf("STARTTLS not recorded: %+v", bom.Metadata.Component)
 	}
 
@@ -573,7 +573,7 @@ func TestSSHClient(t *testing.T) {
 	if protocol.CryptoProperties == nil || len(protocol.CryptoProperties.ProtocolProperties.RelatedCryptographicAssets) != 2 {
 		t.Fatalf("SSH protocol component = %+v", protocol)
 	}
-	if property(protocol, "dernspur:client-banner") != "SSH-2.0-OpenSSH_10.0" || property(protocol, "dernspur:role") != "client" {
+	if property(protocol, "hordwise:client-banner") != "SSH-2.0-OpenSSH_10.0" || property(protocol, "hordwise:role") != "client" {
 		t.Errorf("properties = %+v", protocol.Properties)
 	}
 }
@@ -612,7 +612,7 @@ func TestIKEClient(t *testing.T) {
 	v1 := baseClientReport()
 	v1.IKE = &ikereport.ClientReport{Version: "IKEv1", IKEv1Mode: "Main Mode", IKEv1Transforms: []string{"AES-CBC 256-bit, SHA2-256, pre-shared key, MODP-2048"}}
 	byRef = checkStructure(t, BuildClient(list.All(), v1))
-	if c := byRef["protocol:IKEv1"]; property(c, "dernspur:ikev1-transform") == "" {
+	if c := byRef["protocol:IKEv1"]; property(c, "hordwise:ikev1-transform") == "" {
 		t.Errorf("IKEv1 component: %+v", c)
 	}
 }
@@ -647,9 +647,9 @@ func TestFollowedRedirect(t *testing.T) {
 		properties[p.Name+"="+p.Value] = true
 	}
 	for _, want := range []string{
-		"dernspur:https-check=https://server.test/: 302 Found, redirects to https://gw.server.test/ (redirect type: meta refresh tag in the page) (scanned: see the redirect target's report)",
-		"dernspur:https-check=https://gw.server.test/: 200 OK",
-		"dernspur:redirect-target=gw.server.test:443 (IP address 192.0.2.2)",
+		"hordwise:https-check=https://server.test/: 302 Found, redirects to https://gw.server.test/ (redirect type: meta refresh tag in the page) (scanned: see the redirect target's report)",
+		"hordwise:https-check=https://gw.server.test/: 200 OK",
+		"hordwise:redirect-target=gw.server.test:443 (IP address 192.0.2.2)",
 	} {
 		if !properties[want] {
 			t.Errorf("missing property %q", want)
@@ -690,8 +690,8 @@ func TestQUICScan(t *testing.T) {
 		properties[p.Name+"="+p.Value] = true
 	}
 	for _, want := range []string{
-		`dernspur:https-check=https://server.test/: 200 OK, advertises HTTP/3 (h3=":443"): scanned: see the QUIC report`,
-		"dernspur:quic-scan=server.test:443 (IP address 192.0.2.1), advertised by the HTTPS server",
+		`hordwise:https-check=https://server.test/: 200 OK, advertises HTTP/3 (h3=":443"): scanned: see the QUIC report`,
+		"hordwise:quic-scan=server.test:443 (IP address 192.0.2.1), advertised by the HTTPS server",
 	} {
 		if !properties[want] {
 			t.Errorf("missing property %q", want)
@@ -753,7 +753,7 @@ func TestEnvironment(t *testing.T) {
 	if name := byRef["protocol:a.example:443:TLS 1.3"].Name; name != "TLS 1.3 on a.example:443" {
 		t.Errorf("protocol name %q", name)
 	}
-	if l := byRef["service:"+local]; l.Name != "localhost:443 at london (scanned from server1)" || property(l, "dernspur:site") != "london" {
+	if l := byRef["service:"+local]; l.Name != "localhost:443 at london (scanned from server1)" || property(l, "hordwise:site") != "london" {
 		t.Errorf("local server: %q %+v", l.Name, l.Properties)
 	}
 	count := 0
@@ -767,8 +767,8 @@ func TestEnvironment(t *testing.T) {
 	}
 
 	a := byRef["service:a.example:443"]
-	if property(a, "dernspur:scanned-from") != "laptop" || property(a, "dernspur:saved-at") != "2026-12-06T10:00:00Z" ||
-		property(a, "dernspur:machine-id") != "0123456789abcdef (from system)" {
+	if property(a, "hordwise:scanned-from") != "laptop" || property(a, "hordwise:saved-at") != "2026-12-06T10:00:00Z" ||
+		property(a, "hordwise:machine-id") != "0123456789abcdef (from system)" {
 		t.Errorf("server properties: %+v", a.Properties)
 	}
 	noVerdicts(t, bom)
@@ -776,12 +776,12 @@ func TestEnvironment(t *testing.T) {
 	// Every server and client is in the dependencies, each pointing at
 	// components that exist.
 	h := byRef["machine:machine=2222222222222222"]
-	if h.Type != "operating-system" || h.Name != "web01" || h.Version != "9.9" || property(h, "dernspur:ip-address") != "10.0.0.5" {
+	if h.Type != "operating-system" || h.Name != "web01" || h.Version != "9.9" || property(h, "hordwise:ip-address") != "10.0.0.5" {
 		t.Errorf("host component: %+v", h)
 	}
 	ids := 0
 	for _, p := range h.Properties {
-		if p.Name == "dernspur:machine-id" {
+		if p.Name == "hordwise:machine-id" {
 			ids++
 		}
 	}
@@ -815,7 +815,7 @@ func TestBuildHost(t *testing.T) {
 	bom := BuildHost(list.All(), report)
 	subject := bom.Metadata.Component
 	if subject.Type != "operating-system" || subject.Name != "web01" || subject.Version != "9.9" ||
-		subject.Description != "Red Hat Enterprise Linux 9.9 (Plow)" || property(*subject, "dernspur:os-id") != "rhel" {
+		subject.Description != "Red Hat Enterprise Linux 9.9 (Plow)" || property(*subject, "hordwise:os-id") != "rhel" {
 		t.Errorf("subject: %+v", subject)
 	}
 	if len(bom.Components) != 0 {
@@ -876,16 +876,16 @@ func TestBuildHostWithLibrariesAndPolicy(t *testing.T) {
 		t.Errorf("package: %+v", p)
 	}
 	java := byRef["java:/usr/lib/jvm/java-21-openjdk@1:21.0.13.1.2-1.2.el9"]
-	if java.Type != "framework" || java.Version != "21.0.13.1" || java.Purl == "" || property(java, "dernspur:check") != "TLS 1.0: allowed" {
+	if java.Type != "framework" || java.Version != "21.0.13.1" || java.Purl == "" || property(java, "hordwise:check") != "TLS 1.0: allowed" {
 		t.Errorf("Java: %+v", java)
 	}
-	if g := byRef["go:/usr/bin/docker@go1.24.4"]; g.Type != "application" || g.Name != "docker" || property(g, "dernspur:check") != "3DES cipher suites: allowed (tls3des=1)" {
+	if g := byRef["go:/usr/bin/docker@go1.24.4"]; g.Type != "application" || g.Name != "docker" || property(g, "hordwise:check") != "3DES cipher suites: allowed (tls3des=1)" {
 		t.Errorf("Go program: %+v", g)
 	}
 	if j := byRef["jar:/opt/shop.war!WEB-INF/lib/bcprov.jar#Bouncy Castle@1.87"]; j.Type != "library" || j.Purl != "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.87" {
 		t.Errorf("Java library: %+v", j)
 	}
-	if !strings.HasPrefix(property(*bom.Metadata.Component, "dernspur:disk-search"), "searched /; 10 folders, 100 files") {
+	if !strings.HasPrefix(property(*bom.Metadata.Component, "hordwise:disk-search"), "searched /; 10 folders, 100 files") {
 		t.Errorf("disk search property: %+v", bom.Metadata.Component.Properties)
 	}
 	if baseName(`C:\Program Files\App\tool.exe`) != "tool.exe" || baseName("/usr/bin/docker") != "docker" {
@@ -898,7 +898,7 @@ func TestBuildHostWithLibrariesAndPolicy(t *testing.T) {
 	if _, found := byRef["protocol:crypto-policy:SSH server"]; !found {
 		t.Error("no SSH server protocol")
 	}
-	if property(*bom.Metadata.Component, "dernspur:crypto-policy") != "DEFAULT" || property(*bom.Metadata.Component, "dernspur:fips-mode") != "off" {
+	if property(*bom.Metadata.Component, "hordwise:crypto-policy") != "DEFAULT" || property(*bom.Metadata.Component, "hordwise:fips-mode") != "off" {
 		t.Errorf("host properties: %+v", bom.Metadata.Component.Properties)
 	}
 
@@ -1014,8 +1014,8 @@ func TestBuildHostWindows(t *testing.T) {
 	}
 
 	file := byRef[`library:C:\WINDOWS\System32\bcryptprimitives.dll@10.0.26100.33648`]
-	if file.Type != "library" || !strings.Contains(property(file, "dernspur:cng-algorithms"), "ML-KEM (key encapsulation)") ||
-		property(file, "dernspur:capability") != "ML-KEM" {
+	if file.Type != "library" || !strings.Contains(property(file, "hordwise:cng-algorithms"), "ML-KEM (key encapsulation)") ||
+		property(file, "hordwise:capability") != "ML-KEM" {
 		t.Errorf("system file = %+v", file)
 	}
 	edge := byRef["package:windows:Microsoft Edge@158.0.4370.61"]
@@ -1065,8 +1065,8 @@ func TestBuildHostTrustStores(t *testing.T) {
 		t.Errorf("certificate components: %v", refs)
 	}
 	host := fmt.Sprint(bom.Metadata.Component.Properties)
-	if strings.Count(host, "dernspur:trusted-root") != 1 {
-		t.Errorf("want one dernspur:trusted-root property (the root added locally): %s", host)
+	if strings.Count(host, "hordwise:trusted-root") != 1 {
+		t.Errorf("want one hordwise:trusted-root property (the root added locally): %s", host)
 	}
 	for _, want := range []string{
 		"/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem (system): 3 roots, 1 added locally, 2 expired left out; same list at /etc/pki/tls/cert.pem",
@@ -1144,8 +1144,8 @@ func TestLinkRoots(t *testing.T) {
 	if !slices.Contains(dependsOn[leafRef], corpRef) || len(dependsOn[leafRef]) != 1 {
 		t.Errorf("leaf A depends on %v, want only %s", dependsOn[leafRef], corpRef)
 	}
-	if want := corpRef + " (issuer name and key identifier (signature not checked); a root found by a host scan)"; property(byRef[leafRef], "dernspur:issued-by") != want {
-		t.Errorf("issued-by %q", property(byRef[leafRef], "dernspur:issued-by"))
+	if want := corpRef + " (issuer name and key identifier (signature not checked); a root found by a host scan)"; property(byRef[leafRef], "hordwise:issued-by") != want {
+		t.Errorf("issued-by %q", property(byRef[leafRef], "hordwise:issued-by"))
 	}
 	// Leaf B's link to its root comes from the scan itself.
 	if !slices.Contains(dependsOn["certificate:"+leafB.SHA256Fingerprint], publicRef) {
@@ -1251,8 +1251,8 @@ func noVerdicts(t *testing.T, bom *BOM) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, opinion := range []string{"dernspur:classification", "dernspur:non-compliant", "dernspur:not-covered-by-policy",
-		`"dernspur:policy`, "dernspur:pq-readiness"} {
+	for _, opinion := range []string{"hordwise:classification", "hordwise:non-compliant", "hordwise:not-covered-by-policy",
+		`"hordwise:policy`, "hordwise:pq-readiness"} {
 		if strings.Contains(string(data), opinion) {
 			t.Errorf("the CBOM has %s", opinion)
 		}
@@ -1343,7 +1343,7 @@ func TestBuildHostCertificateAndKeyFiles(t *testing.T) {
 				NotAfter: time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC), SelfSigned: true, SHA256Fingerprint: fingerprint,
 				PublicKey: &certinfo.PublicKeyReport{Algorithm: "ECDSA", Bits: 256, Curve: "P-256"}, SignatureAlgorithm: "ECDSA-SHA256",
 				PrivateKey: "/home/alice/app/server.key"},
-			{Path: "/srv/store.p12", Owner: "machine", Format: "PKCS #12", NotRead: "its certificates are encrypted with a password, which Dernspur does not guess"},
+			{Path: "/srv/store.p12", Owner: "machine", Format: "PKCS #12", NotRead: "its certificates are encrypted with a password, which Hordwise does not guess"},
 		},
 		StoreCertificates: []certreport.CertificateFile{
 			{Path: `HKLM\SOFTWARE\Microsoft\SystemCertificates\CA`, Owner: "machine", Format: "Windows certificate store",
@@ -1372,7 +1372,7 @@ func TestBuildHostCertificateAndKeyFiles(t *testing.T) {
 	}
 	texts := []string{}
 	for _, p := range bom.Metadata.Component.Properties {
-		if p.Name == "dernspur:certificate-file" || p.Name == "dernspur:key-file" || p.Name == "dernspur:store-certificate" {
+		if p.Name == "hordwise:certificate-file" || p.Name == "hordwise:key-file" || p.Name == "hordwise:store-certificate" {
 			texts = append(texts, p.Value)
 		}
 	}
@@ -1408,7 +1408,7 @@ func TestBuildHostWithPartsMissing(t *testing.T) {
 	for _, property := range bom.Metadata.Component.Properties {
 		properties[property.Name]++
 	}
-	for name, want := range map[string]int{"dernspur:certificate-file": 1, "dernspur:secure-boot-key": 2} {
+	for name, want := range map[string]int{"hordwise:certificate-file": 1, "hordwise:secure-boot-key": 2} {
 		if properties[name] != want {
 			t.Errorf("%d %s properties, want %d", properties[name], name, want)
 		}

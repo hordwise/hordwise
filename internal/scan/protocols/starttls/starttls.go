@@ -6,7 +6,7 @@
 // with SMTP:
 //
 //	server: 220 mail.example.com ESMTP
-//	client: EHLO dernspur
+//	client: EHLO hordwise
 //	server: 250-mail.example.com
 //	server: 250 STARTTLS
 //	client: STARTTLS
@@ -84,7 +84,7 @@ func Negotiate(conn net.Conn, protocol string, domain string) (net.Conn, error) 
 // example SMTP's "421 Too many concurrent connections"). Mail servers often
 // limit how many connections one client may have at once, and a scan makes
 // many connections, so this is worth waiting and retrying for.
-var ErrServerBusy = errors.New("the server is busy, and asked Dernspur to try again later")
+var ErrServerBusy = errors.New("the server is busy, and asked Hordwise to try again later")
 
 // ErrNoTLS means the server said clearly that it has no TLS. A refusal that may
 // have another reason (a rule, a fault, a missing certificate) is not one.

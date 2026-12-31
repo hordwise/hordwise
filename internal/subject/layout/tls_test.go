@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // TestSignatureNote checks the sentence under the signature schemes heading

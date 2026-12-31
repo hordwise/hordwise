@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // TestSessionFeaturesTLS12 scans Go's TLS server limited to TLS 1.2, with

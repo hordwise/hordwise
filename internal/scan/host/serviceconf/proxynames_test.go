@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
 )
 
 // Names in the settings of Caddy, Envoy and Traefik start from the folder that the program was

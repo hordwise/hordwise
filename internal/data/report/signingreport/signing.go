@@ -6,8 +6,8 @@ package signingreport
 import (
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 )
 
 // Key is one key a package manager trusts: an OpenPGP key (apt,

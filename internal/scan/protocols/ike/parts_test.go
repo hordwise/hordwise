@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
 )
 
 // TestRequestAsWritten: the request byte by byte where a server would refuse a

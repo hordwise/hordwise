@@ -37,8 +37,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
-	"github.com/dernspur/dernspur/internal/util/xmltext"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
+	"github.com/hordwise/hordwise/internal/util/xmltext"
 )
 
 // maxStandalone is the most of standalone.xml that is read.

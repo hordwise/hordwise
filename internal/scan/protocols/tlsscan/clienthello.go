@@ -27,7 +27,7 @@ import (
 	"crypto/rand"
 	"net"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // TLS extension numbers we use (IANA "ExtensionType Values").

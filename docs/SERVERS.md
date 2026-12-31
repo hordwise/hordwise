@@ -20,7 +20,7 @@ time or from a list. A service is a program that answers at an address and port,
 Give a host name or address, and a port:
 
 ```sh
-dernspur example.com 443
+hordwise example.com 443
 ```
 
 ```text
@@ -29,10 +29,10 @@ example.com port 443, TLS
   Authentication:    Classical
   PQ readiness:      Key establishment not ready
 
-Saved to dernspur.jsonl. To read the full report:
-  dernspur report --name example.com:443
+Saved to hordwise.jsonl. To read the full report:
+  hordwise report --name example.com:443
 or, as a web page:
-  dernspur report --name example.com:443 --format html
+  hordwise report --name example.com:443 --format html
 ```
 
 Only scan services you are allowed to scan.
@@ -40,12 +40,12 @@ Only scan services you are allowed to scan.
 ## Scan one service
 
 ```sh
-dernspur example.com:443                 # the same as above
-dernspur [2001:db8::1]:22                # IPv6 goes in square brackets
-dernspur example.com 443 --full          # print the full report too
+hordwise example.com:443                 # the same as above
+hordwise [2001:db8::1]:22                # IPv6 goes in square brackets
+hordwise example.com 443 --full          # print the full report too
 ```
 
-Dernspur works out the [protocol](#protocols). A scan usually takes a few
+Hordwise works out the [protocol](#protocols). A scan usually takes a few
 seconds and 50 to 80 connections.
 
 | Option | What it does |
@@ -54,9 +54,9 @@ seconds and 50 to 80 connections.
 | `--sni NAME` | TLS only: the server name to ask for, such as `--sni www.example.com` when you scan an IP address |
 | `--timeout TIME` | how long to wait for each reply (default `5s`), such as `--timeout 10s` |
 
-The command `scan` in `dernspur scan example.com 443` is the default, and you
+The command `scan` in `hordwise scan example.com 443` is the default, and you
 can leave it out. You need it only for a machine with the name of a command, such
-as `dernspur scan host 443`. (`dernspur host` [scans this
+as `hordwise scan host 443`. (`hordwise host` [scans this
 machine](HOST.md).)
 
 ## Reading the results
@@ -135,7 +135,7 @@ The report says who chooses the cipher suites and key establishment groups:
 | The server | The list shows |
 | --- | --- |
 | enforces its own order | what it prefers |
-| follows the client's order | the order Dernspur offered, best first |
+| follows the client's order | the order Hordwise offered, best first |
 
 A TLS 1.3 client can send a key for one group in advance. The server may then
 use that group to save time.
@@ -148,7 +148,7 @@ For SSH, the client's list always decides.
 
 ### IKE (IPsec VPNs)
 
-Dernspur offers a VPN server ML-KEM first and classical second, and reports
+Hordwise offers a VPN server ML-KEM first and classical second, and reports
 which one it chooses. [VPNs](PROTOCOLS.md#what-an-ike-scan-tells-you) explains the
 answers.
 
@@ -158,7 +158,7 @@ Most protocols are detected automatically. Some switch from plain text to TLS pa
 number, and your server uses another port, add `--protocol NAME`:
 
 ```sh
-dernspur example.com 443 --protocol quic
+hordwise example.com 443 --protocol quic
 ```
 
 | What | NAME | Detected automatically |
@@ -184,7 +184,7 @@ dernspur example.com 443 --protocol quic
 | PPTP VPN (detection only) | `pptp` | port 1723 |
 
 Listening mode
-(`dernspur listen`) does not understand clients of `xmpp-server`, `nntp`,
+(`hordwise listen`) does not understand clients of `xmpp-server`, `nntp`,
 `managesieve`, `irc` or `lmtp`. For NNTP, scan the reader service (`nnrpd`),
 not INN's feed port.
 
@@ -193,7 +193,7 @@ with, and what is not supported (such as WireGuard).
 
 ### OpenVPN
 
-Dernspur scans the whole TLS control channel, over UDP first and then TCP,
+Hordwise scans the whole TLS control channel, over UDP first and then TCP,
 with no login. Over UDP it takes about 25 seconds on a nearby server, because
 the answer to a refused offer is silence.
 It cannot see the cipher that encrypts the traffic.
@@ -202,7 +202,7 @@ A server that uses `tls-auth` or `tls-crypt` ignores anyone without its shared
 key ("no OpenVPN reply"). Give the key file:
 
 ```sh
-dernspur vpn.example.com 1194 --openvpn-key ta.key
+hordwise vpn.example.com 1194 --openvpn-key ta.key
 ```
 
 The key never appears in a report.
@@ -216,7 +216,7 @@ chosen, and the key establishment groups: X25519MLKEM768, SecP256r1MLKEM768,
 SecP384r1MLKEM1024, X25519, P-256, P-384 and P-521. It lists no signature
 schemes.
 
-If nothing answers as QUIC, Dernspur tries DTLS on the same port, because
+If nothing answers as QUIC, Hordwise tries DTLS on the same port, because
 UDP 443 serves both. An SSL VPN's DTLS channel (Cisco AnyConnect, ocserv,
 Fortinet) answers only logged-in clients. Scan the VPN's TCP port instead.
 
@@ -240,7 +240,7 @@ network that loses many packets, it can miss results.
 
 ### Other notes
 
-- **VNC:** each security type is reported, and no password is sent. Dernspur makes
+- **VNC:** each security type is reported, and no password is sent. Hordwise makes
   two TLS handshakes at most, as VNC servers block addresses that keep connecting without
   logging in (TigerVNC after 5 times). Anonymous TLS counts as classical.
 - **IKEv1** is non-compliant only if the server accepts an IKEv1 offer. Its
@@ -265,7 +265,7 @@ A server that refuses strict mode logs error 17821 about five times.
 
 | Server | What happens |
 | --- | --- |
-| Mail, FTP and MySQL saying they are busy | Dernspur waits 1, 2, then 4 seconds and retries |
+| Mail, FTP and MySQL saying they are busy | Hordwise waits 1, 2, then 4 seconds and retries |
 | Mail servers that greet late | detection waits 2 seconds; add `--protocol smtp` |
 | Silent servers (SQL Server, RDP, LDAP and others) | detection takes 2 seconds longer; `--protocol NAME` skips the wait |
 | Servers that need ALPN (an application's name), or refuse the host name | the scan retries with common ones, then without a host name |
@@ -282,7 +282,7 @@ limit (to 1000, say). Servers with `skip-name-resolve` never block.
 
 ## HTTPS redirects
 
-After a TLS scan, Dernspur makes one web request. If the page sends visitors
+After a TLS scan, Hordwise makes one web request. If the page sends visitors
 elsewhere, as VPN portals often do, the report says where. It finds HTTP
 redirects, meta refresh tags and simple JavaScript redirects (the JavaScript is
 never run).
@@ -290,7 +290,7 @@ never run).
 To scan the destination too:
 
 ```sh
-dernspur vpn.example.com 443 --follow-redirects
+hordwise vpn.example.com 443 --follow-redirects
 ```
 
 Only redirects within the same domain are followed, at most three in a row, and
@@ -309,8 +309,8 @@ only where web servers usually listen: 443, 444, 4433, 4443, 8443, 9443 and
 10443.
 
 ```sh
-dernspur vpn.example.com 7443 --redirect-check on          # a portal on an unusual port
-dernspur scan --targets services.txt --redirect-check off   # never make the request
+hordwise vpn.example.com 7443 --redirect-check on          # a portal on an unusual port
+hordwise scan --targets services.txt --redirect-check off   # never make the request
 ```
 
 Elsewhere the report says so, but still names a server HTTPS if the handshake
@@ -322,7 +322,7 @@ MQTT, AMQPS, KMIP, Redis, MongoDB, SNMP).
 
 A web server says it also speaks HTTP/3 with an `Alt-Svc` header. HTTP/3
 runs over QUIC, which has its own handshake and can offer different key establishment methods.
-Dernspur scans it too.
+Hordwise scans it too.
 
 | Where | What you see |
 | --- | --- |
@@ -339,7 +339,7 @@ made. If it names another server, that is treated like a redirect. To leave
 QUIC out:
 
 ```sh
-dernspur www.example.com 443 --quic-check off
+hordwise www.example.com 443 --quic-check off
 ```
 
 ## Scanning many services
@@ -363,7 +363,7 @@ shop.example.com 443 quic-check=off
 ```
 
 ```sh
-dernspur scan --targets services.txt
+hordwise scan --targets services.txt
 ```
 
 A setting on a line applies to that service only, and overrides the command
@@ -386,12 +386,12 @@ number, before anything is scanned.
 `--parallel 8`. Keep it low: some servers block clients that connect often.
 
 One failure does not stop the rest, and the number scanned and failed is shown
-at the end. You can pipe a list in: `cat services.txt | dernspur scan --targets -`.
+at the end. You can pipe a list in: `cat services.txt | hordwise scan --targets -`.
 
 ### One page for the whole list
 
 ```sh
-dernspur scan --targets services.txt --format html > services.html
+hordwise scan --targets services.txt --format html > services.html
 ```
 
 The page starts with the [readiness report's](REPORTS.md#post-quantum-readiness-report)
@@ -401,27 +401,27 @@ is listed with the reason. `--format markdown` keeps the order of your list;
 `--full` prints each report as its scan finishes.
 
 To follow readiness over time, use the saved results instead:
-`dernspur report`.
+`hordwise report`.
 
 ### From nmap
 
-Dernspur does not search networks for services; nmap does that well. Turn
+Hordwise does not search networks for services; nmap does that well. Turn
 nmap's output into a list, **read it**, then scan it:
 
 ```sh
 nmap -p 22,443,993,3389 -oX scan.xml 10.0.0.0/24
-dernspur nmap-to-list scan.xml > targets.txt   # nothing is scanned yet
-dernspur scan --targets targets.txt            # after you have read the list
+hordwise nmap-to-list scan.xml > targets.txt   # nothing is scanned yet
+hordwise scan --targets targets.txt            # after you have read the list
 ```
 
-Dernspur does not scan nmap's output directly, because probing every open
+Hordwise does not scan nmap's output directly, because probing every open
 port can disturb printers and industrial or medical equipment. The list also keeps a record of what you chose to scan.
 
 | In the list | Details |
 | --- | --- |
 | Ports | every open TCP port, plus UDP 443 (QUIC), 500 and 4500 (IKE) and 1194 (OpenVPN) if you ran a UDP scan (`nmap -sU`) |
 | Names | the host names you gave nmap, so that certificates match; otherwise IP addresses |
-| nmap's guess | with `nmap -sV`, the service name as a comment. Dernspur does not rely on it |
+| nmap's guess | with `nmap -sV`, the service name as a comment. Hordwise does not rely on it |
 
 **Risky ports are commented out**, with a warning:
 
@@ -447,7 +447,7 @@ scan.
 
 ## Limits
 
-- **Only what Dernspur knows about is tested.** A server may accept other
+- **Only what Hordwise knows about is tested.** A server may accept other
   algorithms.
 - **SSL 2.0 and SSL 3.0 are not tested.**
 - **A scan sees one moment, from one place.** A load balancer or firewall may

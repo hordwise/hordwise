@@ -1,5 +1,5 @@
 # Looks for known security faults in the Go version and the Go libraries that
-# Dernspur is built with, once a week and when started by hand.
+# Hordwise is built with, once a week and when started by hand.
 #
 # Every program built with Go has parts of Go in it, so a fault found in Go can
 # be in the copies people have downloaded. Dependabot (../dependabot.yml) offers
@@ -7,7 +7,7 @@
 #
 # govulncheck, made by the Go project, compares the code with Go's public list
 # of faults (https://vuln.go.dev) and fails only for a fault in code that
-# Dernspur can reach. GitHub then emails whoever last changed the schedule
+# Hordwise can reach. GitHub then emails whoever last changed the schedule
 # below. To fix one: raise the version in go.mod that it names, run the tests
 # and make a release.
 #
@@ -43,6 +43,6 @@ jobs:
           failed=0
           for system in linux windows freebsd darwin; do
             echo "== $system"
-            GOOS=$system CGO_ENABLED=0 govulncheck ./cmd/dernspur || failed=1
+            GOOS=$system CGO_ENABLED=0 govulncheck ./cmd/hordwise || failed=1
           done
           exit $failed

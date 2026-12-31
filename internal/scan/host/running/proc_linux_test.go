@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
 )
 
 // fakeProc makes a folder like /proc. A value is a file's text, or a link's
@@ -71,11 +71,11 @@ func TestReadAll(t *testing.T) {
 		"12/exe": "->/srv", "12/root": "->" + scratch, "12/maps": mapped("/srv"),
 		"13/exe": "->/usr/bin/x", "13/root": "->" + debian, "13/maps": mapped("/usr/bin/x"),
 		"14/root": "->" + own, // a kernel thread: no program
-		"15/exe":  "->/usr/bin/dernspur", "15/root": "->" + own, "15/maps": mapped("/usr/bin/dernspur"),
+		"15/exe":  "->/usr/bin/hordwise", "15/root": "->" + own, "15/maps": mapped("/usr/bin/hordwise"),
 		"16/exe": "->/usr/bin/unreadable", "16/root": "->" + own,
 		"17/exe": "->/opt/jdk/bin/java", "17/root": "->" + own, "17/cwd": "->" + app, "17/maps": mapped("/opt/jdk/bin/java"), "17/cmdline": "java\x00-jar\x00app.jar\x00",
 		"18/root":  "->" + debian, // ended, or a kernel thread of a container
-		"self/exe": "->/usr/bin/dernspur",
+		"self/exe": "->/usr/bin/hordwise",
 	})
 	settings := []StartSetting{{Name: "jar", Arguments: true, UsedBy: func(p processreport.Program) bool { return p.Java },
 		Value: func(start processreport.Start) string { return strings.Join(start.Arguments, " ") }}}

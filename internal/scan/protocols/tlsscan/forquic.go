@@ -9,7 +9,7 @@ import (
 	"crypto/x509"
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // NewTLS13Report returns an empty report for a server that speaks TLS 1.3.

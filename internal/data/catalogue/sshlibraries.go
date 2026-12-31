@@ -3,8 +3,8 @@ package catalogue
 import (
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/util/vercmp"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/util/vercmp"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // SSH libraries of programs in Python, JavaScript, Ruby, PHP and .NET. What each
@@ -71,7 +71,7 @@ func SSHLibraryOffer(seen Evidence) (offer Offer, why string) {
 	case rule.since == nil && slices.Contains(seen.FoundInFile, MLKEM):
 		return OfferYes, "offers mlkem768x25519-sha256 first"
 	case seen.Name == PHPSecLib:
-		return OfferNo, "this library has no post-quantum key establishment yet. The newest release that Dernspur knows, 4.0.5 of December 2026, has none"
+		return OfferNo, "this library has no post-quantum key establishment yet. The newest release that Hordwise knows, 4.0.5 of December 2026, has none"
 	case rule.since == nil:
 		return OfferNo, "this version has no ML-KEM" + wording.Advice + rule.upgrade
 	case !vercmp.Readable(seen.Version):

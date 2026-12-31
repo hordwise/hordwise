@@ -11,19 +11,19 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/policyinfo"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/judge/readiness"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/judge/readiness"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // hostile is text a malicious server might send: it tries to start a
@@ -61,7 +61,7 @@ func isUnescaped(text, piece string) bool {
 }
 
 // checkMarkdownIsSafe fails the test if any hostile piece got through, or
-// if any line is not one that dernspur itself writes.
+// if any line is not one that hordwise itself writes.
 func checkMarkdownIsSafe(t *testing.T, markdown string) {
 	t.Helper()
 	for _, bad := range unescaped {
@@ -71,7 +71,7 @@ func checkMarkdownIsSafe(t *testing.T, markdown string) {
 			t.Errorf("the Markdown contains %q unescaped:\n%s", bad, markdown)
 		}
 	}
-	// The only links dernspur writes are the host report's contents,
+	// The only links hordwise writes are the host report's contents,
 	// to a heading of the same page: "](#" and letters, digits and
 	// hyphens. Hostile text has its brackets escaped, so it makes none.
 	for _, at := range linkMiddle.FindAllStringIndex(markdown, -1) {
@@ -140,7 +140,7 @@ func TestWriteMarkdownTLS(t *testing.T) {
 	}
 	markdown := out.String()
 	for _, want := range []string{
-		"# Dernspur service report\n",
+		"# Hordwise service report\n",
 		"- **Target:** example.test port 443 (IP address 192.0.2.1)\n",
 		"- **Policy:** Test policy, version 1 (built-in)\n",
 		"## Non-compliant findings\n\nThis section lists everything that the policy does not accept, with the reason. Each is a security risk that should be assessed.\n\n- ❌ Certificate key: ECDSA P-256 (moving away from P-256)\n",
@@ -289,7 +289,7 @@ func TestMarkdownOfEverythingIsSafe(t *testing.T) {
 // a rule or four spaces must not become one in the Markdown.
 func TestMarkdownLineStarts(t *testing.T) {
 	// A starter matters only at the start of a line, after any markup that
-	// dernspur itself puts there (a bullet, a table cell, a label).
+	// hordwise itself puts there (a bullet, a table cell, a label).
 	live := regexp.MustCompile(`^(- |\| |#{1,3} |- \*\*[^*]*\*\* |\*\*)?([-+]|\d+[.)]|-{3,}|={3,}) MARK`)
 	for _, start := range []string{"- ", "+ ", "1. ", "2) ", "--- ", "=== ", "    "} {
 		for name, write := range filledReports(start + "MARK") {
@@ -330,7 +330,7 @@ func TestWriteHostMarkdown(t *testing.T) {
 	}
 	markdown := out.String()
 	for _, want := range []string{
-		"# Dernspur machine report\n",
+		"# Hordwise machine report\n",
 		"- **Machine:** web01\n",
 		"- **System:** Red Hat Enterprise Linux 9.9 (Plow)\n",
 		"## TLS\n",
@@ -394,7 +394,7 @@ func TestCombinedMarkdown(t *testing.T) {
 	}
 	markdown := out.String()
 	checkMarkdownIsSafe(t, markdown)
-	if strings.Count(markdown, "# Dernspur service report\n") != 1 {
+	if strings.Count(markdown, "# Hordwise service report\n") != 1 {
 		t.Errorf("want one title:\n%s", markdown)
 	}
 	for _, want := range []string{

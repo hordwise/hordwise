@@ -17,10 +17,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/data/sshkey"
-	"github.com/dernspur/dernspur/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/data/sshkey"
+	"github.com/hordwise/hordwise/internal/util/connect"
 )
 
 // Scanner holds the settings for scanning one SSH server.
@@ -82,7 +82,7 @@ func (s *Scanner) Scan() *sshreport.Report {
 	for _, method := range report.KeyEstablishment {
 		if strings.HasPrefix(method.Name, "diffie-hellman-group-exchange") {
 			report.Notes = append(report.Notes,
-				"For diffie-hellman-group-exchange methods, the server chooses the group size during each connection. Dernspur does not measure it, and a small, weak group would not show in this report.")
+				"For diffie-hellman-group-exchange methods, the server chooses the group size during each connection. Hordwise does not measure it, and a small, weak group would not show in this report.")
 			break
 		}
 	}
@@ -139,7 +139,7 @@ func (s *Scanner) collectHostKeys(algorithms []string) []sshreport.HostKeyReport
 	for _, algorithm := range algorithms {
 		if !contains(usable, algorithm) {
 			s.incomplete = coverage.Add(s.incomplete, coverage.HostKeyNotFetched)
-			s.addProblem(fmt.Sprintf("Dernspur could not read the host key for %q, as its SSH library does not support that algorithm", algorithm))
+			s.addProblem(fmt.Sprintf("Hordwise could not read the host key for %q, as its SSH library does not support that algorithm", algorithm))
 			continue
 		}
 
@@ -159,7 +159,7 @@ func (s *Scanner) collectHostKeys(algorithms []string) []sshreport.HostKeyReport
 		}
 		if err != nil {
 			s.incomplete = coverage.Add(s.incomplete, coverage.HostKeyNotFetched)
-			s.addProblem(fmt.Sprintf("Dernspur could not read the host key for %q: %v", algorithm, err))
+			s.addProblem(fmt.Sprintf("Hordwise could not read the host key for %q: %v", algorithm, err))
 			continue
 		}
 
@@ -181,7 +181,7 @@ func (s *Scanner) collectHostKeys(algorithms []string) []sshreport.HostKeyReport
 	}
 	if len(notTried) > 0 {
 		s.incomplete = coverage.Add(s.incomplete, coverage.Blocked, coverage.HostKeyNotFetched)
-		s.addProblem("the server stopped answering, and Dernspur did not ask for the host key for " + strings.Join(notTried, ", ") +
+		s.addProblem("the server stopped answering, and Hordwise did not ask for the host key for " + strings.Join(notTried, ", ") +
 			". The lists of algorithms are complete. " +
 			"The server, or a firewall in front of it, may be blocking the scanning machine for connecting too often. Try again in a few minutes.")
 	}

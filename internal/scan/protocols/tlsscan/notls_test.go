@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/scan/protocols/starttls"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/scan/protocols/starttls"
 )
 
 // TestWhyTLSNeverStarts: a server that says why it will not start TLS is asked no
@@ -28,7 +28,7 @@ func TestWhyTLSNeverStarts(t *testing.T) {
 		incomplete []string
 	}{
 		{fmt.Errorf("smtp STARTTLS: %w", starttls.ErrNoTLS), "the server does not offer TLS on this port. Anyone who can see the traffic can read it, unless something else protects it, such as a VPN", nil},
-		{fmt.Errorf("smtp STARTTLS: greeting: %w: \"421 later\"", starttls.ErrServerBusy), "the server is busy, and asked Dernspur to try again later: \"421 later\"", []string{coverage.NoHandshake}},
+		{fmt.Errorf("smtp STARTTLS: greeting: %w: \"421 later\"", starttls.ErrServerBusy), "the server is busy, and asked Hordwise to try again later: \"421 later\"", []string{coverage.NoHandshake}},
 		{fmt.Errorf("rdp STARTTLS: %w", starttls.ErrNoCertificate), "the server has no certificate for TLS", []string{coverage.NoHandshake}},
 		{fmt.Errorf("mysql STARTTLS: %w (error 1130): Host 'a'", starttls.ErrNotAllowed), "the server does not allow connections from the scanning machine (error 1130): Host 'a'", []string{coverage.NoHandshake}},
 		{fmt.Errorf("xmpp STARTTLS: %w. Scan by host name", starttls.ErrNeedsDomain), "XMPP needs a domain name. Scan by host name", []string{coverage.NoHandshake}},

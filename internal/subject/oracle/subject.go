@@ -4,11 +4,11 @@
 package oracle
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/oraclereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/oraclereport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // Name is the subject's name: the key of its verdicts in the JSON.
@@ -99,12 +99,12 @@ func (Subject) Draw(report *netreport.Service, v *judgement.Report, _ subject.Ve
 func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 	oracle := report.Oracle
 	if oracle.ListenerDetected {
-		properties := []subject.Property{{Name: "dernspur:listener-reply", Value: oracle.ListenerReply}}
+		properties := []subject.Property{{Name: "hordwise:listener-reply", Value: oracle.ListenerReply}}
 		if oracle.ListenerError != "" {
-			properties = append(properties, subject.Property{Name: "dernspur:listener-error", Value: oracle.ListenerError})
+			properties = append(properties, subject.Property{Name: "hordwise:listener-error", Value: oracle.ListenerError})
 		}
 		if oracle.ListenerVersion != "" {
-			properties = append(properties, subject.Property{Name: "dernspur:listener-version", Value: oracle.ListenerVersion})
+			properties = append(properties, subject.Property{Name: "hordwise:listener-version", Value: oracle.ListenerVersion})
 		}
 		b.AddProtocol(subject.ProtocolComponent{
 			Ref:         "protocol:oracle-net",

@@ -15,7 +15,7 @@ import (
 
 // ReadBitLocker asks Windows about its BitLocker volumes. PowerShell is
 // run from the system folder as Windows reports it (not searched for), with
-// no profile and a time limit. It runs elevated when dernspur does, so
+// no profile and a time limit. It runs elevated when hordwise does, so
 // neither it nor what it loads may come from a place the user can write to
 // without that (see bitLockerScript and powerShellEnvironment).
 func ReadBitLocker() (Result, error) {

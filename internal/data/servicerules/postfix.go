@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/opensslrules"
-	"github.com/dernspur/dernspur/internal/util/vercmp"
+	"github.com/hordwise/hordwise/internal/data/opensslrules"
+	"github.com/hordwise/hordwise/internal/util/vercmp"
 )
 
 // PostfixVersion gives the minor and patch numbers of a 3.x version. A

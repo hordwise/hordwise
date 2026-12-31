@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/scan/protocols/starttls"
-	"github.com/dernspur/dernspur/internal/util/connect/connecttest"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/scan/protocols/starttls"
+	"github.com/hordwise/hordwise/internal/util/connect/connecttest"
 )
 
 // clientReport reads what a client offers, and gives what it was sent back.

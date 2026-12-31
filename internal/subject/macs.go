@@ -4,7 +4,7 @@ package subject
 // that does not check integrity itself (CBC, CTR) is safe depends on every
 // MAC that could be chosen with it. The policy has a use for each answer.
 
-import "github.com/dernspur/dernspur/internal/data/report/judgement"
+import "github.com/hordwise/hordwise/internal/data/report/judgement"
 
 // CipherUse gives the use to judge ciphers under, from the verdicts on the
 // MACs that can be chosen with them: UseWeakMAC if any is non-compliant,

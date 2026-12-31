@@ -9,7 +9,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/scan/protocol"
+	"github.com/hordwise/hordwise/internal/scan/protocol"
 )
 
 // Limits on what is kept, as anyone can send datagrams: how many clients at a time, and how

@@ -3,7 +3,7 @@ package openssh
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 )
 
 func TestKexAnswer(t *testing.T) {

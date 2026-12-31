@@ -1,6 +1,6 @@
 // Package privatefile makes new files that only their owner can read.
 //
-// Dernspur writes files that say what is weak on a machine: the results
+// Hordwise writes files that say what is weak on a machine: the results
 // file, and the web pages and Markdown reports it saves. Another user who can
 // read one learns what to attack. So these files are made private from the
 // start, with no moment when others can open them:

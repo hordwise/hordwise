@@ -15,7 +15,7 @@ package ike
 import (
 	"encoding/binary"
 
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
 )
 
 // IKEv1 numbers we need.

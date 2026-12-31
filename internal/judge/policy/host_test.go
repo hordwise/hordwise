@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
 )
 
 // TestFindingsOneLinePerItem checks that everything about one item becomes

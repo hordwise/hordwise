@@ -27,15 +27,15 @@ import (
 	"sort"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/containerpaths"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/trustreport"
-	"github.com/dernspur/dernspur/internal/scan/host/certread"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/containers"
-	"github.com/dernspur/dernspur/internal/scan/host/rootfinds"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/containerpaths"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/trustreport"
+	"github.com/hordwise/hordwise/internal/scan/host/certread"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/containers"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfinds"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // Collector reads the trust stores. It holds nothing.
@@ -74,7 +74,7 @@ func (Collector) Collect(report *machinereport.Report, root string, work *collec
 	var users map[string][]string
 	if runtime.GOOS == "windows" {
 		read = ReadSystemWindows()
-		report.Notes = append(report.Notes, "Dernspur reads only the machine's certificate stores, not those of each user. A user can add roots that only their own programs trust.")
+		report.Notes = append(report.Notes, "Hordwise reads only the machine's certificate stores, not those of each user. A user can add roots that only their own programs trust.")
 	} else {
 		openSSL := rootfinds.OpenSSLIn(work)
 		folders, users = openSSL.Folders, openSSL.Users

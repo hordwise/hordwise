@@ -7,10 +7,10 @@ import (
 	"net"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/scan/protocols/starttls"
-	"github.com/dernspur/dernspur/internal/scan/protocols/tlsscan"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/scan/protocols/starttls"
+	"github.com/hordwise/hordwise/internal/scan/protocols/tlsscan"
 )
 
 // scanSQLServer scans a SQL Server both ways it can start TLS:

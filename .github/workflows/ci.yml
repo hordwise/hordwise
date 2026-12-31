@@ -1,4 +1,4 @@
-# Builds and tests dernspur on GitHub.
+# Builds and tests hordwise on GitHub.
 #
 # - Every push to main and every pull request: check the formatting, run
 #   "go vet" and the tests (on Linux and Windows, as parts of the program
@@ -122,12 +122,12 @@ jobs:
     strategy:
       matrix:
         include:
-          - {os: linux,   arch: amd64, file: dernspur-linux-amd64}
-          - {os: linux,   arch: arm64, file: dernspur-linux-arm64}
-          - {os: windows, arch: amd64, file: dernspur-windows-amd64.exe}
-          - {os: freebsd, arch: amd64, file: dernspur-freebsd-amd64}
-          - {os: darwin,  arch: arm64, file: dernspur-darwin-arm64}
-          - {os: darwin,  arch: amd64, file: dernspur-darwin-amd64}
+          - {os: linux,   arch: amd64, file: hordwise-linux-amd64}
+          - {os: linux,   arch: arm64, file: hordwise-linux-arm64}
+          - {os: windows, arch: amd64, file: hordwise-windows-amd64.exe}
+          - {os: freebsd, arch: amd64, file: hordwise-freebsd-amd64}
+          - {os: darwin,  arch: arm64, file: hordwise-darwin-arm64}
+          - {os: darwin,  arch: amd64, file: hordwise-darwin-amd64}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -139,13 +139,13 @@ jobs:
           GOOS: ${{ matrix.os }}
           GOARCH: ${{ matrix.arch }}
         run: |
-          # A tag such as v0.1.0 is stamped into the program ("dernspur -version");
+          # A tag such as v0.1.0 is stamped into the program ("hordwise -version");
           # any other build says "dev" and the commit.
           version=""
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then version="${GITHUB_REF_NAME}"; fi
           go build -trimpath \
-            -ldflags "-X github.com/dernspur/dernspur/internal/util/version.Version=${version}" \
-            -o "${{ matrix.file }}" ./cmd/dernspur
+            -ldflags "-X github.com/hordwise/hordwise/internal/util/version.Version=${version}" \
+            -o "${{ matrix.file }}" ./cmd/hordwise
       # Keep the build only when someone will use it: a reviewer of a pull
       # request, or the release job below. A plain push to main still builds
       # (to show that it compiles) but saves nothing, so that the builds do
@@ -174,12 +174,12 @@ jobs:
           path: dist
           merge-multiple: true
       # The licences of what the program is built from ask that their text
-      # goes with it: the program prints it ("dernspur licences"), and the
+      # goes with it: the program prints it ("hordwise licences"), and the
       # release offers the same file.
       - name: Licences
-        run: cp internal/licences/licences.txt dist/dernspur-licences.txt
+        run: cp internal/licences/licences.txt dist/hordwise-licences.txt
       - name: Checksums
-        run: cd dist && sha256sum dernspur-* > SHA256SUMS
+        run: cd dist && sha256sum hordwise-* > SHA256SUMS
       # A signed record, kept by GitHub, that each of these files was built by
       # this workflow from this commit. Someone who can only change a
       # release's files cannot make one. Made before the release, so that

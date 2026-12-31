@@ -35,9 +35,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/trustreport"
-	"github.com/dernspur/dernspur/internal/scan/host/certread"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/data/report/trustreport"
+	"github.com/hordwise/hordwise/internal/scan/host/certread"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
 )
 
 // Registry reads HKEY_LOCAL_MACHINE.
@@ -123,12 +123,12 @@ func ReadWindows(registry Registry) *Result {
 		} else {
 			programRoots = roots
 			result.Notes = append(result.Notes, fmt.Sprintf(
-				"Microsoft's root program has %d roots, according to the list on this machine. Windows fetches each root only when it is first needed. Dernspur did not check Microsoft's signature on the list.",
+				"Microsoft's root program has %d roots, according to the list on this machine. Windows fetches each root only when it is first needed. Hordwise did not check Microsoft's signature on the list.",
 				len(roots)))
 		}
 	}
 	if programRoots == nil {
-		why := cmp.Or(listError, "Dernspur could not find Microsoft's root program list")
+		why := cmp.Or(listError, "Hordwise could not find Microsoft's root program list")
 		result.Problems = append(result.Problems, why+". It therefore cannot tell which roots in the machine's ROOT store were added locally.")
 	}
 
@@ -185,7 +185,7 @@ func readWindowsStore(registry Registry, key string, result *Result) []readCerti
 		properties := certread.BlobProperties(blob)
 		certificate, err := x509.ParseCertificate(properties[certread.PropCertificate])
 		if err != nil {
-			result.Problems = append(result.Problems, `Dernspur could not read the certificate in HKLM\`+key+`\Certificates\`+thumbprint+": "+errorText(err, properties))
+			result.Problems = append(result.Problems, `Hordwise could not read the certificate in HKLM\`+key+`\Certificates\`+thumbprint+": "+errorText(err, properties))
 			continue
 		}
 		found = append(found, readCertificate{certificate, describeProperties(properties)})

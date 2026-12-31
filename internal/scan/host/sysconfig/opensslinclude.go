@@ -32,8 +32,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/opensslrules"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/data/opensslrules"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 // openSSLFiles is where the files are read from: this machine, or a container

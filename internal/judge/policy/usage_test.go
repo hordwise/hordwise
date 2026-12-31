@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // TestUnusedRules: rules of the file that decided nothing are listed; rules

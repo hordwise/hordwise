@@ -4,7 +4,7 @@ package servicesettings
 // can rule it out.
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
 )
 
 var dovecot = service{

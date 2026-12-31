@@ -10,7 +10,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 // ReadKernelKeys reads the running kernel's module-signing settings and
@@ -58,7 +58,7 @@ func ReadKernelKeys(root string) *KernelKeys {
 	}
 	keys, refused, found := kernelKeysFrom(string(procKeys), keyringMembers)
 	if !found {
-		k.NotRead = "the kernel shows its signing keys only to root. To include them, run Dernspur as root."
+		k.NotRead = "the kernel shows its signing keys only to root. To include them, run Hordwise as root."
 		return k
 	}
 	k.Keys, k.Refused = keys, refused

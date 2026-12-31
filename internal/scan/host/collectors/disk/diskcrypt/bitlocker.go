@@ -94,7 +94,7 @@ func powerShellEnvironment(environment []string) []string {
 
 // ErrNeedsAdministrator means Windows would not say without administrator
 // rights.
-var ErrNeedsAdministrator = errors.New("Dernspur could not ask about BitLocker. To include it, run Dernspur as administrator.")
+var ErrNeedsAdministrator = errors.New("Hordwise could not ask about BitLocker. To include it, run Hordwise as administrator.")
 
 type bitLockerAnswer struct {
 	Volumes []struct {
@@ -146,7 +146,7 @@ var bitLockerProtectors = map[int]Method{
 	8: {Type: "passphrase"},
 	9: {Type: "Network Unlock", Detail: "a server's certificate (RSA)", PublicKey: true},
 	10: {Type: "Active Directory account or group", Unknown: true,
-		Detail: "Dernspur does not know whether this uses public-key cryptography"},
+		Detail: "Hordwise does not know whether this uses public-key cryptography"},
 }
 
 // tpmMethod adds to a TPM unlock method what the TPM's version means for
@@ -161,7 +161,7 @@ func tpmMethod(method Method, version string, extra bool) Method {
 		note = "TPM 1.2 seals the key with its RSA-2048 root key, whose private half stays in the chip"
 	case strings.HasPrefix(version, "1."):
 		method.Unknown, method.Primitive = true, "RSA-2048"
-		note = "TPM 1.2 uses RSA; Dernspur does not know whether the PIN or startup key also protects the key"
+		note = "TPM 1.2 uses RSA; Hordwise does not know whether the PIN or startup key also protects the key"
 	default:
 		method.Unknown = true
 		note = "the TPM's version could not be read, and a TPM 1.2 would use RSA"
@@ -241,7 +241,7 @@ func parseBitLocker(output []byte) (Result, error) {
 			number := protector.Type
 			method, known := bitLockerProtectors[number]
 			if !known {
-				method = Method{Type: MethodOther, Detail: "a kind of key protector that Dernspur does not know", Unknown: true}
+				method = Method{Type: MethodOther, Detail: "a kind of key protector that Hordwise does not know", Unknown: true}
 			}
 			if method.Type == MethodTPM {
 				method = tpmMethod(method, answer.TPM, number != 1)

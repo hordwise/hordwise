@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // TestSummary checks the summary lines of an SSH report: no post-quantum
@@ -106,10 +106,10 @@ func TestOneDirectionOnly(t *testing.T) {
 	one.Direction = "client to server only"
 	_, properties := SymmetricAssets([]sshreport.AlgorithmReport{both, one}, []sshreport.AlgorithmReport{both, one}, []sshreport.AlgorithmReport{both, one})
 	want := []subject.Property{
-		{Name: "dernspur:ssh-encryption-direction", Value: "x: client to server only"},
-		{Name: "dernspur:ssh-mac-direction", Value: "x: client to server only"},
-		{Name: "dernspur:ssh-compression", Value: "x: words"},
-		{Name: "dernspur:ssh-compression", Value: "x: words (client to server only)"},
+		{Name: "hordwise:ssh-encryption-direction", Value: "x: client to server only"},
+		{Name: "hordwise:ssh-mac-direction", Value: "x: client to server only"},
+		{Name: "hordwise:ssh-compression", Value: "x: words"},
+		{Name: "hordwise:ssh-compression", Value: "x: words (client to server only)"},
 	}
 	if !slices.Equal(properties, want) {
 		t.Errorf("properties %q", properties)

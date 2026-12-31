@@ -4,9 +4,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // noted takes down the problems notes about a service.
@@ -70,7 +70,7 @@ func TestTogether(t *testing.T) {
 	}
 }
 
-// Only a port that Dernspur chose to leave alone is said not to be checked.
+// Only a port that Hordwise chose to leave alone is said not to be checked.
 func TestNoResult(t *testing.T) {
 	for want, c := range map[string]struct {
 		reason string

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
 )
 
 // TestRepliesThatAreNotOurs: a message must be a whole Start-Control-
@@ -39,7 +39,7 @@ func TestReplyInWords(t *testing.T) {
 		t.Errorf("notes %q", report.Notes)
 	}
 	request := string(<-received)
-	if strings.TrimRight(request[28:92], "\x00") != "dernspur" || strings.TrimRight(request[92:156], "\x00") != "dernspur" {
+	if strings.TrimRight(request[28:92], "\x00") != "hordwise" || strings.TrimRight(request[92:156], "\x00") != "hordwise" {
 		t.Errorf("we call ourselves %q", request[28:156])
 	}
 	for code, want := range resultCodes {

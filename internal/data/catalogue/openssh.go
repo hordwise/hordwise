@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/util/vercmp"
+	"github.com/hordwise/hordwise/internal/util/vercmp"
 )
 
 // The policy's rule names for SSH software. OpenSSH's server and client are

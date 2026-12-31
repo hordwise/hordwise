@@ -16,11 +16,11 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/dotnetrules"
-	"github.com/dernspur/dernspur/internal/data/report/dotnetreport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/dotnetrules"
+	"github.com/hordwise/hordwise/internal/data/report/dotnetreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // Name is the subject's name.
@@ -177,7 +177,7 @@ func (Subject) MachineProperties(report *machinereport.Report) []subject.Propert
 		if s.AppContextSystemDefault != "" || s.AppContextStrongCrypto != "" {
 			text += fmt.Sprintf("; AppContext switches in their place: %q, %q", s.AppContextSystemDefault, s.AppContextStrongCrypto)
 		}
-		properties = append(properties, subject.Property{Name: "dernspur:dotnet-framework", Value: text})
+		properties = append(properties, subject.Property{Name: "hordwise:dotnet-framework", Value: text})
 	}
 	return properties
 }

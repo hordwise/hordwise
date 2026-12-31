@@ -41,8 +41,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
-	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
 )
 
 // QuarkusPorts reads the TLS port of the Quarkus program started from jar

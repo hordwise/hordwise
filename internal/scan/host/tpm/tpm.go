@@ -18,7 +18,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/diskreport"
+	"github.com/hordwise/hordwise/internal/data/report/diskreport"
 )
 
 // Info describes the TPM. It is the host report's type, so what is read

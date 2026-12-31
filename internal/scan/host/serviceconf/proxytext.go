@@ -28,7 +28,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
 )
 
 // maxProxyFile is the most of one configuration file that is read, and

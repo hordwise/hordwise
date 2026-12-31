@@ -1,4 +1,4 @@
-// Package scanner is the front door of dernspur. It looks up the target,
+// Package scanner is the front door of hordwise. It looks up the target,
 // works out which protocol the server speaks, runs the right scanner, and
 // wraps the result in one report.
 //
@@ -28,16 +28,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/data/tlsport"
-	"github.com/dernspur/dernspur/internal/scan/protocol"
-	"github.com/dernspur/dernspur/internal/scan/protocols/starttls"
-	"github.com/dernspur/dernspur/internal/scan/protocols/tlsscan"
-	"github.com/dernspur/dernspur/internal/util/connect"
-	"github.com/dernspur/dernspur/internal/util/hostname"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/tlsport"
+	"github.com/hordwise/hordwise/internal/scan/protocol"
+	"github.com/hordwise/hordwise/internal/scan/protocols/starttls"
+	"github.com/hordwise/hordwise/internal/scan/protocols/tlsscan"
+	"github.com/hordwise/hordwise/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/util/hostname"
 )
 
 // Protocol names, as used on the command line and in the report. The
@@ -225,7 +225,7 @@ func Scan(options Options) (*netreport.Service, error) {
 
 // plainNotTested is the note of a service that starts without TLS and changes to it. The
 // scan always asks for TLS, and never tries to go on without.
-const plainNotTested = "Dernspur did not check whether the server also accepts connections without encryption."
+const plainNotTested = "Hordwise did not check whether the server also accepts connections without encryption."
 
 // confirmGuess rewords how the protocol was detected, if it was taken from the port
 // number and the server has answered in it since.
@@ -525,7 +525,7 @@ func classifyGreeting(buffer []byte, port string) (string, string, string, error
 	case strings.HasPrefix(greeting, "220"):
 		return "", "", "", &GreetingError{fmt.Sprintf("the server greeted with %q, which could be SMTP, LMTP or FTP. To choose one, use `--protocol` with smtp, lmtp or ftp", firstLine)}
 	}
-	return "", "", "", &GreetingError{fmt.Sprintf("Dernspur did not recognise the server's greeting, %q. Use `--protocol` to name the protocol, such as smtp", firstLine)}
+	return "", "", "", &GreetingError{fmt.Sprintf("Hordwise did not recognise the server's greeting, %q. Use `--protocol` to name the protocol, such as smtp", firstLine)}
 }
 
 // GreetingError is that a server's greeting does not say which protocol it speaks. Its

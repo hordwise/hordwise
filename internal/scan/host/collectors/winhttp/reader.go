@@ -13,7 +13,7 @@ package winhttp
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
+	"github.com/hordwise/hordwise/internal/scan/host/sysconfig"
 )
 
 const (

@@ -39,10 +39,10 @@ func rdpRequest(cookie string, methods byte) string {
 }
 
 // What ManageSieve clients are greeted with, and IRC clients told in the end.
-var sieveGreeting = []string{`Dernspur: "IMPLEMENTATION" "dernspur"`, `Dernspur: "SASL" ""`, `Dernspur: "SIEVE" "fileinto"`,
-	`Dernspur: "STARTTLS"`, `Dernspur: "VERSION" "1.0"`, `Dernspur: OK "dernspur ready"`}
+var sieveGreeting = []string{`Hordwise: "IMPLEMENTATION" "hordwise"`, `Hordwise: "SASL" ""`, `Hordwise: "SIEVE" "fileinto"`,
+	`Hordwise: "STARTTLS"`, `Hordwise: "VERSION" "1.0"`, `Hordwise: OK "hordwise ready"`}
 
-const ircGoAhead = "Dernspur: :dernspur 670 * :STARTTLS successful, go ahead with TLS handshake"
+const ircGoAhead = "Hordwise: :hordwise 670 * :STARTTLS successful, go ahead with TLS handshake"
 
 // TestConversations checks the whole of what is said and recorded for each
 // thing a client may do before it asks for TLS.
@@ -54,56 +54,56 @@ func TestConversations(t *testing.T) {
 		transcript     []string // what the client said, and the last answer
 	}{
 		"SMTP": {"smtp", "HELO a\r\nEHLO a\r\nNOOP\r\nRSET\r\nMAIL FROM:<a>\r\nstarttls\r\n", "", []string{
-			"Dernspur: 220 dernspur ESMTP ready", "client: HELO a", "Dernspur: 250 dernspur", "client: EHLO a", "Dernspur: 250-dernspur", "Dernspur: 250 STARTTLS",
-			"client: NOOP", "Dernspur: 250 OK", "client: RSET", "Dernspur: 250 OK", "client: MAIL FROM:<a>", "Dernspur: 530 5.7.0 Must issue a STARTTLS command first",
-			"client: starttls", "Dernspur: 220 Ready to start TLS"}},
+			"Hordwise: 220 hordwise ESMTP ready", "client: HELO a", "Hordwise: 250 hordwise", "client: EHLO a", "Hordwise: 250-hordwise", "Hordwise: 250 STARTTLS",
+			"client: NOOP", "Hordwise: 250 OK", "client: RSET", "Hordwise: 250 OK", "client: MAIL FROM:<a>", "Hordwise: 530 5.7.0 Must issue a STARTTLS command first",
+			"client: starttls", "Hordwise: 220 Ready to start TLS"}},
 		"IMAP": {"imap", "1 capability\r\n2 NOOP\r\n3 SELECT inbox\r\n4 STARTTLS\r\n", "", []string{
-			"Dernspur: * OK [CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED] dernspur ready", "client: 1 capability",
-			"Dernspur: * CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED", "Dernspur: 1 OK CAPABILITY completed", "client: 2 NOOP", "Dernspur: 2 OK NOOP completed",
-			"client: 3 SELECT inbox", "Dernspur: 3 BAD Use STARTTLS first", "client: 4 STARTTLS", "Dernspur: 4 OK Begin TLS negotiation now"}},
+			"Hordwise: * OK [CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED] hordwise ready", "client: 1 capability",
+			"Hordwise: * CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED", "Hordwise: 1 OK CAPABILITY completed", "client: 2 NOOP", "Hordwise: 2 OK NOOP completed",
+			"client: 3 SELECT inbox", "Hordwise: 3 BAD Use STARTTLS first", "client: 4 STARTTLS", "Hordwise: 4 OK Begin TLS negotiation now"}},
 		"IMAP leaving": {"imap", "1 LOGOUT\r\n", "the IMAP client said goodbye without asking for TLS", []string{
-			"Dernspur: * OK [CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED] dernspur ready", "client: 1 LOGOUT", "Dernspur: * BYE dernspur logging out", "Dernspur: 1 OK LOGOUT completed"}},
+			"Hordwise: * OK [CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED] hordwise ready", "client: 1 LOGOUT", "Hordwise: * BYE hordwise logging out", "Hordwise: 1 OK LOGOUT completed"}},
 		"POP3": {"pop3", "CAPA\r\nNOOP\r\nPASS secret\r\nSTLS\r\n", "", []string{
-			"Dernspur: +OK dernspur ready", "client: CAPA", "Dernspur: +OK Capability list follows", "Dernspur: STLS", "Dernspur: .", "client: NOOP", "Dernspur: +OK",
-			"client: PASS (hidden)", "Dernspur: -ERR Command not permitted before STLS", "client: STLS", "Dernspur: +OK Begin TLS negotiation"}},
-		"POP3 leaving": {"pop3", "QUIT\r\n", "said goodbye", []string{"Dernspur: +OK dernspur ready", "client: QUIT", "Dernspur: +OK Bye"}},
+			"Hordwise: +OK hordwise ready", "client: CAPA", "Hordwise: +OK Capability list follows", "Hordwise: STLS", "Hordwise: .", "client: NOOP", "Hordwise: +OK",
+			"client: PASS (hidden)", "Hordwise: -ERR Command not permitted before STLS", "client: STLS", "Hordwise: +OK Begin TLS negotiation"}},
+		"POP3 leaving": {"pop3", "QUIT\r\n", "said goodbye", []string{"Hordwise: +OK hordwise ready", "client: QUIT", "Hordwise: +OK Bye"}},
 		"FTP": {"ftp", "FEAT\r\nNOOP\r\nUSER me\r\nAUTH TLS-C\r\n", "", []string{
-			"Dernspur: 220 dernspur FTP ready", "client: FEAT", "Dernspur: 211-Features:", "Dernspur:  AUTH TLS", "Dernspur: 211 End", "client: NOOP", "Dernspur: 200 OK",
-			"client: USER me", "Dernspur: 530 Please use AUTH TLS first", "client: AUTH TLS-C", "Dernspur: 234 AUTH TLS successful"}},
-		"FTP the old way": {"ftp", "AUTH SSL\r\n", "", []string{"Dernspur: 220 dernspur FTP ready", "client: AUTH SSL", "Dernspur: 234 AUTH TLS successful"}},
-		"FTP leaving":     {"ftp", "QUIT\r\n", "said goodbye", []string{"Dernspur: 220 dernspur FTP ready", "client: QUIT", "Dernspur: 221 Bye"}},
+			"Hordwise: 220 hordwise FTP ready", "client: FEAT", "Hordwise: 211-Features:", "Hordwise:  AUTH TLS", "Hordwise: 211 End", "client: NOOP", "Hordwise: 200 OK",
+			"client: USER me", "Hordwise: 530 Please use AUTH TLS first", "client: AUTH TLS-C", "Hordwise: 234 AUTH TLS successful"}},
+		"FTP the old way": {"ftp", "AUTH SSL\r\n", "", []string{"Hordwise: 220 hordwise FTP ready", "client: AUTH SSL", "Hordwise: 234 AUTH TLS successful"}},
+		"FTP leaving":     {"ftp", "QUIT\r\n", "said goodbye", []string{"Hordwise: 220 hordwise FTP ready", "client: QUIT", "Hordwise: 221 Bye"}},
 		"LMTP": {"lmtp", "EHLO a\r\nLHLO a\r\nSTARTTLS\r\n", "", []string{
-			"Dernspur: 220 dernspur LMTP ready", "client: EHLO a", "Dernspur: 530 5.7.0 Must issue a STARTTLS command first",
-			"client: LHLO a", "Dernspur: 250-dernspur", "Dernspur: 250 STARTTLS", "client: STARTTLS", "Dernspur: 220 Ready to start TLS"}},
+			"Hordwise: 220 hordwise LMTP ready", "client: EHLO a", "Hordwise: 530 5.7.0 Must issue a STARTTLS command first",
+			"client: LHLO a", "Hordwise: 250-hordwise", "Hordwise: 250 STARTTLS", "client: STARTTLS", "Hordwise: 220 Ready to start TLS"}},
 		"NNTP": {"nntp", "MODE READER\r\nCAPABILITIES\r\nAUTHINFO USER me\r\nAUTHINFO SASL PLAIN c2VjcmV0\r\nstarttls\r\n", "", []string{
-			"Dernspur: 200 dernspur ready", "client: MODE READER", "Dernspur: 200 dernspur ready",
-			"client: CAPABILITIES", "Dernspur: 101 Capability list:", "Dernspur: VERSION 2", "Dernspur: READER", "Dernspur: STARTTLS", "Dernspur: .",
-			"client: AUTHINFO (hidden)", "Dernspur: 483 Use STARTTLS first", "client: AUTHINFO (hidden)", "Dernspur: 483 Use STARTTLS first",
-			"client: starttls", "Dernspur: 382 Continue with TLS negotiation"}},
-		"NNTP leaving": {"nntp", "QUIT\r\n", "said goodbye", []string{"Dernspur: 200 dernspur ready", "client: QUIT", "Dernspur: 205 Bye"}},
+			"Hordwise: 200 hordwise ready", "client: MODE READER", "Hordwise: 200 hordwise ready",
+			"client: CAPABILITIES", "Hordwise: 101 Capability list:", "Hordwise: VERSION 2", "Hordwise: READER", "Hordwise: STARTTLS", "Hordwise: .",
+			"client: AUTHINFO (hidden)", "Hordwise: 483 Use STARTTLS first", "client: AUTHINFO (hidden)", "Hordwise: 483 Use STARTTLS first",
+			"client: starttls", "Hordwise: 382 Continue with TLS negotiation"}},
+		"NNTP leaving": {"nntp", "QUIT\r\n", "said goodbye", []string{"Hordwise: 200 hordwise ready", "client: QUIT", "Hordwise: 205 Bye"}},
 		"ManageSieve": {"managesieve", "NOOP\r\nLISTSCRIPTS\r\nSTARTTLS\r\n", "", append(slices.Clone(sieveGreeting),
-			"client: NOOP", `Dernspur: OK "NOOP completed"`, "client: LISTSCRIPTS", `Dernspur: NO "Use STARTTLS first"`,
-			"client: STARTTLS", `Dernspur: OK "Begin TLS negotiation now"`)},
+			"client: NOOP", `Hordwise: OK "NOOP completed"`, "client: LISTSCRIPTS", `Hordwise: NO "Use STARTTLS first"`,
+			"client: STARTTLS", `Hordwise: OK "Begin TLS negotiation now"`)},
 		"ManageSieve login": {"managesieve", "AUTHENTICATE \"PLAIN\" {6+}\r\nsecret\r\nPUTSCRIPT {3+}\r\na\r\n {4}\r\nb\r\nc\r\nSTARTTLS\r\n", "", append(slices.Clone(sieveGreeting),
-			"client: AUTHENTICATE (hidden)", `Dernspur: NO "Use STARTTLS first"`, "client: PUTSCRIPT {3+}", `Dernspur: NO "Use STARTTLS first"`,
-			"client: STARTTLS", `Dernspur: OK "Begin TLS negotiation now"`)},
+			"client: AUTHENTICATE (hidden)", `Hordwise: NO "Use STARTTLS first"`, "client: PUTSCRIPT {3+}", `Hordwise: NO "Use STARTTLS first"`,
+			"client: STARTTLS", `Hordwise: OK "Begin TLS negotiation now"`)},
 		"ManageSieve, much to skip": {"managesieve", "AUTHENTICATE \"PLAIN\" {99999999+}\r\nsecret\r\n", errTooLong.Error(), append(slices.Clone(sieveGreeting),
 			"client: AUTHENTICATE (hidden)")},
 		"ManageSieve, only a brace": {"managesieve", "HAVESPACE a}\r\nLOGOUT\r\n", "said goodbye", append(slices.Clone(sieveGreeting),
-			"client: HAVESPACE a}", `Dernspur: NO "Use STARTTLS first"`, "client: LOGOUT", `Dernspur: OK "Logout completed"`)},
+			"client: HAVESPACE a}", `Hordwise: NO "Use STARTTLS first"`, "client: LOGOUT", `Hordwise: OK "Logout completed"`)},
 		"IRC at once": {"irc", "STARTTLS\r\n", "", []string{"client: STARTTLS", ircGoAhead}},
 		"IRC by capability": {"irc", "CAP LS 302\r\nPASS secret\r\nNICK me\r\nUSER me 0 * :Me\r\nCAP REQ :sasl\r\nCAP REQ :tls\r\nPING 5\r\nJOIN #a\r\nSTARTTLS\r\n", "", []string{
-			"client: CAP LS 302", "Dernspur: :dernspur CAP * LS :tls", "client: PASS (hidden)", "client: NICK me", "client: USER me 0 * :Me",
-			"client: CAP REQ :sasl", "Dernspur: :dernspur CAP * NAK :sasl", "client: CAP REQ :tls", "Dernspur: :dernspur CAP * ACK :tls",
-			"client: PING 5", "Dernspur: :dernspur PONG dernspur 5", "client: JOIN #a", "Dernspur: :dernspur 451 * :Use STARTTLS first",
+			"client: CAP LS 302", "Hordwise: :hordwise CAP * LS :tls", "client: PASS (hidden)", "client: NICK me", "client: USER me 0 * :Me",
+			"client: CAP REQ :sasl", "Hordwise: :hordwise CAP * NAK :sasl", "client: CAP REQ :tls", "Hordwise: :hordwise CAP * ACK :tls",
+			"client: PING 5", "Hordwise: :hordwise PONG hordwise 5", "client: JOIN #a", "Hordwise: :hordwise 451 * :Use STARTTLS first",
 			"client: STARTTLS", ircGoAhead}},
 		"IRC login": {"irc", "NICK me\r\nUSER me 0 * :Me\r\n", "did not ask for TLS", []string{
-			"client: NICK me", "client: USER me 0 * :Me", "Dernspur: ERROR :Use STARTTLS first"}},
+			"client: NICK me", "client: USER me 0 * :Me", "Hordwise: ERROR :Use STARTTLS first"}},
 		"IRC, not interested": {"irc", "CAP LS\r\nNICK me\r\nUSER me 0 * :Me\r\nCAP END\r\n", "did not ask for TLS", []string{
-			"client: CAP LS", "Dernspur: :dernspur CAP * LS :tls", "client: NICK me", "client: USER me 0 * :Me", "client: CAP END", "Dernspur: ERROR :Use STARTTLS first"}},
-		"IRC leaving": {"irc", "QUIT\r\n", "said goodbye", []string{"client: QUIT", "Dernspur: ERROR :Bye"}},
+			"client: CAP LS", "Hordwise: :hordwise CAP * LS :tls", "client: NICK me", "client: USER me 0 * :Me", "client: CAP END", "Hordwise: ERROR :Use STARTTLS first"}},
+		"IRC leaving": {"irc", "QUIT\r\n", "said goodbye", []string{"client: QUIT", "Hordwise: ERROR :Bye"}},
 		"XMPP leaving": {"xmpp", "<?xml version='1.0'?><stream:stream xmlns='jabber:client' version='1.0'></stream:stream>", "said goodbye", []string{
-			"client: opened an XMPP stream for domain (none)", "Dernspur: opened its stream, offering only STARTTLS (required)", "client: closed the stream"}},
+			"client: opened an XMPP stream for domain (none)", "Hordwise: opened its stream, offering only STARTTLS (required)", "client: closed the stream"}},
 		"LDAP login":             {"ldap", ldap(ber(0x60, 2, 1, 3)), "LDAP bind (login) request instead of StartTLS", []string{"client: LDAP bind (login) request"}},
 		"LDAP, something else":   {"ldap", ldap(ber(0x4a, 1)), "request (tag 0x4a) instead", []string{"client: LDAP request (tag 0x4a)"}},
 		"LDAP, another extended": {"ldap", ldap(ber(0x77, []byte(ber(0x80, '1', '.', '2'))...)), "extended request instead", []string{"client: LDAP extended request"}},
@@ -111,22 +111,22 @@ func TestConversations(t *testing.T) {
 		"LDAP with no number":    {"ldap", ber(berSequence, 4, 1, 1), "no message number", nil},
 		"LDAP with no request":   {"ldap", ldap(""), "has no request", nil},
 		"RDP": {"rdp", rdpRequest("Cookie: mstshash=me\r\n", 1), "", []string{
-			"client: RDP connection request, offering security methods 0x1", "Dernspur: RDP connection confirm, choosing " + rdpSecurityNames[rdpTLS]}},
+			"client: RDP connection request, offering security methods 0x1", "Hordwise: RDP connection confirm, choosing " + rdpSecurityNames[rdpTLS]}},
 		"RDP with network login": {"rdp", rdpRequest("", 3), "", []string{
-			"client: RDP connection request, offering security methods 0x3", "Dernspur: RDP connection confirm, choosing " + rdpSecurityNames[rdpCredSSP]}},
+			"client: RDP connection request, offering security methods 0x3", "Hordwise: RDP connection confirm, choosing " + rdpSecurityNames[rdpCredSSP]}},
 		"RDP without TLS": {"rdp", rdpRequest("", 0), "only standard RDP security", []string{
-			"client: RDP connection request, offering security methods 0x0", "Dernspur: RDP negotiation failure: TLS required"}},
+			"client: RDP connection request, offering security methods 0x0", "Hordwise: RDP negotiation failure: TLS required"}},
 		"RDP, not a request": {"rdp", "\x03\x00\x00\x0b\x06\xd0\x00\x00\x00\x00\x00", "did not send an RDP", nil},
 		"RDP, wrong version": {"rdp", "\x04\x00\x00\x0b\x06\xe0\x00\x00\x00\x00\x00", "did not send an RDP", nil},
 		"RDP, too short":     {"rdp", "\x03\x00\x00\x0a\x06\xe0\x00\x00\x00\x00", "did not send an RDP", nil},
 		"PostgreSQL, Kerberos first": {"postgres", postgresRequest(8, 80877104) + postgresRequest(8, 80877103), "", []string{
-			"client: PostgreSQL GSSENCRequest (Kerberos encryption)", "Dernspur: N (no Kerberos encryption here)", "client: PostgreSQL SSLRequest", "Dernspur: S (go ahead with TLS)"}},
+			"client: PostgreSQL GSSENCRequest (Kerberos encryption)", "Hordwise: N (no Kerberos encryption here)", "client: PostgreSQL SSLRequest", "Hordwise: S (go ahead with TLS)"}},
 		"PostgreSQL login": {"postgres", postgresRequest(20, 3<<16), "without asking for TLS", []string{"client: PostgreSQL login (StartupMessage) without asking for TLS"}},
 		"PostgreSQL 18 login": {"postgres", postgresRequest(20, 3<<16+2), "without asking for TLS", []string{
 			"client: PostgreSQL login (StartupMessage) without asking for TLS"}},
 		"PostgreSQL, unknown": {"postgres", postgresRequest(9, 80877103), "unknown PostgreSQL request", nil},
 		"PostgreSQL, only Kerberos": {"postgres", strings.Repeat(postgresRequest(8, 80877104), 3), "did not ask for TLS", slices.Repeat([]string{
-			"client: PostgreSQL GSSENCRequest (Kerberos encryption)", "Dernspur: N (no Kerberos encryption here)"}, 3)},
+			"client: PostgreSQL GSSENCRequest (Kerberos encryption)", "Hordwise: N (no Kerberos encryption here)"}, 3)},
 	} {
 		accepted, err, told := playClient(t, test.protocol, test.says)
 		if test.wantError == "" && err != nil || test.wantError != "" && (err == nil || !strings.Contains(err.Error(), test.wantError)) {
@@ -139,7 +139,7 @@ func TestConversations(t *testing.T) {
 		if slices.Contains([]string{"smtp", "lmtp", "imap", "pop3", "ftp", "nntp", "managesieve", "irc"}, test.protocol) {
 			said := ""
 			for _, line := range accepted.Transcript {
-				if text, server := strings.CutPrefix(line, "Dernspur: "); server {
+				if text, server := strings.CutPrefix(line, "Hordwise: "); server {
 					said += text + "\r\n"
 				}
 			}
@@ -189,8 +189,8 @@ func TestXMPPAnswer(t *testing.T) {
 	for opening, want := range map[string][]string{
 		"<stream:stream xmlns='jabber:client' to='chat.test'>":       {"xmlns='jabber:client'", " from='chat.test'"},
 		`<stream:stream xmlns="jabber:server" to="chat.test">`:       {"xmlns='jabber:server'", " from='chat.test'"},
-		`<stream:stream xmlns="jabber:client" to="a'b&amp;">`:        {"xmlns='jabber:client'", "id='dernspur' version"},
-		"<?xml version='1.0'?><stream:stream xmlns='jabber:client'>": {"xmlns='jabber:client'", "id='dernspur' version"},
+		`<stream:stream xmlns="jabber:client" to="a'b&amp;">`:        {"xmlns='jabber:client'", "id='hordwise' version"},
+		"<?xml version='1.0'?><stream:stream xmlns='jabber:client'>": {"xmlns='jabber:client'", "id='hordwise' version"},
 	} {
 		accepted, err, told := playClient(t, "xmpp", opening+"<starttls xmlns='urn:ietf:params:xml:ns:xmpp-tls'/>")
 		if err != nil || !strings.HasSuffix(told, "<proceed xmlns='urn:ietf:params:xml:ns:xmpp-tls'/>") {

@@ -1,0 +1,2003 @@
+Share with care. This report describes weaknesses in the systems it covers. Think before you share or
+save it.
+
+HORDWISE MACHINE REPORT
+=======================
+Machine:        box.example
+System:
+Architecture:
+Addresses:      (none)
+Run as root:    unknown
+FIPS mode:      unknown
+Packages from:  (none)
+Scanned:        0001-01-01 00:00:00 UTC, took 0.0 seconds
+Policy:         Hordwise standard policy, version (date) (built-in)
+
+Key establishment:  PQ in some software (TLS partly ready, no SSH found, no VPN found)
+Authentication:     None found
+PQ readiness:       Key establishment not ready
+
+TLS
+---
+  This section covers everything on this machine that makes or sets up TLS connections (the encryption
+  behind HTTPS). That includes the software, its settings and, if the system has one, the crypto policy
+  that limits which algorithms the software may use.
+
+  SOFTWARE
+    These tables show whether each item can use post-quantum key establishment, and whether it meets the
+    policy. Certificates, which prove a party's identity, are judged separately in CERTIFICATES AND KEYS.
+    * The IN USE BY column covers only 0 of the 0 processes that were running during the scan. Hordwise
+      could not look into the other 0, because it was not run as root or administrator. Hordwise
+      therefore cannot tell which software is unused. To be safe, all the software listed counts towards
+      the PQ readiness answer. Scan as root or administrator to see every process.
+    "(not from a package)" after a path means that the system's package manager did not install the file,
+    which means that system updates will not change it.
+
+    Libraries (2 of 4 ready)
+      NAME                                   FOR  POST-QUANTUM  POLICY COMPLIANCE  IN USE BY
+      Bouncy Castle TLS 1.87 (bctls)         TLS  ready         compliant          Not seen running
+      Bouncy Castle TLS 1.85 (bctls)         TLS  ready         compliant          Not seen running
+          Policy compliance:  (only a server that prefers ML-KEM uses it)
+      Bouncy Castle TLS 1.70 (bctls)         TLS  not ready     non-compliant      Not seen running
+          Reason:             No X25519MLKEM768 in its TLS code (Bouncy Castle has it from 1.81)
+          Path:               /opt/without.jar
+      Bouncy Castle TLS 2.1.25 (bctls-fips)  TLS  not ready     non-compliant      Not seen running
+          Reason: The FIPS edition offers no ML-KEM group, as bc-fips has no ML-KEM   Path: /opt/fips.jar
+
+    Programs (4, answered by the Java they run on)
+      NAME                                        FOR  POST-QUANTUM  POLICY COMPLIANCE  PATH
+      Java program shop (on Java 21.0.13)         TLS  not ready                        /opt/shop.war
+          Reason:             This program runs on Java 21.0.13, and has the same post-quantum answer
+                              (see Runtimes). It is not counted again. The name is from the manifest of
+                              its jar.
+          In use by:          Running, listening on 8080, 8443
+      Java program Apache Kafka (on Java 27.0.1)  TLS  ready                            /opt/jdk27
+      Java program tool                           TLS  unknown                          /opt/tool.jar
+          Reason:             Its answer is not known, as the Java installation it runs on was not found.
+                              The name is from the file name of its jar.
+          In use by:          Running
+      Java program com.example.Main (on Java 28)  TLS  not ready                        /opt/jdk28-off
+          Reason:             This program runs on Java 28, and has the same post-quantum answer (see
+                              Runtimes). It is not counted again. The name is the class it starts from.
+          In use by:          Running
+
+    Runtimes (2 of 9 ready)
+      Each runtime's own settings, trust store and security providers are in Platforms.
+      NAME            FOR  POST-QUANTUM  POLICY COMPLIANCE  IN USE BY
+      Java 27.0.1     TLS  ready         compliant          Not seen running
+          Also allowed (non-compliant):  Diffie-Hellman groups under 2048 bits, SHA-1 handshake
+                                         signatures, SHA-1 certificate signatures, RSA certificate keys
+                                         under 2048 bits, EC certificate keys under 256 bits
+      Java 27.0.2     TLS  ready         compliant          Not seen running
+          Also allowed (non-compliant):  Diffie-Hellman groups under 2048 bits, SHA-1 handshake
+                                         signatures, SHA-1 certificate signatures, RSA certificate keys
+                                         under 2048 bits, EC certificate keys under 256 bits
+      Java 17.0.22    TLS  unknown       non-compliant      Not seen running
+          Reason:                        X25519MLKEM768 was added to this Java, but Hordwise could not
+                                         tell whether it is on by default
+          Policy compliance:             (post-quantum key establishment was added, but may not be on by
+                                         default. To find out, scan a server that runs on this Java, or
+                                         connect a client that runs on it to `hordwise listen`)
+          Also allowed (non-compliant):  Diffie-Hellman groups under 2048 bits, SHA-1 handshake
+                                         signatures, SHA-1 certificate signatures, RSA certificate keys
+                                         under 2048 bits, EC certificate keys under 256 bits
+          Path:                          /opt/jdk17-new
+      Java            TLS  unknown       not assessed       Not seen running
+          Reason: Neither this Java's version nor its TLS code could be read   Path: /opt/unknown
+      Java 17.0.12    TLS  not ready     non-compliant      Not seen running
+          Reason:                        X25519MLKEM768 is not in this Java's TLS code
+          Also allowed (non-compliant):  Diffie-Hellman groups under 2048 bits, SHA-1 handshake
+                                         signatures, SHA-1 certificate signatures, RSA certificate keys
+                                         under 2048 bits, EC certificate keys under 256 bits
+          Path:                          /opt/jdk17 (not from a package)
+      Java 1.8.0_202  TLS  not ready     non-compliant      Not seen running
+          Reason:                        X25519MLKEM768 is not in this Java's TLS code
+          Also allowed (non-compliant):  SSL 3.0, TLS 1.0, TLS 1.1, RSA key transport (TLS_RSA_* cipher
+                                         suites), Static ECDH key establishment, Anonymous key
+                                         establishment, Diffie-Hellman groups under 2048 bits, SHA-1
+                                         handshake signatures, SHA-1 certificate signatures, MD5
+                                         certificate signatures, RSA certificate keys under 2048 bits, EC
+                                         certificate keys under 256 bits
+          Path:                          /opt/jre8
+      Java 17.0.12    TLS  not ready     non-compliant      Not seen running
+          Reason:                        Java has X25519MLKEM768 from version 27. Hordwise judged this
+                                         one by its version, as it could not search its files
+          Path:                          /opt/jlinked
+      Java 28         TLS  not ready     non-compliant      Not seen running
+          Reason:                        `jdk.tls.disabledAlgorithms` refuses X25519MLKEM768, which means
+                                         that TLS offers no ML-KEM
+          Also allowed (non-compliant):  Diffie-Hellman groups under 2048 bits, SHA-1 handshake
+                                         signatures, SHA-1 certificate signatures, RSA certificate keys
+                                         under 2048 bits, EC certificate keys under 256 bits
+          Path:                          /opt/jdk28-off
+      Java 21.0.13    TLS  not ready     non-compliant      Not seen running
+          Reason:                        X25519MLKEM768 is not in this Java's TLS code
+          Also allowed (non-compliant):  Diffie-Hellman groups under 2048 bits, SHA-1 handshake
+                                         signatures, SHA-1 certificate signatures, RSA certificate keys
+                                         under 2048 bits, EC certificate keys under 256 bits
+          Path:                          /usr/lib/jvm/java-21
+
+PLATFORMS
+---------
+  This section covers the cryptography settings of the operating system, and of runtimes such as Java and
+  the .NET Framework. A runtime is software that other programs run on. Other software is listed in the
+  TLS, SSH and VPN sections.
+
+  JAVA
+    Java has its own TLS code and its own list of trusted root certificate authorities, which is why
+    Hordwise assesses each installation separately. A Java program uses the cryptography of the
+    installation it runs on.
+
+    Java 27.0.2 (JDK)
+      Post-quantum key establishment:  ready
+      Reason:                          TLS offers X25519MLKEM768
+      Policy compliance:               compliant
+      Also allowed (non-compliant):    Diffie-Hellman groups under 2048 bits, SHA-1 handshake signatures,
+                                       SHA-1 certificate signatures, RSA certificate keys under 2048
+                                       bits, EC certificate keys under 256 bits
+      Path:                            /opt/jdk27-newer
+      Package:                         (none)
+      Follows system crypto policy:    no
+      Trust store:                     (none)
+      Security providers:              (none)
+
+    Java 27.0.1 (Oracle Corporation, JDK)
+      Post-quantum key establishment:  ready
+      Reason:                          TLS offers X25519MLKEM768
+      Policy compliance:               compliant
+      Also allowed (non-compliant):    Diffie-Hellman groups under 2048 bits, SHA-1 handshake signatures,
+                                       SHA-1 certificate signatures, RSA certificate keys under 2048
+                                       bits, EC certificate keys under 256 bits
+      Path:                            /opt/jdk27
+      Package:                         (none)
+      Trust store:                     /opt/jdk27/lib/security/cacerts
+      Security providers:              SUN, SunJSSE
+
+    Java 17.0.22 (Oracle Corporation, JDK)
+      Post-quantum key establishment:  unknown
+      Reason:                          X25519MLKEM768 was added to this Java, but Hordwise could not tell
+                                       whether it is on by default
+      Policy compliance:               non-compliant (post-quantum key establishment was added, but may
+                                       not be on by default. To find out, scan a server that runs on this
+                                       Java, or connect a client that runs on it to `hordwise listen`)
+      Also allowed (non-compliant):    Diffie-Hellman groups under 2048 bits, SHA-1 handshake signatures,
+                                       SHA-1 certificate signatures, RSA certificate keys under 2048
+                                       bits, EC certificate keys under 256 bits
+      Path:                            /opt/jdk17-new
+      Package:                         (none)
+      Trust store:                     (none)
+      Security providers:              (none)
+
+    Java
+      Post-quantum key establishment:  unknown
+      Reason:                          Neither this Java's version nor its TLS code could be read
+      Policy compliance:               not assessed
+      Path:                            /opt/unknown
+      Package:                         (none)
+      Trust store:                     (none)
+      Security providers:              (none)
+
+    Java 28 (JDK)
+      Post-quantum key establishment:  not ready
+      Reason:                          `jdk.tls.disabledAlgorithms` refuses X25519MLKEM768, which means
+                                       that TLS offers no ML-KEM
+      Policy compliance:               non-compliant
+      Also allowed (non-compliant):    Diffie-Hellman groups under 2048 bits, SHA-1 handshake signatures,
+                                       SHA-1 certificate signatures, RSA certificate keys under 2048
+                                       bits, EC certificate keys under 256 bits
+      Path:                            /opt/jdk28-off
+      Package:                         (none)
+      Trust store:                     (none)
+      Security providers:              (none)
+
+    Java 21.0.13 (Red Hat, Inc., JDK)
+      Post-quantum key establishment:  not ready
+      Reason:                          X25519MLKEM768 is not in this Java's TLS code
+      Policy compliance:               non-compliant
+      Also allowed (non-compliant):    Diffie-Hellman groups under 2048 bits, SHA-1 handshake signatures,
+                                       SHA-1 certificate signatures, RSA certificate keys under 2048
+                                       bits, EC certificate keys under 256 bits
+      Path:                            /usr/lib/jvm/java-21
+      Package:                         java-21-openjdk 1:21.0.13
+      Follows system crypto policy:    yes, through an include line
+      Trust store:                     (none)
+      Security providers:              SUN
+      Provider list:                   in FIPS mode
+
+    Java 17.0.12 (JDK)
+      Post-quantum key establishment:  not ready
+      Reason:                          X25519MLKEM768 is not in this Java's TLS code
+      Policy compliance:               non-compliant
+      Also allowed (non-compliant):    Diffie-Hellman groups under 2048 bits, SHA-1 handshake signatures,
+                                       SHA-1 certificate signatures, RSA certificate keys under 2048
+                                       bits, EC certificate keys under 256 bits
+      Path:                            /opt/jdk17
+      Package:                         (none)
+      Trust store:                     (none)
+      Security providers:              (none)
+
+    Java 17.0.12
+      Post-quantum key establishment:  not ready
+      Reason:                          Java has X25519MLKEM768 from version 27. Hordwise judged this one
+                                       by its version, as it could not search its files
+      Policy compliance:               non-compliant
+      Path:                            /opt/jlinked
+      Package:                         (none)
+      Trust store:                     (none)
+      Security providers:              (none)
+
+    Java 1.8.0_202 (JRE)
+      Post-quantum key establishment:  not ready
+      Reason:                          X25519MLKEM768 is not in this Java's TLS code
+      Policy compliance:               non-compliant
+      Also allowed (non-compliant):    SSL 3.0, TLS 1.0, TLS 1.1, RSA key transport (TLS_RSA_* cipher
+                                       suites), Static ECDH key establishment, Anonymous key
+                                       establishment, Diffie-Hellman groups under 2048 bits, SHA-1
+                                       handshake signatures, SHA-1 certificate signatures, MD5
+                                       certificate signatures, RSA certificate keys under 2048 bits, EC
+                                       certificate keys under 256 bits
+      Path:                            /opt/jre8
+      Package:                         (none)
+      Trust store:                     (none)
+      Security providers:              (none)
+
+OTHER CRYPTOGRAPHY LIBRARIES
+----------------------------
+  This section lists the cryptography libraries that do not count towards the PQ readiness answers. They
+  either supply algorithms to other software, or are used only for their cryptography and not for TLS or
+  SSH.
+  NAME                         PQ ALGORITHMS  POLICY COMPLIANCE
+  Bouncy Castle 1.87 (bcprov)  ML-KEM         compliant
+      Purpose: Bouncy Castle's algorithms   Path: /opt/shop.war!WEB-INF/lib/bcprov.jar
+  Bouncy Castle                not known      not assessed (the policy has no rule for this library)
+      Purpose: cryptography for Java programs   Path: /opt/packed.jar
+  Tink                         not known      not assessed (the policy has no rule for this library)
+      Purpose: cryptography for Java programs   Path: /opt/packed.jar
+  Tink 1.15                    not known      not assessed (the policy has no rule for this library)
+      Purpose: cryptography for Java programs   Path: /opt/tink.jar
+
+PROBLEMS
+--------
+  This section lists anything the scan could not do, which may leave the report incomplete.
+  None were found.
+
+=== VERDICTS ===
+{
+  "items": [
+    {
+      "part": "java",
+      "item": "/opt/jdk17",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "Java-9-to-23"
+          ],
+          "text": "no post-quantum key establishment"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk17: Diffie-Hellman groups under 2048 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "FFDH-1024"
+          ],
+          "text": "Diffie-Hellman group too small"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk17: SHA-1 handshake signatures",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk17: SHA-1 certificate signatures",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk17: RSA certificate keys under 2048 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA-1024"
+          ],
+          "text": "RSA key too small"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk17: EC certificate keys under 256 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "P-224"
+          ],
+          "text": "curve too small"
+        }
+      ]
+    },
+    {
+      "part": "java",
+      "item": "/opt/jre8",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "Java-8"
+          ],
+          "text": "no post-quantum key establishment"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jre8: SSL 3.0",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SSL-3.0"
+          ],
+          "text": "broken by the POODLE attack; prohibited by RFC 7568"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jre8: TLS 1.0",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "TLS-1.0"
+          ],
+          "text": "deprecated by RFC 8996"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jre8: TLS 1.1",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "TLS-1.1"
+          ],
+          "text": "deprecated by RFC 8996"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jre8: RSA key transport (TLS_RSA_* cipher suites)",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA-key-transport"
+          ],
+          "text": "recorded traffic is at risk"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jre8: Static ECDH key establishment",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "ECDH-static"
+          ],
+          "text": "recorded traffic is at risk"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jre8: Anonymous key establishment",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "anonymous"
+          ],
+          "text": "no server authentication"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jre8: Diffie-Hellman groups under 2048 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "FFDH-1024"
+          ],
+          "text": "Diffie-Hellman group too small"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jre8: SHA-1 handshake signatures",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jre8: SHA-1 certificate signatures",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jre8: MD5 certificate signatures",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "MD5"
+          ],
+          "text": "broken"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jre8: RSA certificate keys under 2048 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA-1024"
+          ],
+          "text": "RSA key too small"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jre8: EC certificate keys under 256 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "P-224"
+          ],
+          "text": "curve too small"
+        }
+      ]
+    },
+    {
+      "part": "java",
+      "item": "/opt/jlinked",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "Java-9-to-23"
+          ],
+          "text": "no post-quantum key establishment"
+        }
+      ]
+    },
+    {
+      "part": "java",
+      "item": "/opt/jdk17-new",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "Java-TLS-ML-KEM-backported"
+          ],
+          "text": "post-quantum key establishment was added, but may not be on by default. To find out, scan a server that runs on this Java, or connect a client that runs on it to `hordwise listen`"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk17-new: Diffie-Hellman groups under 2048 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "FFDH-1024"
+          ],
+          "text": "Diffie-Hellman group too small"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk17-new: SHA-1 handshake signatures",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk17-new: SHA-1 certificate signatures",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk17-new: RSA certificate keys under 2048 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA-1024"
+          ],
+          "text": "RSA key too small"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk17-new: EC certificate keys under 256 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "P-224"
+          ],
+          "text": "curve too small"
+        }
+      ]
+    },
+    {
+      "part": "java",
+      "item": "/opt/jdk27",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk27: Diffie-Hellman groups under 2048 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "FFDH-1024"
+          ],
+          "text": "Diffie-Hellman group too small"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk27: SHA-1 handshake signatures",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk27: SHA-1 certificate signatures",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk27: RSA certificate keys under 2048 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA-1024"
+          ],
+          "text": "RSA key too small"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk27: EC certificate keys under 256 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "P-224"
+          ],
+          "text": "curve too small"
+        }
+      ]
+    },
+    {
+      "part": "java",
+      "item": "/opt/jdk28-off",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "Java-TLS-ML-KEM-disabled"
+          ],
+          "text": "no post-quantum key establishment"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk28-off: Diffie-Hellman groups under 2048 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "FFDH-1024"
+          ],
+          "text": "Diffie-Hellman group too small"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk28-off: SHA-1 handshake signatures",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk28-off: SHA-1 certificate signatures",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk28-off: RSA certificate keys under 2048 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA-1024"
+          ],
+          "text": "RSA key too small"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk28-off: EC certificate keys under 256 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "P-224"
+          ],
+          "text": "curve too small"
+        }
+      ]
+    },
+    {
+      "part": "java",
+      "item": "/usr/lib/jvm/java-21",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "Java-9-to-23"
+          ],
+          "text": "no post-quantum key establishment"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/usr/lib/jvm/java-21: Diffie-Hellman groups under 2048 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "FFDH-1024"
+          ],
+          "text": "Diffie-Hellman group too small"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/usr/lib/jvm/java-21: SHA-1 handshake signatures",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/usr/lib/jvm/java-21: SHA-1 certificate signatures",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/usr/lib/jvm/java-21: RSA certificate keys under 2048 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA-1024"
+          ],
+          "text": "RSA key too small"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/usr/lib/jvm/java-21: EC certificate keys under 256 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "P-224"
+          ],
+          "text": "curve too small"
+        }
+      ]
+    },
+    {
+      "part": "java",
+      "item": "/opt/jdk27-newer",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk27-newer: Diffie-Hellman groups under 2048 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "FFDH-1024"
+          ],
+          "text": "Diffie-Hellman group too small"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk27-newer: SHA-1 handshake signatures",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk27-newer: SHA-1 certificate signatures",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk27-newer: RSA certificate keys under 2048 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA-1024"
+          ],
+          "text": "RSA key too small"
+        }
+      ]
+    },
+    {
+      "part": "java_check",
+      "item": "/opt/jdk27-newer: EC certificate keys under 256 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "P-224"
+          ],
+          "text": "curve too small"
+        }
+      ]
+    },
+    {
+      "part": "java_library",
+      "item": "Bouncy Castle 1.87 (bcprov, /opt/shop.war!WEB-INF/lib/bcprov.jar)",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "java_library",
+      "item": "Bouncy Castle 1.87 (bctls, /opt/first.jar)",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "java_library",
+      "item": "Bouncy Castle 1.85 (bctls, /opt/later.jar)",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "Bouncy-Castle-TLS-ML-KEM-after-classical"
+          ],
+          "text": "only a server that prefers ML-KEM uses it"
+        }
+      ]
+    },
+    {
+      "part": "java_library",
+      "item": "Bouncy Castle 1.70 (bctls, /opt/without.jar)",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "Bouncy-Castle-TLS-without-ML-KEM"
+          ],
+          "text": "no post-quantum key establishment"
+        }
+      ]
+    },
+    {
+      "part": "java_library",
+      "item": "Bouncy Castle 2.1.25 (bctls-fips, /opt/fips.jar)",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "Bouncy-Castle-TLS-without-ML-KEM"
+          ],
+          "text": "no post-quantum key establishment"
+        }
+      ]
+    }
+  ],
+  "compliant": null,
+  "non_compliant": [
+    "Java 17.0.12 (/opt/jdk17) (Java-9-to-23: no post-quantum key establishment): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures); SHA-1 certificate signatures (SHA-1: no longer safe for signatures); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
+    "Java 1.8.0_202 (/opt/jre8) (Java-8: no post-quantum key establishment): allows SSL 3.0 (SSL-3.0: broken by the POODLE attack; prohibited by RFC 7568); TLS 1.0 (TLS-1.0: deprecated by RFC 8996); TLS 1.1 (TLS-1.1: deprecated by RFC 8996); RSA key transport (TLS_RSA_* cipher suites) (RSA key transport: recorded traffic is at risk); Static ECDH key establishment (ECDH-static: recorded traffic is at risk); Anonymous key establishment (anonymous: no server authentication); Diffie-Hellman groups under 2048 bits (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures); SHA-1 certificate signatures (SHA-1: no longer safe for signatures); MD5 certificate signatures (MD5: broken); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (P-224: curve too small)",
+    "Java 17.0.22 (/opt/jdk17-new) (Java-TLS-ML-KEM-backported: post-quantum key establishment was added, but may not be on by default. To find out, scan a server that runs on this Java, or connect a client that runs on it to `hordwise listen`): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures); SHA-1 certificate signatures (SHA-1: no longer safe for signatures); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
+    "Java 27.0.1 (/opt/jdk27): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures); SHA-1 certificate signatures (SHA-1: no longer safe for signatures); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
+    "Java 28 (/opt/jdk28-off) (Java-TLS-ML-KEM-disabled: no post-quantum key establishment): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures); SHA-1 certificate signatures (SHA-1: no longer safe for signatures); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
+    "Java 21.0.13 (/usr/lib/jvm/java-21) (Java-9-to-23: no post-quantum key establishment): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures); SHA-1 certificate signatures (SHA-1: no longer safe for signatures); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
+    "Java 27.0.2 (/opt/jdk27-newer): allows Diffie-Hellman groups under 2048 bits (only keys under 1024 bits are refused) (FFDH-1024: Diffie-Hellman group too small); SHA-1 handshake signatures (SHA-1: no longer safe for signatures); SHA-1 certificate signatures (SHA-1: no longer safe for signatures); RSA certificate keys under 2048 bits (RSA-1024: RSA key too small); EC certificate keys under 256 bits (only keys under 224 bits are refused) (P-224: curve too small)",
+    "Java 17.0.12 (/opt/jlinked) (Java-9-to-23: no post-quantum key establishment)",
+    "Bouncy Castle 1.70 (bctls, /opt/without.jar) (Bouncy-Castle-TLS-without-ML-KEM: no post-quantum key establishment)",
+    "Bouncy Castle 2.1.25 (bctls-fips, /opt/fips.jar) (Bouncy-Castle-TLS-without-ML-KEM: no post-quantum key establishment)"
+  ],
+  "not_covered": [],
+  "not_judged": [],
+  "notes": null
+}
+
+=== CBOM ===
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:(different every time)",
+  "version": 1,
+  "metadata": {
+    "timestamp": "0001-01-01T00:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "hordwise",
+          "version": "dev",
+          "description": "Reports the cryptography of services, clients and machines"
+        }
+      ]
+    },
+    "component": {
+      "type": "operating-system",
+      "bom-ref": "machine",
+      "name": "box.example",
+      "properties": [
+        {
+          "name": "hordwise:role",
+          "value": "machine"
+        },
+        {
+          "name": "hordwise:os",
+          "value": "linux"
+        },
+        {
+          "name": "hordwise:architecture",
+          "value": ""
+        },
+        {
+          "name": "hordwise:administrator",
+          "value": "unknown"
+        },
+        {
+          "name": "hordwise:fips-mode",
+          "value": "unknown"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "framework",
+      "bom-ref": "java:/opt/jdk17@17.0.12",
+      "name": "Java JDK",
+      "version": "17.0.12",
+      "properties": [
+        {
+          "name": "hordwise:path",
+          "value": "/opt/jdk17"
+        },
+        {
+          "name": "hordwise:found-by",
+          "value": "disk search"
+        },
+        {
+          "name": "hordwise:image-type",
+          "value": "JDK"
+        },
+        {
+          "name": "hordwise:follows-crypto-policy",
+          "value": "not applicable"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "TLS 1.3"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "EdDSA"
+        },
+        {
+          "name": "hordwise:capabilities-note",
+          "value": "X25519MLKEM768 is not in this Java's TLS code"
+        },
+        {
+          "name": "hordwise:settings-file",
+          "value": "/opt/java.security"
+        },
+        {
+          "name": "hordwise:tls-disabled-algorithms",
+          "value": "SSLv3, TLSv1, TLSv1.1, RC4, DES, MD5withRSA, DH keySize \u003c 1024, EC keySize \u003c 224, 3DES_EDE_CBC, anon, NULL, ECDH, TLS_RSA_*"
+        },
+        {
+          "name": "hordwise:certpath-disabled-algorithms",
+          "value": "SSLv3, TLSv1, TLSv1.1, RC4, DES, MD5withRSA, DH keySize \u003c 1024, EC keySize \u003c 224, 3DES_EDE_CBC, anon, NULL, ECDH, TLS_RSA_*"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SSL 3.0: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "TLS 1.0: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "TLS 1.1: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "RSA key transport (TLS_RSA_* cipher suites): disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Static ECDH key establishment: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Anonymous key establishment: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Diffie-Hellman groups under 2048 bits: allowed (only keys under 1024 bits are refused)"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SHA-1 handshake signatures: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SHA-1 certificate signatures: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "MD5 certificate signatures: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "RSA certificate keys under 2048 bits: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "EC certificate keys under 256 bits: allowed (only keys under 224 bits are refused)"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "java:/opt/jre8@1.8.0_202",
+      "name": "Java JRE",
+      "version": "1.8.0_202",
+      "properties": [
+        {
+          "name": "hordwise:path",
+          "value": "/opt/jre8"
+        },
+        {
+          "name": "hordwise:found-by",
+          "value": "disk search"
+        },
+        {
+          "name": "hordwise:image-type",
+          "value": "JRE"
+        },
+        {
+          "name": "hordwise:follows-crypto-policy",
+          "value": "not applicable"
+        },
+        {
+          "name": "hordwise:capabilities-note",
+          "value": "X25519MLKEM768 is not in this Java's TLS code"
+        },
+        {
+          "name": "hordwise:settings-file",
+          "value": "/opt/java.security"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SSL 3.0: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "TLS 1.0: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "TLS 1.1: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "RSA key transport (TLS_RSA_* cipher suites): allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Static ECDH key establishment: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Anonymous key establishment: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Diffie-Hellman groups under 2048 bits: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SHA-1 handshake signatures: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SHA-1 certificate signatures: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "MD5 certificate signatures: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "RSA certificate keys under 2048 bits: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "EC certificate keys under 256 bits: allowed"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "java:/opt/unknown@unknown",
+      "name": "Java",
+      "properties": [
+        {
+          "name": "hordwise:path",
+          "value": "/opt/unknown"
+        },
+        {
+          "name": "hordwise:found-by",
+          "value": "disk search"
+        },
+        {
+          "name": "hordwise:follows-crypto-policy",
+          "value": "not applicable"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "java:/opt/jlinked@17.0.12",
+      "name": "Java",
+      "version": "17.0.12",
+      "properties": [
+        {
+          "name": "hordwise:path",
+          "value": "/opt/jlinked"
+        },
+        {
+          "name": "hordwise:found-by",
+          "value": "disk search"
+        },
+        {
+          "name": "hordwise:follows-crypto-policy",
+          "value": "not applicable"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "TLS 1.3"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "EdDSA"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "java:/opt/jdk17-new@17.0.22",
+      "name": "Java JDK",
+      "version": "17.0.22",
+      "description": "Oracle Corporation",
+      "properties": [
+        {
+          "name": "hordwise:path",
+          "value": "/opt/jdk17-new"
+        },
+        {
+          "name": "hordwise:found-by",
+          "value": "disk search"
+        },
+        {
+          "name": "hordwise:image-type",
+          "value": "JDK"
+        },
+        {
+          "name": "hordwise:follows-crypto-policy",
+          "value": "not applicable"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "TLS 1.3"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "EdDSA"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "ML-KEM in TLS (backported; may be off by default)"
+        },
+        {
+          "name": "hordwise:settings-file",
+          "value": "/opt/java.security"
+        },
+        {
+          "name": "hordwise:tls-disabled-algorithms",
+          "value": "SSLv3, TLSv1, TLSv1.1, RC4, DES, MD5withRSA, DH keySize \u003c 1024, EC keySize \u003c 224, 3DES_EDE_CBC, anon, NULL, ECDH, TLS_RSA_*"
+        },
+        {
+          "name": "hordwise:certpath-disabled-algorithms",
+          "value": "SSLv3, TLSv1, TLSv1.1, RC4, DES, MD5withRSA, DH keySize \u003c 1024, EC keySize \u003c 224, 3DES_EDE_CBC, anon, NULL, ECDH, TLS_RSA_*"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SSL 3.0: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "TLS 1.0: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "TLS 1.1: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "RSA key transport (TLS_RSA_* cipher suites): disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Static ECDH key establishment: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Anonymous key establishment: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Diffie-Hellman groups under 2048 bits: allowed (only keys under 1024 bits are refused)"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SHA-1 handshake signatures: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SHA-1 certificate signatures: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "MD5 certificate signatures: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "RSA certificate keys under 2048 bits: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "EC certificate keys under 256 bits: allowed (only keys under 224 bits are refused)"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "java:/opt/jdk27@27.0.1",
+      "name": "Java JDK",
+      "version": "27.0.1",
+      "description": "Oracle Corporation",
+      "properties": [
+        {
+          "name": "hordwise:path",
+          "value": "/opt/jdk27"
+        },
+        {
+          "name": "hordwise:found-by",
+          "value": "JAVA_HOME"
+        },
+        {
+          "name": "hordwise:image-type",
+          "value": "JDK"
+        },
+        {
+          "name": "hordwise:follows-crypto-policy",
+          "value": "not applicable"
+        },
+        {
+          "name": "hordwise:trust-store",
+          "value": "/opt/jdk27/lib/security/cacerts"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "TLS 1.3"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "EdDSA"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "ML-KEM"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "ML-DSA"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "ML-KEM in TLS"
+        },
+        {
+          "name": "hordwise:settings-file",
+          "value": "/opt/java.security"
+        },
+        {
+          "name": "hordwise:security-provider",
+          "value": "1. SUN"
+        },
+        {
+          "name": "hordwise:security-provider",
+          "value": "2. SunJSSE"
+        },
+        {
+          "name": "hordwise:tls-disabled-algorithms",
+          "value": "SSLv3, TLSv1, TLSv1.1, RC4, DES, MD5withRSA, DH keySize \u003c 1024, EC keySize \u003c 224, 3DES_EDE_CBC, anon, NULL, ECDH, TLS_RSA_*"
+        },
+        {
+          "name": "hordwise:certpath-disabled-algorithms",
+          "value": "SSLv3, TLSv1, TLSv1.1, RC4, DES, MD5withRSA, DH keySize \u003c 1024, EC keySize \u003c 224, 3DES_EDE_CBC, anon, NULL, ECDH, TLS_RSA_*"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SSL 3.0: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "TLS 1.0: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "TLS 1.1: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "RSA key transport (TLS_RSA_* cipher suites): disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Static ECDH key establishment: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Anonymous key establishment: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Diffie-Hellman groups under 2048 bits: allowed (only keys under 1024 bits are refused)"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SHA-1 handshake signatures: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SHA-1 certificate signatures: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "MD5 certificate signatures: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "RSA certificate keys under 2048 bits: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "EC certificate keys under 256 bits: allowed (only keys under 224 bits are refused)"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "java:/opt/jdk28-off@28",
+      "name": "Java JDK",
+      "version": "28",
+      "properties": [
+        {
+          "name": "hordwise:path",
+          "value": "/opt/jdk28-off"
+        },
+        {
+          "name": "hordwise:found-by",
+          "value": "disk search"
+        },
+        {
+          "name": "hordwise:image-type",
+          "value": "JDK"
+        },
+        {
+          "name": "hordwise:follows-crypto-policy",
+          "value": "not applicable"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "TLS 1.3"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "EdDSA"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "ML-KEM"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "ML-DSA"
+        },
+        {
+          "name": "hordwise:capabilities-note",
+          "value": "`jdk.tls.disabledAlgorithms` refuses X25519MLKEM768, which means that TLS offers no ML-KEM"
+        },
+        {
+          "name": "hordwise:settings-file",
+          "value": "/opt/java.security"
+        },
+        {
+          "name": "hordwise:tls-disabled-algorithms",
+          "value": "X25519MLKEM768, SSLv3, TLSv1, TLSv1.1, RC4, DES, MD5withRSA, DH keySize \u003c 1024, EC keySize \u003c 224, 3DES_EDE_CBC, anon, NULL, ECDH, TLS_RSA_*"
+        },
+        {
+          "name": "hordwise:certpath-disabled-algorithms",
+          "value": "SSLv3, TLSv1, TLSv1.1, RC4, DES, MD5withRSA, DH keySize \u003c 1024, EC keySize \u003c 224, 3DES_EDE_CBC, anon, NULL, ECDH, TLS_RSA_*"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SSL 3.0: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "TLS 1.0: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "TLS 1.1: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "RSA key transport (TLS_RSA_* cipher suites): disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Static ECDH key establishment: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Anonymous key establishment: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Diffie-Hellman groups under 2048 bits: allowed (only keys under 1024 bits are refused)"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SHA-1 handshake signatures: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SHA-1 certificate signatures: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "MD5 certificate signatures: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "RSA certificate keys under 2048 bits: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "EC certificate keys under 256 bits: allowed (only keys under 224 bits are refused)"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "java:/usr/lib/jvm/java-21@1:21.0.13",
+      "name": "Java JDK",
+      "version": "21.0.13",
+      "description": "Red Hat, Inc.",
+      "purl": "pkg:rpm/almalinux/java-21-openjdk@21.0.13",
+      "properties": [
+        {
+          "name": "hordwise:path",
+          "value": "/usr/lib/jvm/java-21"
+        },
+        {
+          "name": "hordwise:found-by",
+          "value": "Java folder"
+        },
+        {
+          "name": "hordwise:image-type",
+          "value": "JDK"
+        },
+        {
+          "name": "hordwise:follows-crypto-policy",
+          "value": "yes"
+        },
+        {
+          "name": "hordwise:package",
+          "value": "java-21-openjdk 1:21.0.13"
+        },
+        {
+          "name": "hordwise:crypto-policy-how",
+          "value": "an include line"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "TLS 1.3"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "EdDSA"
+        },
+        {
+          "name": "hordwise:capabilities-note",
+          "value": "X25519MLKEM768 is not in this Java's TLS code"
+        },
+        {
+          "name": "hordwise:settings-file",
+          "value": "/etc/java/java.security"
+        },
+        {
+          "name": "hordwise:security-provider",
+          "value": "1. SUN"
+        },
+        {
+          "name": "hordwise:tls-disabled-algorithms",
+          "value": "SSLv3, TLSv1, TLSv1.1, RC4, DES, MD5withRSA, DH keySize \u003c 1024, EC keySize \u003c 224, 3DES_EDE_CBC, anon, NULL, ECDH, TLS_RSA_*"
+        },
+        {
+          "name": "hordwise:certpath-disabled-algorithms",
+          "value": "SSLv3, TLSv1, TLSv1.1, RC4, DES, MD5withRSA, DH keySize \u003c 1024, EC keySize \u003c 224, 3DES_EDE_CBC, anon, NULL, ECDH, TLS_RSA_*"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SSL 3.0: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "TLS 1.0: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "TLS 1.1: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "RSA key transport (TLS_RSA_* cipher suites): disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Static ECDH key establishment: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Anonymous key establishment: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Diffie-Hellman groups under 2048 bits: allowed (only keys under 1024 bits are refused)"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SHA-1 handshake signatures: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SHA-1 certificate signatures: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "MD5 certificate signatures: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "RSA certificate keys under 2048 bits: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "EC certificate keys under 256 bits: allowed (only keys under 224 bits are refused)"
+        },
+        {
+          "name": "hordwise:running-setting",
+          "value": "shop is run with its own security file, /opt/shop.security, which could not be read"
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "java:/opt/jdk27-newer@27.0.2",
+      "name": "Java JDK",
+      "version": "27.0.2",
+      "properties": [
+        {
+          "name": "hordwise:path",
+          "value": "/opt/jdk27-newer"
+        },
+        {
+          "name": "hordwise:found-by",
+          "value": "disk search"
+        },
+        {
+          "name": "hordwise:image-type",
+          "value": "JDK"
+        },
+        {
+          "name": "hordwise:follows-crypto-policy",
+          "value": "no"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "TLS 1.3"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "EdDSA"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "ML-KEM"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "ML-DSA"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "ML-KEM in TLS"
+        },
+        {
+          "name": "hordwise:settings-file",
+          "value": "/opt/java.security"
+        },
+        {
+          "name": "hordwise:tls-disabled-algorithms",
+          "value": "SSLv3, TLSv1, TLSv1.1, RC4, DES, MD5withRSA, DH keySize \u003c 1024, EC keySize \u003c 224, 3DES_EDE_CBC, anon, NULL, ECDH, TLS_RSA_*"
+        },
+        {
+          "name": "hordwise:certpath-disabled-algorithms",
+          "value": "SSLv3, TLSv1, TLSv1.1, RC4, DES, MD5withRSA, DH keySize \u003c 1024, EC keySize \u003c 224, 3DES_EDE_CBC, anon, NULL, ECDH, TLS_RSA_*"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SSL 3.0: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "TLS 1.0: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "TLS 1.1: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "RSA key transport (TLS_RSA_* cipher suites): disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Static ECDH key establishment: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Anonymous key establishment: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "Diffie-Hellman groups under 2048 bits: allowed (only keys under 1024 bits are refused)"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SHA-1 handshake signatures: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "SHA-1 certificate signatures: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "MD5 certificate signatures: disabled"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "RSA certificate keys under 2048 bits: allowed"
+        },
+        {
+          "name": "hordwise:check",
+          "value": "EC certificate keys under 256 bits: allowed (only keys under 224 bits are refused)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "jar:/opt/shop.war!WEB-INF/lib/bcprov.jar#Bouncy Castle@1.87",
+      "name": "Bouncy Castle",
+      "version": "1.87",
+      "purl": "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.87",
+      "properties": [
+        {
+          "name": "hordwise:archive",
+          "value": "/opt/shop.war!WEB-INF/lib/bcprov.jar"
+        },
+        {
+          "name": "hordwise:identified-by",
+          "value": "pom.properties"
+        },
+        {
+          "name": "hordwise:artifact",
+          "value": "org.bouncycastle:bcprov-jdk18on"
+        },
+        {
+          "name": "hordwise:package",
+          "value": "java-21-openjdk 1:21.0.13"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "ML-KEM"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "jar:/opt/first.jar#Bouncy Castle@1.87",
+      "name": "Bouncy Castle",
+      "version": "1.87",
+      "properties": [
+        {
+          "name": "hordwise:archive",
+          "value": "/opt/first.jar"
+        },
+        {
+          "name": "hordwise:identified-by",
+          "value": "manifest"
+        },
+        {
+          "name": "hordwise:artifact",
+          "value": "bctls"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "TLS"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "X25519MLKEM768 in TLS (offered first)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "jar:/opt/later.jar#Bouncy Castle@1.85",
+      "name": "Bouncy Castle",
+      "version": "1.85",
+      "properties": [
+        {
+          "name": "hordwise:archive",
+          "value": "/opt/later.jar"
+        },
+        {
+          "name": "hordwise:identified-by",
+          "value": "manifest"
+        },
+        {
+          "name": "hordwise:artifact",
+          "value": "bctls"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "TLS"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "X25519MLKEM768 in TLS (offered after the classical groups)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "jar:/opt/without.jar#Bouncy Castle@1.70",
+      "name": "Bouncy Castle",
+      "version": "1.70",
+      "properties": [
+        {
+          "name": "hordwise:archive",
+          "value": "/opt/without.jar"
+        },
+        {
+          "name": "hordwise:identified-by",
+          "value": "manifest"
+        },
+        {
+          "name": "hordwise:artifact",
+          "value": "bctls"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "TLS"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "jar:/opt/fips.jar#Bouncy Castle@2.1.25",
+      "name": "Bouncy Castle",
+      "version": "2.1.25",
+      "properties": [
+        {
+          "name": "hordwise:archive",
+          "value": "/opt/fips.jar"
+        },
+        {
+          "name": "hordwise:identified-by",
+          "value": "manifest"
+        },
+        {
+          "name": "hordwise:artifact",
+          "value": "bctls-fips"
+        },
+        {
+          "name": "hordwise:capability",
+          "value": "TLS"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "jar:/opt/packed.jar#Bouncy Castle@unknown",
+      "name": "Bouncy Castle",
+      "properties": [
+        {
+          "name": "hordwise:archive",
+          "value": "/opt/packed.jar"
+        },
+        {
+          "name": "hordwise:identified-by",
+          "value": "class files (shaded)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "jar:/opt/packed.jar#Tink@unknown",
+      "name": "Tink",
+      "properties": [
+        {
+          "name": "hordwise:archive",
+          "value": "/opt/packed.jar"
+        },
+        {
+          "name": "hordwise:identified-by",
+          "value": "class files (shaded)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "jar:/opt/tink.jar#Tink@1.15",
+      "name": "Tink",
+      "version": "1.15",
+      "properties": [
+        {
+          "name": "hordwise:archive",
+          "value": "/opt/tink.jar"
+        },
+        {
+          "name": "hordwise:identified-by",
+          "value": "file name"
+        },
+        {
+          "name": "hordwise:artifact",
+          "value": "tink"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:X25519MLKEM768",
+      "name": "X25519MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "768",
+          "ellipticCurve": "other/Curve25519",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ],
+          "nistQuantumSecurityLevel": 3,
+          "classicalSecurityLevel": 192
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "X25519, ML-KEM-768"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "java:/opt/jdk27@27.0.1",
+      "provides": [
+        "algorithm:X25519MLKEM768"
+      ]
+    },
+    {
+      "ref": "java:/opt/jdk27-newer@27.0.2",
+      "provides": [
+        "algorithm:X25519MLKEM768"
+      ]
+    }
+  ]
+}

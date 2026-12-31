@@ -32,7 +32,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // TLS record types (the first byte of every record).
@@ -385,7 +385,7 @@ func parseServerKeyExchange(message []byte, keyEstablishment string, version uin
 	case "ECDHE":
 		// curve type (3 = named curve), curve number, public key.
 		if reader.uint8() != 3 {
-			return details, errors.New("the server used a curve without a name (an explicit one), which Dernspur does not read")
+			return details, errors.New("the server used a curve without a name (an explicit one), which Hordwise does not read")
 		}
 		details.Curve = reader.uint16()
 		reader.bytes(int(reader.uint8())) // the public key itself

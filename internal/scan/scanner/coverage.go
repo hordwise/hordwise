@@ -1,8 +1,8 @@
 package scanner
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
 )
 
 // serverCoverage gathers how much a server scan covered. A redirect or QUIC

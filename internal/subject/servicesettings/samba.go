@@ -13,8 +13,8 @@ package servicesettings
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/gnutlsrules"
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/gnutlsrules"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
 )
 
 // priorityTLS13 is how to bring TLS 1.3 back in a GnuTLS priority string.

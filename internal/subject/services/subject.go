@@ -15,21 +15,21 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
-	"github.com/dernspur/dernspur/internal/data/servicerules"
-	"github.com/dernspur/dernspur/internal/judge/tlsanswer"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/servicesettings"
-	"github.com/dernspur/dernspur/internal/subject/tls"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/windowsreport"
+	"github.com/hordwise/hordwise/internal/data/servicerules"
+	"github.com/hordwise/hordwise/internal/judge/tlsanswer"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/servicesettings"
+	"github.com/hordwise/hordwise/internal/subject/tls"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // Name is the subject's name.
@@ -182,7 +182,7 @@ func tlsOptionHint(s servicereport.Service) string {
 	if !strings.HasPrefix(s.Container, "Kubernetes pod ") || !slices.Contains(s.Programs, "traefik") {
 		return ""
 	}
-	return ". It may be a Kubernetes `TLSOption`, which Dernspur does not read: " +
+	return ". It may be a Kubernetes `TLSOption`, which Hordwise does not read: " +
 		"look for `curvePreferences` and `maxVersion` in what `kubectl get tlsoptions.traefik.io -A -o yaml` lists"
 }
 
@@ -214,7 +214,7 @@ func cause(report *machinereport.Report, s servicereport.Service, parts []machin
 	list, set := strings.Join(names, ", "), len(ruling.causes) > 0
 	switch {
 	case len(used) == 0 && set:
-		return ruling.allowNone() + ". Its TLS library may be a cause too, as Dernspur did not identify it"
+		return ruling.allowNone() + ". Its TLS library may be a cause too, as Hordwise did not identify it"
 	case ready == len(used) && set:
 		return ruling.isCause() + ". " + supports(used, names)
 	case set:
@@ -551,7 +551,7 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 		return
 	}
 	d.Heading("LISTENING SERVICES")
-	d.Explain("This table shows what each service accepted when Dernspur connected to it from this machine. " +
+	d.Explain("This table shows what each service accepted when Hordwise connected to it from this machine. " +
 		"The result may be different from another machine, as a firewall, gateway or load balancer can be in between.")
 	rows := [][]string{{"PORT", "PROGRAM", "PROTOCOL", "TLS VERSIONS", "TLS 1.3 KEY ESTABLISHMENT", "POST-QUANTUM"}}
 	reasons, skipped := []string{}, map[string][]string{}
@@ -582,7 +582,7 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 		d.Note(noResult(reason, skipped[reason]))
 	}
 	if !report.Machine.Administrator.IsYes() && slices.ContainsFunc(check.Services, unnamed) {
-		d.Note("Some programs have no name here, as Dernspur was not run as root. It connects to those only on well-known ports.")
+		d.Note("Some programs have no name here, as Hordwise was not run as root. It connects to those only on well-known ports.")
 	}
 	if len(rows) > 1 {
 		d.HeadedTable(2, rows)
@@ -619,7 +619,7 @@ func groupsCell(groups []tlsreport.GroupReport, trust judgement.Trust, d subject
 	return d.LongList(strings.Join(counts, ", "), names)
 }
 
-// noResult says why some ports are not in the table. Only what Dernspur chose not to
+// noResult says why some ports are not in the table. Only what Hordwise chose not to
 // connect to is said to be unchecked.
 func noResult(reason string, ports []string) string {
 	if servicereport.NotTried(reason) {
@@ -649,7 +649,7 @@ func noResult(reason string, ports []string) string {
 		return text + "."
 	}
 	if reason == servicereport.UnknownProtocol {
-		return "Dernspur did not recognise the protocol on p" + strings.TrimPrefix(which, "P") + "."
+		return "Hordwise did not recognise the protocol on p" + strings.TrimPrefix(which, "P") + "."
 	}
 	return strings.Replace(which, "Port", "There is no result for port", 1) + ": " + reason + "."
 }
@@ -743,7 +743,7 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		port := strconv.Itoa(s.Port)
 		program := programs(s.service)
 		if s.TLS == nil {
-			b.AddMachineProperty(subject.Property{Name: "dernspur:listening-port-not-checked", Value: where(s) + " (" + program + "): " + s.NotChecked})
+			b.AddMachineProperty(subject.Property{Name: "hordwise:listening-port-not-checked", Value: where(s) + " (" + program + "): " + s.NotChecked})
 			continue
 		}
 		label, ref := program+" on port "+port, "service:"+port
@@ -786,7 +786,7 @@ func namesLeftOut(port int, reasons []string) string {
 	on := "On port " + strconv.Itoa(port) + ", "
 	sentences := []string{}
 	if len(kinds) > 0 {
-		sentences = append(sentences, on+"Dernspur left out any names in the settings that are "+wording.ListOr(kinds)+".")
+		sentences = append(sentences, on+"Hordwise left out any names in the settings that are "+wording.ListOr(kinds)+".")
 	}
 	for _, other := range others {
 		sentences = append(sentences, on+other+".")

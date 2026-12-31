@@ -18,7 +18,7 @@ package running
 import (
 	"errors"
 
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
 )
 
 // Process and Result are what this package gives. They are defined apart

@@ -5,7 +5,7 @@ import "slices"
 // Why a client's greeting (its SSH banner) did not come, as the problems of its
 // report say it.
 const (
-	noGreeting       = "Dernspur did not receive the client's SSH greeting, as the client "
+	noGreeting       = "Hordwise did not receive the client's SSH greeting, as the client "
 	ClientClosed     = noGreeting + "closed the connection"
 	ClientSilent     = noGreeting + "sent nothing in time"
 	ClientSentOthers = noGreeting + "sent something else"

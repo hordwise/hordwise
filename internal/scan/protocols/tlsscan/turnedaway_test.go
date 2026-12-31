@@ -13,10 +13,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/judge/tlsanswer"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/judge/tlsanswer"
 )
 
 // limitingServer hangs up without a word on the connections "refuse" picks, by
@@ -148,9 +148,9 @@ func TestUnreachable(t *testing.T) {
 		err  error
 		says string
 	}{
-		{"silent", os.ErrDeadlineExceeded, "Dernspur could not connect to the server"},
+		{"silent", os.ErrDeadlineExceeded, "Hordwise could not connect to the server"},
 		{"refused", syscall.ECONNREFUSED, "nothing is listening on this port"},
-		{"no route", syscall.EHOSTUNREACH, "Dernspur could not connect to the server"},
+		{"no route", syscall.EHOSTUNREACH, "Hordwise could not connect to the server"},
 	} {
 		tries, started := 0, time.Now()
 		s := &Scanner{Host: "localhost", Timeout: 2 * time.Second, Dial: func() (net.Conn, error) {

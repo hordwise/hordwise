@@ -6,7 +6,7 @@ package hostscan
 import (
 	"sort"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 )
 
 // newUsage is a file nobody has been seen using yet.

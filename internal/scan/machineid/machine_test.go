@@ -4,7 +4,7 @@ import (
 	"net"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/results"
+	"github.com/hordwise/hordwise/internal/data/results"
 )
 
 func TestThisMachine(t *testing.T) {

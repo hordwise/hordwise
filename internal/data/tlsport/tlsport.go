@@ -1,6 +1,6 @@
 // Package tlsport lists the well-known ports that speak TLS from the first
 // byte, or usually have a web server on them: what is usually there, and
-// what Dernspur does about it. A new port is one line here.
+// what Hordwise does about it. A new port is one line here.
 //
 // Ports that start in plain text and then change to TLS (STARTTLS) are not
 // listed; who needs them keeps them by protocol.

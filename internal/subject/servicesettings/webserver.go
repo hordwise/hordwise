@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/servicerules"
+	"github.com/hordwise/hordwise/internal/data/servicerules"
 )
 
 // commandRestriction judges an OpenSSL command handed on by a directive: its

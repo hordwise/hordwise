@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 )
 
 // groupClass writes a class file as Java's compiler would for a class that

@@ -3,7 +3,7 @@ package servicesettings
 // ProFTPD. Its defaults leave ML-KEM to OpenSSL.
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
 )
 
 var proFTPD = service{

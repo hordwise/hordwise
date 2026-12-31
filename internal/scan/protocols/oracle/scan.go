@@ -32,10 +32,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/oraclereport"
-	"github.com/dernspur/dernspur/internal/util/connect"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/oraclereport"
+	"github.com/hordwise/hordwise/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // Scanner holds the settings for checking one Oracle listener.
@@ -82,12 +82,12 @@ func (s *Scanner) Scan() *oraclereport.Report {
 	report.Primitives = append([]string{}, oraclereport.NNEPrimitives...)
 	report.Notes = append(report.Notes,
 		"This port does not use TLS. Oracle's Native Network Encryption (NNE) may protect its connections, "+
-			"or nothing may. Dernspur cannot tell which without a valid service name.",
+			"or nothing may. Hordwise cannot tell which without a valid service name.",
 		"NNE agrees its keys with classical Diffie-Hellman, without certificates. An attacker on the network could intercept a connection, "+
 			"and a future quantum computer could decrypt recorded traffic. Oracle has no post-quantum option for NNE"+
 			wording.Advice+"consider using TLS, which Oracle offers on a separate TCPS port, often 2484. "+
 			"Oracle 26ai supports post-quantum key establishment (ML-KEM) there. Scan that port too.",
-		"The listener's log shows one refused connection, as Dernspur asked for a made-up service name.")
+		"The listener's log shows one refused connection, as Hordwise asked for a made-up service name.")
 	return report
 }
 
@@ -106,7 +106,7 @@ const (
 
 // probeService is the made-up service name we ask for. A real listener
 // does not know it, and says so.
-const probeService = "dernspur-probe"
+const probeService = "hordwise-probe"
 
 // tnsReply is what we keep from the listener's answer.
 type tnsReply struct {
@@ -161,7 +161,7 @@ func (s *Scanner) exchange() (*tnsReply, error) {
 // one packet.
 func buildConnect(service string) []byte {
 	connectData := "(DESCRIPTION=(CONNECT_DATA=(SERVICE_NAME=" + service + ")" +
-		"(CID=(PROGRAM=dernspur)(HOST=dernspur)(USER=dernspur))))"
+		"(CID=(PROGRAM=hordwise)(HOST=hordwise)(USER=hordwise))))"
 	const headerLength = 8
 	const fixedLength = 50
 	dataOffset := headerLength + fixedLength

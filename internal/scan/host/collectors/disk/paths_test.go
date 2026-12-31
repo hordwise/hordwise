@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/diskreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/diskreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 )
 
 func TestPaths(t *testing.T) {

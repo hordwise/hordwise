@@ -47,7 +47,7 @@ import (
 
 	"golang.org/x/crypto/chacha20poly1305"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // The TLS 1.3 cipher suites and groups used here.
@@ -164,7 +164,7 @@ func readCertificatesTLS13(conn net.Conn, serverName string, alpn []string, grou
 	}
 	length := int(payload[1])<<16 | int(payload[2])<<8 | int(payload[3])
 	if length > len(payload)-4 {
-		return nil, errors.New("the server's first message is split across records, which Dernspur does not read")
+		return nil, errors.New("the server's first message is split across records, which Hordwise does not read")
 	}
 	serverHello := payload[:4+length]
 	transcript = append(transcript, serverHello...)
@@ -174,7 +174,7 @@ func readCertificatesTLS13(conn net.Conn, serverName string, alpn []string, grou
 		return nil, err
 	}
 	if retry {
-		return nil, errors.New("the server asked for another first message (HelloRetryRequest), which Dernspur does not send")
+		return nil, errors.New("the server asked for another first message (HelloRetryRequest), which Hordwise does not send")
 	}
 
 	// The shared secret.

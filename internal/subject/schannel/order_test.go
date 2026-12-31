@@ -3,7 +3,7 @@ package schannel
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
+	"github.com/hordwise/hordwise/internal/data/report/windowsreport"
 )
 
 // TestAskedForLast: the note says that the suites used only on request come

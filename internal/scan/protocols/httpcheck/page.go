@@ -20,7 +20,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/httpreport"
+	"github.com/hordwise/hordwise/internal/data/report/httpreport"
 )
 
 // maxPageBytes is how much of a page is read. Redirecting pages are tiny;

@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
 )
 
 // TestSummary checks the summary lines of an IKE report, and that the verdict
@@ -48,7 +48,7 @@ func TestAnswersInSentences(t *testing.T) {
 	for got, want := range map[string]string{
 		requiredSentence(&yes): "Clients cannot connect without ML-KEM.",
 		requiredSentence(&no):  "Clients can connect without ML-KEM.",
-		requiredSentence(nil):  "Dernspur could not tell whether clients can connect without ML-KEM.",
+		requiredSentence(nil):  "Hordwise could not tell whether clients can connect without ML-KEM.",
 		chosenSentence(true):   "ML-KEM is chosen if the client prefers it.",
 		chosenSentence(false):  "ML-KEM is not chosen, even if the client prefers it.",
 		ikev1Answer(&ikereport.Report{IKEv1: "x", IKEv1Detected: true}): "yes",

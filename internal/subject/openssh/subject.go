@@ -13,14 +13,14 @@ package openssh
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/layout"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/opensshreport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/layout"
 )
 
 // ClientName is the client subject's name.
@@ -230,7 +230,7 @@ func (Client) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 			Name:       "SSH client (" + client.Path + ")",
 			Kind:       "ssh",
 			Version:    "2.0",
-			Properties: []subject.Property{{Name: "dernspur:source", Value: strings.Join(client.Files, ", ")}},
+			Properties: []subject.Property{{Name: "hordwise:source", Value: strings.Join(client.Files, ", ")}},
 			Assets:     assets,
 		})
 	}

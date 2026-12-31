@@ -10,7 +10,7 @@ package java
 // 2026) Oracle's 27.0.1.0.3 and 25.0.5.1 and Temurin's 25.0.5.1, which list
 // X25519MLKEM768 first, and Temurin's 21.0.13.1, 17.0.21.1, 11.0.33.1 and
 // 1.8.0_514, which do not have it. Each did as its list says when it connected to
-// Dernspur as a client and was scanned as a server; so did AlmaLinux's
+// Hordwise as a client and was scanned as a server; so did AlmaLinux's
 // 25.0.5.1 as a server, which has the group.
 //
 // Java 8 and 11 have two such lists: the first is for the FIPS mode their TLS
@@ -21,8 +21,8 @@ import (
 	"encoding/binary"
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 )
 
 // tlsPackage is where Java's own TLS code is.

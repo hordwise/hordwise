@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
 )
 
 // TestNotOpenVPNOnItsPort checks what follows when nothing on OpenVPN's

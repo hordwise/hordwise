@@ -7,8 +7,8 @@ package dtls
 // draws it.
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/scan/protocol"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/scan/protocol"
 )
 
 // Carrier is DTLS as a carrier. It holds nothing.
@@ -68,13 +68,13 @@ func (c Carrier) Instead(report *netreport.Service, target protocol.Target) bool
 	s := &Scanner{Address: target.Address, Via: target.Via, Host: target.Host, ServerName: target.ServerName, Timeout: target.Timeout}
 	if !s.Answers() {
 		report.TLS.Problems = append(report.TLS.Problems,
-			"Dernspur also tried DTLS, which can use the same port, but nothing answered. "+
+			"Hordwise also tried DTLS, which can use the same port, but nothing answered. "+
 				"An SSL VPN (such as Cisco AnyConnect, ocserv or Fortinet) only answers over DTLS once a client has logged in over TLS. "+
 				"To check one, scan its TCP port")
 		return false
 	}
 	report.Protocol = c.Protocol()
-	report.ProtocolDetection += ", but Dernspur scanned DTLS, as only that answered"
+	report.ProtocolDetection += ", but Hordwise scanned DTLS, as only that answered"
 	report.ProtocolName, _ = c.Service(target.Port)
 	report.TLS = s.Scan()
 	return true

@@ -30,12 +30,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/scan/protocols/starttls"
-	"github.com/dernspur/dernspur/internal/util/connect"
-	"github.com/dernspur/dernspur/internal/util/hostname"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/scan/protocols/starttls"
+	"github.com/hordwise/hordwise/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/util/hostname"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // PlainHTTPProblem is the problem listed for a port that speaks plain HTTP.
@@ -321,7 +321,7 @@ func (s *Scanner) Scan() *tlsreport.Report {
 		if len(report.SignatureSchemes.TLS13) == 0 && s.blocked == nil {
 			s.incomplete = coverage.Add(s.incomplete, coverage.NotTested)
 			if stalled == nil { // (that has been said: see noteStall)
-				s.addProblem("Dernspur could not find the server's TLS 1.3 signature schemes, as the server did not accept " +
+				s.addProblem("Hordwise could not find the server's TLS 1.3 signature schemes, as the server did not accept " +
 					"x25519, P-256, P-384 or P-521 key establishment")
 			}
 		}
@@ -353,11 +353,11 @@ func (s *Scanner) Scan() *tlsreport.Report {
 	accepted := len(report.CipherSuites) > 0
 	if accepted {
 		report.Notes = append(report.Notes,
-			"Dernspur tests only the cipher suites, key establishment methods and signature schemes it knows about. The server may support others.")
+			"Hordwise tests only the cipher suites, key establishment methods and signature schemes it knows about. The server may support others.")
 	}
 	if accepted || s.blocked == nil {
 		report.Notes = append(report.Notes,
-			"Dernspur does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show it.")
+			"Hordwise does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show it.")
 	}
 
 	if s.refusesInSilence() {
@@ -438,7 +438,7 @@ func (s *Scanner) noHandshakeProblems() []string {
 		return []string{PlainHTTPProblem}
 	case httpsOnly:
 		return []string{"the server did not accept any TLS handshake, although it says that this port is for HTTPS. " +
-			"It may need a host name (`--sni NAME`), a client certificate, or settings that Dernspur does not offer"}
+			"It may need a host name (`--sni NAME`), a client certificate, or settings that Hordwise does not offer"}
 	case s.plainText:
 		return []string{fmt.Sprintf("the server answered with plain text, not TLS: %q. "+
 			"Choose the protocol it uses, such as `--protocol smtp`", s.plainStart)}
@@ -499,15 +499,15 @@ func (s *Scanner) readCertificates(report *tlsreport.Report, certificates *certi
 		read = ownErr == nil
 		switch {
 		case ownErr == nil && s.Datagram:
-			certificates.add(own, "DTLS 1.3 handshake read by Dernspur")
+			certificates.add(own, "DTLS 1.3 handshake read by Hordwise")
 		case s.Datagram:
-			report.Notes = append(report.Notes, "DTLS 1.3 encrypts certificates, and Dernspur could not read this server's. "+
+			report.Notes = append(report.Notes, "DTLS 1.3 encrypts certificates, and Hordwise could not read this server's. "+
 				"Any certificate shown came from DTLS 1.2 or older.")
 		case ownErr == nil:
-			certificates.add(own, "TLS 1.3 handshake read by Dernspur")
-			report.Notes = append(report.Notes, "Dernspur read the certificate with its own TLS 1.3 handshake, because Go's TLS library could not connect to this server. "+
+			certificates.add(own, "TLS 1.3 handshake read by Hordwise")
+			report.Notes = append(report.Notes, "Hordwise read the certificate with its own TLS 1.3 handshake, because Go's TLS library could not connect to this server. "+
 				"The certificate may be signed with ML-DSA or Ed448, which that library does not offer. "+
-				"Dernspur did not check that the server holds the certificate's private key.")
+				"Hordwise did not check that the server holds the certificate's private key.")
 			err = nil
 		}
 	}
@@ -1020,8 +1020,8 @@ func listGroups(known []tlsreport.GroupInfo, supported map[uint16]bool, picked [
 
 // signatureNote says how the TLS 1.3 signature schemes were found. A DTLS report
 // changes the name of the version in it (see dtls.go).
-const signatureNote = "The TLS 1.3 signature schemes listed are those the server accepted when Dernspur offered them. " +
-	"Dernspur did not validate the server's signatures."
+const signatureNote = "The TLS 1.3 signature schemes listed are those the server accepted when Hordwise offered them. " +
+	"Hordwise did not validate the server's signatures."
 
 // curvesHiddenNote is for a server that prefers its certificate's curve and
 // refuses an offer without it, as OpenSSL's do.

@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
 )
 
 // noted keeps what the disk search was told to note.

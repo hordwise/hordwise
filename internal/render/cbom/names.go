@@ -1,6 +1,6 @@
 package cbom
 
-// This file fits Dernspur's own words to a CBOM: the names of algorithms, which
+// This file fits Hordwise's own words to a CBOM: the names of algorithms, which
 // other tools match on, and sentences written for a report.
 
 import (
@@ -16,7 +16,7 @@ import (
 // draft of ML-KEM from the standard.
 var explanations = []string{"P-", "NIST P-", "legacy", "TLS 1.2: ", "used with "}
 
-// exactName splits an algorithm's name into its registered name and Dernspur's
+// exactName splits an algorithm's name into its registered name and Hordwise's
 // explanation of it, if it has one: "secp256r1 (P-256)" is "secp256r1" and "P-256".
 // The bom-ref keeps both, because two components can have the same name and differ
 // in what is explained, such as the curves that a signature scheme allows.

@@ -13,7 +13,7 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // The refusals of a server that shares no group, or nothing else it needs, with

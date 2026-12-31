@@ -7,7 +7,7 @@ import (
 )
 
 // rootRegistry reads one registry root (the machine's, or the users'),
-// always its 64-bit view, so the 32-bit build of dernspur sees the same
+// always its 64-bit view, so the 32-bit build of hordwise sees the same
 // stores as the 64-bit one. prefix is put before each key: "" for the
 // machine, a user's SID for HKEY_USERS.
 type rootRegistry struct {

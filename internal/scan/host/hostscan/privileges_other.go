@@ -5,10 +5,10 @@ package hostscan
 import (
 	"os"
 
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 )
 
-// administrator says whether dernspur is running as root, which can
+// administrator says whether hordwise is running as root, which can
 // read every file on the machine.
 func administrator() scalar.Tri {
 	switch os.Geteuid() {

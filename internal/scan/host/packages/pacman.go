@@ -18,7 +18,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 // ManagerPacman is the Manager of an Arch Linux package.
@@ -53,7 +53,7 @@ func (p *Pacman) Name() string { return ManagerPacman }
 func (p *Pacman) Installed() ([]Package, error) {
 	entries, err := os.ReadDir(p.folder)
 	if err != nil {
-		return nil, fmt.Errorf("Dernspur could not read pacman's records (%v)", err)
+		return nil, fmt.Errorf("Hordwise could not read pacman's records (%v)", err)
 	}
 	list := []Package{}
 	p.installed = map[string]Package{}
@@ -66,7 +66,7 @@ func (p *Pacman) Installed() ([]Package, error) {
 			continue // removed while we look
 		}
 		if err != nil {
-			return nil, fmt.Errorf("Dernspur could not read pacman's records (%v)", err)
+			return nil, fmt.Errorf("Hordwise could not read pacman's records (%v)", err)
 		}
 		if one, ok := parsePacmanDesc(string(data), p.distro); ok {
 			list = append(list, one)
@@ -135,7 +135,7 @@ func (p *Pacman) look(paths []string) error {
 			}
 		})
 		if err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return fmt.Errorf("Dernspur could not read pacman's records (%v)", err)
+			return fmt.Errorf("Hordwise could not read pacman's records (%v)", err)
 		}
 	}
 	if p.owners == nil {

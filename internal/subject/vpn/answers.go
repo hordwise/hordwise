@@ -34,15 +34,15 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/ikeproposal"
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/vpnreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/vercmp"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/ikeproposal"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/vpnreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/vercmp"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // answerIPsec fills in an entry's answer, from what the entry
@@ -132,7 +132,7 @@ func answerWireGuard(entry *vpnreport.WireGuardTunnel) {
 	case without == 0 && entry.PeersKeyElsewhere == 0:
 		entry.PostQuantum, entry.Why = machinereport.ReadyYes, "every peer has a pre-shared key, which protects the traffic even if X25519 is broken"
 	case without == 0:
-		entry.PostQuantum, entry.Why = machinereport.ReadyUnknown, "the pre-shared key of "+wording.Count(entry.PeersKeyElsewhere, "peer")+" is kept outside the file, where Dernspur cannot check it"
+		entry.PostQuantum, entry.Why = machinereport.ReadyUnknown, "the pre-shared key of "+wording.Count(entry.PeersKeyElsewhere, "peer")+" is kept outside the file, where Hordwise cannot check it"
 	case without == entry.Peers:
 		entry.PostQuantum, entry.Why = machinereport.ReadyNo, "no peer has a pre-shared key, which means that only X25519 protects the traffic"
 	default:
@@ -156,7 +156,7 @@ func vpnParts(v *vpnreport.Settings) []machinereport.PQPart {
 		parts = append(parts, machinereport.PQPart{Protocol: machinereport.AnswerVPN, Name: "WireGuard", Item: t.Name, What: "WireGuard tunnel " + t.Name + " (" + t.Source + ")", Path: t.File, PostQuantum: t.PostQuantum, Why: t.Why})
 	}
 	for _, path := range v.NotRead {
-		parts = append(parts, machinereport.PQPart{Protocol: machinereport.AnswerVPN, What: "VPN settings", Path: path, PostQuantum: machinereport.ReadyUnknown, Why: "not readable. To read them, run Dernspur as root"})
+		parts = append(parts, machinereport.PQPart{Protocol: machinereport.AnswerVPN, What: "VPN settings", Path: path, PostQuantum: machinereport.ReadyUnknown, Why: "not readable. To read them, run Hordwise as root"})
 	}
 	return parts
 }

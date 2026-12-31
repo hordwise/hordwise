@@ -6,18 +6,18 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/certreport"
-	"github.com/dernspur/dernspur/internal/data/report/dotnetreport"
-	"github.com/dernspur/dernspur/internal/data/report/httpreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/signingreport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/data/report/trustreport"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/certreport"
+	"github.com/hordwise/hordwise/internal/data/report/dotnetreport"
+	"github.com/hordwise/hordwise/internal/data/report/httpreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/signingreport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/trustreport"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // machineRecord is a host scan of a machine with this name.
@@ -68,12 +68,12 @@ func TestMachinesWithTheSamePath(t *testing.T) {
 			c := components[to]
 			if strings.HasPrefix(to, "private-key:") {
 				algorithm = strings.TrimPrefix(c.CryptoProperties.RelatedCryptoMaterialProperties.RelatedCryptographicAssets[0].Ref, "algorithm:")
-				if text := property(components[ref], "dernspur:key-file"); !strings.HasPrefix(text, to+" in /etc/ssl/key.pem ") {
+				if text := property(components[ref], "hordwise:key-file"); !strings.HasPrefix(text, to+" in /etc/ssl/key.pem ") {
 					t.Errorf("%s: the key is %s, but the machine says %q", host, to, text)
 				}
 			}
 			if strings.HasPrefix(to, "dotnet:") {
-				target = strings.TrimPrefix(property(c, "dernspur:built-for"), ".NET Framework ")
+				target = strings.TrimPrefix(property(c, "hordwise:built-for"), ".NET Framework ")
 			}
 		}
 		if algorithm != want.algorithm || target != want.target {
@@ -113,7 +113,7 @@ func TestSharedUnlessDifferent(t *testing.T) {
 	}
 	linked := []string{}
 	for _, p := range components[a].Properties {
-		if p.Name == "dernspur:linked-by" {
+		if p.Name == "hordwise:linked-by" {
 			linked = append(linked, p.Value)
 		}
 	}
@@ -162,10 +162,10 @@ func TestCertificateSeenTwice(t *testing.T) {
 		ref := "certificate:" + leaf.SHA256Fingerprint
 		got := components[ref]
 		p := got.CryptoProperties.CertificateProperties
-		if p.Fingerprint == nil || p.SerialNumber != "1234" || property(got, "dernspur:certificate-der-base64") != "MII=" {
+		if p.Fingerprint == nil || p.SerialNumber != "1234" || property(got, "hordwise:certificate-der-base64") != "MII=" {
 			t.Errorf("%s: the details are missing: %+v %v", name, p, got.Properties)
 		}
-		if want := "certificate:" + full.IssuerFingerprint; property(got, "dernspur:issued-by") != want+" (signature)" || !slices.Contains(dependsOn[ref], want) {
+		if want := "certificate:" + full.IssuerFingerprint; property(got, "hordwise:issued-by") != want+" (signature)" || !slices.Contains(dependsOn[ref], want) {
 			t.Errorf("%s: the issuer is missing: %v %v", name, got.Properties, dependsOn[ref])
 		}
 		if len(got.Properties) != 2 {
@@ -212,9 +212,9 @@ func TestWhereAServerWasSeen(t *testing.T) {
 		record results.Record
 		want   []Property
 	}{
-		{plain, []Property{{"dernspur:note", "a note"}, {"dernspur:saved-at", "2026-12-23T09:00:00Z"}}},
-		{full, []Property{{"dernspur:note", "a note"}, {"dernspur:saved-at", "2026-12-23T09:00:00Z"}, {"dernspur:scanned-from", "laptop"},
-			{"dernspur:machine-id", "77 (from system)"}, {"dernspur:site", "london"}}},
+		{plain, []Property{{"hordwise:note", "a note"}, {"hordwise:saved-at", "2026-12-23T09:00:00Z"}}},
+		{full, []Property{{"hordwise:note", "a note"}, {"hordwise:saved-at", "2026-12-23T09:00:00Z"}, {"hordwise:scanned-from", "laptop"},
+			{"hordwise:machine-id", "77 (from system)"}, {"hordwise:site", "london"}}},
 	} {
 		components, dependsOn, _ := environmentParts(t, BuildEnvironment(list.All(), []results.Record{c.record}, nil, nil, nil, "r.jsonl"))
 		ref := "service:" + results.ServerKey(c.record)
@@ -235,7 +235,7 @@ func TestHostSaysItsMachineIDOnce(t *testing.T) {
 	components, _, _ := environmentParts(t, BuildEnvironment(list.All(), nil, nil, []results.Record{record}, nil, "r.jsonl"))
 	ids := []string{}
 	for _, p := range components["machine:machine=web1"].Properties {
-		if p.Name == "dernspur:machine-id" {
+		if p.Name == "hordwise:machine-id" {
 			ids = append(ids, p.Value)
 		}
 	}

@@ -7,9 +7,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
 )
 
 // The software's name among the parts of the machine's readiness
@@ -69,7 +69,7 @@ type Installation struct {
 
 	// HybridGroupByDefault says whether that group is in the list this Java's
 	// TLS offers when no setting says otherwise, or null if the list could not
-	// be read (and in results from before Dernspur read it).
+	// be read (and in results from before Hordwise read it).
 	HybridGroupByDefault scalar.Tri `json:"hybrid_group_by_default"`
 
 	// NSSFIPSOnly is true for Red Hat's Java in FIPS mode, which has all its

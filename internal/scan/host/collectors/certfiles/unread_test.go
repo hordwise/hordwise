@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/certreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/scan/host/certread"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors/certfiles"
+	"github.com/hordwise/hordwise/internal/data/report/certreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/scan/host/certread"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/certfiles"
 )
 
 // collect puts files in a folder and gives the report of them, with paths
@@ -74,7 +74,7 @@ func TestUnreadIsSaid(t *testing.T) {
 		{"both.pem", "1 certificate in it is damaged, or in a form that is not allowed", "", ""},
 		{"both.pem", "", "CN=one.example", ""},
 		{"broken.crt", damaged, "", ""},
-		{"encrypted.p12", "its certificates are encrypted with a password, which Dernspur does not guess", "", "in the keystore (2 keys)"},
+		{"encrypted.p12", "its certificates are encrypted with a password, which Hordwise does not guess", "", "in the keystore (2 keys)"},
 		{"key-first.pem", damaged, "", "in the same file"},
 		{"keystore.p12", "", "CN=trusted.example.com", "in the keystore"},
 		{"keystore.p12", "", "CN=own.example.com", "in the keystore"},

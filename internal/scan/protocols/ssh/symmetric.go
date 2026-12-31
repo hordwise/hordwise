@@ -1,6 +1,6 @@
 package ssh
 
-import "github.com/dernspur/dernspur/internal/data/report/sshreport"
+import "github.com/hordwise/hordwise/internal/data/report/sshreport"
 
 // This file describes the symmetric part of SSH: the ciphers that encrypt
 // the connection, the MACs that check each message has not been changed,

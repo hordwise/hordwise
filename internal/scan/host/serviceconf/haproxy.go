@@ -24,7 +24,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
 )
 
 // maxCertList is the most of a crt-list file that is read.

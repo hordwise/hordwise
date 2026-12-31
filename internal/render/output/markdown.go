@@ -8,7 +8,7 @@ package output
 //
 // Everything that comes from the machine scanned goes through
 // mdtext.Escape, so it cannot make a link, an image, raw HTML or a new
-// heading. Text written by dernspur itself (the headings) is escaped too,
+// heading. Text written by hordwise itself (the headings) is escaped too,
 // because some of them include scanned values such as a protocol version.
 
 import (
@@ -18,9 +18,9 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/render/mdtext"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/render/mdtext"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // WriteMarkdown writes the report as Markdown.
@@ -156,7 +156,7 @@ func columnNames(names []string) []string {
 	return out
 }
 
-// namedInText finds the headings and columns that Dernspur's own sentences
+// namedInText finds the headings and columns that Hordwise's own sentences
 // name in capitals ("see PROBLEMS", "the IN USE BY column").
 var namedInText = regexp.MustCompile(`\b(?:PROBLEMS|SERVER SETTINGS|CERTIFICATES AND KEYS|CERTIFICATE FILES|KEY ESTABLISHMENT|CIPHER SUITES|WHAT WAS SEARCHED|CRYPTO POLICY|IN USE BY|NOT IN SYSTEM STORE column|NOT IN JAVA STORES column|PATH column|REASON column)\b`)
 

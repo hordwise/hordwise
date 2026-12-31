@@ -1,12 +1,12 @@
 package protocol
 
-// This file is for listening mode, where clients connect to dernspur.
+// This file is for listening mode, where clients connect to hordwise.
 
 import (
 	"bufio"
 	"io"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
 )
 
 // StreamListener reads the clients of a protocol over TCP in listening mode

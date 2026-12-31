@@ -11,7 +11,7 @@ package diskcrypt
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/diskreport"
+	"github.com/hordwise/hordwise/internal/data/report/diskreport"
 )
 
 // zfsProperties is what is asked. They are all the same for any user.

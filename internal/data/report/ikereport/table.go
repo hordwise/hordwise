@@ -14,7 +14,7 @@ package ikereport
 import (
 	"fmt"
 
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 )
 
 // Algorithm describes one algorithm the scanner tests.

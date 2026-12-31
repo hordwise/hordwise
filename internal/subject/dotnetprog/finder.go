@@ -12,10 +12,10 @@ package dotnetprog
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/dotnetreport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/dotnetreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // Name is the finder's name.
@@ -110,9 +110,9 @@ func (Finder) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		b.AddApplication(subject.ApplicationComponent{
 			Ref: "dotnet:" + d.Path, Name: baseName(d.Path),
 			Properties: []subject.Property{
-				{Name: "dernspur:path", Value: d.Path},
-				{Name: "dernspur:built-for", Value: ".NET Framework " + d.Target},
-				{Name: "dernspur:why", Value: d.Why},
+				{Name: "hordwise:path", Value: d.Path},
+				{Name: "hordwise:built-for", Value: ".NET Framework " + d.Target},
+				{Name: "hordwise:why", Value: d.Why},
 			}})
 	}
 }

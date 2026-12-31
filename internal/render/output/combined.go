@@ -1,8 +1,8 @@
 package output
 
 // This file writes several reports as one web page or one Markdown
-// document: the servers of a targets list (dernspur --targets), or the
-// clients seen in listening mode (dernspur listen --count 5). It is
+// document: the servers of a targets list (hordwise --targets), or the
+// clients seen in listening mode (hordwise listen --count 5). It is
 // only used for --format html and markdown; the text report just prints one
 // report after another, and JSON has one document per report.
 //
@@ -20,12 +20,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/policyinfo"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/judge/estate"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/judge/estate"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // Part is one server or client in a combined report. Server or Client
@@ -40,7 +40,7 @@ type Part struct {
 
 // WriteCombinedHTML writes several reports as one web page: the readiness
 // report's overview of them, with its boxes, search and sorting, and then
-// each report (as "dernspur report --full" does for a results file). The
+// each report (as "hordwise report --full" does for a results file). The
 // parts are judged as saved results would be, so the overview lists the
 // worst first, not in the order of the targets.
 func WriteCombinedHTML(subjects subject.Set, w io.Writer, parts []Part) error {
@@ -71,7 +71,7 @@ func WriteCombinedMarkdown(subjects subject.Set, w io.Writer, parts []Part) erro
 
 // writeCombined writes the title, the overview table and then each
 // report. The parts are all servers or all clients, as one run of
-// dernspur scans servers or listens for clients, never both.
+// hordwise scans servers or listens for clients, never both.
 func writeCombined(text *document, parts []Part) {
 	clients := false
 	failed := 0
@@ -89,13 +89,13 @@ func writeCombined(text *document, parts []Part) {
 	mixed := clients && servers
 	clients = clients && !servers
 	if mixed {
-		title(text, "DERNSPUR REPORT")
+		title(text, "HORDWISE REPORT")
 		table(text, 0, [][]string{{"Results:", fmt.Sprint(len(parts))}})
 	} else if clients {
-		title(text, "DERNSPUR CLIENT REPORT")
+		title(text, "HORDWISE CLIENT REPORT")
 		table(text, 0, [][]string{{"Clients:", fmt.Sprint(len(parts))}})
 	} else {
-		title(text, "DERNSPUR SERVICE REPORT")
+		title(text, "HORDWISE SERVICE REPORT")
 		scanned := fmt.Sprintf("%d scanned", len(parts)-failed)
 		if failed > 0 {
 			scanned += fmt.Sprintf(", %d failed", failed)

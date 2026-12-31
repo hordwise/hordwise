@@ -13,16 +13,16 @@ import (
 	"runtime"
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/scan/host/rootfinds"
-	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/opensslreport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/libfiles"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfinds"
+	"github.com/hordwise/hordwise/internal/scan/host/sysconfig"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // Collector finds the libraries. It holds nothing.
@@ -47,8 +47,8 @@ func ReadsFolders() bool {
 // the report already.
 func (Collector) Collect(report *machinereport.Report, root string, work *collecting.Workspace) {
 	if !ReadsFolders() {
-		report.Notes = append(report.Notes, // only macOS, of the systems Dernspur is built for
-			"On macOS, Dernspur does not read the system's library folders separately. The disk search still covers them.")
+		report.Notes = append(report.Notes, // only macOS, of the systems Hordwise is built for
+			"On macOS, Hordwise does not read the system's library folders separately. The disk search still covers them.")
 		return
 	}
 	found, problems := libfiles.Find(root)

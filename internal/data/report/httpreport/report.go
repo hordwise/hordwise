@@ -59,7 +59,7 @@ func SourceText(source string) string {
 	case SourceMetaRefresh:
 		return "meta refresh tag in the page"
 	case SourceJavaScript:
-		return "probably JavaScript in the page, which Dernspur reads but does not run"
+		return "probably JavaScript in the page, which Hordwise reads but does not run"
 	}
 	return source
 }

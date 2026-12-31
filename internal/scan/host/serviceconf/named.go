@@ -53,8 +53,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
 )
 
 // OpenSSH is its server's name in Named. Package sysconfig reads the settings.

@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/gnutlsreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/gnutlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 )
 
 // A file is a part of the answer if it leaves post-quantum key exchange out, and

@@ -5,12 +5,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // Client is the result of one client connection. Normally exactly one of
@@ -130,8 +130,8 @@ func (c *Client) WhyNoOffer() string {
 		return "the client sent nothing"
 	case problem == WebRequestWithoutTLS, has("without asking for TLS", "before it asked for TLS", "did not ask for TLS"):
 		return "the client did not ask for TLS"
-	case has("the client sent something that Dernspur does not recognise"):
-		return "the client sent something that Dernspur does not recognise"
+	case has("the client sent something that Hordwise does not recognise"):
+		return "the client sent something that Hordwise does not recognise"
 	}
 	return "the client's offer could not be read"
 }

@@ -1,6 +1,6 @@
-# Scan this machine (`dernspur host`)
+# Scan this machine (`hordwise host`)
 
-A network scan shows what a service offers. `dernspur host` looks inside a
+A network scan shows what a service offers. `hordwise host` looks inside a
 machine: the software that makes encrypted connections, its settings, its
 certificates and its disks. It tells you what is ready for post-quantum
 cryptography (encryption that a quantum computer cannot break) and what is not.
@@ -38,10 +38,10 @@ This page covers running the scan. Five more pages explain what it finds:
 
 ## Quick start
 
-Copy Dernspur to the machine and run:
+Copy Hordwise to the machine and run:
 
 ```sh
-dernspur host
+hordwise host
 ```
 
 It searches the disks, which can take a few minutes, and prints a summary:
@@ -52,23 +52,23 @@ web01 (this machine)
   Authentication:    Classical
   PQ readiness:      Key establishment not ready
 
-Saved to dernspur.jsonl. To read the full report:
-  dernspur report --name web01
+Saved to hordwise.jsonl. To read the full report:
+  hordwise report --name web01
 or, as a web page:
-  dernspur report --name web01 --format html
+  hordwise report --name web01 --format html
 ```
 
 The full report is in the results file. A web page is the easiest to read:
 
 ```sh
-dernspur report --name web01 --format html > web01.html
+hordwise report --name web01 --format html > web01.html
 ```
 
 This works as an ordinary user, and the summary then says that some things
 could not be seen. For a more thorough scan,
 [run it as administrator](#run-it-as-administrator).
 
-While it works, Dernspur shows which part of the scan it has reached, how long
+While it works, Hordwise shows which part of the scan it has reached, how long
 that part has taken and, during the disk search, how many files it has looked
 at:
 
@@ -80,7 +80,7 @@ Scanning this machine. This can take several minutes.
 
 These lines go to the error output, and `>` and `|` still receive only your
 results. Where the error output is not a screen, as in most scripts and
-scheduled jobs, Dernspur leaves them out.
+scheduled jobs, Hordwise leaves them out.
 
 ## Run it as administrator
 
@@ -100,14 +100,14 @@ it without them. Only you and root can.
 
 ## Scan many machines
 
-Run Dernspur on each machine, from a USB stick or a file share. There is
+Run Hordwise on each machine, from a USB stick or a file share. There is
 nothing to install.
 
 Use `--site NAME` to say which network a machine is on, and `--save FILE` to
 choose where its result goes:
 
 ```sh
-dernspur host --site london --save web01.jsonl
+hordwise host --site london --save web01.jsonl
 ```
 
 Give each machine its own file. Two machines writing to one file at the same
@@ -116,7 +116,7 @@ readiness report, which covers them all:
 
 ```sh
 cat *.jsonl > ../all.jsonl
-dernspur report ../all.jsonl --format html > readiness.html
+hordwise report ../all.jsonl --format html > readiness.html
 ```
 
 On Windows, use `type *.jsonl > ..\all.jsonl` to join them.
@@ -168,14 +168,14 @@ can have different policies. Each image's answer goes by its own, and in the mac
 table a policy that rules ML-KEM out has its own row.
 
 A policy that was changed in a container is read too, whether the container is running or
-stopped. On Linux, as root, Dernspur reads the policy each running container
+stopped. On Linux, as root, Hordwise reads the policy each running container
 sees: Podman replaces it on a machine in FIPS mode.
 
 [OpenSSH in images and containers](HOST-SSH.md#images-and-containers) is judged by its
 settings there, and the report lists the
 [authorities each container trusts](HOST-CERTIFICATES.md#authorities-that-containers-trust).
 
-As administrator, Dernspur also reads running containers'
+As administrator, Hordwise also reads running containers'
 [certificates](HOST-CERTIFICATES.md), and with `--probe-services` connects to
 their [services](HOST-SERVICES.md).
 
@@ -193,7 +193,7 @@ containers that cause it.
 | stopped on LVM storage, and virtual machines | not seen |
 | files the machine cannot reach (some installs) | listed under problems |
 
-To judge a virtual machine or container as a whole system, run Dernspur
+To judge a virtual machine or container as a whole system, run Hordwise
 inside it.
 
 ## Reading the results
@@ -272,12 +272,12 @@ with the programs to **restart**, and judged too.
 
 ### Unused may not mean unused
 
-Running programs show what Dernspur saw happening. "Installed software that
-does" is different: Dernspur works it out from the files on the disk, without
+Running programs show what Hordwise saw happening. "Installed software that
+does" is different: Hordwise works it out from the files on the disk, without
 running anything.
 
 That can go wrong for an application that brings its own libraries and loads
-them in its own way. Its copy may look unused when it is not, or Dernspur may
+them in its own way. Its copy may look unused when it is not, or Hordwise may
 credit the system's copy instead. A copy that looks unused does not count
 towards the answer, and a machine can then look more ready than it is.
 
@@ -299,37 +299,37 @@ loaded.
   post-quantum key establishment from macOS 26, and its `curl` and `openssl` do not.
   Certificates in the keychain are not read either.
 - **A large machine may scan more slowly.** A scan asks Go, the language
-  Dernspur is written in, to keep its memory under 256 MiB. It can use more
+  Hordwise is written in, to keep its memory under 256 MiB. It can use more
   when it needs to, but then spends more time freeing memory. To raise the
-  figure, set `GOMEMLIMIT`, for example `GOMEMLIMIT=1GiB dernspur host`.
+  figure, set `GOMEMLIMIT`, for example `GOMEMLIMIT=1GiB hordwise host`.
 
 ## See what is running on Windows
 
-Dernspur looks at the running programs to tell which software is in use.
+Hordwise looks at the running programs to tell which software is in use.
 Windows shows an administrator the system's own programs only if the **debug
-privilege** is switched on. That depends on how you start Dernspur:
+privilege** is switched on. That depends on how you start Hordwise:
 
 | Started from | Debug privilege |
 | --- | --- |
 | PowerShell, run as administrator | on |
 | Command Prompt, run as administrator | usually off |
 | SSH, as an administrator | usually on |
-| a scheduled task that runs Dernspur itself | usually off |
+| a scheduled task that runs Hordwise itself | usually off |
 
 When it is off, the report says how many processes it could not read, and
 counts all the software it found. To switch the privilege on for the scan:
 
 ```bat
-dernspur host --debug-privilege
+hordwise host --debug-privilege
 ```
 
-You need to run as administrator. Started from PowerShell, Dernspur has it already. Security software may take note of a program
-that switches this privilege on, which is why Dernspur waits for you to ask.
+You need to run as administrator. Started from PowerShell, Hordwise has it already. Security software may take note of a program
+that switches this privilege on, which is why Hordwise waits for you to ask.
 
 ## Settings given to running programs
 
 A program can be started with settings that override the files on disk.
-Dernspur reads these:
+Hordwise reads these:
 
 | Software | Setting |
 | --- | --- |
@@ -352,10 +352,10 @@ programs needs root or administrator. Programs that are not running are left out
 An OpenSSL configuration file (`openssl.cnf`, or one named by `OPENSSL_CONF`)
 that leaves every connection without ML-KEM or TLS 1.3 (`Groups`, `MaxProtocol`
 or `Protocol`) counts against the TLS answer. A program can still set its own.
-For a container image or stopped container, Dernspur goes by the `OPENSSL_CONF` set in it.
+For a container image or stopped container, Hordwise goes by the `OPENSSL_CONF` set in it.
 Most builds of Node.js read only the part of such a file that `nodejs_conf` names, and
-Dernspur judges them by that part.
-Dernspur also reads the files it includes, such as those in Ubuntu's
+Hordwise judges them by that part.
+Hordwise also reads the files it includes, such as those in Ubuntu's
 `/etc/ssl/openssl.conf.d`, and names the one with the setting.
 
 A file named by `GNUTLS_SYSTEM_PRIORITY_FILE` takes the place of GnuTLS's own. It counts
@@ -368,7 +368,7 @@ against the TLS answer if it does not ask for ML-KEM, or switches TLS 1.3 off.
 | `--full` | print the full report, not only the summary |
 | `--format FORMAT` | the report's format: `text`, `markdown`, `html`, `json` or `cbom` (a [CBOM](CBOM.md), a standard list of your cryptography). Any but `text` prints the full report |
 | `--compact` | with `json` or `cbom`: no indentation |
-| `--save FILE` | the results file (default `dernspur.jsonl`) |
+| `--save FILE` | the results file (default `hordwise.jsonl`) |
 | `--no-save` | save nothing |
 | `--site NAME` | the network the machine is on |
 | `--machine NAME` | the name to give the machine |
@@ -380,7 +380,7 @@ against the TLS answer if it does not ask for ML-KEM, or switches TLS 1.3 off.
 | `--debug-privilege` | Windows: [see more of what is running](#see-what-is-running-on-windows) |
 
 Results name this machine's users, paths and weak points. Store them with the
-same care as other security records. Dernspur does not record passwords or
+same care as other security records. Hordwise does not record passwords or
 private keys.
 
 ## Next

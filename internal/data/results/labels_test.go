@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
 )
 
 // TestLabels: what each kind of record is called in a report.
@@ -98,14 +98,14 @@ func TestLatestKeepsTheNewest(t *testing.T) {
 func TestReadWarnings(t *testing.T) {
 	folder := t.TempDir()
 	path := filepath.Join(folder, "results.jsonl")
-	good := `{"record":"error","format":1,"dernspur_version":"v0.1.0","target":{"host":"a.example","port":22},"error":"refused"}`
+	good := `{"record":"error","format":1,"hordwise_version":"v0.1.0","target":{"host":"a.example","port":22},"error":"refused"}`
 	lines := []string{
 		good + " trailing", // more than one value
-		`{"record":"service","format":1,"dernspur_version":"v0.1.0"}`, // no report
-		`{"record":"client","format":1,"dernspur_version":"v0.1.0"}`,
-		`{"record":"machine","format":1,"dernspur_version":"v0.1.0"}`,
-		`{"record":"error","format":1,"dernspur_version":"v0.1.0"}`,
-		`{"record":"error","format":1,"dernspur_version":"v0.1.0","target":{"host":["` + strings.Repeat("long", 60) + `"]}}`, // wrong type
+		`{"record":"service","format":1,"hordwise_version":"v0.1.0"}`, // no report
+		`{"record":"client","format":1,"hordwise_version":"v0.1.0"}`,
+		`{"record":"machine","format":1,"hordwise_version":"v0.1.0"}`,
+		`{"record":"error","format":1,"hordwise_version":"v0.1.0"}`,
+		`{"record":"error","format":1,"hordwise_version":"v0.1.0","target":{"host":["` + strings.Repeat("long", 60) + `"]}}`, // wrong type
 		strings.TrimSuffix(good, "}") + `,"novel":1}`,                                                                        // a field that is not known
 	}
 	if err := os.WriteFile(path, []byte(strings.Join(lines, "\n")), 0o600); err != nil {
@@ -116,8 +116,8 @@ func TestReadWarnings(t *testing.T) {
 		t.Fatalf("%d records, error %v, warnings:\n%s", len(records), err, strings.Join(warnings, "\n"))
 	}
 	for i, want := range []string{
-		path + " were skipped, as they are damaged or are not Dernspur results (the first are lines 1, 2, 3, 4 and 5)",
-		path + ` was probably written by a newer version of Dernspur (v0.1.0), as it has something that this version does not know ("novel")`,
+		path + " were skipped, as they are damaged or are not Hordwise results (the first are lines 1, 2, 3, 4 and 5)",
+		path + ` was probably written by a newer version of Hordwise (v0.1.0), as it has something that this version does not know ("novel")`,
 	} {
 		if !strings.Contains(warnings[i], want) {
 			t.Errorf("warning %d is %q, want %q", i, warnings[i], want)
@@ -161,12 +161,12 @@ func TestClientLabel(t *testing.T) {
 // TestSkippedLines: the warning reads well for one line, a few and many, and a kind of
 // record from a newer version has a warning of its own.
 func TestSkippedLines(t *testing.T) {
-	const good = `{"record":"error","format":1,"dernspur_version":"v0.1.0","target":{"host":"a.example","port":22},"error":"refused"}`
+	const good = `{"record":"error","format":1,"hordwise_version":"v0.1.0","target":{"host":"a.example","port":22},"error":"refused"}`
 	path := filepath.Join(t.TempDir(), "x.jsonl")
 	for text, want := range map[string]string{
-		"hello\n" + good:  "line 1 of PATH was skipped, as it is damaged or is not a Dernspur result",
-		"a\n\nb\n" + good: "2 lines of PATH were skipped, as they are damaged or are not Dernspur results (lines 1 and 3)",
-		`{"record":"zebra","format":99,"dernspur_version":"v9.0.0"}`: "line 1 of PATH was skipped, as this version of Dernspur does not know that kind of result. " +
+		"hello\n" + good:  "line 1 of PATH was skipped, as it is damaged or is not a Hordwise result",
+		"a\n\nb\n" + good: "2 lines of PATH were skipped, as they are damaged or are not Hordwise results (lines 1 and 3)",
+		`{"record":"zebra","format":99,"hordwise_version":"v9.0.0"}`: "line 1 of PATH was skipped, as this version of Hordwise does not know that kind of result. " +
 			"Use a newer version to read the whole file",
 	} {
 		if err := os.WriteFile(path, []byte(text), 0o600); err != nil {

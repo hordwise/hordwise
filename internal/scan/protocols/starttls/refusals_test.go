@@ -88,7 +88,7 @@ func TestAnswersInFull(t *testing.T) {
 		{"does not know the command", NNTP, "200 hi\r\n500 what?\r\n", "does not offer TLS"},
 		{"does not have it", LDAP, ldapAnswer(one, ber(ldapExtendedResponse, 10, 1, 2)), "does not offer TLS"},
 
-		{"busy", SMTP, "421 later\r\n", "asked Dernspur to try again later"},
+		{"busy", SMTP, "421 later\r\n", "asked Hordwise to try again later"},
 		{"codes without text", FTP, "220\r\n234\r\n", ""},
 		{"short line", FTP, "22\r\n", `server replied "22"`},
 		{"other code part-way", SMTP, "220 hi\r\n250-one\r\n550 two\r\n", `server replied "550 two"`},

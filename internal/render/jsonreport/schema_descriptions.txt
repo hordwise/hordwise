@@ -4,7 +4,7 @@
 #   == type: what the type is
 #   field: what the field holds {word|word}
 #
-# The words in {} are every value Dernspur writes in that text field. The
+# The words in {} are every value Hordwise writes in that text field. The
 # "== *" part describes fields that mean the same wherever they are; a type's
 # own line wins over it.
 
@@ -29,31 +29,31 @@ notes: Sentences for you to read that help explain the results.
 problems: Sentences for you to read about anything that went wrong during the scan.
 capabilities: Notable things it can do, such as "ML-KEM".
 package: The installed package it came from, where a package manager knows.
-not_from_package: True when Dernspur could list packages and none owns this, which means system updates do not reach it.
+not_from_package: True when Hordwise could list packages and none owns this, which means system updates do not reach it.
 checks: For each known weakness, whether the settings refuse it.
 
 == jsonreport.Document: One record, as saved or as printed.
 record: The kind of record, which tells you which report it holds.
 format: The version of the record's layout.
-dernspur_version: The version of Dernspur that wrote the record.
+hordwise_version: The version of Hordwise that wrote the record.
 record_id: A UUID that tells this record from every other.
-run_id: A UUID shared by the records of one run of Dernspur.
+run_id: A UUID shared by the records of one run of Hordwise.
 run_targets: The number of targets in the run, one record each; null for a listening session.
-saved_at: When Dernspur wrote the record, by the scanning machine's clock.
-scanned_from: The name of the machine Dernspur ran on.
-machine_id: Identifies the machine Dernspur ran on.
+saved_at: When Hordwise wrote the record, by the scanning machine's clock.
+scanned_from: The name of the machine Hordwise ran on.
+machine_id: Identifies the machine Hordwise ran on.
 machine_id_source: Where machine_id came from; "system" is the most dependable. {system|mac|hostname|option}
 site: The network you scanned from, as you named it with --site.
 service_report: The report of a scan of a service (record "service").
 client_report: The report on a client seen in listening mode (record "client").
-machine_report: The report on the machine Dernspur ran on (record "machine").
-target: The target Dernspur could not scan (record "error").
-error: A sentence saying why Dernspur could not scan the target.
-judged: What Dernspur worked out from the record. Only --format json prints it; a results file never holds it.
-readiness_report: The overview of a results file (record "readiness", which only dernspur report prints).
+machine_report: The report on the machine Hordwise ran on (record "machine").
+target: The target Hordwise could not scan (record "error").
+error: A sentence saying why Hordwise could not scan the target.
+judged: What Hordwise worked out from the record. Only --format json prints it; a results file never holds it.
+readiness_report: The overview of a results file (record "readiness", which only hordwise report prints).
 
-== jsonreport.Judged: What Dernspur says about one report, by its own rules and your policy.
-dernspur_version: The version of Dernspur whose rules these are, which can be newer than the one that scanned.
+== jsonreport.Judged: What Hordwise says about one report, by its own rules and your policy.
+hordwise_version: The version of Hordwise whose rules these are, which can be newer than the one that scanned.
 policy: The security policy that gave the verdicts. It can make the summary and the readiness stricter, never looser (see do_not_trust).
 summary: The three lines at the top of a readable report.
 software: What each library, Java, Go program and similar of a machine can do, worked out from what the report says was seen of it.
@@ -137,7 +137,7 @@ parts: The software in it.
 
 == estate.Report: The post-quantum overview of a results file.
 source: The results file, and the site if you chose one.
-made: When Dernspur made the overview.
+made: When Hordwise made the overview.
 services: The services, those that need the most work first.
 machines: The machines, in the same order.
 clients: The clients, in the same order.
@@ -162,22 +162,22 @@ reasons: Why the answer is what it is, in sentences for you to read.
 runs_on: The scanned machine that a server or client runs on.
 runs_on_answer: That machine's answer. {yes|partly|no|unknown|none}
 runs_on_key_establishment: The state of that machine's key_establishment line. {No PQ|PQ in some software|PQ in all software|None found|Unknown}
-not_linked: Why Dernspur could not tell which machine it runs on.
+not_linked: Why Hordwise could not tell which machine it runs on.
 certificate_lines: A sentence for each of a machine's own certificates, and for each SSH server's host keys and login keys.
 tpm: The machine's security chip, in words for you to read.
 serves: The scanned servers that run on this machine.
-checked: When Dernspur saved the result.
+checked: When Hordwise saved the result.
 
-== results.FailedTarget: A target Dernspur could not scan.
+== results.FailedTarget: A target Hordwise could not scan.
 host: The host name or address, as you typed it.
 port: The port.
 
 == netreport.Service: A scan of one server over the network.
 target: The scanned target.
-protocol: The protocol Dernspur scanned. {tls|quic|dtls|ssh|ike|oracle|pptp|vnc|openvpn}
-starttls: For a server that starts in plain text, the protocol Dernspur used to ask it for TLS. {smtp|imap|pop3|ftp|ldap|rdp|postgres|mysql|mssql|xmpp|xmpp-server|nntp|managesieve|irc|lmtp|openvpn}
+protocol: The protocol Hordwise scanned. {tls|quic|dtls|ssh|ike|oracle|pptp|vnc|openvpn}
+starttls: For a server that starts in plain text, the protocol Hordwise used to ask it for TLS. {smtp|imap|pop3|ftp|ldap|rdp|postgres|mysql|mssql|xmpp|xmpp-server|nntp|managesieve|irc|lmtp|openvpn}
 protocol_name: What the service speaks, in words for you to read, such as "HTTPS (TLS)".
-protocol_detection: A sentence saying how Dernspur chose the protocol.
+protocol_detection: A sentence saying how Hordwise chose the protocol.
 scan_started: When the scan began.
 scan_duration_seconds: How long the scan took.
 tls: TLS, QUIC or DTLS scan results.
@@ -188,7 +188,7 @@ ike: IKE (IPsec VPN) scan results.
 oracle: Oracle listener scan results.
 pptp: PPTP scan results.
 https_check: The server's answer to an HTTPS request, including redirects and HTTP/3.
-https_check_note: A sentence saying why Dernspur did or did not make the HTTPS check.
+https_check_note: A sentence saying why Hordwise did or did not make the HTTPS check.
 redirect_scan: The scan of the server this one redirects to.
 quic_scan: The scan of the server's QUIC (HTTP/3) service.
 coverage: How much the scan covered.
@@ -201,14 +201,14 @@ transport: What the protocol was carried over. {tcp|udp}
 name: The name the server was asked for (in TLS, the server name sent), where that is not the host.
 
 == netreport.Client: A client seen in listening mode.
-listening_on: The address and port Dernspur listened on.
+listening_on: The address and port Hordwise listened on.
 client: The client's address.
 protocol: The protocol the client spoke. {tls|quic|dtls|ssh|ike}
 introduced: How the client introduced itself, in its own words: an SSH client's banner. Absent for protocols without one.
 starttls: For a client that started in plain text, the protocol it used to ask for TLS. {smtp|imap|pop3|ftp|ldap|rdp|postgres|mysql|mssql|xmpp|xmpp-server|nntp|managesieve|irc|lmtp|openvpn}
-protocol_detection: A sentence saying how Dernspur recognised the protocol.
+protocol_detection: A sentence saying how Hordwise recognised the protocol.
 connected_at: When the client connected.
-starttls_transcript: The plain-text lines exchanged before TLS began, each after "client: " or "Dernspur: ".
+starttls_transcript: The plain-text lines exchanged before TLS began, each after "client: " or "Hordwise: ".
 tls: The client's TLS offer.
 ssh: The client's SSH offer.
 ike: The client's IKE offer.
@@ -219,7 +219,7 @@ ip_address: The client's IP address.
 port: The port the client connected from.
 
 == tlsreport.Report: TLS scan results.
-server_name_sent: The server name Dernspur asked for (SNI).
+server_name_sent: The server name Hordwise asked for (SNI).
 protocol_versions: Each TLS version, and whether the server accepts it.
 key_establishment: The key establishment methods the server accepts.
 signature_schemes: The signature schemes the server uses.
@@ -269,9 +269,9 @@ authentication: How the server proves who it is, or where to find it for TLS 1.3
 
 == tlsreport.CertificateReport: A certificate a server presented.
 dns_names: The DNS names the certificate is for.
-issuer_key: The key of the authority that signed it, where Dernspur has that certificate.
+issuer_key: The key of the authority that signed it, where Hordwise has that certificate.
 issuer_sha256_fingerprint: The fingerprint of that authority's certificate.
-issuer_match: How Dernspur matched the issuer's certificate. {signature checked|issuer name and key identifier (signature not checked)}
+issuer_match: How Hordwise matched the issuer's certificate. {signature checked|issuer name and key identifier (signature not checked)}
 seen_during: Which of the scan's connections received this certificate.
 trusted_by_system_roots: Whether it chains to a root the scanning machine trusts.
 verification_error: A sentence saying why the certificate did not verify.
@@ -279,13 +279,13 @@ name_not_covered: The host name or address asked for, if the certificate is not 
 chain: The certificates above it.
 
 == tlsreport.ChainCertReport: A certificate in a server certificate's chain.
-issuer_key: The key of the authority that signed it, where Dernspur has that certificate.
+issuer_key: The key of the authority that signed it, where Hordwise has that certificate.
 issuer_sha256_fingerprint: The fingerprint of that authority's certificate.
-issuer_match: How Dernspur matched the issuer's certificate. {signature checked|issuer name and key identifier (signature not checked)}
+issuer_match: How Hordwise matched the issuer's certificate. {signature checked|issuer name and key identifier (signature not checked)}
 from_trust_store: Whether it is a root taken from the scanning machine's trust store, not sent by the server.
 
 == tlsreport.SessionFeatures: Features of a TLS connection other than algorithms. Null means not tested or not applicable.
-tested_with: The TLS version Dernspur used to test the features of TLS 1.2 and older.
+tested_with: The TLS version Hordwise used to test the features of TLS 1.2 and older.
 extended_master_secret: Whether the connection uses the extended master secret.
 secure_renegotiation: Whether the server supports secure renegotiation.
 encrypt_then_mac: Whether the server uses encrypt-then-MAC; absent where it has no CBC suites.
@@ -354,13 +354,13 @@ name: The extension's name, where known.
 critical: Whether software that does not understand the extension must reject the certificate.
 
 == httpreport.Report: The answer to an HTTPS request.
-requested: The address Dernspur asked for.
+requested: The address Hordwise asked for.
 status: The server's answer, such as "200 OK"; empty if there was none.
 location: Where a redirect points; empty if there was no redirect.
 location_source: How the server gave the redirect. {http|meta-refresh|javascript}
-redirect_note: A sentence saying what Dernspur did about the redirect.
+redirect_note: A sentence saying what Hordwise did about the redirect.
 http3_advertised: The "Alt-Svc" header advertising HTTP/3, if one was sent.
-http3_note: A sentence saying whether Dernspur scanned the advertised QUIC service.
+http3_note: A sentence saying whether Hordwise scanned the advertised QUIC service.
 problem: A sentence saying why the check failed.
 
 == sshreport.Report: SSH scan results.
@@ -486,21 +486,21 @@ name: The type's name.
 vencrypt_subtype: Whether it is a subtype of VeNCrypt.
 key_bits: The size of the server's RSA key or Diffie-Hellman group, in bits.
 
-== machinereport.Report: A scan of the machine Dernspur ran on.
+== machinereport.Report: A scan of the machine Hordwise ran on.
 running_openssl_configs: The OpenSSL configuration files that running programs were started with (OPENSSL_CONF, or Node.js's --openssl-config).
 node_programs: The running Node.js programs with an option that switches TLS 1.3 off.
-machine: The machine Dernspur scanned.
+machine: The machine Hordwise scanned.
 scan_started: When the scan began.
 scan_duration_seconds: How long the scan took.
-readiness_facts: Facts only the machine could give, which Dernspur needs to judge the record later.
-running: The visibility of running programs; null if Dernspur did not look.
+readiness_facts: Facts only the machine could give, which Hordwise needs to judge the record later.
+running: The visibility of running programs; null if Hordwise did not look.
 container_folders: Which folders in this report's paths belong to a container or image.
-tpm: The TPM; null if Dernspur saw none.
-disk_encryption: The encrypted volumes; null where Dernspur does not look for them.
+tpm: The TPM; null if Hordwise saw none.
+disk_encryption: The encrypted volumes; null where Hordwise does not look for them.
 vpn: IPsec and WireGuard settings; null where there are none.
 vpn_software: The IPsec software found, whether or not connections are set up.
 libraries: The cryptography libraries found.
-package_manager: The package manager Dernspur asked; empty if it supports none here.
+package_manager: The package manager Hordwise asked; empty if it supports none here.
 packages: Cryptography packages installed that are not already listed with a library.
 fips_mode: Whether the system runs in FIPS mode; null if not known.
 crypto_policy: Red Hat's system-wide crypto policy; null if there is none.
@@ -534,7 +534,7 @@ store_certificates: Certificates in other Windows certificate stores.
 store_certificates_left_out: Store certificates counted but not listed, by reason.
 software_signing_keys: The keys package managers trust to sign packages.
 unsigned_repositories: Package repositories whose packages are accepted without a signature (trusted=yes for apt, gpgcheck=0 for rpm, no signature_type for pkg, allow-untrusted for apk, SigLevel Never or Optional for pacman, gpg-verify=false for Flatpak).
-secure_boot: Secure Boot's state and keys; null where Dernspur does not look.
+secure_boot: Secure Boot's state and keys; null where Hordwise does not look.
 kernel_keys: How Linux checks kernel modules, and the keys it trusts; null elsewhere.
 java: The Java installations found.
 go_programs: Go programs found by the disk search.
@@ -543,7 +543,7 @@ java_libraries: Cryptography libraries found inside Java archives.
 disk_search: The disk search's coverage; null if it did not run.
 coverage: How much the scan covered.
 
-== machinereport.Machine: The machine Dernspur scanned.
+== machinereport.Machine: The machine Hordwise scanned.
 host_name: The machine's name, or the one you gave with --machine.
 machine_id: Identifies the machine.
 machine_id_source: Where machine_id came from. {system|mac|hostname|option}
@@ -565,7 +565,7 @@ description: Extra text from the file.
 found_by: How it was found. {library folder|disk search|package}
 no_tls: Whether this copy of a TLS library has only its cryptography, without TLS.
 tls_unused: Whether the programs that need this library use its cryptography and not its TLS. False where that was not shown.
-looked_for: The algorithms whose names Dernspur looked for in the file, as only the file tells whether it was built with them.
+looked_for: The algorithms whose names Hordwise looked for in the file, as only the file tells whether it was built with them.
 found_in_file: Those of them that were there.
 built_with: What the file says it was built with, or by, such as "ring 0.17.14" for a Rust program.
 linked_by: The programs and modules that use this file, as their own files say.
@@ -590,7 +590,7 @@ path: The file.
 programs: The programs using it.
 ports: The TCP ports those programs listen on.
 udp_ports: The UDP ports they receive on.
-program_ports: Which of those ports each program listens on; absent in results saved before Dernspur recorded it, and lists only programs that listen.
+program_ports: Which of those ports each program listens on; absent in results saved before Hordwise recorded it, and lists only programs that listen.
 
 == machinereport.ProgramPorts: What one program listens on.
 program: The program.
@@ -608,8 +608,8 @@ seen: Programs seen.
 hidden: Programs that could not be read.
 protected: Windows protected processes.
 debug_privilege_off: True if Windows was scanned as administrator without the debug privilege switched on, which means many processes could not be read. See the host option --debug-privilege.
-containers: Programs in containers, which Dernspur leaves out.
-complete: Whether Dernspur could see every program, so that "not seen" means something.
+containers: Programs in containers, which Hordwise leaves out.
+complete: Whether Hordwise could see every program, so that "not seen" means something.
 replaced: Libraries replaced on disk whose old copy programs still run.
 java_programs: The Java programs that were running, each with the name a person would give it.
 
@@ -617,7 +617,7 @@ java_programs: The Java programs that were running, each with the name a person 
 name: What the program is called, such as "Apache Kafka" or "Tomcat".
 name_from: Where the name came from {known server|jar manifest|jar file name|main class}.
 path: The jar or server folder that gave the name; empty if none.
-installation: The Java installation folder it ran on; empty if Dernspur did not find that installation.
+installation: The Java installation folder it ran on; empty if Hordwise did not find that installation.
 ports: The TCP ports it listens on.
 processes: How many processes of it ran.
 
@@ -626,10 +626,10 @@ path: The file that an update or change replaced.
 programs: The programs to restart.
 ports: The TCP ports those programs listen on.
 udp_ports: The UDP ports they receive on.
-program_ports: Which of those ports each program listens on; absent in results saved before Dernspur recorded it.
+program_ports: Which of those ports each program listens on; absent in results saved before Hordwise recorded it.
 name: The library the running copy holds, where it could be read; empty if not.
 version: The version of the running copy.
-looked_for: The algorithms whose names Dernspur looked for in the file, as only the file tells whether it was built with them.
+looked_for: The algorithms whose names Hordwise looked for in the file, as only the file tells whether it was built with them.
 found_in_file: Those of them that were there.
 built_with: What the file says it was built with, or by, such as "ring 0.17.14" for a Rust program.
 
@@ -646,8 +646,8 @@ note: A sentence saying why details are missing.
 
 == diskreport.Encryption: The encrypted volumes.
 volumes: Each encrypted volume.
-not_checked: A sentence saying why Dernspur could not list the volumes.
-disks_not_readable: Disks Dernspur could not look at.
+not_checked: A sentence saying why Hordwise could not list the volumes.
+disks_not_readable: Disks Hordwise could not look at.
 
 == diskreport.Volume: An encrypted volume.
 device: The device or drive.
@@ -658,7 +658,7 @@ cipher: The cipher, as the volume names it.
 key_bits: The key size in bits, as the volume gives it.
 algorithm: The data cipher by its real strength, such as "AES-256-XTS".
 unlock: The ways you can unlock the volume.
-unread: A sentence saying why Dernspur could not read the details.
+unread: A sentence saying why Hordwise could not read the details.
 same_key: Other ZFS datasets that the same key and cipher encrypt.
 header_file: The file or disk that holds the volume's LUKS header, if the volume itself does not.
 
@@ -819,7 +819,7 @@ value: The setting's value.
 == opensshreport.AuthorityKey: A certificate authority key SSH trusts.
 file: The file it is in.
 hosts: The host pattern it applies to, for a known hosts line.
-note: A sentence saying why Dernspur could not describe the key.
+note: A sentence saying why Hordwise could not describe the key.
 type: The SSH key type.
 kind: The key's family, such as "RSA".
 comment: The comment on the key.
@@ -831,11 +831,11 @@ type: The SSH key type.
 kind: The key's family, such as "RSA".
 algorithm: The key type as a network scan names it.
 not_offered: Whether no configured algorithm uses this key, which means it is not presented.
-note: A sentence saying why Dernspur could not describe the key.
+note: A sentence saying why Hordwise could not describe the key.
 
 == opensshreport.HostCertificate: A server's OpenSSH host certificate.
 path: The certificate file named in the settings.
-note: A sentence saying why Dernspur could not describe the file.
+note: A sentence saying why Hordwise could not describe the file.
 type: The certificate's type.
 key: The host key inside the certificate.
 key_kind: The family of the host key.
@@ -852,7 +852,7 @@ authority_sha256_fingerprint: The fingerprint of the authority's key.
 
 == opensshreport.AuthorizedKeys: A summary of users' SSH keys that can log in.
 files: The AuthorizedKeysFile setting in force.
-command: An AuthorizedKeysCommand. Dernspur cannot list its keys, as it never runs one.
+command: An AuthorizedKeysCommand. Hordwise cannot list its keys, as it never runs one.
 files_unreadable: A settings file that could not be read, and could name other files. The files are then those of sshd's default.
 users: Users with at least one key.
 keys: The number of keys.
@@ -896,7 +896,7 @@ setting: The setting.
 path: The file that has it.
 
 == windowsreport.SChannel: Windows' own TLS settings.
-windows_build: The Windows build whose defaults Dernspur used.
+windows_build: The Windows build whose defaults Hordwise used.
 dll: SChannel's file.
 protocols: Each TLS version, as a server and as a client.
 cipher_suites: The cipher suites, in Windows' order of preference.
@@ -906,7 +906,7 @@ groups_from: Where the group list came from.
 signature_schemes: The signature schemes, in order of preference.
 signature_schemes_from: Where the signature scheme list came from.
 key_sizes: The smallest keys accepted.
-other_settings: Registry values Dernspur shows but does not apply to the lists.
+other_settings: Registry values Hordwise shows but does not apply to the lists.
 registry_keys: The registry keys read.
 
 == windowsreport.SChannelEntry: One item SChannel allows or refuses.
@@ -1049,7 +1049,7 @@ purl: Its package URL, where the Maven names are known.
 archive: The archive file on disk.
 inside: The path within the archive; empty for the file itself.
 found_in_file: What its classes hold that decides what it can do: "TLS" for Bouncy Castle's TLS part, the post-quantum algorithms, and the key establishment group X25519MLKEM768, with "first" where it is offered first.
-identified_by: How Dernspur recognised it. {pom.properties|manifest|file name|class files|class files (shaded)}
+identified_by: How Hordwise recognised it. {pom.properties|manifest|file name|class files|class files (shaded)}
 
 == machinereport.DiskSearch: The disk search's coverage.
 started: The folders it started from.
@@ -1059,27 +1059,27 @@ files: Files read.
 seconds: How long the search took.
 folders_not_read: Folders that could not be read.
 not_read_examples: Some of what could not be read.
-archives_not_read: Archives that could not be read, or were read only in part because more is packed inside them than Dernspur unpacks.
+archives_not_read: Archives that could not be read, or were read only in part because more is packed inside them than Hordwise unpacks.
 link_files: Programs and libraries read for the libraries they need.
 link_seconds: How long working that out took.
-whole_disk: Whether Dernspur searched the whole machine.
+whole_disk: Whether Hordwise searched the whole machine.
 
 == servicereport.Check: Results from connecting to the machine's services.
-services: Each listening port Dernspur considered.
+services: Each listening port Hordwise considered.
 
 == servicereport.Service: One listening service.
 port: The port.
 transport: What the port uses. {tcp}
-address: The address Dernspur connected to.
+address: The address Hordwise connected to.
 programs: The programs listening.
 container: The running container it is in; empty for the machine's own.
-application: The kind of Java server, where Dernspur could tell.
-protocol: The protocol Dernspur assumed for the port; "auto" means it looked.
+application: The kind of Java server, where Hordwise could tell.
+protocol: The protocol Hordwise assumed for the port; "auto" means it looked.
 protocol_name: What the service speaks, in words for you to read.
 not_checked: A sentence saying why there is no result.
 tls: The service's TLS scan results; null if none.
 sites: Other host names on the port that answer differently.
-names_skipped: Sentences saying why Dernspur did not try some host names.
+names_skipped: Sentences saying why Hordwise did not try some host names.
 
 == servicereport.SiteResult: The answer for one host name on a port.
 name: The server name sent.
@@ -1146,7 +1146,7 @@ count: How many there are.
 note: A sentence with more about the list.
 
 == certreport.MachineCertificate: A certificate the machine holds for its own use.
-store: Where Dernspur found it.
+store: Where Hordwise found it.
 owner: Whether it belongs to the machine or to a user.
 container: The running container it is in; empty for the machine's own.
 friendly_name: The name Windows gives it.
@@ -1178,8 +1178,8 @@ format: The file's format. {PEM|DER|PKCS #12|JKS|JCEKS|Windows certificate store
 store: The Windows store's name.
 friendly_name: The name Windows gives it.
 from: What put it in the Windows store, if not the machine itself, such as group policy.
-thumbprint: The name Windows gives a certificate that Dernspur could not read.
-not_read: A sentence saying why Dernspur could not read the file.
+thumbprint: The name Windows gives a certificate that Hordwise could not read.
+not_read: A sentence saying why Hordwise could not read the file.
 copies: The other files with exactly the same contents, for a file that could not be read.
 ca: Whether it is an authority's certificate.
 private_key: Where its private key is, in words, if known.
@@ -1204,7 +1204,7 @@ certificates: How many there are.
 == signingreport.Key: A key trusted to sign packages.
 manager: The package manager. {apt|rpm|pkg|apk|pacman|flatpak|ostree}
 algorithm: The key's algorithm; empty where not_read says why.
-not_read: A sentence saying why Dernspur could not read the key.
+not_read: A sentence saying why Hordwise could not read the key.
 fingerprint: The key's fingerprint.
 name: The key's user ID.
 subkey: Whether it is a subkey.
@@ -1232,7 +1232,7 @@ refused_certificates: Certificates that are refused.
 variable: The list it is in. {PK|KEK|db|MokListRT}
 owner: What added the entry, by name where known, otherwise by GUID.
 kind: A certificate, or a bare key. {X.509|RSA-2048}
-not_read: A sentence saying why Dernspur could not read it.
+not_read: A sentence saying why Hordwise could not read it.
 past_not_after: Whether its end date has passed. The key still works, as firmware ignores dates.
 
 == signingreport.KernelKeys: The kernel's module checks and keys.
@@ -1263,9 +1263,9 @@ redirect_check: The -redirect-check setting. {auto|on|off}
 quic_check: The -quic-check setting. {on|off}
 
 == coverage.Client: A listening client's coverage.
-complete: Whether Dernspur read the client's offer in full.
+complete: Whether Hordwise read the client's offer in full.
 incomplete: The reasons it did not; empty when complete. {not read in full}
-options: The options that change what Dernspur reads.
+options: The options that change what Hordwise reads.
 
 == coverage.ClientOptions: Listening options.
 timeout_seconds: The wait for each client's messages.
@@ -1291,7 +1291,7 @@ library: The OpenSSL library file.
 images: The images whose copy of the library this is about; none for a library that is not in an image.
 config: The openssl.cnf; for an image, its place there.
 provider: The provider's name in that file, such as "oqsprovider".
-file: The provider's own file; empty if Dernspur did not find it.
+file: The provider's own file; empty if Hordwise did not find it.
 has_ml_kem: Whether the names of ML-KEM groups are in the provider's file.
 settings: The TLS settings that OpenSSL applies to every connection of a program that reads the file.
 uses_crypto_policy: Whether the file brings in the system crypto policy's settings.
@@ -1300,7 +1300,7 @@ uses_crypto_policy: Whether the file brings in the system crypto policy's settin
 library: The OpenSSL library file.
 images: The images whose copy of the library this is about; none for a library that is not in an image.
 config: The openssl.cnf; for an image, its place there.
-file: The FIPS provider's own file; empty if Dernspur did not find it.
+file: The FIPS provider's own file; empty if Hordwise did not find it.
 version: The FIPS provider's version, which can be older than OpenSSL's; empty if it is not known.
 
 == opensslreport.ProviderImage: One image, told by its name and layers.

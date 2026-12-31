@@ -18,10 +18,10 @@ import (
 
 	"golang.org/x/net/publicsuffix"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/tlsport"
-	"github.com/dernspur/dernspur/internal/scan/protocols/httpcheck"
-	"github.com/dernspur/dernspur/internal/util/hostname"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/tlsport"
+	"github.com/hordwise/hordwise/internal/scan/protocols/httpcheck"
+	"github.com/hordwise/hordwise/internal/util/hostname"
 )
 
 // maxRedirects is how many redirects one scan follows, one after another,
@@ -72,13 +72,13 @@ func checkHTTPS(report *netreport.Service, options Options, address string) {
 	case note != "":
 		check.RedirectNote = note
 	case !options.FollowRedirects:
-		check.RedirectNote = fmt.Sprintf("not scanned: to scan it too, use `--follow-redirects`, or run `dernspur %s %s`", host, port)
+		check.RedirectNote = fmt.Sprintf("not scanned: to scan it too, use `--follow-redirects`, or run `hordwise %s %s`", host, port)
 	case !sameDomain(name, host):
-		check.RedirectNote = fmt.Sprintf("not scanned: it is outside the domain %s, and Dernspur only follows redirects within the scanned domain. If you are allowed to scan it, run `dernspur %s %s`", domainOf(name), host, port)
+		check.RedirectNote = fmt.Sprintf("not scanned: it is outside the domain %s, and Hordwise only follows redirects within the scanned domain. If you are allowed to scan it, run `hordwise %s %s`", domainOf(name), host, port)
 	case contains(seen, host+" "+port):
 		check.RedirectNote = "not scanned: this server was scanned earlier in this report, as the redirects go round in a circle"
 	case len(options.visited) >= maxRedirects:
-		check.RedirectNote = fmt.Sprintf("not scanned: %d redirects have already been followed, which is the most Dernspur follows", maxRedirects)
+		check.RedirectNote = fmt.Sprintf("not scanned: %d redirects have already been followed, which is the most Hordwise follows", maxRedirects)
 	default:
 		followRedirect(report, options, seen, host, port)
 	}

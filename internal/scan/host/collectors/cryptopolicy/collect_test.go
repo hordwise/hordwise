@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/scan/host/policyfiles"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/scan/host/policyfiles"
 )
 
 // write puts a sample file under root.
@@ -49,7 +49,7 @@ func names(list []settingreport.Algorithm) string {
 	return strings.Join(found, ",")
 }
 
-// Each program's settings are put in the report under the names Dernspur
+// Each program's settings are put in the report under the names Hordwise
 // uses, each once, with the files they came from.
 func TestCollect(t *testing.T) {
 	root := t.TempDir()

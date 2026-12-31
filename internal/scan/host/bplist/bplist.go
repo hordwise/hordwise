@@ -2,7 +2,7 @@
 // most of its settings. The standard library has no reader for them.
 //
 // It reads what settings are made of: dictionaries, lists, texts, whole numbers, data
-// and yes or no. A date or a decimal number is read as nil, as Dernspur needs none.
+// and yes or no. A date or a decimal number is read as nil, as Hordwise needs none.
 //
 // The form: the word "bplist00", the objects, a table of where each object starts, and
 // 32 bytes at the end that say where the table is and how wide its numbers are. An

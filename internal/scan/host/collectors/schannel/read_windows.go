@@ -2,7 +2,7 @@
 
 package schannel
 
-import "github.com/dernspur/dernspur/internal/scan/host/sysconfig"
+import "github.com/hordwise/hordwise/internal/scan/host/sysconfig"
 
 // readSystem reads SChannel's settings from this machine's registry, for
 // its Windows build.

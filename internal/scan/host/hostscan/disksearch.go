@@ -28,12 +28,12 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/dernspur/dernspur/internal/data/containerpaths"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/disksearch"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/util/crash"
+	"github.com/hordwise/hordwise/internal/data/containerpaths"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/disksearch"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/util/crash"
 )
 
 // collectDisk runs the disk search and adds what it finds to the report.
@@ -64,7 +64,7 @@ func collectDisk(report *machinereport.Report, found *collecting.Workspace, root
 	}
 	if d.faults > faultsListed {
 		report.Problems = append(report.Problems,
-			fmt.Sprintf("Dernspur could not read %d more files because of internal errors.", d.faults-faultsListed))
+			fmt.Sprintf("Hordwise could not read %d more files because of internal errors.", d.faults-faultsListed))
 	}
 	if summary.NotRead > 0 {
 		report.Problems = append(report.Problems, foldersNotRead(report))
@@ -74,9 +74,9 @@ func collectDisk(report *machinereport.Report, found *collecting.Workspace, root
 // foldersNotRead says that folders are missing from the disk search, with the advice
 // that helps: none for a user who is root already.
 func foldersNotRead(report *machinereport.Report) string {
-	text := "Dernspur could not read some folders (see WHAT WAS SEARCHED)."
+	text := "Hordwise could not read some folders (see WHAT WAS SEARCHED)."
 	if !report.Machine.Administrator.IsYes() {
-		text += " For a complete search, run Dernspur as " + problem.Administrator() + "."
+		text += " For a complete search, run Hordwise as " + problem.Administrator() + "."
 	}
 	return text
 }
@@ -97,7 +97,7 @@ type diskVisitor struct {
 
 	archivesNotRead int
 	faults          int         // files that stopped a reader (see visit)
-	self            fs.FileInfo // dernspur's own program, which it does not report
+	self            fs.FileInfo // hordwise's own program, which it does not report
 }
 
 // newDiskVisitor gets ready to search, knowing what was already found in the

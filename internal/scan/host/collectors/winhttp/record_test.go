@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 )
 
 // Each setting is recorded; only one without TLS 1.3 gets a note.

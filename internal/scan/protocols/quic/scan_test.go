@@ -15,8 +15,8 @@ import (
 
 	"golang.org/x/net/quic"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/scan/protocols/tlsscan"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/scan/protocols/tlsscan"
 )
 
 // startServer starts a local QUIC server accepting the given groups.

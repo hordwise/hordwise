@@ -14,9 +14,9 @@ package output
 //     classical certificate will do for now.
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/judge/hostanswer"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/judge/hostanswer"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // A client report has the same lines as a server's, from what the

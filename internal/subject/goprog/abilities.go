@@ -13,11 +13,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/goreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/goreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 var (
@@ -280,7 +280,7 @@ func overlay(defaults map[string]string, environment string) map[string]string {
 func uncheckedText(why string) string {
 	switch why {
 	case goreport.UncheckedSystem:
-		return "Dernspur does not read it on this system"
+		return "Hordwise does not read it on this system"
 	case goreport.UncheckedNoList:
 		return "running programs could not be listed"
 	case goreport.UncheckedContainer:

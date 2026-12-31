@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
 )
 
 // This file defines the shape of the scan results. The structures here are
@@ -267,7 +267,7 @@ const (
 	NoQUICAnswer = "the server did not answer over QUIC"
 	QUICFailed   = "the server answered, but the QUIC connection failed"
 	QUICRefused  = "the server answered, but refused the connection (CONNECTION_REFUSED)"
-	NoUDPPort    = "Dernspur could not open a UDP port on the scanning machine"
+	NoUDPPort    = "Hordwise could not open a UDP port on the scanning machine"
 )
 
 // SaysNoQUICAnswer says whether a problem is that nothing answered over QUIC.
@@ -339,7 +339,7 @@ const (
 	// NotListening and NoConnection are a port that refused the first connection, and one
 	// that nothing answered on. Either can be a firewall's doing.
 	NotListening = "nothing is listening on this port, or a firewall is refusing connections to it"
-	NoConnection = "Dernspur could not connect to the server"
+	NoConnection = "Hordwise could not connect to the server"
 )
 
 // WhyNotYet are those that say nothing of whether the server has TLS: all but NoTLS.

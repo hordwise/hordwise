@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 )
 
 // The disk search reads the OpenSSL providers in an ossl-modules folder

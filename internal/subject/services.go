@@ -4,13 +4,13 @@ import (
 	"slices"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/data/report/trustreport"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/trustreport"
 )
 
 // Classifier is the policy, as a subject sees it: it asks how one thing is
@@ -333,7 +333,7 @@ type ProtocolComponent struct {
 
 	// Properties are facts about it that the CBOM has no field for, kept
 	// as name and value pairs so nothing found is lost. Names start with
-	// "dernspur:".
+	// "hordwise:".
 	Properties []Property
 
 	// IKEv2 are the algorithms an IKEv2 connection or server allows, by

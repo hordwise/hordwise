@@ -9,7 +9,7 @@ func TestWhyNoOffer(t *testing.T) {
 		"the client left without sending anything":                                            "the client sent nothing",
 		WebRequestWithoutTLS:                                                                  "the client did not ask for TLS",
 		"the SMTP client said goodbye without asking for TLS":                                 "the client did not ask for TLS",
-		"the client sent something that Dernspur does not recognise, starting with \"HELLO\"": "the client sent something that Dernspur does not recognise",
+		"the client sent something that Hordwise does not recognise, starting with \"HELLO\"": "the client sent something that Hordwise does not recognise",
 		"made-up failure": "the client's offer could not be read",
 	} {
 		client := &Client{}

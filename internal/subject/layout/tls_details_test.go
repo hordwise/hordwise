@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // lines is a Drawing that writes one line for each thing drawn. Whatever the
@@ -234,8 +234,8 @@ func TestSentIn(t *testing.T) {
 	for _, c := range []struct{ seen, want string }{
 		{"TLS 1.2 handshake, RSA authentication|standard connection (TLS 1.3)", "TLS 1.2 (RSA authentication)|TLS 1.3"},
 		{"TLS 1.2 handshake, ECDSA authentication|standard connection (TLS 1.2)", "TLS 1.2 (ECDSA authentication)"},
-		{"TLS 1.3 handshake read by Dernspur|standard connection (TLS 1.3)", "TLS 1.3"},
-		{"DTLS 1.3 handshake read by Dernspur", "DTLS 1.3"},
+		{"TLS 1.3 handshake read by Hordwise|standard connection (TLS 1.3)", "TLS 1.3"},
+		{"DTLS 1.3 handshake read by Hordwise", "DTLS 1.3"},
 		{"QUIC handshake|QUIC handshake for doq", "QUIC (doq)"},
 		{"something new", "something new"},
 	} {

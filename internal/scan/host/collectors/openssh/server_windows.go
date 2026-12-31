@@ -3,7 +3,7 @@ package openssh
 import (
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
+	"github.com/hordwise/hordwise/internal/data/report/opensshreport"
 )
 
 // sshdServiceProgram is the program the "sshd" service runs, which is the

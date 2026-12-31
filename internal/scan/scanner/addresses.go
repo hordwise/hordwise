@@ -23,10 +23,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/util/connect"
-	"github.com/dernspur/dernspur/internal/util/hostname"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/util/hostname"
 )
 
 // maxAddresses is the most addresses of one name that are tried, so that a
@@ -50,10 +50,10 @@ func lookUpHost(host string) ([]string, error) {
 		if errors.As(err, &failed) { // without the name and the DNS server, which the reader knows or does not need
 			why = failed.Err
 		}
-		return nil, fmt.Errorf("Dernspur could not find an address for this host name (%s)", why)
+		return nil, fmt.Errorf("Hordwise could not find an address for this host name (%s)", why)
 	}
 	if len(addresses) == 0 {
-		return nil, errors.New("Dernspur could not find an address for this host name (it has none)")
+		return nil, errors.New("Hordwise could not find an address for this host name (it has none)")
 	}
 	return addresses[:min(len(addresses), maxAddresses)], nil
 }
@@ -89,7 +89,7 @@ type connectError struct {
 }
 
 // Error leaves out the address, which the scan's own error has. A refusal needs no more
-// than Dernspur's words for it; for the rest, the system's own words are in brackets.
+// than Hordwise's words for it; for the rest, the system's own words are in brackets.
 func (e *connectError) Error() string {
 	if connect.Refused(e.cause) {
 		return connect.NotListening
@@ -182,7 +182,7 @@ func scanAtAnyAddress(report *netreport.Service, options Options) error {
 		err := runScan(report, options, scannedAddress(report, options))
 		if err == nil && !isSilent(report) {
 			if len(silent) > 0 {
-				addNote(report, fmt.Sprintf("Nothing answered at %s. Dernspur scanned the server at %s instead, as the name leads to both.", strings.Join(silent, " or "), ip))
+				addNote(report, fmt.Sprintf("Nothing answered at %s. Hordwise scanned the server at %s instead, as the name leads to both.", strings.Join(silent, " or "), ip))
 			}
 			return nil
 		}

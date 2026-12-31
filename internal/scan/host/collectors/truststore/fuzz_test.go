@@ -19,7 +19,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/scan/host/certread"
+	"github.com/hordwise/hordwise/internal/scan/host/certread"
 )
 
 // FuzzKeystore checks the reading of Java keystores (JKS, JCEKS) and

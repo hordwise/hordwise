@@ -7,14 +7,14 @@
 // than it is: with only its SSH found, and that ready, it would be "PQC
 // safe". What they can do is known from the version of macOS (package
 // catalogue), which every record has, so nothing is collected or saved, and
-// a record from an earlier Dernspur gets the answer too.
+// a record from an earlier Hordwise gets the answer too.
 package macostls
 
 import (
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // Name is the subject's name.
@@ -55,7 +55,7 @@ func (s Subject) Stacks(report *machinereport.Report) []subject.StackPart {
 	apps := machinereport.PQPart{Protocol: machinereport.AnswerTLS, Name: catalogue.AppleTLS, What: catalogue.AppleTLS}
 	switch has, known := catalogue.AppleTLSHasMLKEM(version); {
 	case !known:
-		apps.NotKnown("Dernspur could not read the version of macOS. Mac apps offer X25519MLKEM768 from macOS 26")
+		apps.NotKnown("Hordwise could not read the version of macOS. Mac apps offer X25519MLKEM768 from macOS 26")
 	case has:
 		apps.Ready(on + " offers X25519MLKEM768 for apps that use its TLS")
 	default:
@@ -67,7 +67,7 @@ func (s Subject) Stacks(report *machinereport.Report) []subject.StackPart {
 	if catalogue.AppleLibreSSLHasNoMLKEM(version) {
 		libreSSL.NotReady("the LibreSSL in " + on + " is too old for ML-KEM, which needs LibreSSL 4.3")
 	} else {
-		libreSSL.NotKnown("Dernspur does not know which LibreSSL " + on + " has: ML-KEM needs 4.3")
+		libreSSL.NotKnown("Hordwise does not know which LibreSSL " + on + " has: ML-KEM needs 4.3")
 	}
 	return subject.Settings([]machinereport.PQPart{apps, libreSSL})
 }

@@ -27,15 +27,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/containerpaths"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors/goprog"
-	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
-	"github.com/dernspur/dernspur/internal/scan/host/linking"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/scan/host/rootfinds"
+	"github.com/hordwise/hordwise/internal/data/containerpaths"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/goprog"
+	"github.com/hordwise/hordwise/internal/scan/host/libfiles"
+	"github.com/hordwise/hordwise/internal/scan/host/linking"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfinds"
 )
 
 // Search starts the libraries' part of a disk search, knowing the libraries
@@ -43,7 +43,7 @@ import (
 func (Collector) Search(report *machinereport.Report, root string, found collecting.Found) collecting.Search {
 	if libfiles.Uses32BitView() {
 		report.Problems = append(report.Problems,
-			"Dernspur did not search System32, as this is the 32-bit Dernspur on 64-bit Windows, which shows it SysWOW64 instead. For a complete search, use the 64-bit dernspur.exe.")
+			"Hordwise did not search System32, as this is the 32-bit Hordwise on 64-bit Windows, which shows it SysWOW64 instead. For a complete search, use the 64-bit hordwise.exe.")
 	}
 	s := &search{
 		report:          report,
@@ -247,11 +247,11 @@ func (s *search) readBuiltIn(path, full string, entry fs.DirEntry) {
 	if err != nil {
 		s.couldNotRead(path, err)
 	}
-	// Another copy of dernspur (a download for another machine, say)
+	// Another copy of hordwise (a download for another machine, say)
 	// holds the very texts these libraries are recognised by, as its search
 	// patterns, but none of the libraries: it is written in Go and uses Go's
 	// own TLS.
-	if len(found) > 0 && isDernspur(full) {
+	if len(found) > 0 && isHordwise(full) {
 		found = nil
 	}
 	for _, f := range found {
@@ -320,14 +320,14 @@ func orEmpty(list []string) []string {
 	return list
 }
 
-// dernspurModule is the Go module dernspur is built from.
-const dernspurModule = "github.com/dernspur/dernspur"
+// hordwiseModule is the Go module hordwise is built from.
+const hordwiseModule = "github.com/hordwise/hordwise"
 
-// isDernspur says whether a file is a copy of dernspur, of any version
+// isHordwise says whether a file is a copy of hordwise, of any version
 // and for any machine, by the module Go records in every program it builds.
-func isDernspur(full string) bool {
+func isHordwise(full string) bool {
 	program, isGo := goprog.Read(full)
-	return isGo && program.MainModule == dernspurModule
+	return isGo && program.MainModule == hordwiseModule
 }
 
 // realPath follows symbolic links; a path that cannot be followed is kept.

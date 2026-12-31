@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 )
 
 // CipherName turns LUKS's "aes-xts-plain64" and key length into a name and

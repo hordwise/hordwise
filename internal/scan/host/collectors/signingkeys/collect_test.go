@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/signingreport"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors/signingkeys"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/signingreport"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/signingkeys"
 )
 
 // put writes a file under root, with its folders.

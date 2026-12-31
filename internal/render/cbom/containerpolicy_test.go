@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // propertiesOf are all the values of a component's property.
@@ -65,10 +65,10 @@ func TestContainerPolicies(t *testing.T) {
 		"FIPS in container web (" + state + ")",
 		"FUTURE in container tls-by-gnutls (" + state + "); not followed by an OpenSSL there",
 	}
-	if got := propertiesOf(host, "dernspur:container-crypto-policy"); !slices.Equal(got, want) {
+	if got := propertiesOf(host, "hordwise:container-crypto-policy"); !slices.Equal(got, want) {
 		t.Errorf("the machine's properties:\n%s", strings.Join(got, "\n"))
 	}
-	if property(host, "dernspur:crypto-policy") != "" {
+	if property(host, "hordwise:crypto-policy") != "" {
 		t.Error("the machine has no policy of its own")
 	}
 	names := []string{}
@@ -78,7 +78,7 @@ func TestContainerPolicies(t *testing.T) {
 		for _, asset := range c.CryptoProperties.ProtocolProperties.RelatedCryptographicAssets {
 			groups = append(groups, components[asset.Ref].Name)
 		}
-		names = append(names, c.Name+" | "+strings.Join(propertiesOf(c, "dernspur:crypto-policy-in"), ", ")+" | "+strings.Join(groups, ", "))
+		names = append(names, c.Name+" | "+strings.Join(propertiesOf(c, "hordwise:crypto-policy-in"), ", ")+" | "+strings.Join(groups, ", "))
 	}
 	slices.Sort(names)
 	if len(names) != 6 { // three policies, two TLS versions each

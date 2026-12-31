@@ -12,7 +12,7 @@ package cbom
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // sessionFeatureProperties gives the properties of a server's session
@@ -30,14 +30,14 @@ func sessionFeatureProperties(f *tlsreport.SessionFeatures, version string) []Pr
 		if *value {
 			text = "yes"
 		}
-		properties = append(properties, Property{"dernspur:" + name, text})
+		properties = append(properties, Property{"hordwise:" + name, text})
 	}
 	if f.TestedWith == version {
 		add("extended-master-secret", f.ExtendedMasterSecret)
 		add("secure-renegotiation", f.SecureRenegotiation)
 		add("encrypt-then-mac", f.EncryptThenMAC)
 		if f.Compression != "" {
-			properties = append(properties, Property{"dernspur:compression", f.Compression})
+			properties = append(properties, Property{"hordwise:compression", f.Compression})
 		}
 		add("session-tickets", f.SessionTickets)
 	}
@@ -52,9 +52,9 @@ func sessionFeatureProperties(f *tlsreport.SessionFeatures, version string) []Pr
 func clientSessionFeatureProperties(f tlsreport.ClientSessionFeatures) []Property {
 	offered := func(name string, value bool) Property {
 		if value {
-			return Property{"dernspur:" + name, "offered"}
+			return Property{"hordwise:" + name, "offered"}
 		}
-		return Property{"dernspur:" + name, "not offered"}
+		return Property{"hordwise:" + name, "not offered"}
 	}
 	properties := []Property{
 		offered("extended-master-secret", f.ExtendedMasterSecret),
@@ -64,7 +64,7 @@ func clientSessionFeatureProperties(f tlsreport.ClientSessionFeatures) []Propert
 		offered("ocsp-stapling", f.OCSPStapling),
 	}
 	if len(f.Compression) > 0 {
-		properties = append(properties, Property{"dernspur:compression", "offered: " + strings.Join(f.Compression, ", ")})
+		properties = append(properties, Property{"hordwise:compression", "offered: " + strings.Join(f.Compression, ", ")})
 	}
 	return properties
 }

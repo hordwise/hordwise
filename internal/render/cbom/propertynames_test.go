@@ -15,7 +15,7 @@ import (
 func TestPropertyNamesAreDocumented(t *testing.T) {
 	// Names put together from parts, which the search below cannot see whole.
 	written := map[string]bool{"ssh-encryption-direction": true, "ssh-mac-direction": true}
-	whole := regexp.MustCompile(`"dernspur:([a-z0-9-]*[a-z0-9])"`)
+	whole := regexp.MustCompile(`"hordwise:([a-z0-9-]*[a-z0-9])"`)
 	ofSession := regexp.MustCompile(`\b(?:add|offered)\("([a-z-]+)"`) // session.go
 	err := filepath.WalkDir(filepath.Join("..", ".."), func(path string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
@@ -59,7 +59,7 @@ func TestPropertyNamesAreDocumented(t *testing.T) {
 	}
 	for name := range written {
 		if !documented[name] {
-			t.Errorf("dernspur:%s is not in docs/CBOM-PROPERTIES.md", name)
+			t.Errorf("hordwise:%s is not in docs/CBOM-PROPERTIES.md", name)
 		}
 	}
 	for name := range documented {

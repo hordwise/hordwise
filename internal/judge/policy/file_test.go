@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // TestMistakesInAFile: what cannot be read as its author meant it is refused,

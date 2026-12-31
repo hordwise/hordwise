@@ -10,12 +10,12 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/layout"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/layout"
 )
 
 // Name is the subject's name: the key of its verdicts in the JSON, and
@@ -277,7 +277,7 @@ func drawIKEv2(ike *ikereport.Report, v *judgement.Report, d subject.Drawing) {
 		}
 		d.Note("These are the settings for a client that the server does not know. It may use different ones for the VPN's own users.")
 	}
-	d.Note("The tables are in Dernspur's own order, best first.")
+	d.Note("The tables are in Hordwise's own order, best first.")
 	d.Subheading("Additional key establishment (post-quantum)")
 	d.NamedTable(4, layout.AlgorithmColumns(d), layout.IKEAlgorithmRows(d, ike.PostQuantumKeyEstablishment, v, ikereport.PartPostQuantumKeyEstablishment))
 	d.Subheading("First key establishment")
@@ -343,7 +343,7 @@ func bestFirst(algorithms []ikereport.AlgorithmReport) []ikereport.AlgorithmRepo
 func requiredSentence(required *bool) string {
 	switch {
 	case required == nil:
-		return "Dernspur could not tell whether clients can connect without ML-KEM."
+		return "Hordwise could not tell whether clients can connect without ML-KEM."
 	case *required:
 		return "Clients cannot connect without ML-KEM."
 	}
@@ -364,20 +364,20 @@ func chosenSentence(chosen bool) string {
 func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 	ike := report.IKE
 	if ike.IKEv2Supported {
-		properties := []subject.Property{{Name: "dernspur:certificate-requested", Value: fmt.Sprint(ike.CertificateRequested)}}
+		properties := []subject.Property{{Name: "hordwise:certificate-requested", Value: fmt.Sprint(ike.CertificateRequested)}}
 		if c := ike.ServerChoice; c != nil {
 			choice := fmt.Sprintf("encryption %s, PRF %s, key establishment %s", c.Encryption, c.PRF, c.KeyEstablishment)
 			if c.Integrity != "" {
 				choice += ", integrity " + c.Integrity
 			}
-			properties = append(properties, subject.Property{Name: "dernspur:server-choice", Value: choice})
+			properties = append(properties, subject.Property{Name: "hordwise:server-choice", Value: choice})
 		}
 		for _, answer := range []struct {
 			name  string
 			value *bool
 		}{
-			{"dernspur:post-quantum-required", ike.PostQuantumRequired},
-			{"dernspur:post-quantum-chosen-when-offered-first", ike.PostQuantumPreferred},
+			{"hordwise:post-quantum-required", ike.PostQuantumRequired},
+			{"hordwise:post-quantum-chosen-when-offered-first", ike.PostQuantumPreferred},
 		} {
 			if answer.value == nil {
 				continue // not known
@@ -389,7 +389,7 @@ func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 			properties = append(properties, subject.Property{Name: answer.name, Value: value})
 		}
 		for _, feature := range ike.Features {
-			properties = append(properties, subject.Property{Name: "dernspur:ike-feature", Value: feature})
+			properties = append(properties, subject.Property{Name: "hordwise:ike-feature", Value: feature})
 		}
 		b.AddProtocol(subject.ProtocolComponent{
 			Ref:        "protocol:IKEv2",

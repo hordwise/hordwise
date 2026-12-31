@@ -3,7 +3,7 @@ package catalogue
 import (
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/util/vercmp"
+	"github.com/hordwise/hordwise/internal/util/vercmp"
 )
 
 // Evidence is what a scan saw of a library, a program with cryptography of

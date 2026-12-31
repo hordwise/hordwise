@@ -16,7 +16,7 @@
 // # POLICY FILES
 //
 // Policies are JSON files. The two built-in ones (builtin.go) are in
-// this folder; "dernspur policy write" prints it as a starting point. A
+// this folder; "hordwise policy write" prints it as a starting point. A
 // policy file with "extends": "standard" only needs to list its changes.
 package policy
 
@@ -31,11 +31,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/policyinfo"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/textfile"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/textfile"
 )
 
 // Classifications (see package judgement, whose verdicts hold them).
@@ -55,7 +55,7 @@ const (
 	ProtocolSSH = subject.ProtocolSSH
 	ProtocolIKE = subject.ProtocolIKE
 	ProtocolVNC = subject.ProtocolVNC
-	// ProtocolMachine is for libraries found by "dernspur host": in a
+	// ProtocolMachine is for libraries found by "hordwise host": in a
 	// policy file, "algorithms": {"machine": {"OpenSSL": {...}}} overrides
 	// the classification of a library by its name.
 	ProtocolMachine = subject.ProtocolMachine
@@ -183,7 +183,7 @@ func (p *Policy) Info() *policyinfo.Info {
 }
 
 // CurrentFormat is the version of the policy file's layout. It goes up only
-// when an earlier Dernspur would misread a file, not when a field is added:
+// when an earlier Hordwise would misread a file, not when a field is added:
 // a field it does not know is an error to it already.
 const CurrentFormat = 1
 
@@ -255,7 +255,7 @@ func Load(path string, subjects subject.Set) (*Policy, error) {
 	}
 	p.Source = path
 	// Accept names spelt loosely ("p256", "SHA_256") as the names
-	// dernspur reports, before anything else looks at them.
+	// hordwise reports, before anything else looks at them.
 	if err := spellPrimitivesProperly(p); err != nil {
 		return nil, inFile(path, err)
 	}
@@ -286,7 +286,7 @@ func Load(path string, subjects subject.Set) (*Policy, error) {
 // name that matches a known one except for capitals, hyphens, underscores,
 // dots or spaces ("p256", "sha_256", "ML KEM 768"), or is another name for
 // it (aliases.go: "secp256r1", "ffdhe2048"), is renamed to the name
-// dernspur reports ("P-256", "SHA-256", "ML-KEM-768"), so the rule works.
+// hordwise reports ("P-256", "SHA-256", "ML-KEM-768"), so the rule works.
 // Names that match nothing are left alone for unknownPrimitives to warn about.
 //
 // If two entries of one section end up as the same primitive (say "P-256"
@@ -368,7 +368,7 @@ func unknownPrimitives(file *Policy) []string {
 		if _, found := known[m.name]; found {
 			continue
 		}
-		warning := fmt.Sprintf("%q, %s, is not a name that Dernspur uses, which means that the rule has no effect", m.name, m.where)
+		warning := fmt.Sprintf("%q, %s, is not a name that Hordwise uses, which means that the rule has no effect", m.name, m.where)
 		if hint := preStandardHint(m.name); hint != "" {
 			warning += ". " + hint
 		}
@@ -406,7 +406,7 @@ func parse(data []byte, subjects subject.Set) (*Policy, error) {
 		Format *int `json:"format"`
 	}
 	if json.Unmarshal(data, &layout) == nil && layout.Format != nil && (*layout.Format < 1 || *layout.Format > CurrentFormat) {
-		return nil, fmt.Errorf("its \"format\" is %d, but this version of Dernspur reads format %d. Use a newer version, or correct the number", *layout.Format, CurrentFormat)
+		return nil, fmt.Errorf("its \"format\" is %d, but this version of Hordwise reads format %d. Use a newer version, or correct the number", *layout.Format, CurrentFormat)
 	}
 
 	decoder := json.NewDecoder(bytes.NewReader(data))

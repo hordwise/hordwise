@@ -6,7 +6,7 @@
 // libraries.
 package opensslsettings
 
-import "github.com/dernspur/dernspur/internal/scan/host/collecting"
+import "github.com/hordwise/hordwise/internal/scan/host/collecting"
 
 // Collector reads the configuration files. It holds nothing.
 type Collector struct{}

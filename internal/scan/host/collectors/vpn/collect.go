@@ -9,13 +9,13 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/dernspur/dernspur/internal/data/ikeproposal"
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/vpnreport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors/vpn/vpnconfig"
+	"github.com/hordwise/hordwise/internal/data/ikeproposal"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/vpnreport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/vpn/vpnconfig"
 )
 
 // Collector reads the VPN software and its settings. It holds nothing.
@@ -30,7 +30,7 @@ var (
 // The note for Windows says what is missing there, where the lack of a VPN section could
 // be read as the lack of a VPN.
 const (
-	windowsNote = "Dernspur does not read VPN settings on Windows, which means that any VPN connections on this machine are missing from this report."
+	windowsNote = "Hordwise does not read VPN settings on Windows, which means that any VPN connections on this machine are missing from this report."
 	serverNote  = " Routing and Remote Access is running, which means that this machine may be a VPN server."
 	scanNote    = " To check a VPN server, scan it over the network."
 )
@@ -106,9 +106,9 @@ func collectVPN(report *machinereport.Report, root string) {
 // networkManagerProblem says that n of NetworkManager's connections could not be read.
 func networkManagerProblem(n int) string {
 	if n == 1 {
-		return "Dernspur could not read 1 NetworkManager connection, as only root may read it. If it is a WireGuard tunnel, it is missing from the VPN section. To include it, run Dernspur as root."
+		return "Hordwise could not read 1 NetworkManager connection, as only root may read it. If it is a WireGuard tunnel, it is missing from the VPN section. To include it, run Hordwise as root."
 	}
-	return "Dernspur could not read " + strconv.Itoa(n) + " NetworkManager connections, as only root may read them. Any WireGuard tunnels among them are missing from the VPN section. To include them, run Dernspur as root."
+	return "Hordwise could not read " + strconv.Itoa(n) + " NetworkManager connections, as only root may read them. Any WireGuard tunnels among them are missing from the VPN section. To include them, run Hordwise as root."
 }
 
 // describeIPsec turns a connection into its report entry (its answer is

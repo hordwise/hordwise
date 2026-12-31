@@ -42,20 +42,20 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/certreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/scan/host/certificates"
-	"github.com/dernspur/dernspur/internal/scan/host/certread"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors/machinecerts"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors/truststore"
-	"github.com/dernspur/dernspur/internal/scan/host/keyfiles"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
-	"github.com/dernspur/dernspur/internal/util/crash"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/certreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/scan/host/certificates"
+	"github.com/hordwise/hordwise/internal/scan/host/certread"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/machinecerts"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/truststore"
+	"github.com/hordwise/hordwise/internal/scan/host/keyfiles"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/util/crash"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // Collector reads the certificate and key files, and the machine's other
@@ -280,7 +280,7 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 		case file.Encrypted:
 			report.CertificateFiles = append(report.CertificateFiles, certreport.CertificateFile{
 				Path: path, Owner: owner, Format: file.Format,
-				NotRead:    "its certificates are encrypted with a password, which Dernspur does not guess",
+				NotRead:    "its certificates are encrypted with a password, which Hordwise does not guess",
 				PrivateKey: keystoreKeys(file.PrivateKeys)})
 			return
 		}
@@ -505,7 +505,7 @@ func collectStoreCertificates(report *machinereport.Report, trusted *truststore.
 // storesNotRead is the problem for certificates in Windows' stores that could not be read.
 // The report lists each with its reason.
 func storesNotRead(n int) string {
-	return "Dernspur could not read " + wording.Count(n, "certificate") + " in Windows' certificate stores. The Windows certificate stores section gives the reason"
+	return "Hordwise could not read " + wording.Count(n, "certificate") + " in Windows' certificate stores. The Windows certificate stores section gives the reason"
 }
 
 // addStoreCertificates turns what was read into report entries.

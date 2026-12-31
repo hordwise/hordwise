@@ -4,7 +4,7 @@
 //
 // # Why
 //
-// dernspur checks many different things: each network protocol it can
+// hordwise checks many different things: each network protocol it can
 // scan (PPTP, SSH, IKE ...) and each part of a machine's host report (VPN
 // settings, Java, SSH servers ...). Each such thing is a subject, so that
 // adding or changing a check does not mean editing every package that

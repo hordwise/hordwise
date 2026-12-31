@@ -6,10 +6,10 @@
 package openssh
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/namedfiles"
-	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/namedfiles"
+	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
 )
 
 // Server reads the OpenSSH servers, and Client the clients. They hold nothing.

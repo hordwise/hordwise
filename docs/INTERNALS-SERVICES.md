@@ -1,9 +1,9 @@
 # How a host scan finds what is in use
 
 A machine can hold many copies of a library, and only some of them matter.
-This page explains how `dernspur host` tells which software is in use, how
+This page explains how `hordwise host` tells which software is in use, how
 it connects to the machine's own services, and how it reads their TLS
-settings. It is part of [How Dernspur works](INTERNALS.md).
+settings. It is part of [How Hordwise works](INTERNALS.md).
 
 ---
 
@@ -40,7 +40,7 @@ and connection tables. Command lines (`procstat -ac` on FreeBSD) are read for Ja
 processes even from an administrator: the files they have loaded are not
 known, but their names and ports are. A scan without root still lists every
 listening port. On FreeBSD, `procstat` leaves out a program whose file was deleted or replaced
-after it started, as an update does. Dernspur then takes its path from its command line, and says
+after it started, as an update does. Hordwise then takes its path from its command line, and says
 under PROBLEMS that it could not read the file. FreeBSD names the program of each; Linux does not say which
 process another user's port belongs to. Such a port is shown as "unknown program"
 and is connected to only if its number is well known.
@@ -71,7 +71,7 @@ in for the other.
 2. **A library replaced on disk can still be running.** After an update, a
    program started before it keeps the old copy in memory until it is
    restarted. Only the running-programs check sees that old copy. Run as
-   root on Linux, Dernspur reads the copy in memory and judges it on its
+   root on Linux, Hordwise reads the copy in memory and judges it on its
    own: it may lack ML-KEM while the file on disk has it.
 
 3. **The link check does not cover everything.** It reads only what the disk
@@ -121,10 +121,10 @@ assemblies. Those are the cases the running check exists to cover.
 
 ## Connecting to the listening services
 
-`dernspur host --probe-services` connects to the machine's own services
+`hordwise host --probe-services` connects to the machine's own services
 with the network scanner. Asking a service is the one way to learn what it
 accepts that needs no knowledge of its configuration files: it covers
-services built on Java, GnuTLS or NSS and ones Dernspur has never heard of,
+services built on Java, GnuTLS or NSS and ones Hordwise has never heard of,
 with their defaults already applied.
 
 The addresses come from the running-programs check: a port open on every
@@ -237,4 +237,4 @@ its containers use. Each container's settings are judged on their own.
 
 - [How a host scan works](INTERNALS-HOST.md): what is read on a machine.
 - [Services](HOST-SERVICES.md): how to use `--probe-services`, and its limits.
-- [How Dernspur works](INTERNALS.md): the ideas behind every scan.
+- [How Hordwise works](INTERNALS.md): the ideas behind every scan.

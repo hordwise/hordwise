@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/opensslrules"
+	"github.com/hordwise/hordwise/internal/data/opensslrules"
 )
 
 // The words the answers share.

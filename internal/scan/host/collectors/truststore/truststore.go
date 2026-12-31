@@ -34,11 +34,11 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/trustreport"
-	"github.com/dernspur/dernspur/internal/scan/host/certread"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/trustreport"
+	"github.com/hordwise/hordwise/internal/scan/host/certread"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // Kinds of store.
@@ -125,7 +125,7 @@ func (r *Result) AddNodeLists(root string, paths []string) {
 // images more than on a normal machine.
 func (r *Result) AddGoLists(root string, paths []string) {
 	r.addEmbeddedLists(root, paths, "built into this Go program (x509roots/fallback), which uses it only when the machine has no root "+
-		"certificates of its own. It also stops trusting some roots after a date, which Dernspur does not read")
+		"certificates of its own. It also stops trusting some roots after a date, which Hordwise does not read")
 }
 
 // AddChromiumLists reads the list of root certificates built into Chromium
@@ -593,7 +593,7 @@ func (r *Result) readFile(root, path string) (certificates []*x509.Certificate, 
 	}
 	certificates, bad := certread.ParseCertificates(data)
 	if bad > 0 {
-		r.Problems = append(r.Problems, "Dernspur could not read "+pluralCertificates(bad)+" in "+path)
+		r.Problems = append(r.Problems, "Hordwise could not read "+pluralCertificates(bad)+" in "+path)
 	}
 	return unique(certificates), true
 }

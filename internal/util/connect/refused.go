@@ -20,7 +20,7 @@ const (
 // What a report says of a server that no connection could be made to.
 const (
 	NotListening = "nothing is listening on this port, or a firewall is refusing connections to it"
-	Unreachable  = "Dernspur could not connect to the server. It may be switched off, or a firewall may be blocking this port. " +
+	Unreachable  = "Hordwise could not connect to the server. It may be switched off, or a firewall may be blocking this port. " +
 		"If it answered a moment ago, it may be blocking the scanning machine for connecting too often. Try again in a few minutes"
 )
 

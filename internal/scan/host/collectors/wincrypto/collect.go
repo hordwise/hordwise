@@ -1,5 +1,5 @@
 // Package wincrypto reads Windows' own cryptography, for the host scan
-// ("dernspur host") on Windows:
+// ("hordwise host") on Windows:
 //
 //   - the system files that hold it, with their versions: CNG ("Cryptography
 //     API: Next Generation", bcrypt.dll and bcryptprimitives.dll, with the
@@ -20,10 +20,10 @@ package wincrypto
 import (
 	"runtime"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/windowsreport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
 )
 
 // SystemFile is one of Windows' cryptography files.

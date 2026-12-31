@@ -10,9 +10,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/containers"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/containers"
 )
 
 // mountContainers mounts the stopped containers and gives the folders the
@@ -20,7 +20,7 @@ import (
 func mountContainers(report *machinereport.Report) (starts []string, mounted []containers.Mounted, release func()) {
 	mounted, failed, release := containers.MountStopped()
 	for _, f := range failed {
-		report.Problems = append(report.Problems, "An Incus container was not searched. If it is running, its files are mounted where Dernspur cannot reach them ("+f+")")
+		report.Problems = append(report.Problems, "An Incus container was not searched. If it is running, its files are mounted where Hordwise cannot reach them ("+f+")")
 	}
 	if len(mounted) == 0 {
 		return nil, nil, release
@@ -32,7 +32,7 @@ func mountContainers(report *machinereport.Report) (starts []string, mounted []c
 		names = append(names, m.Container)
 	}
 	report.Notes = append(report.Notes,
-		"Dernspur mounted the Incus containers that were not running, read-only, to search them ("+strings.Join(names, ", ")+").")
+		"Hordwise mounted the Incus containers that were not running, read-only, to search them ("+strings.Join(names, ", ")+").")
 	return starts, mounted, release
 }
 

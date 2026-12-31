@@ -8,7 +8,7 @@ import (
 )
 
 // Create makes a new file at path, open for adding to, that only the user
-// running Dernspur, Administrators and Windows itself (SYSTEM) can read (see
+// running Hordwise, Administrators and Windows itself (SYSTEM) can read (see
 // descriptor). It fails if anything is there already, a link included, with an
 // error that errors.Is reports as fs.ErrExist.
 func Create(path string) (*os.File, error) {

@@ -9,12 +9,12 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/containers"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/scan/host/running"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/containers"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/scan/host/running"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // startReaders are the collectors that look at how programs were started, in the order they
@@ -106,9 +106,9 @@ func noteSettingsUnread(report *machinereport.Report, result *running.Result, wh
 	why, advice := "", ""
 	switch {
 	case !report.Machine.Administrator.IsYes():
-		why, advice = "Dernspur was not run as "+problem.Administrator(), " To include them, run Dernspur as "+problem.Administrator()+"."
+		why, advice = "Hordwise was not run as "+problem.Administrator(), " To include them, run Hordwise as "+problem.Administrator()+"."
 	case result.Hidden > 0 || slices.ContainsFunc(result.Processes, func(p running.Process) bool { return p.EnvironmentUnread }):
-		why = "Dernspur could not read some running programs" + namesUnread(result)
+		why = "Hordwise could not read some running programs" + namesUnread(result)
 	default:
 		return
 	}

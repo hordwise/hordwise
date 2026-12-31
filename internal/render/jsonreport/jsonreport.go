@@ -1,7 +1,7 @@
-// Package jsonreport writes Dernspur's JSON report.
+// Package jsonreport writes Hordwise's JSON report.
 //
 // A report is a record exactly as the results file holds it (package
-// results), with one block added: "judged", which has everything Dernspur
+// results), with one block added: "judged", which has everything Hordwise
 // works out from the record rather than sees. There is then one shape to
 // learn, one format number and one schema (docs/schema/record.schema.json)
 // for both, and a program that reads one can read the other.
@@ -18,16 +18,16 @@ import (
 	"io"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/policyinfo"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/judge/estate"
-	"github.com/dernspur/dernspur/internal/judge/hostanswer"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/emptylists"
-	"github.com/dernspur/dernspur/internal/util/version"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/judge/estate"
+	"github.com/hordwise/hordwise/internal/judge/hostanswer"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/emptylists"
+	"github.com/hordwise/hordwise/internal/util/version"
 )
 
 // Document is one JSON report.
@@ -43,14 +43,14 @@ type Document struct {
 	Readiness *estate.Report `json:"readiness_report,omitempty"`
 }
 
-// Judged is what Dernspur says about one record.
+// Judged is what Hordwise says about one record.
 type Judged struct {
-	// DernspurVersion is the version that judged, whose rules these are.
+	// HordwiseVersion is the version that judged, whose rules these are.
 	// The record says which version scanned.
-	DernspurVersion string `json:"dernspur_version"`
+	HordwiseVersion string `json:"hordwise_version"`
 
 	// Policy is the security policy the verdicts come from. The rules of the
-	// summary and the readiness are Dernspur's own, and the policy can only
+	// summary and the readiness are Hordwise's own, and the policy can only
 	// make them stricter, by what its DoNotTrust lists.
 	Policy *policyinfo.Info `json:"policy"`
 
@@ -66,7 +66,7 @@ type Judged struct {
 	Readiness *machinereport.PQReadiness `json:"readiness,omitempty"`
 
 	// Software says what each piece of a machine's software can do, as this
-	// version of Dernspur knows it. The record has only what was seen: a
+	// version of Hordwise knows it. The record has only what was seen: a
 	// version, a name found in a file. nil for a server or client.
 	Software []machinereport.Ability `json:"software,omitempty"`
 
@@ -98,7 +98,7 @@ func New(subjects subject.Set, record results.Record) Document {
 func Overview(report *estate.Report) Document {
 	document := Document{
 		Record: results.Record{Kind: results.KindReadiness, Format: results.CurrentFormat,
-			DernspurVersion: version.String(), SavedAt: report.Made.UTC().Truncate(time.Second)},
+			HordwiseVersion: version.String(), SavedAt: report.Made.UTC().Truncate(time.Second)},
 		Readiness: report,
 	}
 	emptylists.Fill(&document)
@@ -108,7 +108,7 @@ func Overview(report *estate.Report) Document {
 // judged starts what is said about a report. verdicts is nil if the policy
 // has not judged it.
 func judged(summary judgement.Summary, verdicts *judgement.Verdicts) *Judged {
-	j := &Judged{DernspurVersion: version.String(), Summary: summary, Verdicts: map[string]*judgement.Report{}}
+	j := &Judged{HordwiseVersion: version.String(), Summary: summary, Verdicts: map[string]*judgement.Report{}}
 	if verdicts != nil {
 		j.Policy = verdicts.Policy
 		if verdicts.Subjects != nil {

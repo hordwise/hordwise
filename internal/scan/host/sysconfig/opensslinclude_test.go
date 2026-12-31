@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/scan/host/containers"
+	"github.com/hordwise/hordwise/internal/scan/host/containers"
 )
 
 // opensslChain leads to the section [c], in which a text put after it then is.

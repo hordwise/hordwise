@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // TestLaterRepliesGoWrong: a server that answers the versions and cipher
@@ -131,14 +131,14 @@ func TestOrderNotKnown(t *testing.T) {
 }
 
 // TestWhereCertificatesCameFrom: from the ordinary connection, or from
-// Dernspur's own handshake when Go's client cannot make one.
+// Hordwise's own handshake when Go's client cannot make one.
 func TestWhereCertificatesCameFrom(t *testing.T) {
 	t.Parallel()
 	for _, goWorks := range []bool{true, false} {
 		config := testServerConfig(t)
 		config.MinVersion = tls.VersionTLS13
 		config.GetConfigForClient = func(hello *tls.ClientHelloInfo) (*tls.Config, error) {
-			// Go's client offers several versions; Dernspur's offers name one.
+			// Go's client offers several versions; Hordwise's offers name one.
 			if !goWorks && len(hello.SupportedVersions) > 1 {
 				return nil, errors.New("not this client")
 			}
@@ -151,7 +151,7 @@ func TestWhereCertificatesCameFrom(t *testing.T) {
 		}
 		want := "standard connection (TLS 1.3)"
 		if !goWorks {
-			want = "TLS 1.3 handshake read by Dernspur"
+			want = "TLS 1.3 handshake read by Hordwise"
 		}
 		same(t, "seen during", report.Certificates[0].SeenDuring, want)
 		if hasNote(report, "its own TLS 1.3 handshake") == goWorks || (report.SessionFeatures != nil) != goWorks {

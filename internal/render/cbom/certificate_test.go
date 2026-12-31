@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // TestCertificateExtensionValues checks how each of the extensions
@@ -47,7 +47,7 @@ func TestCertificateExtensionValues(t *testing.T) {
 		{CommonExtensionName: "certificatePolicies", CommonExtensionValue: "2.23.140.1.2.1"},
 		{CommonExtensionName: "crlDistributionPoints", CommonExtensionValue: "URI:http://ca.example/ca.crl"},
 		{CommonExtensionName: "signedCertificateTimestamp", CommonExtensionValue: "log AAEC at 2026-12-01T10:30:00Z"},
-		{CustomExtensionName: "nameConstraints (1.2)", CustomExtensionValue: "not decoded; the whole certificate is in the dernspur:certificate-der-base64 property"},
+		{CustomExtensionName: "nameConstraints (1.2)", CustomExtensionValue: "not decoded; the whole certificate is in the hordwise:certificate-der-base64 property"},
 	}
 	if len(got) != len(want) {
 		t.Fatalf("got %d extensions, want %d: %+v", len(got), len(want), got)
@@ -84,7 +84,7 @@ func TestCertificateDetailsFilledIn(t *testing.T) {
 	}
 	der := 0
 	for _, property := range c.Properties {
-		if property.Name == "dernspur:certificate-der-base64" {
+		if property.Name == "hordwise:certificate-der-base64" {
 			der++
 		}
 	}

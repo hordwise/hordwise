@@ -5,25 +5,25 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
 )
 
 // # WHAT A POLICY FILE CAN SAY ABOUT READINESS
 //
 // Whether something is ready for post-quantum cryptography is decided by
-// Dernspur's own standard (package catalogue). A policy file can make that
+// Hordwise's own standard (package catalogue). A policy file can make that
 // standard stricter: it names algorithms not to trust, and they stop counting
 // at once, in every readiness answer, summary and verdict, without waiting for
-// a new release of Dernspur. It works on saved results too.
+// a new release of Hordwise. It works on saved results too.
 //
 // It also says whether a classical certificate, or host key, holds back the
 // overall answer. The standard policy allows one, as post-quantum certificates
 // are not yet widely available, and the strict policy does not. The key
 // exchange has no such setting: classical key exchange is never ready.
 //
-// It cannot count an algorithm that Dernspur does not, so that a report with
+// It cannot count an algorithm that Hordwise does not, so that a report with
 // good answers means
 // the same whoever made it, or better. This file is the only place that says
 // so: judgement.Trust, which the answers ask, would take additions as easily
@@ -67,7 +67,7 @@ func (p *Policy) checkClassicalAuthentication() error {
 }
 
 // settleReadiness checks the "readiness" section, puts its names in
-// Dernspur's own spelling, and makes the policy's Trust from it. A mistake is
+// Hordwise's own spelling, and makes the policy's Trust from it. A mistake is
 // an error, not a warning: someone who writes this section is relying on it,
 // and a name that matched nothing would leave the answers too good.
 func (p *Policy) settleReadiness() error {
@@ -95,7 +95,7 @@ func (p *Policy) settleReadiness() error {
 			if catalogue.NamesKEM(name) {
 				return fmt.Errorf("%s names %q, which is a key establishment method made of more than one algorithm. Name only the post-quantum one, such as %q", section, name, "ML-KEM")
 			}
-			return fmt.Errorf("%s names %q, which is not a post-quantum algorithm Dernspur knows. Use a family (%s), an algorithm (%s) or one size of it, such as %q",
+			return fmt.Errorf("%s names %q, which is not a post-quantum algorithm Hordwise knows. Use a family (%s), an algorithm (%s) or one size of it, such as %q",
 				section, name, strings.Join(catalogue.Families(), ", "), strings.Join(catalogue.Algorithms(), ", "), "ML-KEM-768")
 		}
 		if other, clash := wrote[proper]; clash {

@@ -14,7 +14,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
 )
 
 // CertificateExtension is one extension of a certificate. Exactly one of
@@ -48,7 +48,7 @@ func certificateExtensions(details *certinfo.CertificateDetails, dnsNames []stri
 			if extension.Name != "" {
 				name = extension.Name + " (" + extension.OID + ")"
 			}
-			value := "not decoded; the whole certificate is in the dernspur:certificate-der-base64 property"
+			value := "not decoded; the whole certificate is in the hordwise:certificate-der-base64 property"
 			if extension.Critical {
 				value = "critical; " + value
 			}

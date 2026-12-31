@@ -3,10 +3,10 @@ package disk
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/diskreport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/diskreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // TestKeyText: only a size that is that of XTS's two keys is explained.

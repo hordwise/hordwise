@@ -1,11 +1,11 @@
 package subject
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
 )
 
-// Set is the subjects a part of dernspur works with. It is handed to the
+// Set is the subjects a part of hordwise works with. It is handed to the
 // code that judges and draws reports (packages policy, estate, output and
 // cbom), so that code does not depend on the subjects themselves, nor on the
 // scanners inside them. Package list has the real one; a test can make its

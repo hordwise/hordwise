@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // certificatesOfKinds makes a certificate with an RSA, an ECDSA P-256, an ECDSA P-384
@@ -70,14 +70,14 @@ func TestCertificateThatCannotBeRead(t *testing.T) {
 	t.Parallel()
 	config := &tls.Config{MinVersion: tls.VersionTLS13, Certificates: certificatesOfKinds(t)[:2]}
 	config.GetConfigForClient = func(hello *tls.ClientHelloInfo) (*tls.Config, error) {
-		// Only Dernspur's own handshake offers three suites and few schemes.
+		// Only Hordwise's own handshake offers three suites and few schemes.
 		if len(hello.CipherSuites) == 3 && len(hello.SignatureSchemes) < 4 {
 			hello.Conn.Close()
 		}
 		return nil, nil
 	}
 	report := (&Scanner{Address: startFlakyServer(t, config, 1<<30), Host: "localhost", Timeout: 2 * time.Second}).Scan()
-	if len(report.Certificates) != 1 || !hasProblem(report, "Dernspur could not read the server's ") || !slices.Contains(report.Incomplete, coverage.CertificateNotRead) {
+	if len(report.Certificates) != 1 || !hasProblem(report, "Hordwise could not read the server's ") || !slices.Contains(report.Incomplete, coverage.CertificateNotRead) {
 		t.Errorf("%d certificates, problems %q, incomplete %q", len(report.Certificates), report.Problems, report.Incomplete)
 	}
 }

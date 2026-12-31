@@ -3,12 +3,12 @@ package openssh_test
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
-	"github.com/dernspur/dernspur/internal/judge/policy"
-	"github.com/dernspur/dernspur/internal/subject/list"
-	"github.com/dernspur/dernspur/internal/subject/openssh"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/opensshreport"
+	"github.com/hordwise/hordwise/internal/judge/policy"
+	"github.com/hordwise/hordwise/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/subject/openssh"
 )
 
 func TestIsPoorKey(t *testing.T) {

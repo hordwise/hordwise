@@ -17,15 +17,15 @@ standard. This page explains the two built-in ones, and helps you write your own
 ## Quick start
 
 ```sh
-dernspur example.com 443 --full                             # the standard policy
-dernspur example.com 443 --full --policy strict             # the strict one
-dernspur policy write > my-policy.json                      # copy the standard policy
-dernspur example.com 443 --full --policy my-policy.json     # scan with yours
+hordwise example.com 443 --full                             # the standard policy
+hordwise example.com 443 --full --policy strict             # the strict one
+hordwise policy write > my-policy.json                      # copy the standard policy
+hordwise example.com 443 --full --policy my-policy.json     # scan with yours
 ```
 
 A policy changes the verdicts, never the facts. You can judge saved results
 again without another scan, such as
-`dernspur report --policy strict --name web01`.
+`hordwise report --policy strict --name web01`.
 
 ## The two built-in policies
 
@@ -92,7 +92,7 @@ HMAC-MD5 and HMAC-RIPEMD-160 are not. SSH compression is not judged, and only th
 
 ### The standards behind them
 
-No single standard covers everything Dernspur checks. The policies draw on several:
+No single standard covers everything Hordwise checks. The policies draw on several:
 
 | Standard | What it covers |
 | --- | --- |
@@ -244,7 +244,7 @@ means 1.
 
 Add an `algorithms` section, keyed by protocol and then by the name in the
 report. The protocols are `tls`, `ssh`, `ike`, `oracle`, `pptp`, `vnc` and
-`machine` (libraries found by `dernspur host`):
+`machine` (libraries found by `hordwise host`):
 
 ```json
   "algorithms": {
@@ -308,15 +308,15 @@ list is in `internal/judge/policy/aliases.go`). Reports use the standard's own n
 | the same name twice in one section | the file is refused |
 | text after the end of the policy | the file is refused |
 | one primitive named twice in a section, such as `P-256` and `p256` | the file is refused |
-| a primitive Dernspur never reports, such as `P-257` | a warning; the scan goes ahead |
+| a primitive Hordwise never reports, such as `P-257` | a warning; the scan goes ahead |
 | `Kyber768`, `Dilithium3` or SPHINCS+ (pre-standard versions) | a warning with a hint |
 | an algorithm name close to a known one | a warning with a suggestion |
 
 ```text
-warning: in my-policy.json, "TLS_AES_128_GCM_SHA25", under "algorithms", "tls", is not a name that Dernspur uses. The rule applies only if a server uses exactly that name. The nearest name is "TLS_AES_128_GCM_SHA256"
+warning: in my-policy.json, "TLS_AES_128_GCM_SHA25", under "algorithms", "tls", is not a name that Hordwise uses. The rule applies only if a server uses exactly that name. The nearest name is "TLS_AES_128_GCM_SHA256"
 ```
 
-`machine` names are not checked when the file is loaded. `dernspur policy write` lists every primitive.
+`machine` names are not checked when the file is loaded. `hordwise policy write` lists every primitive.
 
 ## Stop trusting an algorithm
 
@@ -348,7 +348,7 @@ Key establishment:  No PQ (X25519MLKEM768 is not trusted by the policy file)
 Judge your saved results, with no new scan:
 
 ```sh
-dernspur report results.jsonl --policy my-policy.json
+hordwise report results.jsonl --policy my-policy.json
 ```
 
 You can name a whole family, one algorithm, or one size of it:
@@ -368,10 +368,10 @@ Some points to know:
   ML-KEM-768, and for SSH both ML-KEM-768 and sntrup761. If you stop trusting
   ML-KEM alone, an SSH server that also has sntrup761 is still ready.
 - **`do_not_trust` wins over every other rule** in the file.
-- **A mistake stops Dernspur.** An unknown name, or one without a reason, is an
+- **A mistake stops Hordwise.** An unknown name, or one without a reason, is an
   error and not a warning, as your answers would otherwise be too good.
 - **You can only make the answers stricter.** A policy file cannot add an
-  algorithm that Dernspur does not count.
+  algorithm that Hordwise does not count.
 
 ## How certificates are judged
 
@@ -383,7 +383,7 @@ server's own as `end-entity`, the others as intermediate or root.
 | A root's signature on itself, or any self-signed one | not judged: it is trusted because it is in a trust store. Its key is judged |
 | Which key signed | found by checking the signature, and shown: `ECDSA with SHA-256 by ECDSA P-256` |
 | A weak signing key | reported once, on its own certificate |
-| Servers rarely send the root | Dernspur adds it from this machine's trust store, and says so. Another machine may trust a different root |
+| Servers rarely send the root | Hordwise adds it from this machine's trust store, and says so. Another machine may trust a different root |
 
 An intermediate that a root signed with SHA-1 is flagged, but the root's own
 SHA-1 signature is not.
@@ -400,7 +400,7 @@ The JSON report and CBOM also keep
 To find rules that do nothing, check your policy against saved results:
 
 ```sh
-dernspur policy check my-policy.json results.jsonl
+hordwise policy check my-policy.json results.jsonl
 ```
 
 It judges the newest result of every service, client and machine again, and lists

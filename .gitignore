@@ -6,8 +6,8 @@
 /.claude/
 
 # Builds
-/dernspur
-/dernspur.exe
+/hordwise
+/hordwise.exe
 *.exe
 *.test
 *.out
@@ -19,9 +19,9 @@
 # describe the test machines only (see internal/data/results/testdata/README.md)
 !internal/data/results/testdata/*.jsonl
 # and the scan of a throwaway server that the front page's sample comes from
-!cmd/dernspur/testdata/front-page-scan.jsonl
+!cmd/hordwise/testdata/front-page-scan.jsonl
 # and the stored reports of made-up machines (fullreport_test.go)
-!cmd/dernspur/testdata/reports/*.cbom.json
+!cmd/hordwise/testdata/reports/*.cbom.json
 
 # Editor and operating system
 *.code-workspace

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
 )
 
 // write puts a sample file under root.

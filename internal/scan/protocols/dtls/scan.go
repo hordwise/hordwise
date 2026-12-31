@@ -20,10 +20,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/scan/protocols/tlsscan"
-	"github.com/dernspur/dernspur/internal/util/connect"
-	"github.com/dernspur/dernspur/internal/util/hostname"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/scan/protocols/tlsscan"
+	"github.com/hordwise/hordwise/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/util/hostname"
 )
 
 // Scanner holds the settings for scanning one DTLS server.
@@ -72,7 +72,7 @@ func (s *Scanner) Scan() *tlsreport.Report {
 	// A server that answered but accepted nothing is not "no DTLS here".
 	if answered.Load() && !anySupported(report) {
 		report.Problems = append(report.Problems, "a DTLS server answered, but accepted none of the versions and cipher suites offered. "+
-			"It may need some that Dernspur does not support")
+			"It may need some that Hordwise does not support")
 	}
 
 	// A server whose every cipher suite uses a pre-shared key has no
@@ -84,7 +84,7 @@ func (s *Scanner) Scan() *tlsreport.Report {
 		report.Notes = append(report.Notes,
 			"This server only accepts cipher suites that use a pre-shared key (PSK) and no public-key cryptography. "+
 				"It has no certificate, and no key establishment that a quantum computer could break. "+
-				"Its security depends on how long the key is and how it is shared, which Dernspur cannot see.")
+				"Its security depends on how long the key is and how it is shared, which Hordwise cannot see.")
 	}
 	return report
 }

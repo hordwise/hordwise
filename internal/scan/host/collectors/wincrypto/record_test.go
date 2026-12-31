@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 )
 
 // What was read goes into the report, with what could not be read as
@@ -22,7 +22,7 @@ func TestRecordFindings(t *testing.T) {
 	if a := w.CNGAlgorithms[1]; a.Name != "ML-KEM" || a.Kind != "key encapsulation" {
 		t.Errorf("algorithm: %+v", a)
 	}
-	if len(report.Problems) != 2 || report.Problems[1] != "Dernspur could not list CNG's algorithms: no access" {
+	if len(report.Problems) != 2 || report.Problems[1] != "Hordwise could not list CNG's algorithms: no access" {
 		t.Errorf("problems: %q", report.Problems)
 	}
 }

@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/scan/protocol"
+	"github.com/hordwise/hordwise/internal/scan/protocol"
 )
 
 // madeUpUDP is a protocol read over UDP; only what choosing it needs.

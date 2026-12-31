@@ -8,12 +8,12 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/layout"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/layout"
 )
 
 // ClientSubject is an IKE client as a subject. It holds nothing.
@@ -314,17 +314,17 @@ func (ClientSubject) AddToCBOM(report *netreport.Client, b subject.CBOM) {
 	}
 	b.DescribeClient("IKE (IPsec VPN) client, "+ike.Version, nil)
 
-	properties := []subject.Property{{Name: "dernspur:role", Value: "client"}}
+	properties := []subject.Property{{Name: "hordwise:role", Value: "client"}}
 	for _, feature := range ike.Features {
-		properties = append(properties, subject.Property{Name: "dernspur:ike-feature", Value: feature})
+		properties = append(properties, subject.Property{Name: "hordwise:ike-feature", Value: feature})
 	}
 	for _, vendor := range ike.VendorIDs {
-		properties = append(properties, subject.Property{Name: "dernspur:vendor-id", Value: vendor})
+		properties = append(properties, subject.Property{Name: "hordwise:vendor-id", Value: vendor})
 	}
 
 	if ike.Version == "IKEv1" {
 		for _, transform := range ike.IKEv1Transforms {
-			properties = append(properties, subject.Property{Name: "dernspur:ikev1-transform", Value: transform})
+			properties = append(properties, subject.Property{Name: "hordwise:ikev1-transform", Value: transform})
 		}
 		b.AddProtocol(subject.ProtocolComponent{
 			Ref:         "protocol:IKEv1",
@@ -351,7 +351,7 @@ func (ClientSubject) AddToCBOM(report *netreport.Client, b subject.CBOM) {
 		}
 	}
 	if ike.KeyEstablishmentSent != nil {
-		properties = append(properties, subject.Property{Name: "dernspur:key-establishment-sent", Value: ike.KeyEstablishmentSent.Name})
+		properties = append(properties, subject.Property{Name: "hordwise:key-establishment-sent", Value: ike.KeyEstablishmentSent.Name})
 	}
 	b.AddProtocol(subject.ProtocolComponent{
 		Ref:        "protocol:IKEv2",

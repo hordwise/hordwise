@@ -14,12 +14,12 @@ type Unsuitable string
 func (u Unsuitable) Error() string { return string(u) }
 
 const (
-	errLink       = Unsuitable("The file is a link, which Dernspur does not follow when it runs as root or administrator. " + elsewhere)
-	errSecondName = Unsuitable("The file has a second name (a hard link), and Dernspur does not add to such a file when it runs as root or administrator. " + elsewhere)
-	errOwner      = Unsuitable("The file belongs to another user, who could read what Dernspur adds to it. " + elsewhere)
+	errLink       = Unsuitable("The file is a link, which Hordwise does not follow when it runs as root or administrator. " + elsewhere)
+	errSecondName = Unsuitable("The file has a second name (a hard link), and Hordwise does not add to such a file when it runs as root or administrator. " + elsewhere)
+	errOwner      = Unsuitable("The file belongs to another user, who could read what Hordwise adds to it. " + elsewhere)
 	// errUTF16 is for a results file that PowerShell wrote.
-	errUTF16 = Unsuitable("The file is UTF-16 text, which Windows PowerShell makes when you redirect using \">\", while Dernspur only writes UTF-8 text. " +
-		"Dernspur can still read this file, but new results need to be sent to a different file")
+	errUTF16 = Unsuitable("The file is UTF-16 text, which Windows PowerShell makes when you redirect using \">\", while Hordwise only writes UTF-8 text. " +
+		"Hordwise can still read this file, but new results need to be sent to a different file")
 
 	elsewhere = "New results need to be sent to a different file"
 )

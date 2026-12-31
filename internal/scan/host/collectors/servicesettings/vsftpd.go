@@ -7,9 +7,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/data/servicerules"
-	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/servicerules"
+	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
 )
 
 // readVsftpd gives the TLS settings of a vsftpd that has TLS on.

@@ -9,18 +9,18 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/containerpaths"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/containerpaths"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // containerStorage are the folders holding container images. A file there
 // can be in use inside a container, which is not looked into.
 var containerStorage = []string{"/var/lib/docker/", "/var/lib/containers/", "/var/lib/containerd/",
 	"/var/lib/lxc/", "/var/lib/lxd/", "/var/snap/", `\programdata\docker\`,
-	"/var/lib/incus/", "/run/dernspur-mount-", "/.local/share/containers/", "/var/lib/rancher/", "/.local/share/docker/"}
+	"/var/lib/incus/", "/run/hordwise-mount-", "/.local/share/containers/", "/var/lib/rancher/", "/.local/share/docker/"}
 
 // ApplyUse sets each part's Use and the programs using it, and returns the parts with one
 // added for each old library copy still running. Where the programs were

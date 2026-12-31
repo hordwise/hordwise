@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/policyinfo"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // loadText loads a policy file with this text.
@@ -34,7 +34,7 @@ func distrusting(t *testing.T, entries string) *Policy {
 }
 
 // TestBuiltInPolicyTrustsEverything: without a policy file, the readiness
-// answers are Dernspur's own. (Policy.with relies on it too.)
+// answers are Hordwise's own. (Policy.with relies on it too.)
 func TestBuiltInPolicyTrustsEverything(t *testing.T) {
 	p := Default(list.All())
 	if len(p.Readiness.DoNotTrust) != 0 || p.Trust().Stricter() || len(p.Info().DoNotTrust) != 0 {
@@ -42,7 +42,7 @@ func TestBuiltInPolicyTrustsEverything(t *testing.T) {
 	}
 }
 
-// TestDoNotTrustNames: names are read loosely, kept in Dernspur's spelling,
+// TestDoNotTrustNames: names are read loosely, kept in Hordwise's spelling,
 // and reported with their reasons, with or without "extends".
 func TestDoNotTrustNames(t *testing.T) {
 	want := []policyinfo.Untrusted{{Name: "ML-KEM-512", Reason: "small"}, {Name: "ML-DSA", Reason: "b"}, {Name: "lattice", Reason: "a"}}

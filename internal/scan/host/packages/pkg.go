@@ -7,7 +7,7 @@ package packages
 //
 //   - /usr/sbin/pkg is only a small "bootstrap" program: on a machine
 //     where pkg has not been installed yet, it offers to download and
-//     install it. dernspur must never cause that, so it only runs the
+//     install it. hordwise must never cause that, so it only runs the
 //     real pkg, /usr/local/sbin/pkg, and treats a machine without it as
 //     having no package manager.
 //   - FreeBSD's base system (its own OpenSSL in /lib and /usr/lib,

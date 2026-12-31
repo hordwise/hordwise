@@ -25,8 +25,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/judge/policy"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/judge/policy"
 )
 
 // helpEntry is one explained message.
@@ -222,7 +222,7 @@ var helpEntries = []helpEntry{
 		shown: "in which Java does not support ML-KEM, ML-DSA, EdDSA or X25519",
 		help: "This machine is in FIPS mode, where Java takes its cryptography from the system's NSS library through a link called `SunPKCS11`. " +
 			"That link could not use ML-KEM, ML-DSA, EdDSA or X25519 in the versions tested (Java 21 and 25 with NSS 3.124), even if NSS itself supports them. " +
-			"Dernspur assumes the same of other versions.",
+			"Hordwise assumes the same of other versions.",
 	},
 	{
 		shown: ", but installed software links to it",
@@ -236,7 +236,7 @@ var helpEntries = []helpEntry{
 		shown: "seen using it, and no installed software was found that links to it",
 		atEnd: true,
 		help: "No running program was seen to have loaded this library, and the scan found no installed program built to load it at runtime. " +
-			"However, a program that Dernspur could not look into may be using the library, as Dernspur was not run as root or administrator. " +
+			"However, a program that Hordwise could not look into may be using the library, as Hordwise was not run as root or administrator. " +
 			"To be safe, the library counts towards the PQ readiness answer at the top of the report.",
 	},
 	{
@@ -244,7 +244,7 @@ var helpEntries = []helpEntry{
 		atEnd: true,
 		help: "No running program had loaded this library, and the scan found no installed program built to load it at runtime. " +
 			"This report assumes that the library is unused, and does not count it towards the PQ readiness answer at the top of the report. " +
-			"If nothing on the machine is using any such software, Dernspur counts everything it found instead.",
+			"If nothing on the machine is using any such software, Hordwise counts everything it found instead.",
 	},
 	{
 		shown: ", but installed software may link to it, as the disk was not fully searched",
@@ -309,7 +309,7 @@ var helpEntries = []helpEntry{
 		atEnd: true,
 		help: "The crypto policy neither allows nor blocks ML-KEM for this library, as the library does not read it. " +
 			"This is usual for a copy that came with another program or was built by hand. " +
-			"Dernspur judges it by what the library supports, but the settings of the program that uses it may allow less. " + cryptoPolicyHelp,
+			"Hordwise judges it by what the library supports, but the settings of the program that uses it may allow less. " + cryptoPolicyHelp,
 	},
 	{
 		// strongSwan and Libreswan (subject/vpn).
@@ -357,7 +357,7 @@ var helpEntries = []helpEntry{
 		help: "OpenSSL, GnuTLS, NSS, libssh, OpenSSH and Java follow the crypto policy if they came from the distribution's packages, as do the programs that use them. " +
 			"It does not cover programs with their own TLS (such as Go programs), or libraries and Java versions that were installed by hand or came with other software. " +
 			"Programs built with Red Hat's version of Go are not covered either. In FIPS mode they use OpenSSL's cryptography, but the TLS is still Go's own. " +
-			"Dernspur judges those separately, in the software tables.",
+			"Hordwise judges those separately, in the software tables.",
 	},
 }
 
@@ -427,7 +427,7 @@ const (
 	cryptoPolicyHelp = "A crypto policy is a system-wide list of the algorithms that TLS and SSH libraries may use. " +
 		"It is found on the Red Hat family of Linux systems (RHEL, AlmaLinux, Rocky Linux and Fedora), and is set with `update-crypto-policies`."
 
-	notSeenHelp = "Dernspur could look into only some of the running programs, as it was not run as root or administrator. " +
+	notSeenHelp = "Hordwise could look into only some of the running programs, as it was not run as root or administrator. " +
 		"A program it could not look into may be using this, which is why \u201cnot seen\u201d does not mean \u201cnot used\u201d. " +
 		"To be safe, everything listed then counts towards the PQ readiness answer at the top of the report. Scan as root or administrator to see every process."
 
@@ -602,7 +602,7 @@ func drawHelp(value string, plain func(string) string) string {
 
 // drawHelpIn is drawHelp that can put the message in a span of class
 // "prose", which a column of paths (monospace) draws in the ordinary font:
-// the message is Dernspur's own words, not a path.
+// the message is Hordwise's own words, not a path.
 func drawHelpIn(value string, plain func(string) string, prose bool) string {
 	var out strings.Builder
 	for {

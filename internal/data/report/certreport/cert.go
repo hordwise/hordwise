@@ -7,8 +7,8 @@ package certreport
 import (
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 )
 
 // MachineCertificate is one certificate the machine holds for its own use.

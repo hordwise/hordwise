@@ -1,6 +1,6 @@
 # Web pages and Markdown reports
 
-Dernspur can write a report as a web page or as Markdown, to read in a
+Hordwise can write a report as a web page or as Markdown, to read in a
 browser, send to a colleague or keep with your notes. This page says what each
 one gives you and how the web page folds away so that a long report stays easy
 to read.
@@ -43,7 +43,7 @@ and print results:
 - It prints landscape, in colour, with column names repeated on each page.
 - Long paths wrap at their folders, so that tables fit the window. Paths, files and
   settings are in a monospace font, as are the commands, settings and files that
-  Dernspur names in its own messages, so that they stand out from the words
+  Hordwise names in its own messages, so that they stand out from the words
   around them.
 - The exact name of an algorithm, as you would type it in a settings file
   (`aes256-gcm@openssh.com`, `X25519MLKEM768`), is in that font too. A general
@@ -99,7 +99,7 @@ and print results:
   and lists** first to print or copy everything. Without it, a long list or
   cut cell prints as it appears, with its button. The lists of reasons and
   certificates in the readiness table always stay behind their buttons: use
-  `dernspur report --full` to print those details.
+  `hordwise report --full` to print those details.
 
 The folding needs a recent browser (Chrome or Edge 120, Safari 17.2 or Firefox
 130 and newer). In an older one the page shows every section and list at once,
@@ -109,11 +109,11 @@ Headings and column names are in sentence case on the web page and in Markdown.
 Plain text has them in capitals, as it has no other way to mark a heading.
 
 In **Markdown**, everything taken from a server is escaped, and cannot add
-links, images or HTML. Commands, settings and files that Dernspur names are
+links, images or HTML. Commands, settings and files that Hordwise names are
 in code spans, as on the web page.
 
 The machine report starts with a table of contents in both. With several targets
-(`scan --targets`) or clients (`listen --count 0`), Dernspur makes one document: an overview
+(`scan --targets`) or clients (`listen --count 0`), Hordwise makes one document: an overview
 first, then each report. See
 [Scanning many services](SERVERS.md#scanning-many-services).
 

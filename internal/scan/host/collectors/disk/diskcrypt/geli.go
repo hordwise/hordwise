@@ -25,7 +25,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/diskreport"
+	"github.com/hordwise/hordwise/internal/data/report/diskreport"
 )
 
 // geomMesh is the kernel's text.

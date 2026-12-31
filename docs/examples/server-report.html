@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-FCaEkSy/9DZ7FL6vsQg3X8mLiv+GGSUy/x535zNJGZM='">
-<title>Dernspur service report</title>
+<title>Hordwise service report</title>
 <style>
 body { font-family: system-ui, sans-serif; line-height: 1.4; max-width: 70rem; margin: 1.5rem auto; padding: 0 1rem; color: #1b1f24; background: #fff; }
 h1 { font-size: 1.6rem; margin-top: 2rem; }
@@ -200,9 +200,9 @@ nav.contents a { color: inherit; }
 </head>
 <body>
 <div class="warning"><span class="icon" aria-hidden="true">⚠</span> <span class="words"><strong>Share with care.</strong> This report describes weaknesses in the systems it covers. Think before you share or save it.</span></div>
-<h1>Dernspur service report</h1>
+<h1>Hordwise service report</h1>
 <p class="meta">127.0.0.1 port 14443 · TLS · scanned 2026-12-19 19:32:06 UTC, took 0.1 seconds</p>
-<p class="policy"><strong>Policy:</strong> Dernspur standard policy, version 2026-12-30 (built-in)</p>
+<p class="policy"><strong>Policy:</strong> Hordwise standard policy, version 2026-12-30 (built-in)</p>
 <details class="facts"><summary>Scan details</summary>
 <table class="details">
 <tr><th scope="row">Detection:</th><td>TLS, chosen with <code>--protocol</code></td></tr>
@@ -244,7 +244,7 @@ nav.contents a { color: inherit; }
 <tr><th scope="row"><span class="unknown">Unknown</span></th><td>at least one of the two answers could not be determined, and the result depends on it</td></tr>
 </table>
 <p class="label"><strong>Policy</strong></p>
-<p>A policy is the set of rules that decides which cryptography is acceptable. It covers key establishment, authentication, ciphers, hashes and protocol versions. Dernspur has two policies built in. The standard policy accepts the future risk of classical certificates and SSH keys for now, as post-quantum ones are not yet widely available. It also accepts TLS 1.2 as a fallback, but only where TLS 1.3 with post-quantum key establishment is used whenever both sides support it. The strict policy accepts neither. An organisation can also write its own, to match the risks it is willing to accept.</p>
+<p>A policy is the set of rules that decides which cryptography is acceptable. It covers key establishment, authentication, ciphers, hashes and protocol versions. Hordwise has two policies built in. The standard policy accepts the future risk of classical certificates and SSH keys for now, as post-quantum ones are not yet widely available. It also accepts TLS 1.2 as a fallback, but only where TLS 1.3 with post-quantum key establishment is used whenever both sides support it. The strict policy accepts neither. An organisation can also write its own, to match the risks it is willing to accept.</p>
 <p class="label"><strong>Search</strong></p>
 <p>Search shows only the rows that contain the words you type. The menus beside it choose rows by their answers, and the contents list jumps to a section.</p>
 </details>
@@ -355,7 +355,7 @@ nav.contents a { color: inherit; }
 </tbody>
 </table>
 <h3>TLS 1.2 and older: ECDHE curves</h3>
-<p class="note">This server lets the client decide the priority. The list below is in Dernspur&#39;s own order, best first.</p>
+<p class="note">This server lets the client decide the priority. The list below is in Hordwise&#39;s own order, best first.</p>
 <table>
 <thead><tr><th scope="col" class="ref">Ref</th><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Type</th><th scope="col">Policy compliance</th></tr></thead>
 <tbody>
@@ -387,7 +387,7 @@ nav.contents a { color: inherit; }
 <div class="section-body" id="section-5">
 <p class="note">A cipher suite is a set of algorithms that protects a connection. In TLS 1.2 and older, it also decides how keys are established and which type of certificate key is used. In TLS 1.3, those are chosen separately.</p>
 <h3>TLS 1.3</h3>
-<p class="note">This server lets the client decide the priority. The list below is in Dernspur&#39;s own order, best first.</p>
+<p class="note">This server lets the client decide the priority. The list below is in Hordwise&#39;s own order, best first.</p>
 <table>
 <thead><tr><th scope="col" class="ref">Ref</th><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Policy compliance</th></tr></thead>
 <tbody>
@@ -397,7 +397,7 @@ nav.contents a { color: inherit; }
 </tbody>
 </table>
 <h3>TLS 1.2</h3>
-<p class="note">This server lets the client decide the priority. The list below is in Dernspur&#39;s own order, best first.</p>
+<p class="note">This server lets the client decide the priority. The list below is in Hordwise&#39;s own order, best first.</p>
 <table>
 <thead><tr><th scope="col" class="ref">Ref</th><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Key establishment</th><th scope="col">Authentication</th><th scope="col">Policy compliance</th></tr></thead>
 <tbody>
@@ -457,7 +457,7 @@ nav.contents a { color: inherit; }
 <details class="section" name="sections-1">
 <summary><h2>7. Certificates</h2></summary>
 <div class="section-body" id="section-7">
-<p class="note">A certificate proves the server&#39;s identity. This section lists the certificates the server sent, and the certificate authorities above each one. If the server did not send the root authority, Dernspur looks for it in the scanning machine&#39;s trust store.</p>
+<p class="note">A certificate proves the server&#39;s identity. This section lists the certificates the server sent, and the certificate authorities above each one. If the server did not send the root authority, Hordwise looks for it in the scanning machine&#39;s trust store.</p>
 <h3>Certificate 1</h3>
 <table class="details">
 <tr><th scope="row">Subject:</th><td>CN=server.example.com</td></tr>
@@ -476,7 +476,7 @@ nav.contents a { color: inherit; }
 <details class="section" name="sections-1">
 <summary><h2>8. HTTPS request</h2></summary>
 <div class="section-body" id="section-8">
-<p class="note">Dernspur can ask a web server for its home page, to see whether it sends visitors to another address or offers HTTP/3. Either may need scanning too.</p>
+<p class="note">Hordwise can ask a web server for its home page, to see whether it sends visitors to another address or offers HTTP/3. Either may need scanning too.</p>
 <table class="details">
 <tr><th scope="row">Not made:</th><td>Port 14443 is not a common web port. To check it for a redirect, use <code>--redirect-check on</code>.</td></tr>
 </table>
@@ -498,9 +498,9 @@ nav.contents a { color: inherit; }
 <p class="note">This section lists how the scan was done, what it does not cover, and anything else worth knowing.</p>
 <table class="list">
 <tbody>
-<tr><td class="ref">10.1</td><td>The TLS 1.3 signature schemes listed are those the server accepted when Dernspur offered them. TLS 1.3 encrypts the signature itself, so Dernspur did not check it.</td></tr>
-<tr><td class="ref">10.2</td><td>Dernspur tests only the cipher suites, key establishment methods and signature schemes it knows about. The server may support others.</td></tr>
-<tr><td class="ref">10.3</td><td>Dernspur does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show it.</td></tr>
+<tr><td class="ref">10.1</td><td>The TLS 1.3 signature schemes listed are those the server accepted when Hordwise offered them. TLS 1.3 encrypts the signature itself, so Hordwise did not check it.</td></tr>
+<tr><td class="ref">10.2</td><td>Hordwise tests only the cipher suites, key establishment methods and signature schemes it knows about. The server may support others.</td></tr>
+<tr><td class="ref">10.3</td><td>Hordwise does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show it.</td></tr>
 </tbody>
 </table>
 </div>

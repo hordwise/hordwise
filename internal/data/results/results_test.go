@@ -12,12 +12,12 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // laptop is the machine the test records come from.
@@ -49,7 +49,7 @@ func TestAppendAndRead(t *testing.T) {
 	if len(records) != 3 || records[0].Service.ProtocolName != "first" || records[1].Error != "connection refused" || records[2].Client == nil {
 		t.Errorf("records: %+v", records)
 	}
-	if len(warnings) != 1 || !strings.Contains(warnings[0], "not Dernspur results (lines 2 and 3)") {
+	if len(warnings) != 1 || !strings.Contains(warnings[0], "not Hordwise results (lines 2 and 3)") {
 		t.Errorf("warnings: %v", warnings)
 	}
 	if records[0].SavedAt.IsZero() {
@@ -228,7 +228,7 @@ func TestRecordFormat(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "results.jsonl")
 	Append(path, NewErrorRecord("a.example", "443", errors.New("refused"), laptop, ""))
 	records, warnings, err := Read(path)
-	if err != nil || len(warnings) > 0 || len(records) != 1 || records[0].Format != CurrentFormat || records[0].DernspurVersion == "" {
+	if err != nil || len(warnings) > 0 || len(records) != 1 || records[0].Format != CurrentFormat || records[0].HordwiseVersion == "" {
 		t.Fatalf("records %+v, warnings %v, error %v", records, warnings, err)
 	}
 	add := func(line string) {
@@ -240,18 +240,18 @@ func TestRecordFormat(t *testing.T) {
 	}
 
 	// An earlier format: there is none before 1, so 0 stands in for it.
-	add(`{"record":"error","format":0,"dernspur_version":"v0.0.9","saved_at":"2026-12-01T10:00:00Z","target":{"host":"old.example","port":22},"error":"refused"}`)
+	add(`{"record":"error","format":0,"hordwise_version":"v0.0.9","saved_at":"2026-12-01T10:00:00Z","target":{"host":"old.example","port":22},"error":"refused"}`)
 	records, warnings, _ = Read(path)
-	if len(records) != 1 || len(warnings) != 1 || !strings.HasSuffix(warnings[0], "was skipped, as an older version of Dernspur saved it. To see the results, scan that service or machine again") {
+	if len(records) != 1 || len(warnings) != 1 || !strings.HasSuffix(warnings[0], "was skipped, as an older version of Hordwise saved it. To see the results, scan that service or machine again") {
 		t.Errorf("records %d, warnings %q", len(records), warnings)
 	}
 
 	// Two records from a newer format: read, with one warning for the file.
 	for range 2 {
-		add(`{"record":"error","format":99,"dernspur_version":"v9.0.0","saved_at":"2027-06-01T10:00:00Z","target":{"host":"new.example","port":22},"error":"refused"}`)
+		add(`{"record":"error","format":99,"hordwise_version":"v9.0.0","saved_at":"2027-06-01T10:00:00Z","target":{"host":"new.example","port":22},"error":"refused"}`)
 	}
 	records, warnings, _ = Read(path)
-	if len(records) != 3 || len(warnings) != 2 || !strings.Contains(warnings[1], "newer version of Dernspur (its record format is 99") {
+	if len(records) != 3 || len(warnings) != 2 || !strings.Contains(warnings[1], "newer version of Hordwise (its record format is 99") {
 		t.Errorf("records %d, warnings %q", len(records), warnings)
 	}
 }
@@ -260,10 +260,10 @@ func TestRecordFormat(t *testing.T) {
 // once.
 func TestUnknownFields(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "results.jsonl")
-	lines := `{"record":"error","format":1,"dernspur_version":"v0.1.0","saved_at":"2026-12-01T10:00:00Z","target":{"host":"known.example","port":22},"error":"refused"}
-{"record":"error","format":1,"dernspur_version":"v9.0.0","saved_at":"2027-06-01T10:00:00Z","target":{"host":"a.example","port":22,"zone":"x"},"error":"refused"}
-{"record":"error","format":1,"dernspur_version":"v9.0.0","saved_at":"2027-06-01T10:00:00Z","shiny":true,"target":{"host":"b.example","port":22},"error":"refused"}
-{"record":"network","format":1,"dernspur_version":"v0.1.0","saved_at":"2027-06-01T10:00:00Z"}
+	lines := `{"record":"error","format":1,"hordwise_version":"v0.1.0","saved_at":"2026-12-01T10:00:00Z","target":{"host":"known.example","port":22},"error":"refused"}
+{"record":"error","format":1,"hordwise_version":"v9.0.0","saved_at":"2027-06-01T10:00:00Z","target":{"host":"a.example","port":22,"zone":"x"},"error":"refused"}
+{"record":"error","format":1,"hordwise_version":"v9.0.0","saved_at":"2027-06-01T10:00:00Z","shiny":true,"target":{"host":"b.example","port":22},"error":"refused"}
+{"record":"network","format":1,"hordwise_version":"v0.1.0","saved_at":"2027-06-01T10:00:00Z"}
 `
 	if err := os.WriteFile(path, []byte(lines), 0o600); err != nil {
 		t.Fatal(err)
@@ -275,7 +275,7 @@ func TestUnknownFields(t *testing.T) {
 	if !strings.HasPrefix(warnings[0], "line 4 of ") || !strings.Contains(warnings[0], "does not know that kind of result. ") {
 		t.Errorf("kind warning = %q", warnings[0])
 	}
-	if !strings.Contains(warnings[1], `newer version of Dernspur (v9.0.0), as it has something that this version does not know ("zone")`) {
+	if !strings.Contains(warnings[1], `newer version of Hordwise (v9.0.0), as it has something that this version does not know ("zone")`) {
 		t.Errorf("field warning = %q", warnings[1])
 	}
 }
@@ -504,8 +504,8 @@ func TestDecodeRecord(t *testing.T) {
 // what was judged is worked out again, and the overview is passed over.
 func TestPrintedReportsAreRead(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "printed.jsonl")
-	lines := `{"record":"readiness","format":1,"dernspur_version":"v0.1.0","readiness_report":{"services":[]}}
-{"record":"error","format":1,"dernspur_version":"v0.1.0","target":{"host":"a.example","port":22},"error":"refused","judged":{"anything":1}}
+	lines := `{"record":"readiness","format":1,"hordwise_version":"v0.1.0","readiness_report":{"services":[]}}
+{"record":"error","format":1,"hordwise_version":"v0.1.0","target":{"host":"a.example","port":22},"error":"refused","judged":{"anything":1}}
 `
 	if err := os.WriteFile(path, []byte(lines), 0o600); err != nil {
 		t.Fatal(err)

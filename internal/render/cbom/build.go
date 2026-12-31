@@ -7,14 +7,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/httpreport"
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/version"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/httpreport"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/version"
 )
 
 // Build makes a CycloneDX CBOM from a scan report.
@@ -48,7 +48,7 @@ func (b *builder) addQUIC(report *netreport.Service) {
 		label:   fmt.Sprintf("QUIC on %s UDP port %s", target.Host, target.Port),
 	}
 	b.bom.Metadata.Properties = append(b.bom.Metadata.Properties,
-		Property{"dernspur:quic-scan", fmt.Sprintf("%s:%s (IP address %s), advertised by the HTTPS server", target.Host, target.Port, target.IPAddress)})
+		Property{"hordwise:quic-scan", fmt.Sprintf("%s:%s (IP address %s), advertised by the HTTPS server", target.Host, target.Port, target.IPAddress)})
 	b.addTLS(quic.TLS, mode)
 	b.addNotes(labelled(mode.label, quic.TLS.Notes), labelled(mode.label, quic.TLS.Problems))
 }
@@ -81,7 +81,7 @@ func (b *builder) addRedirects(report *netreport.Service, hop int) {
 			text += ": " + check.HTTP3Note
 		}
 	}
-	b.bom.Metadata.Properties = append(b.bom.Metadata.Properties, Property{"dernspur:https-check", text})
+	b.bom.Metadata.Properties = append(b.bom.Metadata.Properties, Property{"hordwise:https-check", text})
 
 	next := report.RedirectScan
 	if next == nil || next.TLS == nil {
@@ -93,7 +93,7 @@ func (b *builder) addRedirects(report *netreport.Service, hop int) {
 		label:   fmt.Sprintf("redirect target %s port %s", target.Host, target.Port),
 	}
 	b.bom.Metadata.Properties = append(b.bom.Metadata.Properties,
-		Property{"dernspur:redirect-target", fmt.Sprintf("%s:%s (IP address %s)", target.Host, target.Port, target.IPAddress)})
+		Property{"hordwise:redirect-target", fmt.Sprintf("%s:%s (IP address %s)", target.Host, target.Port, target.IPAddress)})
 	b.addTLS(next.TLS, mode)
 	b.addNotes(labelled(mode.label, next.TLS.Notes), labelled(mode.label, next.TLS.Problems))
 	b.addQUIC(next)
@@ -114,7 +114,7 @@ func newBuilder(subjects subject.Set, timestamp time.Time, subject *Component) *
 				Timestamp: timestamp.UTC().Format(time.RFC3339),
 				Tools: Tools{Components: []Component{{
 					Type:        "application",
-					Name:        "dernspur",
+					Name:        "hordwise",
 					Version:     version.String(),
 					Description: "Reports the cryptography of services, clients and machines",
 				}}},
@@ -184,11 +184,11 @@ func appendNew(list, refs []string) []string {
 // targetComponent describes the server that was scanned.
 func targetComponent(report *netreport.Service) *Component {
 	properties := []Property{
-		{"dernspur:ip-address", report.Target.IPAddress},
-		{"dernspur:protocol-detection", report.ProtocolDetection},
+		{"hordwise:ip-address", report.Target.IPAddress},
+		{"hordwise:protocol-detection", report.ProtocolDetection},
 	}
 	if report.StartTLS != "" {
-		properties = append(properties, Property{"dernspur:starttls", report.StartTLS})
+		properties = append(properties, Property{"hordwise:starttls", report.StartTLS})
 	}
 	return &Component{
 		Type:        "application",
@@ -208,8 +208,8 @@ func (b *builder) addNotes(notes, problems []string) {
 		name  string
 		items []string
 	}{
-		{"dernspur:note", notes},
-		{"dernspur:problem", problems},
+		{"hordwise:note", notes},
+		{"hordwise:problem", problems},
 	}
 	for _, list := range lists {
 		for _, item := range list.items {
@@ -249,10 +249,10 @@ func (b *builder) addAlgorithm(a algorithm) string {
 		described.AlgorithmFamily = "HKDF" // the TLS 1.2 PRF has the same primitives, and no family
 	}
 	if len(a.primitives) > 0 {
-		properties = append(properties, Property{"dernspur:primitives", strings.Join(a.primitives, ", ")})
+		properties = append(properties, Property{"hordwise:primitives", strings.Join(a.primitives, ", ")})
 	}
 	if a.ianaID != "" {
-		properties = append(properties, Property{"dernspur:iana-id", a.ianaID})
+		properties = append(properties, Property{"hordwise:iana-id", a.ianaID})
 	}
 	name, explanation := exactName(a.name)
 	return b.add(Component{
@@ -521,13 +521,13 @@ func certificateDetailParts(c x509Certificate) (*Hash, []CertificateExtension, [
 		fingerprint = &Hash{Algorithm: "SHA-256", Content: c.details.TBSSHA256}
 	}
 	if c.details.DER != "" {
-		properties = append(properties, Property{"dernspur:certificate-der-base64", c.details.DER})
+		properties = append(properties, Property{"hordwise:certificate-der-base64", c.details.DER})
 	}
 	return fingerprint, certificateExtensions(c.details, c.dnsNames, c.subjectKeyID, c.authorityKeyID), properties
 }
 
 // certificateSource is the property of a root that the server did not send.
-const certificateSource = "dernspur:certificate-source"
+const certificateSource = "hordwise:certificate-source"
 
 // x509Certificate is what is needed to add one certificate component.
 type x509Certificate struct {
@@ -622,7 +622,7 @@ func (b *builder) addX509(c x509Certificate) string {
 }
 
 // issuedBy is the property that names a certificate's issuer.
-const issuedBy = "dernspur:issued-by"
+const issuedBy = "hordwise:issued-by"
 
 // linkIssuer links a certificate to its issuer's, if that is known. CycloneDX
 // 1.7 has no "issued by" field for certificates, so the link is a dependency,

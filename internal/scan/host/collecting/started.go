@@ -3,8 +3,8 @@ package collecting
 // How the running programs were started, for the collectors that it matters to.
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
 )
 
 // Started is implemented by a collector for which it matters how running programs were started: a variable in the

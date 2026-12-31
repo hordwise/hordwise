@@ -5,13 +5,13 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
 )
 
 // # WHICH ALGORITHMS COUNT AS POST-QUANTUM
 //
-// Dernspur has a standard of its own for what is ready for post-quantum
+// Hordwise has a standard of its own for what is ready for post-quantum
 // cryptography: the algorithms of package catalogue. A policy file can make
 // that standard stricter, by naming algorithms that it does not trust. Trust
 // is the two together, and the only place that decides: every readiness
@@ -27,7 +27,7 @@ import (
 // Trust needs to change.
 
 // Trust says which algorithms count as post-quantum. The zero value is
-// Dernspur's own standard, with nothing taken away, and classical
+// Hordwise's own standard, with nothing taken away, and classical
 // certificates allowed, as in the standard policy.
 type Trust struct {
 	// not holds what is not trusted, the narrowest names first, so that the
@@ -50,7 +50,7 @@ func (t Trust) WithCertificates(allowed bool) Trust {
 // policy decides (its "classical_authentication" setting).
 func (t Trust) AllowsClassicalAuthentication() bool { return !t.refusesClassical }
 
-// NewTrust is Dernspur's own standard without the algorithms named.
+// NewTrust is Hordwise's own standard without the algorithms named.
 func NewTrust(doNotTrust []policyinfo.Untrusted) Trust {
 	not := slices.Clone(doNotTrust)
 	slices.SortFunc(not, func(a, b policyinfo.Untrusted) int {
@@ -59,12 +59,12 @@ func NewTrust(doNotTrust []policyinfo.Untrusted) Trust {
 	return Trust{not: not}
 }
 
-// DoNotTrust lists what is not trusted; empty for Dernspur's own standard.
+// DoNotTrust lists what is not trusted; empty for Hordwise's own standard.
 func (t Trust) DoNotTrust() []policyinfo.Untrusted {
 	return append([]policyinfo.Untrusted{}, t.not...)
 }
 
-// Stricter says whether anything is not trusted that Dernspur's own
+// Stricter says whether anything is not trusted that Hordwise's own
 // standard would count.
 func (t Trust) Stricter() bool { return len(t.not) > 0 }
 
@@ -78,7 +78,7 @@ func (t Trust) refusal(primitive string) (policyinfo.Untrusted, bool) {
 	return policyinfo.Untrusted{}, false
 }
 
-// counts says whether a primitive is one that Dernspur's own standard
+// counts says whether a primitive is one that Hordwise's own standard
 // counts (standard is its question) and that is trusted.
 func (t Trust) counts(primitive string, standard func(string) bool) bool {
 	_, refused := t.refusal(primitive)

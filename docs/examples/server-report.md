@@ -1,12 +1,12 @@
 > **Share with care.** This report describes weaknesses in the systems it covers. Think before you share or save it.
 
-# Dernspur service report
+# Hordwise service report
 
 - **Target:** 127.0.0.1 port 14443
 - **Protocol:** TLS
 - **Detection:** TLS, chosen with `--protocol`
 - **Scanned:** 2026-12-19 19:32:06 UTC, took 0.1 seconds
-- **Policy:** Dernspur standard policy, version 2026-12-30 (built-in)
+- **Policy:** Hordwise standard policy, version 2026-12-30 (built-in)
 
 - **Server name sent:** server.example.com
 
@@ -103,7 +103,7 @@ This is the server's order of priority. A client can send a key for one group in
 
 ### TLS 1.2 and older: ECDHE curves
 
-This server lets the client decide the priority. The list below is in Dernspur's own order, best first.
+This server lets the client decide the priority. The list below is in Hordwise's own order, best first.
 
 | Name | ID | Type | Policy compliance |
 |---|---|---|---|
@@ -135,7 +135,7 @@ A cipher suite is a set of algorithms that protects a connection. In TLS 1.2 and
 
 ### TLS 1.3
 
-This server lets the client decide the priority. The list below is in Dernspur's own order, best first.
+This server lets the client decide the priority. The list below is in Hordwise's own order, best first.
 
 | Name | ID | Policy compliance |
 |---|---|---|
@@ -147,7 +147,7 @@ A future quantum computer could weaken ciphers that have a 128-bit key, such as 
 
 ### TLS 1.2
 
-This server lets the client decide the priority. The list below is in Dernspur's own order, best first.
+This server lets the client decide the priority. The list below is in Hordwise's own order, best first.
 
 | Name | ID | Key establishment | Authentication | Policy compliance |
 |---|---|---|---|---|
@@ -214,7 +214,7 @@ SHA-224 is not known to be broken, but it is being phased out. The policy prefer
 
 ## Certificates
 
-A certificate proves the server's identity. This section lists the certificates the server sent, and the certificate authorities above each one. If the server did not send the root authority, Dernspur looks for it in the scanning machine's trust store.
+A certificate proves the server's identity. This section lists the certificates the server sent, and the certificate authorities above each one. If the server did not send the root authority, Hordwise looks for it in the scanning machine's trust store.
 
 ### Certificate 1
 
@@ -233,7 +233,7 @@ A certificate proves the server's identity. This section lists the certificates 
 
 ## HTTPS request
 
-Dernspur can ask a web server for its home page, to see whether it sends visitors to another address or offers HTTP/3. Either may need scanning too.
+Hordwise can ask a web server for its home page, to see whether it sends visitors to another address or offers HTTP/3. Either may need scanning too.
 
 - **Not made:** Port 14443 is not a common web port. To check it for a redirect, use `--redirect-check on`.
 
@@ -247,6 +247,6 @@ None were found.
 
 This section lists how the scan was done, what it does not cover, and anything else worth knowing.
 
-- The TLS 1.3 signature schemes listed are those the server accepted when Dernspur offered them. TLS 1.3 encrypts the signature itself, so Dernspur did not check it.
-- Dernspur tests only the cipher suites, key establishment methods and signature schemes it knows about. The server may support others.
-- Dernspur does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show it.
+- The TLS 1.3 signature schemes listed are those the server accepted when Hordwise offered them. TLS 1.3 encrypts the signature itself, so Hordwise did not check it.
+- Hordwise tests only the cipher suites, key establishment methods and signature schemes it knows about. The server may support others.
+- Hordwise does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show it.

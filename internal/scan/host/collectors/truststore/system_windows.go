@@ -6,7 +6,7 @@ package truststore
 import "golang.org/x/sys/windows/registry"
 
 // systemRegistry reads HKEY_LOCAL_MACHINE, always its 64-bit view, so the
-// 32-bit build of dernspur sees the same stores as the 64-bit one.
+// 32-bit build of hordwise sees the same stores as the 64-bit one.
 type systemRegistry struct{}
 
 func (systemRegistry) open(key string) (registry.Key, bool) {

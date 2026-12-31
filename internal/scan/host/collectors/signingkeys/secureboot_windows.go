@@ -25,7 +25,7 @@ const (
 func ReadSecureBoot(root string) *SecureBoot {
 	switchOff, err := enablePrivilege("SeSystemEnvironmentPrivilege")
 	if err != nil {
-		return &SecureBoot{Problem: "Windows shows them only to an administrator. To include them, run Dernspur as administrator."}
+		return &SecureBoot{Problem: "Windows shows them only to an administrator. To include them, run Hordwise as administrator."}
 	}
 	defer switchOff()
 
@@ -35,7 +35,7 @@ func ReadSecureBoot(root string) *SecureBoot {
 	case errors.Is(err, windows.ERROR_INVALID_FUNCTION):
 		return &SecureBoot{NotUEFI: true} // a BIOS machine has no firmware variables
 	case errors.Is(err, windows.ERROR_PRIVILEGE_NOT_HELD):
-		return &SecureBoot{Problem: "Windows shows them only to an administrator. To include them, run Dernspur as administrator."}
+		return &SecureBoot{Problem: "Windows shows them only to an administrator. To include them, run Hordwise as administrator."}
 	case err == nil && len(value) == 1:
 		result.State = "off"
 		if value[0] == 1 {

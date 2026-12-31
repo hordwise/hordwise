@@ -4,9 +4,9 @@ package opensslsettings
 // connection, each file an entry of its own.
 
 import (
-	"github.com/dernspur/dernspur/internal/data/opensslrules"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/opensslrules"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // containerParts gives a part for each file that rules post-quantum key exchange
@@ -33,7 +33,7 @@ func containerProperties(report *machinereport.Report) []subject.Property {
 	properties := []subject.Property{}
 	for _, c := range report.ContainerOpenSSLConfigs {
 		if restriction, found := opensslrules.Restricts(c.DefaultSettings); found {
-			properties = append(properties, subject.Property{Name: "dernspur:openssl-container-config", Value: c.Path + inContainer(c.Container) + ": " + restriction.Why})
+			properties = append(properties, subject.Property{Name: "hordwise:openssl-container-config", Value: c.Path + inContainer(c.Container) + ": " + restriction.Why})
 		}
 	}
 	return properties

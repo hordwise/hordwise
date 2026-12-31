@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
-	"github.com/dernspur/dernspur/internal/data/sshkey"
+	"github.com/hordwise/hordwise/internal/data/report/opensshreport"
+	"github.com/hordwise/hordwise/internal/data/sshkey"
 )
 
 // Each case is one a server of OpenSSH 10.6 was tried with, by logging in, or

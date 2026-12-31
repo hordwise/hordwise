@@ -5,8 +5,8 @@ package ike
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/scan/protocol"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/scan/protocol"
 )
 
 // Scanning is how a server is found and scanned. It holds nothing.

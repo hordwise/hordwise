@@ -5,7 +5,7 @@ package emptylists
 import "reflect"
 
 // Fill makes every nil list in what pointer points to an empty one. Go writes
-// a nil list as null, but in Dernspur's JSON null means only that a value is
+// a nil list as null, but in Hordwise's JSON null means only that a value is
 // not known: a list with nothing in it is a known thing.
 //
 // It goes through structs, pointers, lists and maps of pointers. Byte slices

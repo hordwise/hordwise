@@ -19,7 +19,7 @@ import (
 	"regexp"
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
 )
 
 // libraryInfo describes one library: how to recognise its file and how to

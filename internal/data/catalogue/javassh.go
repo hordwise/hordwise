@@ -3,8 +3,8 @@ package catalogue
 import (
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/util/vercmp"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/util/vercmp"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // SSH libraries in Java archives. What each offers was measured on 2026-12-26 with Java 21 and

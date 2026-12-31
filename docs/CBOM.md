@@ -2,7 +2,7 @@
 
 A CBOM (Cryptography Bill of Materials) is a list of the cryptography you use,
 in a standard format called CycloneDX. Inventory and compliance tools can read
-it. This page shows what Dernspur puts in one, and what your inventory tool will receive.
+it. This page shows what Hordwise puts in one, and what your inventory tool will receive.
 
 ## Contents
 
@@ -20,7 +20,7 @@ it. This page shows what Dernspur puts in one, and what your inventory tool will
 Add `--format cbom` to a scan:
 
 ```sh
-dernspur example.com 443 --format cbom > example.cbom.json
+hordwise example.com 443 --format cbom > example.cbom.json
 ```
 
 The file is JSON. Each algorithm, certificate, key and protocol is a
@@ -41,7 +41,7 @@ The file is JSON. Each algorithm, certificate, key and protocol is a
 }
 ```
 
-Dernspur writes CycloneDX 1.7. Add `--compact` for JSON on one line.
+Hordwise writes CycloneDX 1.7. Add `--compact` for JSON on one line.
 
 ## One CBOM for everything
 
@@ -49,7 +49,7 @@ Every scan is saved to a [results file](REPORTS.md#the-results-file). Build one
 CBOM from all of it:
 
 ```sh
-dernspur report --format cbom > environment.cbom.json
+hordwise report --format cbom > environment.cbom.json
 ```
 
 It uses the **newest** result for each service, client and machine. Older ones
@@ -61,7 +61,7 @@ stay in the file as history.
 | Algorithms and certificates | listed once, however many use them |
 | Dependencies | link each server to its protocols and algorithms, and each certificate to its issuer |
 | Failed scans | targets whose latest scan failed are listed, to show the gaps |
-| Which machine a service runs on | a `dernspur:runs-on` property, [where it can be told](REPORTS.md#which-machine-a-service-runs-on) |
+| Which machine a service runs on | a `hordwise:runs-on` property, [where it can be told](REPORTS.md#which-machine-a-service-runs-on) |
 | Counts | the file's metadata says how many servers were linked to a machine, such as `2 of 5` |
 | Software on several machines | listed once if it is the same everywhere. A copy that differs, such as OpenSSL built without ML-KEM, is a component of its own, named after its machine |
 | Private keys, Java settings and service settings | always each machine's own, even at the same path |
@@ -69,7 +69,7 @@ stay in the file as history.
 To build the CBOM of one [site](REPORTS.md#machines-and-sites) (network) only:
 
 ```sh
-dernspur report results.jsonl --site london --format cbom > london.cbom.json
+hordwise report results.jsonl --site london --format cbom > london.cbom.json
 ```
 
 ### Private certificate authorities
@@ -106,12 +106,12 @@ can go with it.
 
 For a TLS server, the [connection features](REPORTS.md#connection-features) are
 properties of the protocol component they were tested with, such as
-`dernspur:extended-master-secret`, with `yes` or `no`. For a client in
+`hordwise:extended-master-secret`, with `yes` or `no`. For a client in
 listening mode, they say what it asked for: `offered` or `not offered`.
 
 ## Machines
 
-A machine from `dernspur host` is a component of type `operating-system`. It
+A machine from `hordwise host` is a component of type `operating-system`. It
 is kept once, by its machine ID and site, and a new scan replaces the old one.
 
 | Found on the machine | In the CBOM |
@@ -125,7 +125,7 @@ is kept once, by its machine ID and site, and a new scan replaces the old one.
 | Windows TLS (SChannel) | protocol components for each version, with the usable cipher suites |
 | Windows cryptography files | `library`; the CNG algorithm list is a property of `bcryptprimitives.dll` |
 | Installed Windows program with its own cryptography | `application` |
-| Library that programs need | `dernspur:linked-by`, with the number and the first ten (JSON lists all). In a CBOM of everything, one for each machine, starting with its name |
+| Library that programs need | `hordwise:linked-by`, with the number and the first ten (JSON lists all). In a CBOM of everything, one for each machine, starting with its name |
 
 The crypto policy and SChannel point at the same algorithm components as a
 network scan. You can compare what a machine allows with what its servers
@@ -135,17 +135,17 @@ offer.
 
 | What | In the CBOM |
 | --- | --- |
-| A service whose [settings](HOST-SERVICES.md#services-tls-settings) were read | `application`, such as `nginx`, with a `dernspur:tls-setting` property for each setting, its file and line |
+| A service whose [settings](HOST-SERVICES.md#services-tls-settings) were read | `application`, such as `nginx`, with a `hordwise:tls-setting` property for each setting, its file and line |
 | What a service accepted, with [`--probe-services`](HOST-SERVICES.md#connect-to-the-services) | TLS protocol components, named by program and port: `TLS 1.3 (nginx on port 443)` |
-| A port that was not checked | `dernspur:listening-port-not-checked`, with the reason, so that it is not mistaken for an empty port |
+| A port that was not checked | `hordwise:listening-port-not-checked`, with the reason, so that it is not mistaken for an empty port |
 
 ### SSH keys that can log in
 
 | Property of the SSH server | What it holds |
 | --- | --- |
-| `dernspur:ssh-authorized-keys` | how many keys, for how many users, of which kinds |
-| `dernspur:ssh-weak-authorized-keys` | each weak key: user, kind, how many and the file |
-| `dernspur:ssh-authorized-authority` | each certificate authority trusted to let users in |
+| `hordwise:ssh-authorized-keys` | how many keys, for how many users, of which kinds |
+| `hordwise:ssh-weak-authorized-keys` | each weak key: user, kind, how many and the file |
+| `hordwise:ssh-authorized-authority` | each certificate authority trusted to let users in |
 
 ### VPNs
 
@@ -161,24 +161,24 @@ libssh the algorithms are `mlkem768x25519-sha256` and
 `sntrup761x25519-sha512`, where sntrup761 is a post-quantum key establishment method that SSH uses.
 
 `provides` says what the software *can* do. To see whether a setting stops it,
-read the machine's `dernspur:fips-mode` and `dernspur:crypto-policy`
+read the machine's `hordwise:fips-mode` and `hordwise:crypto-policy`
 properties. For software in an image or a container, read
-`dernspur:container-crypto-policy`.
+`hordwise:container-crypto-policy`.
 
 ## Certificates and keys
 
 | What | In the CBOM | Property of the machine |
 | --- | --- | --- |
-| Machine certificate | certificate, with its issuers | `dernspur:machine-certificate` |
-| Certificate file | certificate | `dernspur:certificate-file` |
-| Private key file | `private-key` (kind and size) | `dernspur:key-file` |
-| Windows store | certificate | `dernspur:store-certificate` |
-| Trusted root | certificate the machine depends on | `dernspur:trust-store`, `dernspur:trusted-root` |
-| Package-signing and kernel keys | `public-key` | `dernspur:software-signing-key`, `dernspur:kernel-key` |
-| Secure Boot | certificate | `dernspur:secure-boot-key` |
+| Machine certificate | certificate, with its issuers | `hordwise:machine-certificate` |
+| Certificate file | certificate | `hordwise:certificate-file` |
+| Private key file | `private-key` (kind and size) | `hordwise:key-file` |
+| Windows store | certificate | `hordwise:store-certificate` |
+| Trusted root | certificate the machine depends on | `hordwise:trust-store`, `hordwise:trusted-root` |
+| Package-signing and kernel keys | `public-key` | `hordwise:software-signing-key`, `hordwise:kernel-key` |
+| Secure Boot | certificate | `hordwise:secure-boot-key` |
 
-Other properties are `dernspur:secure-boot` and
-`dernspur:kernel-module-signing`. Every trusted root is included, so that you
+Other properties are `hordwise:secure-boot` and
+`hordwise:kernel-module-signing`. Every trusted root is included, so that you
 can find the machines that still trust an authority. This adds a few hundred KB
 to a machine's CBOM; an environment CBOM lists each root once.
 
@@ -190,15 +190,15 @@ to a machine's CBOM; an environment CBOM lists each root once.
 | `fingerprint` | SHA-256 of the certificate without its signature, as CycloneDX 1.7 defines it |
 | `hashes` | the usual fingerprint, of the whole certificate |
 | `certificateExtensions` | in the certificate's order, written as OpenSSL does, such as `CA:TRUE, pathlen:0`, with `critical;` first if critical. One CycloneDX does not name has its name and number only |
-| `dernspur:certificate-der-base64` | the whole certificate, so that nothing is lost |
-| `dernspur:issued-by` | the certificate that issued it, also in `dependencies` |
+| `hordwise:certificate-der-base64` | the whole certificate, so that nothing is lost |
+| `hordwise:issued-by` | the certificate that issued it, also in `dependencies` |
 
 ## Reading the results
 
 Each algorithm and key carries these fields, where they apply.
 
 The security levels are published ratings, mostly NIST's, as known when this
-version of Dernspur was released. They can change if a new attack is found.
+version of Hordwise was released. They can change if a new attack is found.
 
 | Field | Meaning | Examples |
 | --- | --- | --- |
@@ -208,7 +208,7 @@ version of Dernspur was released. They can change if a new attack is found.
 | `oid` | the algorithm's registered identifier | 2.16.840.1.101.3.4.1.46 for AES-256-GCM |
 
 An algorithm's `name` is its registered name, such as `secp256r1`. Its
-`description` holds anything that Dernspur adds, such as "P-256", or which
+`description` holds anything that Hordwise adds, such as "P-256", or which
 curves a signature scheme allows in TLS 1.2. Two components can therefore have
 the same name: use the `bom-ref` to tell them apart.
 
@@ -219,7 +219,7 @@ A hybrid is two key establishment methods used together, one classical and one
 post-quantum. Its classical strength is that of the stronger part. A
 signature's is that of the weaker of its key and hash.
 
-Dernspur leaves a field out rather than guess:
+Hordwise leaves a field out rather than guess:
 
 | Field | Left out for |
 | --- | --- |

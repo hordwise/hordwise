@@ -1,8 +1,8 @@
-// Package version says which release of dernspur is running.
+// Package version says which release of hordwise is running.
 //
 // A release build has its version stamped in when it is built:
 //
-//	go build -ldflags "-X github.com/dernspur/dernspur/internal/util/version.Version=v0.1.0" ...
+//	go build -ldflags "-X github.com/hordwise/hordwise/internal/util/version.Version=v0.1.0" ...
 //
 // (the GitHub workflow does this for a tag). Without that, Go itself may know
 // the version (a program installed with "go install ...@v0.1.0"), and
@@ -72,8 +72,8 @@ func fromBuildInfo(info *debug.BuildInfo) string {
 	return "dev (commit " + commit + ")"
 }
 
-// Full is the line printed by "dernspur version": the version, then the
+// Full is the line printed by "hordwise version": the version, then the
 // Go version and system the program was built for.
 func Full() string {
-	return "Dernspur " + String() + ", built with " + runtime.Version() + " for " + runtime.GOOS + "/" + runtime.GOARCH
+	return "Hordwise " + String() + ", built with " + runtime.Version() + " for " + runtime.GOOS + "/" + runtime.GOARCH
 }

@@ -18,7 +18,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
 )
 
 // offers says whether a collector meets an interface.

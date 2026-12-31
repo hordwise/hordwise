@@ -3,7 +3,7 @@
 // connecting itself is done by hostscan/services.go, and the subject says what to make
 // of the answers.
 //
-// Only a port or a program that dernspur knows to speak TLS is connected
+// Only a port or a program that hordwise knows to speak TLS is connected
 // to: probes sent to an unknown program could upset it. Every other port is
 // listed as not checked. SSH is left out altogether, as the OpenSSH settings
 // answer for it.
@@ -16,12 +16,12 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/data/tlsport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/protocols/starttls"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/tlsport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/protocols/starttls"
 )
 
 const (

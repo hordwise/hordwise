@@ -13,7 +13,7 @@ import (
 // A setting in a real process's environment is read, by whichever means this system has. The
 // process is this test program, run again to wait until it is told to end.
 func TestSettingOfARunningProcess(t *testing.T) {
-	if os.Getenv("DERNSPUR_TEST_WAIT") != "" {
+	if os.Getenv("HORDWISE_TEST_WAIT") != "" {
 		os.Stdout.WriteString("ready\n")
 		io.Copy(io.Discard, os.Stdin)
 		return
@@ -24,7 +24,7 @@ func TestSettingOfARunningProcess(t *testing.T) {
 	}
 	child := exec.Command(self, "-test.run=^TestSettingOfARunningProcess$")
 	child.Stderr = os.Stderr
-	child.Env = append(os.Environ(), "DERNSPUR_TEST_WAIT=1", "OTHER=MODE=no", "MODE=tlsmlkem=1,http2server=0")
+	child.Env = append(os.Environ(), "HORDWISE_TEST_WAIT=1", "OTHER=MODE=no", "MODE=tlsmlkem=1,http2server=0")
 	input, err := child.StdinPipe()
 	if err != nil {
 		t.Fatal(err)

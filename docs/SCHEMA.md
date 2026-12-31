@@ -1,18 +1,18 @@
 # The results file and the JSON report: what they hold
 
-This page is for anyone who wants to build something around Dernspur, such as
+This page is for anyone who wants to build something around Hordwise, such as
 a collector, a database or a web page. It says what is in a record, and what a
 program reading it can rely on.
 
 There is one layout to learn. A line of the results file and a report printed
 with `--format json` are the same record; the report adds
 [one block](#the-json-report-and-its-judged-block), `judged`, for what
-Dernspur worked out.
+Hordwise worked out.
 
 If you only want to read a report, start with the [user guide](README.md) and
 [REPORTS.md](REPORTS.md).
 
-> **Draft.** This page describes format 1, which Dernspur writes. The principles below are settled, and every field is listed in the
+> **Draft.** This page describes format 1, which Hordwise writes. The principles below are settled, and every field is listed in the
 > [formal schema](#the-formal-schema). Fields may still change until the
 > schema is called stable.
 
@@ -43,7 +43,7 @@ changed. Any tool that reads JSON can read it.
 Every record starts with the same few fields, followed by the report itself:
 
 ```json
-{"record":"service","format":1,"dernspur_version":"v0.1.0",
+{"record":"service","format":1,"hordwise_version":"v0.1.0",
  "saved_at":"2026-12-17T10:02:41Z","scanned_from":"scan-box",
  "machine_id":"5bba1bd9dde58877","machine_id_source":"system",
  "site":"london",
@@ -58,12 +58,12 @@ Every record starts with the same few fields, followed by the report itself:
 | --- | --- |
 | `record` | the kind of record: `service`, `client`, `machine` or `error` |
 | `format` | the version of the record's layout (see [Changes over time](#changes-over-time)) |
-| `dernspur_version` | the version of Dernspur that wrote it |
+| `hordwise_version` | the version of Hordwise that wrote it |
 | `record_id` | a UUID that tells this record from every other |
-| `run_id` | a UUID shared by the records of one run of dernspur: a list of targets, one machine scan or one listening session |
+| `run_id` | a UUID shared by the records of one run of hordwise: a list of targets, one machine scan or one listening session |
 | `run_targets` | how many targets the run had, each making one record; `null` for a listening session, which has no number known in advance |
 | `saved_at` | when it was written, in UTC (by the scanning machine's clock) |
-| `scanned_from`, `machine_id`, `machine_id_source` | the machine Dernspur ran on, and where its identifier came from (`system`, `mac`, `hostname` or `option`; the first is the most dependable) |
+| `scanned_from`, `machine_id`, `machine_id_source` | the machine Hordwise ran on, and where its identifier came from (`system`, `mac`, `hostname` or `option`; the first is the most dependable) |
 | `site` | the network the scan was made in, if the person scanning said (`--site`) |
 
 The report is in a field named for the kind: `service_report`, `client_report`
@@ -77,7 +77,7 @@ or `machine_report`.
 | --- | --- | --- |
 | `service` | a scan of one service over the network | `service_report` |
 | `client` | a client seen in listening mode | `client_report` |
-| `machine` | a scan of the machine Dernspur ran on (`dernspur host`) | `machine_report` |
+| `machine` | a scan of the machine Hordwise ran on (`hordwise host`) | `machine_report` |
 | `error` | a target that could not be scanned | `target` (its `host`, and its `port` as a number) and `error` |
 
 A failed scan is kept as a record of its own, so that a missing service shows up
@@ -85,7 +85,7 @@ as missing.
 
 ### What identifies a thing
 
-Several records can describe the same thing at different times. Dernspur
+Several records can describe the same thing at different times. Hordwise
 treats these as the same thing, and keeps the newest as the current state
 (the older ones stay in the file as history):
 
@@ -105,7 +105,7 @@ treats these as the same thing, and keeps the newest as the current state
 
 ### Who says what
 
-Dernspur makes `record_id` and `run_id` itself, when it writes the record,
+Hordwise makes `record_id` and `run_id` itself, when it writes the record,
 and needs no server to ask. They tell records apart but prove nothing, as
 anyone who can write a record can choose them.
 
@@ -118,12 +118,12 @@ arrived and who sent it.
 ## The JSON report and its `judged` block
 
 `--format json` prints the record above with one more field, `judged`. It holds
-everything that Dernspur worked out. It is made afresh each time, with the policy you give and the rules
+everything that Hordwise worked out. It is made afresh each time, with the policy you give and the rules
 of the version you run.
 
 | In `judged` | What it holds |
 | --- | --- |
-| `dernspur_version` | the version whose rules these are, which can be newer than the one that scanned |
+| `hordwise_version` | the version whose rules these are, which can be newer than the one that scanned |
 | `policy` | the security policy used, and in `do_not_trust` the algorithms it [does not trust](POLICIES.md#stop-trusting-an-algorithm) |
 | `summary` | the three lines at the top of a report: `key_establishment`, `authentication` and `pq_readiness`, each with a `state` (a fixed word) and a `reason` (a sentence) |
 | `verdicts` | the policy's verdicts, by protocol for a service or client (`tls`, `ssh`) and by topic for a machine (`library`, `openssh_server`, `machine_certificates`) |
@@ -142,14 +142,14 @@ certificate's SHA-256 fingerprint or a file's path. `software` uses the same two
 
 **The number of documents** depends on what you asked for:
 
-| You asked for | What Dernspur writes |
+| You asked for | What Hordwise writes |
 | --- | --- |
 | one service, client or machine | one document, indented (one line with `--compact`) |
 | several targets, clients or results | JSON Lines: one document on each line. A target that could not be scanned is an `error` record |
-| `dernspur report FILE` | one document with `"record": "readiness"`, which has the overview in `readiness_report` |
-| `dernspur report FILE --full` | JSON Lines: the overview, then every report |
+| `hordwise report FILE` | one document with `"record": "readiness"`, which has the overview in `readiness_report` |
+| `hordwise report FILE --full` | JSON Lines: the overview, then every report |
 
-`dernspur report` also reads documents printed on one line each. It ignores
+`hordwise report` also reads documents printed on one line each. It ignores
 `judged` and judges the facts again.
 
 ---
@@ -214,11 +214,11 @@ A few things to know when using it:
 
 - **Check one line at a time,** not the whole file, and only lines whose
   `format` is 5.
-- **It allows fields it does not list,** because a later Dernspur may add
+- **It allows fields it does not list,** because a later Hordwise may add
   some. Do not tighten it to reject them.
 - **Fixed words are listed under `examples`.** Where a text field holds one of
   a set of words, such as `"listening"`, `"running"` or `"not seen"`, the list
-  is every word this version of Dernspur writes. It is not an `enum`, because
+  is every word this version of Hordwise writes. It is not an `enum`, because
   a later version may add a word, and such a record should not be rejected.
   An empty string can also appear, meaning not set or not known.
 - **Text without a list is for people to read,** or comes from the thing
@@ -226,7 +226,7 @@ A few things to know when using it:
 - **A results file never holds `judged` or `readiness_report`,** although the
   schema describes both, as they are part of the JSON report.
 
-The schema is made from the program's own types, and Dernspur's tests fail if
+The schema is made from the program's own types, and Hordwise's tests fail if
 the two differ or a field has no description.
 
 ---
@@ -244,9 +244,9 @@ policy, no name of the policy, no readiness answer ("ready", "partly", "not
 ready"), and nothing about what a piece of software can do.
 
 This is on purpose. Results come from many machines, scanned at different
-times by different versions of Dernspur. If each record carried its own
+times by different versions of Hordwise. If each record carried its own
 judgement, the judgements would disagree. Kept as facts, a record can be judged
-again whenever the policy or the rules improve, with no new scan. Dernspur
+again whenever the policy or the rules improve, with no new scan. Hordwise
 does this every time it reads a results file.
 
 ### 2. What can be worked out is not saved
@@ -258,7 +258,7 @@ cryptography" is a conclusion drawn from them, and is not in the record.
 
 The same goes for software. A record has a library's version, and the names
 that were looked for and found in its file. That this version has ML-KEM is
-Dernspur's knowledge, and it may be corrected later.
+Hordwise's knowledge, and it may be corrected later.
 
 A fact that only the scanned machine could supply is recorded as that fact.
 For example, which programs have a given library file open is recorded as
@@ -291,7 +291,7 @@ record for that thing.
 
 ## Changes over time
 
-Dernspur reads one format, 1. It skips a record of an earlier format, and
+Hordwise reads one format, 1. It skips a record of an earlier format, and
 gives a warning that says to scan again. It reads what it can of a later format,
 and warns that some answers may be missing or wrong. Upgrade the machine that
 reads the results before the machines that write them.
@@ -302,7 +302,7 @@ reads the results before the machines that write them.
   record.
 - **One file can hold several formats,** as records already in it are never
   rewritten. Check `format` on each line.
-- **A field Dernspur does not know** gives a warning, once, and the rest of
+- **A field Hordwise does not know** gives a warning, once, and the rest of
   the record is read.
 
 ---
@@ -311,7 +311,7 @@ reads the results before the machines that write them.
 
 - **Keep the whole line as it arrived,** and take a few fields out for
   searching: `record`, `format`, `saved_at`, `machine_id`, `site`, and the
-  name of the service or machine. A newer Dernspur adds fields; if you keep
+  name of the service or machine. A newer Hordwise adds fields; if you keep
   the line, you lose nothing when it does.
 - **Recognise a record you already have** by its `record_id`. Keep the first
   copy, and report it if a later one differs.
@@ -319,8 +319,8 @@ reads the results before the machines that write them.
   their `run_targets`. Fewer means that some have not arrived, or that the run
   was stopped before it finished.
 - **Do not reject a record because of a field you do not know.** Store it.
-- **Judge on reading,** with the policy you want, as Dernspur does. The
-  records hold no verdicts to copy. `dernspur report FILE --full --format json`
+- **Judge on reading,** with the policy you want, as Hordwise does. The
+  records hold no verdicts to copy. `hordwise report FILE --full --format json`
   gives every current record with its `judged` block.
 - **Do not trust `saved_at` to be right.** It is the scanning machine's clock.
   Keep the time your own system received the record as well.
@@ -330,7 +330,7 @@ reads the results before the machines that write them.
 - **Treat the store as sensitive.** Records name services and machines, their
   addresses, users, file paths and certificates, and what is weak about each.
   They never hold passwords or private keys, but an attacker would still find
-  them useful. Dernspur keeps a new results file
+  them useful. Hordwise keeps a new results file
   [private](REPORTS.md#the-results-file); a central
   store deserves the same care.
 

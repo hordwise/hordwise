@@ -3,7 +3,7 @@ package libraries
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
 )
 
 // The reason a built-in TLS library has no ML-KEM: for rustls it names what

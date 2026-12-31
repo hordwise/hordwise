@@ -59,7 +59,7 @@ func (s *Scanner) speaksPlainHTTP() (plain, httpsOnly bool) {
 	if strings.Contains(host, ":") {
 		host = "[" + host + "]" // IPv6 addresses go in brackets
 	}
-	request := "GET / HTTP/1.1\r\nHost: " + host + "\r\nUser-Agent: dernspur\r\nConnection: close\r\n\r\n"
+	request := "GET / HTTP/1.1\r\nHost: " + host + "\r\nUser-Agent: hordwise\r\nConnection: close\r\n\r\n"
 	if _, err := conn.Write([]byte(request)); err != nil {
 		return false, false
 	}

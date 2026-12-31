@@ -23,14 +23,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/policyinfo"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/judge/hostanswer"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/judge/hostanswer"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // The answers. They are the host scan's, so the words match everywhere.
@@ -57,7 +57,7 @@ type Report struct {
 	NotScanned []string `json:"not_scanned"`
 
 	// DoNotTrust is what the policy file says not to trust, which the answers
-	// follow; empty for Dernspur's own standard. Trust is the same for the
+	// follow; empty for Hordwise's own standard. Trust is the same for the
 	// writers.
 	DoNotTrust []policyinfo.Untrusted `json:"do_not_trust"`
 	Trust      judgement.Trust        `json:"-"`

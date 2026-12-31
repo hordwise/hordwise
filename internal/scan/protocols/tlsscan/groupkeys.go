@@ -10,7 +10,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // The post-quantum groups we can make keys for (the ordinary ones are in
@@ -32,7 +32,7 @@ type groupKey struct {
 
 // errNoGroupKey means that we cannot make a key for a group: Go has no
 // ML-KEM-512, and no Brainpool curves.
-var errNoGroupKey = errors.New("Dernspur cannot make a key for this group")
+var errNoGroupKey = errors.New("Hordwise cannot make a key for this group")
 
 // newGroupKey makes a fresh key for a group.
 //

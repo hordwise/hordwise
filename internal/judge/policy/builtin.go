@@ -29,7 +29,7 @@ import (
 	_ "embed"
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // The names of the built-in policies, for --policy and for "extends" in a

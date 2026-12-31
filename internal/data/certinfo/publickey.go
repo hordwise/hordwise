@@ -14,7 +14,7 @@ import (
 	"encoding/asn1"
 	"math/big"
 
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 )
 
 // PublicKeyReport describes a certificate's public key.

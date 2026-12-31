@@ -30,11 +30,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/certreport"
-	"github.com/dernspur/dernspur/internal/scan/host/certread"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
-	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
+	"github.com/hordwise/hordwise/internal/data/report/certreport"
+	"github.com/hordwise/hordwise/internal/scan/host/certread"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
+	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
 )
 
 // More Key... words, for certificate files.
@@ -113,7 +113,7 @@ func ReadFiles(root string, trusted []*x509.Certificate) *Result {
 			}
 			found, bad := certread.ParseCertificates(data)
 			if bad > 0 {
-				result.addProblem("Dernspur could not read a certificate in " + file)
+				result.addProblem("Hordwise could not read a certificate in " + file)
 			}
 			if len(found) > bundleSize {
 				continue // a CA bundle
@@ -186,7 +186,7 @@ func (r *Result) addServices(root string, uses []ServiceUse, position map[string
 		}
 		found, bad := certread.ParseCertificates(data)
 		if bad > 0 {
-			r.addProblem("Dernspur could not read a certificate in " + use.Certificate)
+			r.addProblem("Hordwise could not read a certificate in " + use.Certificate)
 		}
 		if len(found) == 0 {
 			continue
@@ -260,9 +260,9 @@ func notRead(what string, use ServiceUse, err error) string {
 	named := what + ", which is named in " + use.Service + "'s settings (" + use.Config + ")"
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
-		return "Dernspur could not find the " + named
+		return "Hordwise could not find the " + named
 	case errors.Is(err, fs.ErrPermission):
-		return "Dernspur could not read the " + named + ". To include it, run Dernspur as " + problem.Administrator()
+		return "Hordwise could not read the " + named + ". To include it, run Hordwise as " + problem.Administrator()
 	}
 	return problem.CouldNot("read the "+named, err)
 }

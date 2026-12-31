@@ -11,11 +11,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/opensslrules"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/opensslrules"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/opensslreport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // Name is the subject's name.
@@ -209,7 +209,7 @@ func (Subject) MachineProperties(report *machinereport.Report) []subject.Propert
 		if c.FIPSOnly != nil {
 			text += strings.TrimSuffix("; only the FIPS provider "+c.FIPSOnly.Version, " ")
 		}
-		properties = append(properties, subject.Property{Name: "dernspur:openssl-run-config", Value: text})
+		properties = append(properties, subject.Property{Name: "hordwise:openssl-run-config", Value: text})
 	}
 	return append(properties, containerProperties(report)...)
 }

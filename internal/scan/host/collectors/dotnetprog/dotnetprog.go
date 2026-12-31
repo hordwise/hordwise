@@ -23,10 +23,10 @@ import (
 	"os"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/dotnetrules"
-	"github.com/dernspur/dernspur/internal/data/report/dotnetreport"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
-	"github.com/dernspur/dernspur/internal/util/xmltext"
+	"github.com/hordwise/hordwise/internal/data/dotnetrules"
+	"github.com/hordwise/hordwise/internal/data/report/dotnetreport"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/util/xmltext"
 )
 
 // Program is one .NET Framework program.

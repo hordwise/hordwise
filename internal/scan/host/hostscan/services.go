@@ -16,19 +16,19 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/certreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors/schannel"
-	"github.com/dernspur/dernspur/internal/scan/host/containers"
-	"github.com/dernspur/dernspur/internal/scan/host/running"
-	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/scan/scanner"
-	"github.com/dernspur/dernspur/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/data/report/certreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/schannel"
+	"github.com/hordwise/hordwise/internal/scan/host/containers"
+	"github.com/hordwise/hordwise/internal/scan/host/running"
+	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
+	"github.com/hordwise/hordwise/internal/scan/scanner"
+	"github.com/hordwise/hordwise/internal/util/connect"
 )
 
 // probeTimeout is how long each connection and reply may take. The services
@@ -45,7 +45,7 @@ func probeServices(report *machinereport.Report, root string, processes *process
 		if runtime.GOOS == "darwin" {
 			return // collectRunning has said so
 		}
-		report.Problems = append(report.Problems, "Dernspur did not check the listening services, as it could not read the running programs")
+		report.Problems = append(report.Problems, "Hordwise did not check the listening services, as it could not read the running programs")
 		return
 	}
 	check := &servicereport.Check{Services: []servicereport.Service{}}
@@ -206,7 +206,7 @@ func containerTargets(root string, report *machinereport.Report) (found []contai
 	for _, container := range containers.FindRunning() {
 		processes, err := running.ReadContainer(container.Pid, serviceconf.NamedSettings())
 		if err != nil {
-			report.Problems = append(report.Problems, "Dernspur did not check the services of container "+container.Name+
+			report.Problems = append(report.Problems, "Hordwise did not check the services of container "+container.Name+
 				", as it could not read its programs ("+err.Error()+")")
 			continue
 		}

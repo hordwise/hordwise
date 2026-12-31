@@ -3,7 +3,7 @@ package machinereport
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 )
 
 // TestFIPSText: FreeBSD and macOS have no FIPS mode, which is not the same as not knowing.

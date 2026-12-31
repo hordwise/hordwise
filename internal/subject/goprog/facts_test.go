@@ -6,14 +6,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/goreport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/goreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // strict rejects whatever has the primitive "bad", and lists what it is told.
@@ -115,7 +115,7 @@ func TestCBOM(t *testing.T) {
 	for _, c := range b.components {
 		line := []string{c.Ref, c.Name, c.Version, c.PURL}
 		for _, p := range c.Properties {
-			line = append(line, strings.TrimPrefix(p.Name, "dernspur:")+"="+p.Value)
+			line = append(line, strings.TrimPrefix(p.Name, "hordwise:")+"="+p.Value)
 		}
 		got = append(got, strings.Join(line, "|"))
 	}
@@ -151,7 +151,7 @@ func TestStackWords(t *testing.T) {
 			t.Errorf("%+v\nwant %s", parts, test.want)
 		}
 	}
-	for why, want := range map[string]string{goreport.UncheckedSystem: "Dernspur does not read it on this system", goreport.UncheckedNoList: "running programs could not be listed",
+	for why, want := range map[string]string{goreport.UncheckedSystem: "Hordwise does not read it on this system", goreport.UncheckedNoList: "running programs could not be listed",
 		goreport.UncheckedUnread: "some running programs could not be read", "a-later-word": "a later word"} {
 		if got := uncheckedText(why); got != want {
 			t.Errorf("%s: %q", why, got)

@@ -1,26 +1,26 @@
 package policy
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/diskreport"
+	"github.com/hordwise/hordwise/internal/data/report/diskreport"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/oraclereport"
-	"github.com/dernspur/dernspur/internal/data/report/pptpreport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/data/report/vncreport"
-	"github.com/dernspur/dernspur/internal/subject/dotnetprog"
-	"github.com/dernspur/dernspur/internal/subject/list"
-	"github.com/dernspur/dernspur/internal/subject/schannel"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/oraclereport"
+	"github.com/hordwise/hordwise/internal/data/report/pptpreport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/vncreport"
+	"github.com/hordwise/hordwise/internal/subject/dotnetprog"
+	"github.com/hordwise/hordwise/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/subject/schannel"
 )
 
 // TestDefaultPolicyCoversEverything checks that every building block any
@@ -547,7 +547,7 @@ func TestIKEKeySentInAdvance(t *testing.T) {
 	}
 }
 
-// TestLooseNamesAreDistinct checks that no two primitives dernspur reports
+// TestLooseNamesAreDistinct checks that no two primitives hordwise reports
 // have the same loose spelling, since policy files may spell names loosely
 // (see spellPrimitivesProperly) and two such names could not be told apart.
 func TestLooseNamesAreDistinct(t *testing.T) {
@@ -616,9 +616,9 @@ func TestLoadWarnsAboutUnknownPrimitives(t *testing.T) {
 		t.Errorf("want 3 warnings, got %d:\n%s", len(p.Warnings), all)
 	}
 	for _, want := range []string{
-		`"P-257", under "primitives", is not a name that Dernspur uses, which means that the rule has no effect`,
-		`"Quantum-Magic", under "primitives", is not a name that Dernspur uses, which means that the rule has no effect`,
-		`"rsa_2049", under "uses", "certificate-authority", is not a name that Dernspur uses, which means that the rule has no effect`,
+		`"P-257", under "primitives", is not a name that Hordwise uses, which means that the rule has no effect`,
+		`"Quantum-Magic", under "primitives", is not a name that Hordwise uses, which means that the rule has no effect`,
+		`"rsa_2049", under "uses", "certificate-authority", is not a name that Hordwise uses, which means that the rule has no effect`,
 		"in " + path + ", ",
 	} {
 		if !strings.Contains(all, want) {
@@ -642,7 +642,7 @@ func TestLoadWarnsAboutUnknownPrimitives(t *testing.T) {
 }
 
 // TestAliasesAreSound checks the table of other names: each points at a name
-// dernspur reports, and none is just another spelling of a reported name
+// hordwise reports, and none is just another spelling of a reported name
 // (that needs no alias, and would hide a collision).
 func TestAliasesAreSound(t *testing.T) {
 	known := Default(list.All()).Primitives
@@ -652,7 +652,7 @@ func TestAliasesAreSound(t *testing.T) {
 	}
 	for alias, target := range primitiveAliases {
 		if _, found := known[target]; !found {
-			t.Errorf("alias %q points at %q, which dernspur does not report", alias, target)
+			t.Errorf("alias %q points at %q, which hordwise does not report", alias, target)
 		}
 		if loose[alias] {
 			t.Errorf("alias %q is the loose form of a reported name", alias)
@@ -762,7 +762,7 @@ func TestAlgorithmNamesAreDistinct(t *testing.T) {
 
 // TestLoadChecksAlgorithmNames: a loosely spelt algorithm name is accepted, a
 // near miss gets a suggestion, an unknown name that is not close is left
-// alone (a policy may name an algorithm dernspur has never seen), and two
+// alone (a policy may name an algorithm hordwise has never seen), and two
 // spellings of one algorithm are refused.
 func TestLoadChecksAlgorithmNames(t *testing.T) {
 	write := func(content string) string {
@@ -1158,7 +1158,7 @@ func judgeTLS(p *Policy, report *tlsreport.Report) *judgement.Report {
 }
 
 // A policy file says which layout it has; one from before there was a number
-// is the first, and one of a later Dernspur is refused with the reason,
+// is the first, and one of a later Hordwise is refused with the reason,
 // even where it has fields this version does not know.
 func TestPolicyFormat(t *testing.T) {
 	for text, want := range map[string]string{

@@ -8,14 +8,14 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/gnutlsrules"
-	"github.com/dernspur/dernspur/internal/data/report/gnutlsreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/containers"
-	"github.com/dernspur/dernspur/internal/scan/host/policyfiles"
+	"github.com/hordwise/hordwise/internal/data/gnutlsrules"
+	"github.com/hordwise/hordwise/internal/data/report/gnutlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/containers"
+	"github.com/hordwise/hordwise/internal/scan/host/policyfiles"
 )
 
 const (

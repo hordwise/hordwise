@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // TestOwnTLS13WithEveryGroup reads a certificate from Go's server with each

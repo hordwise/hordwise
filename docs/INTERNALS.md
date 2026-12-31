@@ -1,6 +1,6 @@
-# How Dernspur works
+# How Hordwise works
 
-This document explains what Dernspur looks at, how it finds it, and why
+This document explains what Hordwise looks at, how it finds it, and why
 it does it that way. It is for readers who want to trust (or question) a
 report, not only read it. How to run the program is in the
 [user guide](README.md); which products it has been tried against is in
@@ -12,7 +12,7 @@ more pages explain each kind of scan:
 | Page | What it explains |
 | --- | --- |
 | [How a network scan works](INTERNALS-NETWORK.md) | how servers are scanned over the network, and how listening mode reads clients |
-| [How a host scan works](INTERNALS-HOST.md) | what `dernspur host` reads on a machine, and how |
+| [How a host scan works](INTERNALS-HOST.md) | what `hordwise host` reads on a machine, and how |
 | [How a host scan finds what is in use](INTERNALS-SERVICES.md) | which software is in use, connecting to the machine's services, and their TLS settings |
 
 ---
@@ -22,15 +22,15 @@ more pages explain each kind of scan:
 1. [The ideas behind every scan](#the-ideas-behind-every-scan)
 2. [Facts, policy and readiness](#facts-policy-and-readiness)
 3. [Results, history and the CBOM](#results-history-and-the-cbom)
-4. [What Dernspur does not do](#what-dernspur-does-not-do)
-5. [How Dernspur is tested](#how-dernspur-is-tested)
+4. [What Hordwise does not do](#what-hordwise-does-not-do)
+5. [How Hordwise is tested](#how-hordwise-is-tested)
 6. [Next](#next)
 
 ---
 
 ## The ideas behind every scan
 
-- **Look, never change.** Dernspur never logs in to a server, never
+- **Look, never change.** Hordwise never logs in to a server, never
   completes a login, and changes nothing on the machine it scans. It
   installs nothing and writes only the files you ask for.
 - **Never run what it finds.** On a machine, programs such as `java`,
@@ -47,7 +47,7 @@ more pages explain each kind of scan:
 - **A problem goes into the report; it does not stop the scan.** A file
   that cannot be read, a server that stops answering or a missing right is
   recorded as a problem or a note, and the rest of the scan carries on. The
-  same is true of a fault in Dernspur itself while it reads one server, client, file or
+  same is true of a fault in Hordwise itself while it reads one server, client, file or
   part of a machine, so that nobody can stop a scan by planting a file that
   trips it up. (A few faults, such as running out of memory, still stop the
   program.)
@@ -67,10 +67,10 @@ Every report is built in three layers, kept apart on purpose:
 2. **Policy.** A policy file (JSON) gives each fact a classification:
    *compliant*, *compliant but not preferred* or *non-compliant*. Rules live in
    a file that you can edit, as they change more often than code
-   (`dernspur policy write` prints a built-in one).
+   (`hordwise policy write` prints a built-in one).
 3. **Readiness.** The yes / partly / no answer to "is this ready for
    post-quantum cryptography?" is worked out from the **facts**, by
-   Dernspur's own rules. A policy can say that classical certificates are
+   Hordwise's own rules. A policy can say that classical certificates are
    accepted or refused, and which algorithms not to trust. It can never make
    classical key establishment count as ready.
 
@@ -79,7 +79,7 @@ There are two judges on purpose, because they answer different questions:
 | | The policy | Readiness |
 |---|---|---|
 | Asks | do *you* allow this? | can this be broken by a quantum computer? |
-| The rules are | yours, in a file you can edit | Dernspur's own; your file can take algorithms away, and say whether classical certificates are accepted |
+| The rules are | yours, in a file you can edit | Hordwise's own; your file can take algorithms away, and say whether classical certificates are accepted |
 | Changes when | your organisation's standard does | what is known about cryptography or a product does |
 | Gives | a verdict on every item | the summary at the top of a report, and the readiness report |
 
@@ -112,7 +112,7 @@ A policy can also make the answers stricter. If an algorithm turns out to be wea
 policy file, and it
 [stops counting](POLICIES.md#stop-trusting-an-algorithm) at once. Every report
 made with such a policy says so near its top, so that nobody mistakes its answers for
-Dernspur's own.
+Hordwise's own.
 
 ### In the code
 
@@ -149,12 +149,12 @@ The scanner is one part of the program, and judging and drawing are another. Eac
 has a package in both: one that reads, under `internal/scan`, and one that judges and draws
 what was read, under `internal/subject`. The two parts do not import each other. They
 share only the report types and other plain facts in `internal/data`, and the small
-helpers in `internal/util`. The command line in `cmd/dernspur` joins them, and tests there
+helpers in `internal/util`. The command line in `cmd/hordwise` joins them, and tests there
 check that the parts stay apart and that every check has both of its halves.
 
 A verdict names what it judges by a *part* and an *item* (the
 `internal/data/report/judgement` package) and is kept beside the facts, never
-written into them. What Dernspur knows about products, such as which version
+written into them. What Hordwise knows about products, such as which version
 of each library first had ML-KEM, is in one package,
 `internal/data/catalogue`. A correction there reaches every saved result the
 next time a report is made.
@@ -164,16 +164,16 @@ next time a report is made.
 ## Results, history and the CBOM
 
 - **Results file:** every scan adds each report as one JSON line to
-  `dernspur.jsonl` (or the file `--save` names), and prints only a summary
+  `hordwise.jsonl` (or the file `--save` names), and prints only a summary
   unless `--full` or `--format` asks for the full report. Network scans, client reports and host scans from many machines can
   share one file, which becomes a history of the environment.
 - **Machines and sites:** reports are told apart by machine and by
   `--site`, so that private addresses reused in different networks are
   not mixed up.
-- **Readiness report:** `dernspur report results.jsonl` takes the newest result for
+- **Readiness report:** `hordwise report results.jsonl` takes the newest result for
   each service, client and machine, and lists what most needs changing first.
 - **CBOM:** a CycloneDX Cryptography Bill of Materials, for one report or
-  (from `dernspur report`) for the whole environment. It lists all the cryptography
+  (from `hordwise report`) for the whole environment. It lists all the cryptography
   found, not only what matters for post-quantum, and links server
   certificate chains to the roots that machines trust. It holds facts
   only, with no policy classifications or readiness answers (see
@@ -183,7 +183,7 @@ next time a report is made.
 
 ---
 
-## What Dernspur does not do
+## What Hordwise does not do
 
 - It does not look for known vulnerabilities (CVEs). Tools such as Syft,
   Trivy and Grype do that; packages are recorded with package URLs (purls),
@@ -196,7 +196,7 @@ next time a report is made.
 
 ---
 
-## How Dernspur is tested
+## How Hordwise is tested
 
 - **Tests:** `go test ./...` runs every test. The network tests start
   their own small servers and clients on the computer's own loopback
@@ -209,7 +209,7 @@ next time a report is made.
 - **The pages in `docs/`** are tested too: each needs its title, introduction,
   contents list and "Next", stays within a length limit, and has no broken
   links (`internal/doccheck`).
-- **Fuzz tests:** everything Dernspur reads comes from somewhere it does
+- **Fuzz tests:** everything Hordwise reads comes from somewhere it does
   not control: a server's or a client's messages, files on a scanned
   machine (where any user may have written them), and results files that
   people keep and edit. Each reader has a fuzz test (the `Fuzz...`

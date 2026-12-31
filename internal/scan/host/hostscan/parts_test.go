@@ -12,20 +12,20 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/diskreport"
-	"github.com/dernspur/dernspur/internal/data/report/goreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/data/report/vpnreport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/containers"
-	"github.com/dernspur/dernspur/internal/scan/host/packages"
-	"github.com/dernspur/dernspur/internal/scan/host/running"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/diskreport"
+	"github.com/hordwise/hordwise/internal/data/report/goreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/opensshreport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/vpnreport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/containers"
+	"github.com/hordwise/hordwise/internal/scan/host/packages"
+	"github.com/hordwise/hordwise/internal/scan/host/running"
 )
 
 // TestIncompleteParts changes one thing at a time in a complete scan. Each
@@ -117,7 +117,7 @@ func TestSettingsUnread(t *testing.T) {
 		{"all read", scalar.Yes, &running.Result{Processes: []running.Process{{}}}, what, ""},
 		{"programs not listed", scalar.No, nil, what, ""},
 		{"nothing to miss", scalar.No, unread, nil, ""},
-		{"not root", scalar.No, &running.Result{}, what, "Dernspur was not run as "},
+		{"not root", scalar.No, &running.Result{}, what, "Hordwise was not run as "},
 		{"hidden", scalar.Yes, &running.Result{Hidden: 1}, what, "some running programs"},
 		{"one unread", scalar.Yes, unread, what, "some running programs"},
 	} {
@@ -334,7 +334,7 @@ func TestSharedPorts(t *testing.T) {
 	}
 }
 
-// TestOwnProgramIsLeftOut: Dernspur does not list itself, and a finder's
+// TestOwnProgramIsLeftOut: Hordwise does not list itself, and a finder's
 // count of what it could not read is kept.
 func TestOwnProgramIsLeftOut(t *testing.T) {
 	program, err := os.Executable()
@@ -389,8 +389,8 @@ func TestProgramsGone(t *testing.T) {
 	postgres := running.Process{Program: "/usr/local/bin/postgres", ProgramGone: true}
 	for want, processes := range map[string][]running.Process{
 		"": {{Program: "/bin/sh"}},
-		"The program file of postgres was deleted or replaced after it started. Dernspur could not read that file, which means that this report may leave out cryptography that is built into it.":                      {postgres, postgres},
-		"The program files of mariadbd and postgres were deleted or replaced after they started. Dernspur could not read those files, which means that this report may leave out cryptography that is built into them.": {postgres, {Program: "/x/mariadbd", ProgramGone: true}},
+		"The program file of postgres was deleted or replaced after it started. Hordwise could not read that file, which means that this report may leave out cryptography that is built into it.":                      {postgres, postgres},
+		"The program files of mariadbd and postgres were deleted or replaced after they started. Hordwise could not read those files, which means that this report may leave out cryptography that is built into them.": {postgres, {Program: "/x/mariadbd", ProgramGone: true}},
 	} {
 		report := &machinereport.Report{}
 		noteProgramsGone(report, &running.Result{Processes: processes})

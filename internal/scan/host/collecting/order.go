@@ -19,7 +19,7 @@ const (
 // Reader is a collector and its name.
 type Reader struct {
 	// Name is the name of the subject or finder that judges what this reads. A test of the
-	// whole program (cmd/dernspur) holds the two lists to each other.
+	// whole program (cmd/hordwise) holds the two lists to each other.
 	Name string
 
 	// Collector offers any of the interfaces of this package. The scan asks it for each

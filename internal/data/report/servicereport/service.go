@@ -3,7 +3,7 @@
 // showed.
 package servicereport
 
-import "github.com/dernspur/dernspur/internal/data/report/tlsreport"
+import "github.com/hordwise/hordwise/internal/data/report/tlsreport"
 
 // Check is the result of connecting to the services listening on the
 // machine, to see what they accept.
@@ -49,7 +49,7 @@ type Service struct {
 	Sites []SiteResult `json:"sites"`
 
 	// NamesSkipped says why some of the web server's names were not tried on
-	// this port ("names that are wildcards", "Dernspur
+	// this port ("names that are wildcards", "Hordwise
 	// tried only the first 10 names").
 	NamesSkipped []string `json:"names_skipped"`
 }

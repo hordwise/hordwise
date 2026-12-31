@@ -7,9 +7,9 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
 )
 
 // MarkUse (collecting.AfterRunning) says, for each service a certificate is configured for,

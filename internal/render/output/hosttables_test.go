@@ -7,14 +7,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/httpreport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/judge/policy"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/httpreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/judge/policy"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 func hostText(t *testing.T, report *machinereport.Report) string {
@@ -150,7 +150,7 @@ func TestInUseNotes(t *testing.T) {
 	}
 	wantInOrder(t, note(machinereport.RunningPrograms{Complete: true, Seen: 1}), "covers all 1 process that")
 	got := note(machinereport.RunningPrograms{Seen: 3, Hidden: 2, Protected: 4, DebugPrivilegeOff: true})
-	wantInOrder(t, got, "covers only 3 of the 9 processes", "refused Dernspur the other 6", "Scan again with `--debug-privilege`")
+	wantInOrder(t, got, "covers only 3 of the 9 processes", "refused Hordwise the other 6", "Scan again with `--debug-privilege`")
 	wantNone(t, got, "Scan as root", "in containers")
 	got = note(machinereport.RunningPrograms{Seen: 3, Hidden: 2, Containers: 1})
 	wantInOrder(t, got, "covers only 3 of the 5 processes", "look into the other 2", "Scan as root or administrator", "* 1 process in containers or sandboxes was not looked into.")

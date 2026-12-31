@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/dotnetreport"
+	"github.com/hordwise/hordwise/internal/data/report/dotnetreport"
 )
 
 func TestFramework(t *testing.T) {
@@ -47,7 +47,7 @@ func TestConfigSwitches(t *testing.T) {
 }
 
 // What programs really did (2026-12-23): each was built for a version, run with
-// these switches, and connected to Dernspur, which saw whether it offered TLS
+// these switches, and connected to Hordwise, which saw whether it offered TLS
 // 1.3. The machines had .NET Framework 4.8.1 (Server 2028), 4.8 (Server 2022)
 // and 4.7.2 (Server 2019), and neither registry value.
 func TestAsWindowsDoes(t *testing.T) {

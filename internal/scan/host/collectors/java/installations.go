@@ -8,11 +8,11 @@ import (
 	"io/fs"
 	"path/filepath"
 
-	"github.com/dernspur/dernspur/internal/data/containerpaths"
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/containers"
+	"github.com/hordwise/hordwise/internal/data/containerpaths"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/containers"
 )
 
 // Installations finds the Java installations. It holds nothing.
@@ -44,7 +44,7 @@ func (Installations) Collect(report *machinereport.Report, root string, _ *colle
 	report.Problems = append(report.Problems, problems...)
 	for _, f := range found {
 		if f.Version == "" {
-			report.Problems = append(report.Problems, "Dernspur could not read the version of the Java at "+f.Path)
+			report.Problems = append(report.Problems, "Hordwise could not read the version of the Java at "+f.Path)
 		}
 		report.Java = append(report.Java, ToReport(f))
 	}

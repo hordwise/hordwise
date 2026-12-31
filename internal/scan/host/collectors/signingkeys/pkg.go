@@ -28,7 +28,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 // PkgRepositories is what pkg's settings say about its repositories.

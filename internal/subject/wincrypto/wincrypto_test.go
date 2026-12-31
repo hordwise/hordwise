@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
+	"github.com/hordwise/hordwise/internal/data/report/windowsreport"
 )
 
 func TestCapabilities(t *testing.T) {

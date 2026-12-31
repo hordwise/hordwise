@@ -21,7 +21,7 @@ type Extension struct {
 
 const (
 	unknownExtension        = "unknown"
-	unknownExtensionMeaning = "Dernspur does not know this extension."
+	unknownExtensionMeaning = "Hordwise does not know this extension."
 )
 
 // extensions are the extensions that a client is likely to send, by number. The names

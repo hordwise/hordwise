@@ -27,8 +27,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
-	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
+	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
 )
 
 // ServiceUse says that a service's configuration names a certificate.

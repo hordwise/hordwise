@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
 )
 
 // A list with ML-KEM alone is "PQ only" where nothing beside it leaves TLS 1.2 another key

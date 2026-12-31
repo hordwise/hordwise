@@ -5,7 +5,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 )
 
 // SUSE's OpenSSH reads /usr/etc/ssh if /etc/ssh has no file of that name (tried with "sshd -T"

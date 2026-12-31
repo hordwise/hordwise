@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	schannelsubject "github.com/dernspur/dernspur/internal/subject/schannel"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	schannelsubject "github.com/hordwise/hordwise/internal/subject/schannel"
 )
 
 // The primitives given for a protocol version are ones the policy's coverage

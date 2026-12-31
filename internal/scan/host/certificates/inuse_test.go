@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
 )
 
 // pairs gives the certificate and key of each use.
@@ -111,7 +111,7 @@ func TestFilesNotPermitted(t *testing.T) {
 		}
 	}
 	problems := strings.Join(result.Problems, "\n")
-	if len(result.Problems) != 1 || !strings.Contains(problems, "could not read the certificate file /srv/keys/ftp.pem, which is named in ") || !strings.HasSuffix(problems, "To include it, run Dernspur as "+problem.Administrator()) ||
+	if len(result.Problems) != 1 || !strings.Contains(problems, "could not read the certificate file /srv/keys/ftp.pem, which is named in ") || !strings.HasSuffix(problems, "To include it, run Hordwise as "+problem.Administrator()) ||
 		len(result.NotRead) != 1 || result.NotRead[0].Path != "/etc/ssl/certs/shut.crt" || !result.NotRead[0].Refused {
 		t.Errorf("problems: %q, not read: %+v", problems, result.NotRead)
 	}

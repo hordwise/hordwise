@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/scan/protocol"
-	"github.com/dernspur/dernspur/internal/scan/protocols/tlsscan"
-	"github.com/dernspur/dernspur/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/scan/protocol"
+	"github.com/hordwise/hordwise/internal/scan/protocols/tlsscan"
+	"github.com/hordwise/hordwise/internal/util/connect"
 )
 
 // Name is the name given with --protocol.
@@ -123,7 +123,7 @@ search:
 // dataChannelNote says what the TLS report leaves out. The cipher of the data channel is
 // agreed inside the TLS connection, once the client has proved who it is.
 const dataChannelNote = "This report covers OpenVPN's control channel, which agrees the keys. " +
-	"The cipher that encrypts the traffic is agreed after a client logs in, and Dernspur cannot see it."
+	"The cipher that encrypts the traffic is agreed after a client logs in, and Hordwise cannot see it."
 
 // triedAs names the ways that a key was tried.
 func triedAs(protections []*Protection) string {

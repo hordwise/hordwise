@@ -26,14 +26,14 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors/libraries"
-	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/scan/host/running"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/libraries"
+	"github.com/hordwise/hordwise/internal/scan/host/libfiles"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/scan/host/running"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // collectRunning reads the running programs. It returns nil if they could
@@ -43,8 +43,8 @@ func collectRunning(report *machinereport.Report, probing bool) *running.Result 
 	result, err := running.Read(startSettings())
 	if err != nil {
 		what := problem.CouldNot("check which programs are running", err)
-		if errors.Is(err, running.ErrNotSupported) { // only macOS, of the systems Dernspur is built for
-			what = "Dernspur cannot yet check which programs are running on macOS"
+		if errors.Is(err, running.ErrNotSupported) { // only macOS, of the systems Hordwise is built for
+			what = "Hordwise cannot yet check which programs are running on macOS"
 			if probing {
 				what += ", or the services that they provide"
 			}
@@ -74,7 +74,7 @@ func noteProgramsGone(report *machinereport.Report, result *running.Result) {
 		files, were, those = "The program files of ", " were", "those files"
 	}
 	report.Problems = append(report.Problems, files+wording.List(names)+were+" deleted or replaced after "+
-		map[bool]string{true: "they", false: "it"}[len(names) > 1]+" started. Dernspur could not read "+those+
+		map[bool]string{true: "they", false: "it"}[len(names) > 1]+" started. Hordwise could not read "+those+
 		", which means that this report may leave out cryptography that is built into "+map[bool]string{true: "them", false: "it"}[len(names) > 1]+".")
 }
 

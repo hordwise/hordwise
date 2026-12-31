@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"syscall"
 
-	"github.com/dernspur/dernspur/internal/util/privatefile"
+	"github.com/hordwise/hordwise/internal/util/privatefile"
 )
 
 // openForAppend opens the results file for adding to, creating it if it is

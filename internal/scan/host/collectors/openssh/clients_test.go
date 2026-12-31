@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/opensshreport"
 )
 
 const (
@@ -122,7 +122,7 @@ func TestCollectClientWithoutSettings(t *testing.T) {
 	// A folder in the file's place cannot be read as a file, even by root.
 	report := clientsIn(t, map[string]string{clientProgram: "OpenSSH_10.0p2", clientConfig + "/file": ""})
 	if len(report.SSHClients) != 1 || report.SSHClients[0].Unreadable != clientConfig ||
-		len(report.Problems) != 1 || !strings.Contains(report.Problems[0], "Dernspur could not read "+clientConfig) {
+		len(report.Problems) != 1 || !strings.Contains(report.Problems[0], "Hordwise could not read "+clientConfig) {
 		t.Errorf("unreadable: %+v, problems %v", report.SSHClients, report.Problems)
 	}
 }

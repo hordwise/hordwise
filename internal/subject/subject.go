@@ -1,11 +1,11 @@
 package subject
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/data/report/trustreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/trustreport"
 )
 
 // Server is a network protocol, one part of a server's report
@@ -34,7 +34,7 @@ type Server interface {
 	// server is ready.
 	Summary(report *netreport.Service) Summary
 
-	// Readiness is the answer for the readiness report (dernspur report): ready or
+	// Readiness is the answer for the readiness report (hordwise report): ready or
 	// not, and why.
 	Readiness(report *netreport.Service) Answer
 
@@ -108,7 +108,7 @@ type OwnProtocol interface {
 	AlgorithmNames() []string
 }
 
-// Client is a protocol dernspur reads from a client that connects in
+// Client is a protocol hordwise reads from a client that connects in
 // listening mode (netreport.Client), for example SSH. It is the client's
 // counterpart of Server, with the same names for the same things: a
 // subject has a Server and a Client when it has both sides.
@@ -132,7 +132,7 @@ type Client interface {
 	// whether the client is ready.
 	Summary(report *netreport.Client) Summary
 
-	// Readiness is the answer for the readiness report (dernspur report): whether
+	// Readiness is the answer for the readiness report (hordwise report): whether
 	// the client offers post-quantum key exchange, and why.
 	Readiness(report *netreport.Client) Answer
 

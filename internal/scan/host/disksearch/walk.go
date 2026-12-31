@@ -1,5 +1,5 @@
 // Package disksearch walks the machine's local disks for the disk search
-// ("dernspur host"), handing every file to a function that decides
+// ("hordwise host"), handing every file to a function that decides
 // whether it is of interest.
 //
 // What is left out:

@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
 )
 
 // NamedCertificate is a certificate file that a settings file names.

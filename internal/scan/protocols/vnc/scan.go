@@ -32,16 +32,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/data/report/vncreport"
-	"github.com/dernspur/dernspur/internal/scan/protocol"
-	"github.com/dernspur/dernspur/internal/scan/protocols/tlsscan"
-	"github.com/dernspur/dernspur/internal/util/connect"
-	"github.com/dernspur/dernspur/internal/util/hostname"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/vncreport"
+	"github.com/hordwise/hordwise/internal/scan/protocol"
+	"github.com/hordwise/hordwise/internal/scan/protocols/tlsscan"
+	"github.com/hordwise/hordwise/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/util/hostname"
 )
 
 // Scanner holds the settings for scanning one VNC server.
@@ -288,7 +288,7 @@ func (s *Scanner) Scan() (*vncreport.Report, *tlsreport.Report) {
 	}
 
 	if throughTLS != nil {
-		report.Notes = append(report.Notes, "The TLS results come from "+s.secondHandshake(report, throughTLS, usedSubtype)+", and show only what the server chose. Dernspur does not test everything, as VNC servers block repeated connections.")
+		report.Notes = append(report.Notes, "The TLS results come from "+s.secondHandshake(report, throughTLS, usedSubtype)+", and show only what the server chose. Hordwise does not test everything, as VNC servers block repeated connections.")
 	}
 	return report, throughTLS
 }

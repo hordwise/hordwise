@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // PartGroup is a part, and the paths of other copies that say the same.

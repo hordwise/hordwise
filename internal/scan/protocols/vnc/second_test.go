@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/vncreport"
-	vncsubject "github.com/dernspur/dernspur/internal/subject/vnc"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/vncreport"
+	vncsubject "github.com/hordwise/hordwise/internal/subject/vnc"
 )
 
 // TestSecondHandshake: one handshake shows only what the server chose. A

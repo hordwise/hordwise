@@ -23,7 +23,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // offers says whether a subject meets an interface.

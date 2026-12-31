@@ -1,6 +1,6 @@
 package catalogue
 
-import "github.com/dernspur/dernspur/internal/util/vercmp"
+import "github.com/hordwise/hordwise/internal/util/vercmp"
 
 // A Mac brings two sets of TLS code of its own, and both are inside the
 // system's shared cache, not files that a disk search could find. What each

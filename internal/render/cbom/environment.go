@@ -2,7 +2,7 @@ package cbom
 
 // This file builds an environment-wide CBOM: one CycloneDX document for
 // every server and client in a results file (see the results package),
-// made with "dernspur report results.jsonl --format cbom".
+// made with "hordwise report results.jsonl --format cbom".
 //
 // It is made by building the usual one-server CBOM for each newest report
 // (Build, BuildClient or BuildHost) and putting them together:
@@ -11,7 +11,7 @@ package cbom
 //     with bom-ref "service:<key>" or "client:<key>" (see results.ServerKey
 //     and results.ClientKey: host and port, plus the site and, for local
 //     targets such as localhost and for clients, the machine). Each
-//     machine scanned with "dernspur host" becomes a component of type
+//     machine scanned with "hordwise host" becomes a component of type
 //     "operating-system", with bom-ref "machine:<key>" (results.HostKey). Its name
 //     says the same for people ("localhost:443 on server1"). Its
 //     notes and scan time, which are in the document's
@@ -35,12 +35,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/data/report/trustreport"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/trustreport"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // BuildEnvironment makes one CBOM from the newest result for each server
@@ -51,8 +51,8 @@ func BuildEnvironment(subjects subject.Set, servers, clients, hosts []results.Re
 		Type:        "application",
 		BOMRef:      "environment",
 		Name:        "environment",
-		Description: wording.Count(len(servers), "service") + ", " + wording.Count(len(clients), "client") + " and " + wording.Count(len(hosts), "machine") + " scanned by Dernspur",
-		Properties:  []Property{{"dernspur:results-file", source}},
+		Description: wording.Count(len(servers), "service") + ", " + wording.Count(len(clients), "client") + " and " + wording.Count(len(hosts), "machine") + " scanned by Hordwise",
+		Properties:  []Property{{"hordwise:results-file", source}},
 	}
 	b := newBuilder(subjects, time.Now(), subject)
 
@@ -68,7 +68,7 @@ func BuildEnvironment(subjects subject.Set, servers, clients, hosts []results.Re
 	b.linkHosts(servers, clients, hosts)
 	b.linkRoots(servers, hosts)
 	for _, failure := range failed {
-		b.bom.Metadata.Properties = append(b.bom.Metadata.Properties, Property{"dernspur:failed-target", failure})
+		b.bom.Metadata.Properties = append(b.bom.Metadata.Properties, Property{"hordwise:failed-target", failure})
 	}
 	return b.bom
 }
@@ -134,15 +134,15 @@ func (b *builder) addPart(part *BOM, ref string, label string, record results.Re
 	for i := range subject.Properties {
 		subject.Properties[i].Value = renameFirst(subject.Properties[i].Value, own)
 	}
-	subject.Properties = append(subject.Properties, Property{"dernspur:saved-at", record.SavedAt.Format(time.RFC3339)})
+	subject.Properties = append(subject.Properties, Property{"hordwise:saved-at", record.SavedAt.Format(time.RFC3339)})
 	if record.ScannedFrom != "" {
-		subject.Properties = append(subject.Properties, Property{"dernspur:scanned-from", record.ScannedFrom})
+		subject.Properties = append(subject.Properties, Property{"hordwise:scanned-from", record.ScannedFrom})
 	}
-	if record.MachineID != "" && !hasProperty(subject.Properties, "dernspur:machine-id") { // a host's own CBOM has it already
-		subject.Properties = append(subject.Properties, Property{"dernspur:machine-id", record.MachineID + " (from " + record.MachineIDSource + ")"})
+	if record.MachineID != "" && !hasProperty(subject.Properties, "hordwise:machine-id") { // a host's own CBOM has it already
+		subject.Properties = append(subject.Properties, Property{"hordwise:machine-id", record.MachineID + " (from " + record.MachineIDSource + ")"})
 	}
 	if record.Site != "" {
-		subject.Properties = append(subject.Properties, Property{"dernspur:site", record.Site})
+		subject.Properties = append(subject.Properties, Property{"hordwise:site", record.Site})
 	}
 	b.add(subject)
 
@@ -185,7 +185,7 @@ const offeredByClient = " (offered by the client)"
 // linkedBy is the property that says what needs a library. It is about the
 // machine, not the library, so in an environment CBOM a shared library has one
 // for each machine, which starts with the machine's name.
-const linkedBy = "dernspur:linked-by"
+const linkedBy = "hordwise:linked-by"
 
 // labelLinkedBy puts a machine's name in front of what needs a library there.
 func labelLinkedBy(properties []Property, label string) []Property {
@@ -200,7 +200,7 @@ func labelLinkedBy(properties []Property, label string) []Property {
 
 // aboutTheMachine are the properties of a component that are about the machine
 // it was found on, and do not make it another thing.
-var aboutTheMachine = map[string]bool{linkedBy: true, "dernspur:found-by": true, "dernspur:other-path": true}
+var aboutTheMachine = map[string]bool{linkedBy: true, "hordwise:found-by": true, "hordwise:other-path": true}
 
 // sameThing says whether a machine's component can share the one already there
 // with its reference (or there is none yet). A path and a version do not say
@@ -309,7 +309,7 @@ func ownRef(kind subject.MachineRef, host, ref string) string {
 //     subject, and, when both have them, its authority key identifier the
 //     root's subject key identifier. The signature is not checked (older
 //     results files do not keep whole certificates), and the
-//     dernspur:issued-by property says so.
+//     hordwise:issued-by property says so.
 //
 // Each host already depends on every root it trusts (its host CBOM lists
 // them all; see addTrustStores and addPart), so a reader can go from a

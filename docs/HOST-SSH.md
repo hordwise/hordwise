@@ -1,6 +1,6 @@
 # Host scan: SSH
 
-SSH is how most servers are managed. This page explains what `dernspur host` reads about the SSH server, the SSH client and the keys that can log in. The good news first: with a recent OpenSSH and its default settings, SSH is usually ready already.
+SSH is how most servers are managed. This page explains what `hordwise host` reads about the SSH server, the SSH client and the keys that can log in. The good news first: with a recent OpenSSH and its default settings, SSH is usually ready already.
 
 ## Contents
 
@@ -16,7 +16,7 @@ SSH is how most servers are managed. This page explains what `dernspur host` rea
 ## Quick start
 
 ```sh
-dernspur host --full
+hordwise host --full
 ```
 
 Look for **Server settings** in the **SSH** section:
@@ -46,17 +46,17 @@ for Windows has it only from 10.0. The 9.5 in Windows Server 2025 does not have 
 
 From Leap 16, SUSE keeps the settings that come with OpenSSH in `/usr/etc/ssh`. If you have
 a `sshd_config` or `ssh_config` of your own in `/etc/ssh`, OpenSSH reads that one instead, and
-Dernspur does the same. The host keys are in `/etc/ssh` either way.
+Hordwise does the same. The host keys are in `/etc/ssh` either way.
 
 ### A second server
 
 Some machines run another `sshd` with a settings file of its own, often for their
-administrators. Dernspur finds that file by the `-f` option of the running server,
+administrators. Hordwise finds that file by the `-f` option of the running server,
 and lists it as a server in its own right. Its host keys, if the file names none, and
 the files it includes by a relative name come from the usual folder, `/etc/ssh`, as
 they do for `sshd` itself.
 
-The server has to be running, and Dernspur needs root to see it.
+The server has to be running, and Hordwise needs root to see it.
 
 ### Settings given when `sshd` starts
 
@@ -124,7 +124,7 @@ Windows' services. It is left out where that is not known.
 Dropbear is a small SSH server and client. You meet it on Alpine Linux, on routers, and
 where a disk is unlocked over SSH while the machine starts.
 
-Dernspur reads which key establishment methods each copy has from the program itself, and
+Hordwise reads which key establishment methods each copy has from the program itself, and
 lists it in the **Software** table. No setting can change them: to make an old copy
 ready, upgrade it. Version 2022.83 has no post-quantum method, and 2026.95 has.
 
@@ -207,7 +207,7 @@ certificate that lets someone in.
 
 ## Keys that can log in
 
-Dernspur reads every user's `authorized_keys` files, as `sshd` would, and on
+Hordwise reads every user's `authorized_keys` files, as `sshd` would, and on
 Windows the administrators' shared file. On a Mac, it looks in the home folders
 in `/Users` as well. It counts the keys by kind, with how many users have each
 and the policy's verdict:
@@ -251,7 +251,7 @@ The report also lists certificate authorities that the machine-wide
 
 ## Images and containers
 
-Dernspur also finds `sshd` and `ssh` inside container images. It reads
+Hordwise also finds `sshd` and `ssh` inside container images. It reads
 `KexAlgorithms`, `Ciphers` and `MACs` there as OpenSSH in a container would, with the files it
 includes. In an image of the Red Hat family, that is the image's own crypto policy.
 AlmaLinux 9's image has a new enough OpenSSH, for example, but its `DEFAULT` policy allows

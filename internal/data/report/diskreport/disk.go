@@ -6,7 +6,7 @@ package diskreport
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 )
 
 // Volume is one encrypted volume.

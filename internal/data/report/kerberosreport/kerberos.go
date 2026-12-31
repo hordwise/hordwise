@@ -2,7 +2,7 @@
 // Kerberos's own settings allow, and what those types are made of.
 package kerberosreport
 
-import "github.com/dernspur/dernspur/internal/data/report/settingreport"
+import "github.com/hordwise/hordwise/internal/data/report/settingreport"
 
 // The settings that are read (Setting.Name).
 const (

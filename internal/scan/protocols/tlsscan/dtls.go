@@ -13,7 +13,7 @@ import (
 	"hash"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // dtlsNames gives the DTLS name of the TLS version with each name.

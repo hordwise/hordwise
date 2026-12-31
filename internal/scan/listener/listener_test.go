@@ -17,15 +17,15 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/judge"
-	"github.com/dernspur/dernspur/internal/judge/policy"
-	"github.com/dernspur/dernspur/internal/scan/protocols/starttls"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/judge"
+	"github.com/hordwise/hordwise/internal/judge/policy"
+	"github.com/hordwise/hordwise/internal/scan/protocols/starttls"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // kexInitPacket builds a minimal unencrypted SSH packet holding a KEXINIT
@@ -94,7 +94,7 @@ func TestServeDetectsEachClient(t *testing.T) {
 
 	reports := []*netreport.Client{}
 	err = Serve(socket, Options{Count: 4, Timeout: 5 * time.Second}, func(report *netreport.Client) error {
-		judge.Client(policy.Default(list.All()), report) // as "dernspur listen" does
+		judge.Client(policy.Default(list.All()), report) // as "hordwise listen" does
 		reports = append(reports, report)
 		return nil
 	})
@@ -157,7 +157,7 @@ func TestServeRejectsOtherProtocols(t *testing.T) {
 	}
 }
 
-// TestServeSTARTTLSClients connects dernspur's own STARTTLS client code
+// TestServeSTARTTLSClients connects hordwise's own STARTTLS client code
 // (starttls.Negotiate, tested against real servers) for each protocol, and
 // checks that the listener plays the server and reads the ClientHello.
 // Protocols whose clients speak first are detected automatically; the

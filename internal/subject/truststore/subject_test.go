@@ -3,8 +3,8 @@ package truststore
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/trustreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/trustreport"
 )
 
 // TestPresent has a machine with only one of the things the section shows: each

@@ -18,7 +18,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 // RPMKeyrings lists the key files the enabled rpm repositories name

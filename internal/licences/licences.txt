@@ -1,16 +1,16 @@
 Licences
 
-Dernspur is under the Apache License 2.0 (part 1). The program also
+Hordwise is under the Apache License 2.0 (part 1). The program also
 contains the libraries in the other parts, each under its own licence.
 
-  1. Dernspur
+  1. Hordwise
   2. Go (its standard library and runtime), and golang.org/x/crypto, net, sys and term
   3. Cobra, github.com/spf13/cobra (Copyright The Cobra Authors)
   4. pflag, github.com/spf13/pflag
   5. mousetrap, github.com/inconshreveable/mousetrap (in the Windows program only)
 
 ===============================================================================
-1. Dernspur
+1. Hordwise
 ===============================================================================
 
                                  Apache License

@@ -14,14 +14,14 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/containerpaths"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/containerpaths"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/opensshreport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // ContainersName is the finder's name.
@@ -227,9 +227,9 @@ func (ContainerFinder) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		if program.Server {
 			name = "sshd"
 		}
-		properties := []subject.Property{{Name: "dernspur:path", Value: program.Path}}
+		properties := []subject.Property{{Name: "hordwise:path", Value: program.Path}}
 		if program.Container != "" {
-			properties = append(properties, subject.Property{Name: "dernspur:running-in", Value: program.Container})
+			properties = append(properties, subject.Property{Name: "hordwise:running-in", Value: program.Container})
 		}
 		for _, setting := range program.Settings {
 			for _, property := range settingProperties(setting, name) {
@@ -253,12 +253,12 @@ func settingProperties(setting opensshreport.ContainerSetting, program string) [
 	case setting.KexSetting == "":
 		kex = "not set (" + program + "'s default)"
 	}
-	properties := []subject.Property{{Name: "dernspur:ssh-kex-algorithms", Value: kex}}
+	properties := []subject.Property{{Name: "hordwise:ssh-kex-algorithms", Value: kex}}
 	if setting.CiphersSetting != "" {
-		properties = append(properties, subject.Property{Name: "dernspur:ssh-ciphers", Value: setting.CiphersSetting + " (set in " + setting.CiphersSetIn + ")"})
+		properties = append(properties, subject.Property{Name: "hordwise:ssh-ciphers", Value: setting.CiphersSetting + " (set in " + setting.CiphersSetIn + ")"})
 	}
 	if setting.MACsSetting != "" {
-		properties = append(properties, subject.Property{Name: "dernspur:ssh-macs", Value: setting.MACsSetting + " (set in " + setting.MACsSetIn + ")"})
+		properties = append(properties, subject.Property{Name: "hordwise:ssh-macs", Value: setting.MACsSetting + " (set in " + setting.MACsSetIn + ")"})
 	}
 	return properties
 }

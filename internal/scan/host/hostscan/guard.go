@@ -1,8 +1,8 @@
 package hostscan
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/util/crash"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/util/crash"
 )
 
 // faultsListed is the most files the disk search names as stopping it with a

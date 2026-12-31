@@ -3,7 +3,7 @@ package cbom
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 func TestExactName(t *testing.T) {
@@ -29,10 +29,10 @@ func TestExactName(t *testing.T) {
 
 func TestWithoutSections(t *testing.T) {
 	for sentence, want := range map[string]string{
-		"Dernspur could not read some folders (see WHAT WAS SEARCHED). For a complete search, run Dernspur as root.":                    "Dernspur could not read some folders. For a complete search, run Dernspur as root.",
-		"Dernspur could not read 1 certificate in Windows' certificate stores. The Windows certificate stores section gives the reason": "Dernspur could not read 1 certificate in Windows' certificate stores.",
+		"Hordwise could not read some folders (see WHAT WAS SEARCHED). For a complete search, run Hordwise as root.":                    "Hordwise could not read some folders. For a complete search, run Hordwise as root.",
+		"Hordwise could not read 1 certificate in Windows' certificate stores. The Windows certificate stores section gives the reason": "Hordwise could not read 1 certificate in Windows' certificate stores.",
 		"A program can still ask for less. The Listening services section shows what this machine's services accepted.":                 "A program can still ask for less.",
-		"Any WireGuard tunnels among them are missing from the VPN section. To include them, run Dernspur as root.":                     "Any WireGuard tunnels among them are missing. To include them, run Dernspur as root.",
+		"Any WireGuard tunnels among them are missing from the VPN section. To include them, run Hordwise as root.":                     "Any WireGuard tunnels among them are missing. To include them, run Hordwise as root.",
 		"The server closed the connection (see RFC 8446). The server may support others.":                                               "The server closed the connection (see RFC 8446). The server may support others.",
 	} {
 		if got := withoutSections(sentence); got != want {
@@ -52,8 +52,8 @@ func TestProtocolNameOn(t *testing.T) {
 
 // TestEmptyPropertiesLeftOut: a property without a value says nothing.
 func TestEmptyPropertiesLeftOut(t *testing.T) {
-	got := toProperties([]subject.Property{{Name: "dernspur:source"}, {Name: "dernspur:path", Value: "/x"}})
-	if len(got) != 1 || got[0] != (Property{"dernspur:path", "/x"}) {
+	got := toProperties([]subject.Property{{Name: "hordwise:source"}, {Name: "hordwise:path", Value: "/x"}})
+	if len(got) != 1 || got[0] != (Property{"hordwise:path", "/x"}) {
 		t.Errorf("got %v", got)
 	}
 }

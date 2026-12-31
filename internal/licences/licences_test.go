@@ -15,7 +15,7 @@ import (
 var update = flag.Bool("update", false, "write licences.txt again")
 
 // The program's own module, and the systems that a release is built for.
-const ownModule = "github.com/dernspur/dernspur"
+const ownModule = "github.com/hordwise/hordwise"
 
 var systems = []string{"linux", "windows", "darwin", "freebsd"}
 
@@ -86,7 +86,7 @@ func linkedModules(t *testing.T) map[string]string {
 	for _, system := range systems {
 		command := exec.Command("go", "list", "-deps", "-f",
 			"{{if and (not .Standard) .Module}}{{.Module.Path}}\t{{.Module.Dir}}{{end}}",
-			ownModule+"/cmd/dernspur")
+			ownModule+"/cmd/hordwise")
 		command.Env = append(os.Environ(), "GOOS="+system, "GOARCH=amd64", "CGO_ENABLED=0")
 		var problems bytes.Buffer
 		command.Stderr = &problems
@@ -121,7 +121,7 @@ func build(t *testing.T, folders map[string]string) string {
 		}
 	}
 
-	titles := []string{"Dernspur", goSection.title}
+	titles := []string{"Hordwise", goSection.title}
 	texts := []string{read(t, "../../LICENSE"), goText}
 	for _, s := range otherSections {
 		titles = append(titles, s.title)
@@ -130,7 +130,7 @@ func build(t *testing.T, folders map[string]string) string {
 
 	var page strings.Builder
 	page.WriteString("Licences\n\n" +
-		"Dernspur is under the Apache License 2.0 (part 1). The program also\n" +
+		"Hordwise is under the Apache License 2.0 (part 1). The program also\n" +
 		"contains the libraries in the other parts, each under its own licence.\n\n")
 	for i, title := range titles {
 		fmt.Fprintf(&page, "  %d. %s\n", i+1, title)

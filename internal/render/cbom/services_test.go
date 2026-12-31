@@ -4,11 +4,11 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // In an environment CBOM each machine depends on components of its own for
@@ -50,11 +50,11 @@ func TestEnvironmentServices(t *testing.T) {
 				t.Errorf("machine %s: %q is missing or not depended on (depends on %v)", id, ref, own)
 			}
 		}
-		want := Property{"dernspur:tls-setting", "ssl_ecdh_curve " + group + " (/etc/nginx/nginx.conf line 3)"}
+		want := Property{"hordwise:tls-setting", "ssl_ecdh_curve " + group + " (/etc/nginx/nginx.conf line 3)"}
 		if !slices.Contains(properties[setting], want) {
 			t.Errorf("machine %s: settings %v, want %v", id, properties[setting], want)
 		}
-		notChecked := Property{"dernspur:listening-port-not-checked", "3306 (mariadbd): a reason"}
+		notChecked := Property{"hordwise:listening-port-not-checked", "3306 (mariadbd): a reason"}
 		if !slices.Contains(properties[host], notChecked) {
 			t.Errorf("machine %s: properties %v, want %v", id, properties[host], notChecked)
 		}

@@ -1,8 +1,8 @@
 package machinereport
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
 )
 
 // How a part is used.

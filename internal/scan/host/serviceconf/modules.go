@@ -16,7 +16,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
 )
 
 // Modules says how a service names its modules.

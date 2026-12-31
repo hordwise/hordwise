@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/policyinfo"
-	"github.com/dernspur/dernspur/internal/judge/policy"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/judge/policy"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // drawn is what a helper writes into an empty document.
@@ -143,8 +143,8 @@ func TestPageTitle(t *testing.T) {
 		write(d)
 		return written(t, func(out *strings.Builder) error { return writeOut(out, d) })
 	}
-	if got := page(func(d *document) {}); !strings.Contains(got, "<title>Dernspur report</title>") {
-		t.Error("a page with no title of its own is not called Dernspur report")
+	if got := page(func(d *document) {}); !strings.Contains(got, "<title>Hordwise report</title>") {
+		t.Error("a page with no title of its own is not called Hordwise report")
 	}
 	got := page(func(d *document) { title(d, "FIRST <X>"); title(d, "SECOND") })
 	wantInOrder(t, got, "<title>First &lt;x&gt;</title>", "<h1>First &lt;x&gt;</h1>", "<h1>Second</h1>")

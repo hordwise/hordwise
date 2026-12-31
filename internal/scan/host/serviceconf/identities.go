@@ -15,8 +15,8 @@ import (
 	"path"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/kerberosconf"
-	"github.com/dernspur/dernspur/internal/scan/host/rootfs"
+	"github.com/hordwise/hordwise/internal/scan/host/kerberosconf"
+	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
 )
 
 // The programs they are listed under.

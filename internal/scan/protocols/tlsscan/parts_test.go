@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // TestConvertToDTLS: everything that names TLS is renamed, and TLS 1.0, which
@@ -36,8 +36,8 @@ func TestConvertToDTLS(t *testing.T) {
 			{Version: "DTLS 1.3", Suites: []tlsreport.CipherSuiteReport{{KeyEstablishment: "see DTLS 1.3 groups", Authentication: "see DTLS 1.3 signature schemes"}}},
 			{Version: "other"},
 		},
-		Notes: []string{"The DTLS 1.3 signature schemes listed are those the server accepted when Dernspur offered them. " +
-			"Dernspur did not validate the server's signatures.", "other"},
+		Notes: []string{"The DTLS 1.3 signature schemes listed are those the server accepted when Hordwise offered them. " +
+			"Hordwise did not validate the server's signatures.", "other"},
 		Problems: []string{"the server's DTLS 1.3 signature schemes", "other"},
 	}
 	if !reflect.DeepEqual(report, want) {
@@ -47,7 +47,7 @@ func TestConvertToDTLS(t *testing.T) {
 }
 
 // TestOneHandshakeReport: the group goes in the list of its version, and a
-// group or suite Dernspur does not know is left out.
+// group or suite Hordwise does not know is left out.
 func TestOneHandshakeReport(t *testing.T) {
 	certificate := issue(t, "one.test", newTestKey(t, elliptic.P256()), false, nil, nil)
 	state := tls.ConnectionState{Version: tls.VersionTLS13, CipherSuite: 0x1302, CurveID: tls.X25519MLKEM768, PeerCertificates: []*x509.Certificate{certificate}, OCSPResponse: []byte{1}}

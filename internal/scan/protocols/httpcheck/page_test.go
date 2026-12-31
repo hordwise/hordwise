@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/httpreport"
+	"github.com/hordwise/hordwise/internal/data/report/httpreport"
 )
 
 func TestFindPageRedirect(t *testing.T) {

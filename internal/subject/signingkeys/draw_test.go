@@ -3,7 +3,7 @@ package signingkeys
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/signingreport"
+	"github.com/hordwise/hordwise/internal/data/report/signingreport"
 )
 
 // TestSameKeys: a key in two keyrings is one key. Keys that only share a name are not, nor

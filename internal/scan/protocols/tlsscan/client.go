@@ -1,8 +1,8 @@
 package tlsscan
 
 // This file is the client side of the TLS scanner: it reads the
-// ClientHello a TLS *client* sends when it connects to dernspur in
-// listening mode (dernspur listen), and describes what it offers.
+// ClientHello a TLS *client* sends when it connects to hordwise in
+// listening mode (hordwise listen), and describes what it offers.
 //
 // This is much simpler than scanning a server. A server never lists what
 // it supports, so the server scan has to probe it many times. A client
@@ -22,7 +22,7 @@ import (
 	"io"
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // TLS extension numbers that only matter when reading a client's
@@ -76,8 +76,8 @@ func ScanClient(reader io.Reader, writer io.Writer) *tlsreport.ClientReport {
 	report.Notes = append(report.Notes,
 		"This report shows what the client offered in one connection. It may offer something different to other servers, "+
 			"or try again with older settings if a connection fails.",
-		"The client will report a failed connection, as Dernspur ended it after reading the client's first message. "+
-			"This report cannot show how the client checks a certificate, as Dernspur did not send one.")
+		"The client will report a failed connection, as Hordwise ended it after reading the client's first message. "+
+			"This report cannot show how the client checks a certificate, as Hordwise did not send one.")
 	return report
 }
 
@@ -100,7 +100,7 @@ func readClientHello(reader io.Reader) ([]byte, error) {
 		// Very old clients start with an SSL 2.0-style hello, whose
 		// first byte has the top bit set.
 		if len(handshake) == 0 && header[0]&0x80 != 0 {
-			return nil, errors.New("the client sent its first message in the old SSL 2.0 form, which Dernspur does not read. The client is very old, or is set to work with SSL 2.0")
+			return nil, errors.New("the client sent its first message in the old SSL 2.0 form, which Hordwise does not read. The client is very old, or is set to work with SSL 2.0")
 		}
 		if header[0] != 22 {
 			return nil, fmt.Errorf("the client did not send a TLS handshake (it starts % x)", header)
@@ -281,7 +281,7 @@ func parseClientHello(body []byte, report *tlsreport.ClientReport) error {
 	// Encrypted Client Hello hides the real server name. Browsers also send
 	// a dummy one, which looks the same, so we cannot say which this is.
 	if slices.Contains(report.Extensions, tlsreport.ExtensionText(0xFE0D)) {
-		report.Signals = append(report.Signals, "encrypted_client_hello: this either hides the real server name, or is the dummy that browsers send. Dernspur cannot tell which.")
+		report.Signals = append(report.Signals, "encrypted_client_hello: this either hides the real server name, or is the dummy that browsers send. Hordwise cannot tell which.")
 	}
 	if sawGREASE {
 		report.Signals = append(report.Signals, "GREASE: the client mixes random values into its lists (RFC 8701), to check that servers ignore what they do not know. This report leaves them out.")

@@ -3,12 +3,12 @@ package judgement
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
 )
 
 var hybrid, sntrup, classical = []string{"X25519", "ML-KEM-768"}, []string{"sntrup761", "X25519"}, []string{"X25519"}
 
-// TestTrustNothingTakenAway: the zero value is Dernspur's own standard.
+// TestTrustNothingTakenAway: the zero value is Hordwise's own standard.
 func TestTrustNothingTakenAway(t *testing.T) {
 	var trust Trust
 	if trust.Stricter() || len(trust.DoNotTrust()) != 0 {

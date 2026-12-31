@@ -37,7 +37,7 @@ func negotiateXMPP(conn net.Conn, reader *bufio.Reader, domain string, serverToS
 	if serverToServer {
 		// A server opening a stream says who it is. The name is not a real
 		// one, so nothing can mistake us for the domain's own server.
-		namespace, from = "jabber:server", " from='dernspur.invalid'"
+		namespace, from = "jabber:server", " from='hordwise.invalid'"
 	}
 	opening := "<?xml version='1.0'?>" +
 		"<stream:stream to='" + domain + "'" + from + " xmlns='" + namespace + "' " +

@@ -14,7 +14,7 @@ import (
 
 // MountFolder starts the names of the folders containers are mounted in,
 // followed by the number of the process that made it.
-const MountFolder = "dernspur-mount-"
+const MountFolder = "hordwise-mount-"
 
 // Mounted is a container mounted for the scan.
 type Mounted struct {

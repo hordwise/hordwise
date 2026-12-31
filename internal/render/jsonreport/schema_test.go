@@ -28,13 +28,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/judge"
-	"github.com/dernspur/dernspur/internal/judge/policy"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/judge"
+	"github.com/hordwise/hordwise/internal/judge/policy"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 var update = flag.Bool("update", false, "write docs/schema again from the Go types")
@@ -228,7 +228,7 @@ func readDescriptions() map[string]about {
 // describe adds the descriptions and words to the object of one type, and
 // gives the fields with none. It notes in used the lines it needed.
 //
-// The words go under "examples", not "enum": a later dernspur may add one,
+// The words go under "examples", not "enum": a later hordwise may add one,
 // and a collector must not reject the record for it.
 func describe(name string, object node, all map[string]about, used map[string]bool) (missing []string) {
 	if entry, ok := all[name]; ok {
@@ -326,8 +326,8 @@ func recordSchema() node {
 	s["allOf"] = allOf
 
 	s["$schema"] = "https://json-schema.org/draft/2020-12/schema"
-	s["title"] = fmt.Sprintf("dernspur record, format %d", results.CurrentFormat)
-	s["description"] = "One line of a dernspur results file, or one report as --format json prints it, which adds \"judged\". A later version may add fields, so a reader must allow ones not listed here."
+	s["title"] = fmt.Sprintf("hordwise record, format %d", results.CurrentFormat)
+	s["description"] = "One line of a hordwise results file, or one report as --format json prints it, which adds \"judged\". A later version may add fields, so a reader must allow ones not listed here."
 	s["$defs"] = g.definitions
 	return s
 }

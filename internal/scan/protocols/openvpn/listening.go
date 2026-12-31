@@ -19,9 +19,9 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/scan/protocol"
-	"github.com/dernspur/dernspur/internal/scan/protocols/tlsscan"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/scan/protocol"
+	"github.com/hordwise/hordwise/internal/scan/protocols/tlsscan"
 )
 
 // Listening reads the OpenVPN clients that connect in listening mode, over UDP or TCP.
@@ -184,7 +184,7 @@ func (l Listening) readReset(data []byte) (first packet, ways []*Protection, err
 // answer writes one of our packets. number is how many we sent before it: protection has
 // each packet numbered.
 func (e *exchange) answer(p packet, number int) []byte {
-	ours := sha256.Sum256(append([]byte("dernspur"), e.client[:]...))
+	ours := sha256.Sum256(append([]byte("hordwise"), e.client[:]...))
 	copy(p.session[:], ours[:])
 	p.remote = e.client
 	protect := e.protect

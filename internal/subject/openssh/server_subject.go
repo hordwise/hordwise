@@ -10,16 +10,16 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/layout"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/opensshreport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/layout"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // ServerName is the server subject's name.
@@ -376,7 +376,7 @@ func (Server) Draw(report *machinereport.Report, v *judgement.Report, readiness 
 			d.NoteAt(4, hostKeysSentence)
 		}
 		if server.HostKeysUnreadable != "" {
-			d.NoteAt(4, "Some host keys may be missing from this report, as Dernspur could not read "+server.HostKeysUnreadable+".")
+			d.NoteAt(4, "Some host keys may be missing from this report, as Hordwise could not read "+server.HostKeysUnreadable+".")
 		}
 		if len(rows) > 0 || server.HostKeysUnreadable == "" {
 			d.NamedTable(4, []string{"FILE", "KEY", d.VerdictColumn(), "FINGERPRINT"}, rows)
@@ -473,29 +473,29 @@ func drawAuthorizedKeys(d subject.Drawing, report *machinereport.Report, server 
 	}
 	files := "in " + wording.List(names)
 	if len(a.Kinds) > 0 {
-		notes = append(notes, "This table counts the keys by kind. Dernspur found "+whoseKeys(a, files)+".")
+		notes = append(notes, "This table counts the keys by kind. Hordwise found "+whoseKeys(a, files)+".")
 	} else {
-		notes = append(notes, "Dernspur found no keys "+files+".")
+		notes = append(notes, "Hordwise found no keys "+files+".")
 	}
 	if a.FilesUnreadable != "" {
 		these := "These are sshd's default files"
 		if len(names) == 1 {
 			these = "This is sshd's default file"
 		}
-		notes = append(notes, these+", as Dernspur could not read "+wording.Code(a.FilesUnreadable)+", which can name others.")
+		notes = append(notes, these+", as Hordwise could not read "+wording.Code(a.FilesUnreadable)+", which can name others.")
 	}
 	if len(a.PoorKeys(v)) > 0 {
 		notes = append(notes, "Keys that the policy rejects for another reason are also listed by user.")
 	}
 	unread := a.UnreadKeys(v)
 	if len(unread) > 0 {
-		notes = append(notes, "Keys that Dernspur could not read are also listed by user.")
+		notes = append(notes, "Keys that Hordwise could not read are also listed by user.")
 	}
 	if a.NotRead > 0 {
-		notes = append(notes, "The key files of "+wording.Count(a.NotRead, "user")+" could not be read. To read them, run Dernspur as root or administrator.")
+		notes = append(notes, "The key files of "+wording.Count(a.NotRead, "user")+" could not be read. To read them, run Hordwise as root or administrator.")
 	}
 	if a.Command != "" {
-		notes = append(notes, "More keys may come from the command "+wording.Code(a.Command)+" (set by `AuthorizedKeysCommand`), which Dernspur does not run.")
+		notes = append(notes, "More keys may come from the command "+wording.Code(a.Command)+" (set by `AuthorizedKeysCommand`), which Hordwise does not run.")
 	}
 	d.NoteAt(4, strings.Join(notes, " "))
 	if len(a.Kinds) > 0 {
@@ -516,7 +516,7 @@ func drawAuthorizedKeys(d subject.Drawing, report *machinereport.Report, server 
 		for _, k := range unread {
 			rows = append(rows, []string{k.User, fmt.Sprint(len(k.Lines)), k.Key, keyPlace(k)})
 		}
-		d.Label(4, "Keys that Dernspur could not read, by user:")
+		d.Label(4, "Keys that Hordwise could not read, by user:")
 		d.NamedTable(6, []string{"USER", "KEYS", "KIND", "WHERE"}, rows)
 	}
 	if len(a.Authorities) > 0 {
@@ -662,7 +662,7 @@ func (Server) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 			Ref:  "protocol:sshd:" + server.Path,
 			Name: "SSH server (" + server.Path + ")",
 			Kind: "ssh", Version: "2.0",
-			Properties: append([]subject.Property{{Name: "dernspur:source", Value: strings.Join(server.Files, ", ")}},
+			Properties: append([]subject.Property{{Name: "hordwise:source", Value: strings.Join(server.Files, ", ")}},
 				authorizedKeyProperties(server.AuthorizedKeys, report.Verdicts)...),
 			Assets: assets,
 		})
@@ -684,9 +684,9 @@ func authorityAssets(keys []opensshreport.AuthorityKey) []subject.Asset {
 }
 
 // authorizedKeyProperties says what can log in to an SSH server, as the
-// report does: the keys counted by kind (dernspur:ssh-authorized-keys),
-// and only the poor ones by user (dernspur:ssh-weak-authorized-keys) and
-// the certificate authorities (dernspur:ssh-authorized-authority).
+// report does: the keys counted by kind (hordwise:ssh-authorized-keys),
+// and only the poor ones by user (hordwise:ssh-weak-authorized-keys) and
+// the certificate authorities (hordwise:ssh-authorized-authority).
 func authorizedKeyProperties(a *opensshreport.AuthorizedKeys, verdicts *judgement.Report) []subject.Property {
 	if a == nil || (a.Keys == 0 && a.NotRead == 0) {
 		return nil
@@ -702,17 +702,17 @@ func authorizedKeyProperties(a *opensshreport.AuthorizedKeys, verdicts *judgemen
 	if a.NotRead > 0 {
 		summary += "; the files of " + wording.Count(a.NotRead, "user") + " not read"
 	}
-	properties := []subject.Property{{Name: "dernspur:ssh-authorized-keys", Value: summary}}
+	properties := []subject.Property{{Name: "hordwise:ssh-authorized-keys", Value: summary}}
 	for _, k := range a.PoorKeys(verdicts) {
-		properties = append(properties, subject.Property{Name: "dernspur:ssh-weak-authorized-keys",
+		properties = append(properties, subject.Property{Name: "hordwise:ssh-weak-authorized-keys",
 			Value: fmt.Sprintf("%s: %d %s in %s", k.User, len(k.Lines), k.Key, k.File)})
 	}
 	for _, k := range a.UnreadKeys(verdicts) {
-		properties = append(properties, subject.Property{Name: "dernspur:ssh-unread-authorized-keys",
+		properties = append(properties, subject.Property{Name: "hordwise:ssh-unread-authorized-keys",
 			Value: fmt.Sprintf("%s: %d %s in %s", k.User, len(k.Lines), k.Key, k.File)})
 	}
 	for _, k := range a.Authorities {
-		properties = append(properties, subject.Property{Name: "dernspur:ssh-authorized-authority",
+		properties = append(properties, subject.Property{Name: "hordwise:ssh-authorized-authority",
 			Value: fmt.Sprintf("%s: %s in %s line %d", k.User, k.Key, k.File, k.Line)})
 	}
 	return properties

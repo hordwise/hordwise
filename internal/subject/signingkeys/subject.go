@@ -19,13 +19,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/signingreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/layout"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/signingreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/layout"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // Name is the subject's name.
@@ -566,9 +566,9 @@ func shortFingerprint(fingerprint string) string {
 }
 
 // AddToCBOM adds each key as a public key, and says on the machine where
-// each was found (dernspur:software-signing-key, dernspur:secure-boot,
-// dernspur:secure-boot-key, dernspur:kernel-module-signing and
-// dernspur:kernel-key).
+// each was found (hordwise:software-signing-key, hordwise:secure-boot,
+// hordwise:secure-boot-key, hordwise:kernel-module-signing and
+// hordwise:kernel-key).
 func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 	addSigningKeys(report.SigningKeys, b)
 	addSecureBoot(report.SecureBoot, b)
@@ -618,7 +618,7 @@ func addSigningKeys(keys []signingreport.Key, b subject.CBOM) {
 		case k.NotRead != "":
 			text += "; kind of key not known: " + k.NotRead
 		}
-		b.AddMachineProperty(subject.Property{Name: "dernspur:software-signing-key", Value: text})
+		b.AddMachineProperty(subject.Property{Name: "hordwise:software-signing-key", Value: text})
 	}
 }
 
@@ -643,7 +643,7 @@ func addSecureBoot(s *signingreport.SecureBoot, b subject.CBOM) {
 	if s.RefusedHashes > 0 || s.RefusedCertificates > 0 {
 		state += fmt.Sprintf("; refused (dbx): %d hashes, %d certificates", s.RefusedHashes, s.RefusedCertificates)
 	}
-	b.AddMachineProperty(subject.Property{Name: "dernspur:secure-boot", Value: state})
+	b.AddMachineProperty(subject.Property{Name: "hordwise:secure-boot", Value: state})
 	for _, k := range s.Keys {
 		text := ""
 		switch {
@@ -678,7 +678,7 @@ func addSecureBoot(s *signingreport.SecureBoot, b subject.CBOM) {
 		if k.Owner != "" {
 			text += "; owner " + k.Owner
 		}
-		b.AddMachineProperty(subject.Property{Name: "dernspur:secure-boot-key", Value: text})
+		b.AddMachineProperty(subject.Property{Name: "hordwise:secure-boot-key", Value: text})
 	}
 }
 
@@ -699,12 +699,12 @@ func addKernelKeys(k *signingreport.KernelKeys, b subject.CBOM) {
 	if k.Note != "" {
 		text += "; " + k.Note
 	}
-	b.AddMachineProperty(subject.Property{Name: "dernspur:kernel-module-signing", Value: text})
+	b.AddMachineProperty(subject.Property{Name: "hordwise:kernel-module-signing", Value: text})
 	for _, key := range k.Keys {
 		ref := b.AddPublicKey(subject.KeyComponent{
 			Ref: "kernel-key:" + key.Keyring + ":" + key.KeyID, Name: key.Name, ID: key.KeyID,
 			Algorithm: key.Algorithm, Bits: int(key.Bits), Curve: key.Curve,
 		})
-		b.AddMachineProperty(subject.Property{Name: "dernspur:kernel-key", Value: ref + " in " + key.Keyring})
+		b.AddMachineProperty(subject.Property{Name: "hordwise:kernel-key", Value: ref + " in " + key.Keyring})
 	}
 }

@@ -5,7 +5,7 @@
 package processreport
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
 	"strings"
 )
 
@@ -31,7 +31,7 @@ type Process struct {
 
 	// Application names the kind of server a Java program is ("Tomcat"),
 	// told from its command line, and Home is the folder its configuration
-	// is under (Tomcat's catalina.base). "" if it is not a server dernspur
+	// is under (Tomcat's catalina.base). "" if it is not a server hordwise
 	// knows. The command line itself is never kept: it can hold passwords.
 	Application string
 	Home        string

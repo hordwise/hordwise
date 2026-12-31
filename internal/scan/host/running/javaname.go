@@ -4,7 +4,7 @@ package running
 // program is the same file ("java"), so the name has to come from how it was
 // started. In order, the first that works:
 //
-//  1. a server Dernspur knows (javaApplications): "Tomcat";
+//  1. a server Hordwise knows (javaApplications): "Tomcat";
 //  2. the product name in the manifest of the program's own jar (the one
 //     named after -jar, or the one that holds the main class): "Apache Kafka";
 //  3. that jar's file name without its version: "payroll-service";
@@ -22,8 +22,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 // Where a Java program's name came from (Process.JavaSource).

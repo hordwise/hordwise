@@ -1,6 +1,6 @@
 # Reports and results
 
-Dernspur saves what every scan finds, and turns it into reports. This page
+Hordwise saves what every scan finds, and turns it into reports. This page
 helps you choose a format, look after the results file and see which systems
 are not ready for post-quantum cryptography (encryption that a quantum computer
 cannot break).
@@ -20,10 +20,10 @@ cannot break).
 Scan a service:
 
 ```sh
-dernspur example.com 443
+hordwise example.com 443
 ```
 
-Dernspur prints a short summary and saves the full result:
+Hordwise prints a short summary and saves the full result:
 
 ```text
 example.com port 443, TLS
@@ -31,14 +31,14 @@ example.com port 443, TLS
   Authentication:    Classical
   PQ readiness:      Key establishment not ready
 
-Saved to dernspur.jsonl. To read the full report:
-  dernspur report --name example.com:443
+Saved to hordwise.jsonl. To read the full report:
+  hordwise report --name example.com:443
 or, as a web page:
-  dernspur report --name example.com:443 --format html
+  hordwise report --name example.com:443 --format html
 ```
 
 You never need to scan again for another format, as you can make every report from the results file later.
-With `scan --targets` or `listen`, Dernspur prints one line for each service or client.
+With `scan --targets` or `listen`, Hordwise prints one line for each service or client.
 
 ## Choosing the output
 
@@ -56,14 +56,14 @@ To also print the full report, add `--full`. For another format than text, add
 | `--warning WORDS` | for the warning to share with care, in `text`, `markdown` and `html`, not in the data formats: `random` (the default; only a web page changes its words), `fixed`, `off` or your own words | an organisation's own wording |
 
 ```sh
-dernspur example.com 443 --format html > example.html
-dernspur example.com 443 --format cbom > example.cbom.json
+hordwise example.com 443 --format html > example.html
+hordwise example.com 443 --format cbom > example.cbom.json
 ```
 
 Reports go to standard output; progress messages and errors to standard error.
 
 On screen, with no `>` or `|`, a web page or Markdown is saved in the current
-folder instead, such as `example.com-443.html`. Dernspur never
+folder instead, such as `example.com-443.html`. Hordwise never
 writes over a file, and only you can read it, as with
 [a new results file](#keep-it-private).
 
@@ -84,7 +84,7 @@ sections away, so that a long report is easy to read. See
 
 The JSON report has two layers. The report itself (`service_report`,
 `client_report` or `machine_report`) is what the scan saw, exactly as the
-[results file](#the-results-file) keeps it. `judged` is what Dernspur and your
+[results file](#the-results-file) keeps it. `judged` is what Hordwise and your
 [security policy](POLICIES.md) make of it.
 
 ```json
@@ -96,7 +96,7 @@ The JSON report has two layers. The report itself (`service_report`,
     "tls": { "key_establishment": { "tls13_groups": [ { "name": "X25519MLKEM768" } ] } }
   },
   "judged": {
-    "policy": { "name": "Dernspur standard policy", "source": "built-in" },
+    "policy": { "name": "Hordwise standard policy", "source": "built-in" },
     "summary": { "key_establishment": { "state": "PQ only", "reason": "X25519MLKEM768" } },
     "verdicts": {
       "tls": {
@@ -114,7 +114,7 @@ The JSON report has two layers. The report itself (`service_report`,
 For example, list what is non-compliant with [jq](https://jqlang.org):
 
 ```sh
-dernspur example.com 443 --format json | jq -r '.judged.verdicts.tls.non_compliant[]'
+hordwise example.com 443 --format json | jq -r '.judged.verdicts.tls.non_compliant[]'
 ```
 
 - `null` means not known, or does not apply: `"bits": null` is a key with no size.
@@ -174,7 +174,7 @@ stapling.
 
 ## The results file
 
-Every scan adds its result to `dernspur.jsonl` in the current folder. Nothing
+Every scan adds its result to `hordwise.jsonl` in the current folder. Nothing
 already in the file changes, and it keeps your whole history.
 
 | To | Use |
@@ -183,12 +183,12 @@ already in the file changes, and it keeps your whole history.
 | save nothing | `--no-save` |
 | send results to another program | `--save -` (results on standard output, summary on standard error) |
 
-Dernspur checks that it can write the file before it starts scanning.
+Hordwise checks that it can write the file before it starts scanning.
 
 ### Keep it private
 
 The file lists your services, their weaknesses and the software on each machine.
-Dernspur makes a **new** file private:
+Hordwise makes a **new** file private:
 
 | System | Who can read a new results file |
 | --- | --- |
@@ -202,7 +202,7 @@ such as redirected reports.
 ### Running as root or administrator
 
 In a folder other people can write to, someone could set a trap under the
-results file's name before you scan. When you run Dernspur with `sudo`, as
+results file's name before you scan. When you run Hordwise with `sudo`, as
 root, or as an elevated administrator, it does not add to a file that:
 
 | The file | Why it is refused |
@@ -214,7 +214,7 @@ root, or as an elevated administrator, it does not add to a file that:
 Your own file is fine, including under `sudo` or `doas`. On Windows,
 Administrators and Windows itself may own it too.
 
-If Dernspur refuses a file, it says why before it scans. Choose another file
+If Hordwise refuses a file, it says why before it scans. Choose another file
 with `--save FILE`, or change the file's owner.
 
 ### What is in it
@@ -224,11 +224,11 @@ read it with jq, PowerShell's `ConvertFrom-Json` or a text editor. Each record
 holds:
 
 - the full facts, without the `judged` block;
-- the record's format number and the Dernspur version that wrote it;
+- the record's format number and the Hordwise version that wrote it;
 - when it was saved, which machine made it, and the site if you gave one;
 - for a target that could not be scanned, the error.
 
-Reports made with `dernspur report` judge every record afresh, with the policy you give
+Reports made with `hordwise report` judge every record afresh, with the policy you give
 with `--policy FILE` or the built-in one.
 
 | Question | Answer |
@@ -236,7 +236,7 @@ with `--policy FILE` or the built-in one.
 | What if a write is cut off? | At most the last line is damaged. It is skipped, with a warning. |
 | Can one file collect many machines? | Yes. Carry it from machine to machine. |
 | Can they write at the same time? | No: lines can mix, and are then skipped. Give each its own file. |
-| Can it read files from another version? | A later version may change the layout of the file. Dernspur then warns you, and says whether to scan again or use a newer version. |
+| Can it read files from another version? | A later version may change the layout of the file. Hordwise then warns you, and says whether to scan again or use a newer version. |
 
 The [results schema](SCHEMA.md) describes every field.
 
@@ -261,14 +261,14 @@ A client's name says which machine and port it connected to, as in
 file. Scans from every machine at that site are then put together:
 
 ```sh
-dernspur scan --targets london.txt --site london --save results.jsonl
-dernspur scan --targets leeds.txt --site leeds --save results.jsonl
+hordwise scan --targets london.txt --site london --save results.jsonl
+hordwise scan --targets leeds.txt --site leeds --save results.jsonl
 ```
 
 Spelling matters: `london` and `ldn` are two sites. To report on one, add
 `--site NAME` to a `report` command.
 
-Dernspur tells machines apart by a machine ID from the operating system. It
+Hordwise tells machines apart by a machine ID from the operating system. It
 saves only a short hash of it. Cloned virtual machines can share an ID; give
 each its own name with `--machine NAME`.
 
@@ -292,14 +292,14 @@ be followed to the machine's software.
 To see the full report of one service, client or machine, add `--name NAME`:
 
 ```sh
-dernspur report results.jsonl --name www.example.com:443
-dernspur report results.jsonl --name web01 --format html > web01.html
+hordwise report results.jsonl --name www.example.com:443
+hordwise report results.jsonl --name web01 --format html > web01.html
 ```
 
 The name is a service's host or `host:port`, a client's IP address, or a
 machine's name or ID. Capitals do not matter, and any format but `csv` works.
 
-If the name fits several results, such as one host on two ports, Dernspur shows
+If the name fits several results, such as one host on two ports, Hordwise shows
 every report:
 
 | Format | Several reports become |
@@ -317,9 +317,9 @@ error lists what the file holds.
 To compare your systems, report on a results file without `--name`:
 
 ```sh
-dernspur report results.jsonl                                  # text, worst first
-dernspur report results.jsonl --format html > readiness.html   # a web page
-dernspur report results.jsonl --format csv > readiness.csv     # for a spreadsheet
+hordwise report results.jsonl                                  # text, worst first
+hordwise report results.jsonl --format html > readiness.html   # a web page
+hordwise report results.jsonl --format csv > readiness.csv     # for a spreadsheet
 ```
 
 A file with a single result gives that result's full report instead (except as
@@ -378,14 +378,14 @@ A machine also lists its certificates, with the service that uses each, and its 
 servers' keys.
 
 A machine's answers are worked out when the file is read. An improved rule in a
-newer Dernspur therefore reaches old scans.
+newer Hordwise therefore reaches old scans.
 
 ### Every report at once
 
 Add `--full` to have the overview and then the full report of everything in it:
 
 ```sh
-dernspur report results.jsonl --full --format html > everything.html
+hordwise report results.jsonl --full --format html > everything.html
 ```
 
 The overview's rows link to their reports. On the web page it is the same

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Dernspur strict policy",
+  "name": "Hordwise strict policy",
   "version": "2026-12-30",
   "description": "Is this ready for the next step, which not everyone can take yet? The standard policy, but certificates and host keys must be post-quantum too, and TLS 1.2 is not accepted, even as a fallback.",
   "extends": "standard",

@@ -37,8 +37,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
-	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
+	"github.com/hordwise/hordwise/internal/data/report/windowsreport"
+	"github.com/hordwise/hordwise/internal/scan/host/sysconfig"
 )
 
 // The registry keys read.

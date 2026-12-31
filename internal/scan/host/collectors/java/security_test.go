@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
 )
 
 // sampleHome is where the Java of these tests is. Its files are under the

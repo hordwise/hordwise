@@ -21,7 +21,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
 )
 
 // embeddedVersionText is OpenSSL's own version line, with its date

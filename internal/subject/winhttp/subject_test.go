@@ -3,8 +3,8 @@ package winhttp
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/windowsreport"
 )
 
 // Only a WinHTTP setting that keeps TLS 1.3 out is a finding.

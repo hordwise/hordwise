@@ -1,7 +1,7 @@
 package output
 
 // This file writes the text form of a client report, from listening mode
-// (dernspur listen). It uses the same layout helpers as the server
+// (hordwise listen). It uses the same layout helpers as the server
 // reports in text.go.
 
 import (
@@ -9,9 +9,9 @@ import (
 	"net"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // WriteClientText writes one client report as plain text.
@@ -40,7 +40,7 @@ func writeClient(w io.Writer, report *netreport.Client, doc *document) error {
 // writeClientReport writes one client's report into a document: on its
 // own (writeClient), or as one of several (combined.go).
 func writeClientReport(text *document, report *netreport.Client) {
-	title(text, "DERNSPUR CLIENT REPORT")
+	title(text, "HORDWISE CLIENT REPORT")
 	writeHeader(text, [][]string{
 		{"Client:", report.Client.IPAddress},
 		{"Client's port:", clientPort(report)},
@@ -84,7 +84,7 @@ func clientPort(report *netreport.Client) string {
 	return port.String() + " (temporary, and usually different for each connection)"
 }
 
-// listeningOn words the address that Dernspur listened on: "127.0.0.1 port 8443".
+// listeningOn words the address that Hordwise listened on: "127.0.0.1 port 8443".
 func listeningOn(address string) string {
 	host, port, err := net.SplitHostPort(address)
 	if err != nil {

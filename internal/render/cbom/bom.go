@@ -24,7 +24,7 @@
 //
 // Things CycloneDX has no field for, such as a server's IP address, are
 // added as "properties" (name/value pairs) whose names start with
-// "dernspur:".
+// "hordwise:".
 //
 // The CBOM holds facts only: what was found, and the strength of each
 // algorithm from published tables (classicalSecurityLevel from NIST SP

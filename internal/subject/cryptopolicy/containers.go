@@ -7,10 +7,10 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/data/containerpaths"
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/containerpaths"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // place is an image or a container with a crypto policy.
@@ -54,7 +54,7 @@ func containerProperties(report *machinereport.Report) []subject.Property {
 			if !in.openSSL {
 				value += "; not followed by an OpenSSL there"
 			}
-			properties = append(properties, subject.Property{Name: "dernspur:container-crypto-policy", Value: value})
+			properties = append(properties, subject.Property{Name: "hordwise:container-crypto-policy", Value: value})
 		}
 	}
 	return properties
@@ -107,7 +107,7 @@ func addShared(report *machinereport.Report, follows func(place, *cryptopolicyre
 		containerpaths.SortNames(s.names)
 		in := []subject.Property{}
 		for _, name := range s.names {
-			in = append(in, subject.Property{Name: "dernspur:crypto-policy-in", Value: name})
+			in = append(in, subject.Property{Name: "hordwise:crypto-policy-in", Value: name})
 		}
 		add(s.first.Policy, s.first.Container+s.first.Path+":", " in "+containerpaths.ListNames(slices.Clone(s.names)), in, b)
 	}

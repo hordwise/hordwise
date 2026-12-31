@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // TestOwnTLS13ReadsCertificate starts a normal Go TLS 1.3 server and checks

@@ -3,7 +3,7 @@ package libraries
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
 )
 
 // A copy without TLS is known by its field, and in a record from before the

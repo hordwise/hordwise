@@ -3,7 +3,7 @@ package layout
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
 )
 
 // A row's reason names a primitive only where the row does not name it already.

@@ -4,17 +4,17 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/judge/tlsanswer"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/list"
-	"github.com/dernspur/dernspur/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/judge/tlsanswer"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/util/connect"
 )
 
 // TestSummarise checks the two summary lines for the cases that matter:
@@ -238,7 +238,7 @@ func TestSummariseNoAnswer(t *testing.T) {
 func TestSummariseNeverStarted(t *testing.T) {
 	for problem, want := range map[string]string{
 		connect.NotListening + ": connection refused":           "nothing is listening on this port, or a firewall is refusing connections to it",
-		connect.Unreachable + " (i/o timeout)":                  "Dernspur could not connect to the server",
+		connect.Unreachable + " (i/o timeout)":                  "Hordwise could not connect to the server",
 		"XMPP needs a domain name. Scan by host name":           "not tested, as XMPP needs a domain name",
 		tlsreport.NotAllowed + " (error 1130): Host 'a' is not": tlsreport.NotAllowed,
 	} {

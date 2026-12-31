@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // A web report has its outcome apart from the details behind it: the
@@ -63,7 +63,7 @@ func TestClassicalReasonNamesNoAlgorithm(t *testing.T) {
 	}
 }
 
-// Dernspur's own sentences name a heading as it is written in each format.
+// Hordwise's own sentences name a heading as it is written in each format.
 func TestSentencesNameHeadingsAsWritten(t *testing.T) {
 	const sentence = "The IN USE BY column says so; the PATH column too (see PROBLEMS, CERTIFICATE FILES). NOTES and PATH stay."
 	const want = "The In use by column says so; the Path column too (see Problems, Certificate files). NOTES and PATH stay."

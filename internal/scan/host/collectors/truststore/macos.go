@@ -21,9 +21,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/bplist"
-	"github.com/dernspur/dernspur/internal/scan/host/certread"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/scan/host/bplist"
+	"github.com/hordwise/hordwise/internal/scan/host/certread"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 const (
@@ -74,14 +74,14 @@ func (r *Result) readMacOS(root string) {
 		certificates = append(certificates, certificate)
 	}
 	if unread > 0 {
-		r.Problems = append(r.Problems, "Dernspur could not read "+pluralCertificates(unread)+" in "+MacOSAnchors)
+		r.Problems = append(r.Problems, "Hordwise could not read "+pluralCertificates(unread)+" in "+MacOSAnchors)
 	}
 	r.addStore(Store{Kind: KindSystem, Path: MacOSAnchors, Note: macOSNote, Certificates: unique(certificates)})
 }
 
 // noMacOSList says that the list is missing from the report, and why.
 func (r *Result) noMacOSList(why string) {
-	r.Problems = append(r.Problems, "Dernspur could not read macOS's own list of trusted root certificates ("+why+"). The list is therefore missing from this report.")
+	r.Problems = append(r.Problems, "Hordwise could not read macOS's own list of trusted root certificates ("+why+"). The list is therefore missing from this report.")
 }
 
 // trustedAnchors gives the fingerprints of the certificates that programs trust, in
@@ -93,7 +93,7 @@ func trustedAnchors(data []byte) ([]string, error) {
 	}
 	keys, ok := decoded.(map[string]any)
 	if !ok {
-		return nil, errors.New("it is not in the form that Dernspur knows")
+		return nil, errors.New("it is not in the form that Hordwise knows")
 	}
 	names := []string{}
 	for _, entries := range keys {
@@ -108,7 +108,7 @@ func trustedAnchors(data []byte) ([]string, error) {
 		}
 	}
 	if len(names) == 0 {
-		return nil, errors.New("it is not in the form that Dernspur knows")
+		return nil, errors.New("it is not in the form that Hordwise knows")
 	}
 	slices.Sort(names)
 	return slices.Compact(names), nil

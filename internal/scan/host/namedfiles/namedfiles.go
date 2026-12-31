@@ -9,9 +9,9 @@ package namedfiles
 import (
 	"runtime"
 
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/running"
-	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/running"
+	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
 )
 
 // slot keeps the names, so that the programs are read once however many ask.

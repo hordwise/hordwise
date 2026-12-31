@@ -13,7 +13,7 @@ func TestStampedVersionWins(t *testing.T) {
 	if got := String(); got != "v1.2.3" {
 		t.Errorf("String() = %q, want v1.2.3", got)
 	}
-	if got := Full(); !strings.HasPrefix(got, "Dernspur v1.2.3, built with go") {
+	if got := Full(); !strings.HasPrefix(got, "Hordwise v1.2.3, built with go") {
 		t.Errorf("Full() = %q", got)
 	}
 }

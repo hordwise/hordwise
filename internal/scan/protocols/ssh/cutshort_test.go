@@ -7,12 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/scan/protocol"
-	sshsubject "github.com/dernspur/dernspur/internal/subject/ssh"
-	"github.com/dernspur/dernspur/internal/util/connect/connecttest"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/scan/protocol"
+	sshsubject "github.com/hordwise/hordwise/internal/subject/ssh"
+	"github.com/hordwise/hordwise/internal/util/connect/connecttest"
 )
 
 // hello is a server's opening with these key exchanges and host keys.

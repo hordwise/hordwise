@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
 )
 
 // FuzzPolicyFiles reads the same bytes as each file of a crypto policy.

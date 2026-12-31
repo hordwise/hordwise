@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 )
 
 // The version primitives. Each Java version falls into exactly one.
@@ -144,7 +144,7 @@ func Java(seen JavaEvidence) (Abilities, JavaLimit) {
 
 // backportOnByDefault says whether a Java's backported hybrid group is
 // known to be on without any setting, for when its default list was not read:
-// results saved before Dernspur read it. Only Oracle's Java 25.0.5 and later
+// results saved before Hordwise read it. Only Oracle's Java 25.0.5 and later
 // updates of 25 have been seen: 25.0.5.1 offered X25519MLKEM768 as a client
 // and accepted it as a server (December 2026). Other vendors, and Oracle's
 // backports to 17 and 21, have not been tried.

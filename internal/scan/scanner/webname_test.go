@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
 )
 
 func TestNameWebServer(t *testing.T) {

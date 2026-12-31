@@ -1,6 +1,6 @@
 # What has been tested
 
-This page lists the real products Dernspur has been tried against, and what each test showed.
+This page lists the real products Hordwise has been tried against, and what each test showed.
 Read it when you want to know how far to trust a result for a particular product. If you try one that is not here, a report of the result is always welcome. For the short list of what is supported, see
 [Supported protocols](PROTOCOLS.md).
 
@@ -36,7 +36,7 @@ These are TLS servers on other stacks, and servers set up to behave oddly. On 20
 - Set up oddly, all agreed: TLS 1.3 only; TLS 1.2 with one curve; groups limited to X25519 and P-384; TLS 1.0 and 1.1 switched on (nginx 1.18 with `@SECLEVEL=0`); a client certificate required; an HTTP/2-only ALPN list.
 - A server that refuses clients sending no name (`ssl_reject_handshake`): scanned by IP address it was wrongly called plain HTTP (fixed: the report now says it needs a name), and with `--sni NAME` it agreed.
 - Exim 4.100 on AlmaLinux and FreeBSD, greeting 10 to 17 seconds late: found no TLS before the fix, agreed after it (scans of 20 to 50 seconds).
-- NATS (plain-text `INFO` first, then TLS) is not a protocol Dernspur knows: the scan stops with an error naming the greeting.
+- NATS (plain-text `INFO` first, then TLS) is not a protocol Hordwise knows: the scan stops with an error naming the greeting.
 
 ### Servers that insist on a site name
 
@@ -56,7 +56,7 @@ With the right name, each was scanned in full (Caddy with `default_sni` was not 
 
 This was a TLS 1.3 server with an ML-DSA-65 certificate (nginx, OpenSSL 3.5.10, Debian 13).
 
-- Go's own client fails with "handshake failure" (it does not offer ML-DSA in `signature_algorithms_cert`). Dernspur's own small TLS 1.3 client reads the certificate chain; it matched `openssl s_client`.
+- Go's own client fails with "handshake failure" (it does not offer ML-DSA in `signature_algorithms_cert`). Hordwise's own small TLS 1.3 client reads the certificate chain; it matched `openssl s_client`.
 - The server's signature is not verified.
 - Servers with two certificates (`openssl s_server`, OpenSSL 3.5.10, 2026-12-28): both were read for RSA with ML-DSA-65, RSA with ECDSA P-256, RSA with RSA-PSS, and ML-DSA-65 with Ed448, over TLS 1.3 alone, and for RSA with ML-DSA-65 over TLS 1.2 and 1.3.
 
@@ -64,7 +64,7 @@ This was a TLS 1.3 server with an ML-DSA-65 certificate (nginx, OpenSSL 3.5.10, 
 
 These were TLS 1.3 servers that accept none of the usual elliptic curve groups (`openssl s_server`, OpenSSL 3.5, 2026-12-22).
 
-- X25519MLKEM768 alone, with an ML-DSA-65 certificate: reported as *PQ only*. Before, Dernspur found no TLS at all.
+- X25519MLKEM768 alone, with an ML-DSA-65 certificate: reported as *PQ only*. Before, Hordwise found no TLS at all.
 - ML-DSA-87 certificate with only MLKEM1024, SecP384r1MLKEM1024, SecP256r1MLKEM768, MLKEM768 or P-384 (OpenSSL 3.5.10, 2026-12-23): the certificate is read with each. Before, it was missing from all five reports.
 - Ed448 certificate with only P-256 (the same OpenSSL and day): the certificate is read, and its key and signature are named.
 - brainpoolP256r1 alone: reported as *No PQ*. Its signature schemes cannot be tested.
@@ -74,7 +74,7 @@ These were TLS 1.3 servers that accept none of the usual elliptic curve groups (
 These were servers that use the TLS library of Erlang/OTP, from the official images and others, compared with `openssl s_client` 3.5 (2026-12-24).
 
 - Erlang 29 with OpenSSL 3.5: *PQ with fallback* (X25519MLKEM768).
-- Erlang 28.3 and 28.4 with OpenSSL 3.5: *Classical preferred*. Before, Dernspur said *No PQ*, because these releases refuse a client that lists a post-quantum group without sending a key for it.
+- Erlang 28.3 and 28.4 with OpenSSL 3.5: *Classical preferred*. Before, Hordwise said *No PQ*, because these releases refuse a client that lists a post-quantum group without sending a key for it.
 - The newest Erlang 28, and CouchDB, which runs on one: *Classical preferred*.
 - Erlang 28.3 and 29.0 with OpenSSL 3.0: *No PQ*. Erlang leaves out what its OpenSSL does not have.
 - ejabberd uses OpenSSL's TLS and not Erlang's: *PQ with fallback*.
@@ -208,7 +208,7 @@ This is the STARTTLS that XMPP clients use.
 This is the STARTTLS between XMPP servers (`xmpp-server`, port 5269).
 
 - Prosody 13.0.1 (Debian 13): TLS 1.2 and 1.3 with the same groups as its client port; versions matched `openssl s_client -starttls xmpp-server`.
-- It accepted the stream with a made-up sender name (`dernspur.invalid`).
+- It accepted the stream with a made-up sender name (`hordwise.invalid`).
 - Other servers may insist on a real one.
 
 ## Files, directories and databases
@@ -242,7 +242,7 @@ Both are scanned with `--protocol mysql`.
 - MariaDB 11.4 (official Docker image), port 3306: detected from its greeting, 67 connections per scan.
 - Also tested with host blocking turned on: with the default limit of 100 one scan completes and a second is blocked (error 1129), and the scan then stops cleanly.
 - MySQL 8.4.13 and 26.7.0 (official Docker images, 2026-12-24), port 3306, checked against `openssl s_client`: the same versions and groups. 8.4 has *No PQ*, as its groups are P-256, P-384 and P-521 only. 26.7 has *PQ with fallback*, with X25519MLKEM768 and four more post-quantum groups.
-- The same two after `SET PERSIST` had limited them to TLS 1.2, and 26.7 to X25519: *No PQ* for both. `dernspur host` named the saved settings as the cause.
+- The same two after `SET PERSIST` had limited them to TLS 1.2, and 26.7 to X25519: *No PQ* for both. `hordwise host` named the saved settings as the cause.
 
 ### SQL Server
 
@@ -272,9 +272,9 @@ Oracle calls this TCPS. It is TLS from the first byte. Port 2484 is labelled aut
 
 ### Oracle Net without TLS
 
-Oracle Net without TLS is detected automatically on port 1521, or scanned with `--protocol oracle`. Dernspur only detects it: it sends one TNS CONNECT for a made-up service; the report says connections use Native Network Encryption (unauthenticated classic Diffie-Hellman) or none, classified through the primitive `Oracle-NNE`.
+Oracle Net without TLS is detected automatically on port 1521, or scanned with `--protocol oracle`. Hordwise only detects it: it sends one TNS CONNECT for a made-up service; the report says connections use Native Network Encryption (unauthenticated classic Diffie-Hellman) or none, classified through the primitive `Oracle-NNE`.
 
-- The same Oracle AI Database 26ai Free container, port 1521: the listener refused with error 12514 (unknown service), as expected, and logged one refused connection naming the program `dernspur`.
+- The same Oracle AI Database 26ai Free container, port 1521: the listener refused with error 12514 (unknown service), as expected, and logged one refused connection naming the program `hordwise`.
 - It hides its version (`VSNNUM=0`).
 - A listener that sends its version, and one that asks for the request again (RESEND), are only tested with a stand-in.
 - Whether a server uses NNE or no encryption is not determined.
@@ -324,26 +324,26 @@ IPsec VPNs agree their keys with IKEv2, on UDP ports 500 and 4500.
 - strongSwan 6.2.0 with packets lost at random in both directions (2026-12-25): no wrong key establishment verdict, and every incomplete report says so. With 5% or 10% lost, 46 scans in 47 were complete, and took 9 to 22 seconds (32 to 59 before lost offers were sent again sooner). With 20% lost, one in six was, in just over a minute.
 - That strongSwan was built without IKEv1 (its log says so), and was reported as "not detected".
 - Windows Server 2025's own IKE service, answering through a temporary IPsec rule: the groups, ciphers, PRFs and integrity algorithms matched its built-in default set (3DES, SHA-1 and 1024-bit DH among them) and a custom default set.
-- Windows accepts any post-quantum part of an offer, even a made-up one; Dernspur detects this and counts none.
+- Windows accepts any post-quantum part of an offer, even a made-up one; Hordwise detects this and counts none.
 - strongSwan 6.0.6 (AlmaLinux 10, 2026-12-13) with its default proposal: 41 ciphers found, Camellia-CCM included, each key length listed 256, 192, 128 as offered; its own choice AES-CBC 128, HMAC-SHA2-256, P-256.
-- In FIPS mode it agrees to Curve25519 but cannot make an X25519 key, and refuses a genuine offer with it: Dernspur then makes the offer with the next group and says so in a note (before, the server's choice went undetermined).
+- In FIPS mode it agrees to Curve25519 but cannot make an X25519 key, and refuses a genuine offer with it: Hordwise then makes the offer with the next group and says so in a note (before, the server's choice went undetermined).
 - Whether ML-KEM is required (2026-12-16, strongSwan 6.0.6 in FIPS mode): reported as required when every proposal has it (ML-KEM-768 with ECP-384), also with IKEv1 allowed beside it, and as optional with `ke1_none` or a second, classical proposal.
 - ML-KEM as the first exchange: 768 and 1024 alone were reported as required, and 768 in one proposal with ECP-384 as optional.
 - ML-KEM-512 alone was reported as required, with the server's own choice checked.
 - strongSwan connecting to listening mode with the same ML-KEM-768 proposals was reported the same way.
 - strongSwan 6.2.0 (Debian sid, 2026-12-25) behind a firewall that dropped everything after 1 to 60 packets: always *Unknown*, in 2 to 3 seconds with a 1 second timeout. Before, it was wrongly *No PQ* when cut off within the first 5 packets, and took up to 3 minutes.
 - Which one the server chooses when a client offers ML-KEM first and classical second (2026-12-22): strongSwan 6.0.6 (AlmaLinux 10) goes by the order of its own proposals, and FortiOS 8.0.3 (FortiGate virtual machine) by the client's. With ML-KEM optional, both were reported correctly: *Classical preferred* for strongSwan with a classical proposal first, and *PQ with fallback* for the FortiGate.
-- Libreswan 5.4.2 (AlmaLinux 10, 2026-12-23), set to ask every client for a cookie: its groups (ECP-256, ECP-384 and MODP-2048), ciphers, PRFs and integrity algorithm matched its settings. It accepts the cookie only with the rest of the message unchanged, which earlier versions of Dernspur did not do. They reported no answer.
+- Libreswan 5.4.2 (AlmaLinux 10, 2026-12-23), set to ask every client for a cookie: its groups (ECP-256, ECP-384 and MODP-2048), ciphers, PRFs and integrity algorithm matched its settings. It accepts the cookie only with the rest of the message unchanged, which earlier versions of Hordwise did not do. They reported no answer.
 - Other vendors have not been tried.
 
 ### SSL VPN portals
 
 - FortiGate virtual machine, FortiOS 8.0.3 (2026-12-22): the VPN's web portal on port 10443. TLS 1.2 and 1.3, and 11 key establishment groups, five of them with ML-KEM: exactly those in its settings (`tls-groups`). It prefers ML-KEM on its own (`MLKEM1024` first). Nothing answered over DTLS on that port. The admin page on port 443 has a list of its own, with `X25519MLKEM768` only.
-- The same FortiGate's admin page on port 443 (2026-12-23) answers about 25 quick connections, then hangs up on most until they slow to about ten a second. Dernspur slows down and reads everything, in about 7 seconds, three scans in a row.
+- The same FortiGate's admin page on port 443 (2026-12-23) answers about 25 quick connections, then hangs up on most until they slow to about ten a second. Hordwise slows down and reads everything, in about 7 seconds, three scans in a row.
 
 ### PPTP
 
-PPTP is detected automatically on port 1723, or scanned with `--protocol pptp`. Dernspur only detects it: it sends one Start-Control-Connection-Request, then a polite Stop; no login. PPTP has no public-key cryptography, and is classified as a whole through the primitive `PPTP`.
+PPTP is detected automatically on port 1723, or scanned with `--protocol pptp`. Hordwise only detects it: it sends one Start-Control-Connection-Request, then a polite Stop; no login. PPTP has no public-key cryptography, and is classified as a whole through the primitive `PPTP`.
 
 - PoPToP `pptpd` 1.4.0 (Debian 12 package), port 1723: accepted the control connection and reported host name `local`, vendor `linux`, firmware revision 1 (PoPToP's fixed values).
 - Its per-connection process exited after the Stop request.
@@ -369,7 +369,7 @@ QUIC runs over UDP and is scanned with `--protocol quic`. It is also scanned aut
 - IIS on Windows Server 2028 preview given the header `Alt-Svc: h3=":443"; ma=86400` (2026-12-13): the HTTPS scan read it and scanned QUIC on UDP 443 in the same run (HTTP/3 and SMB over QUIC, the same three ML-KEM groups as TCP), and the readiness report gave it its own line; by IP address without `--sni` the QUIC handshake was refused (CONNECTION_REFUSED), and its summary was "unknown".
 - IIS sends no `Alt-Svc` by default.
 - Caddy 2 (2026-12-25) behind a firewall that dropped everything after 4 to 70 packets: *Unknown* wherever it was cut off. Before, it was wrongly *PQ only* when cut off between the ML-KEM offers and the classical ones.
-- The same server, asked by its address alone (2026-12-23), refuses with `CONNECTION_REFUSED`, the code a busy server also uses, and not with a TLS alert. Dernspur now says it could be either, and never takes it as a "no" for a key establishment group. With `--sni`, HTTP/3 and SMB over QUIC were reported as before.
+- The same server, asked by its address alone (2026-12-23), refuses with `CONNECTION_REFUSED`, the code a busy server also uses, and not with a TLS alert. Hordwise now says it could be either, and never takes it as a "no" for a key establishment group. With `--sni`, HTTP/3 and SMB over QUIC were reported as before.
 - A list with both `172.28.135.60 443` and the same with `protocol=quic` (both `sni=server2028.pqc.test`), 2026-12-13: QUIC was scanned twice (by advert and on its own) and the readiness report showed one QUIC line.
 - An OpenSSL 3.5 `s_server -dtls1_2` on AlmaLinux 10 FIPS scanned with `--protocol quic` (2026-12-13): no QUIC answer, after which DTLS was tried and the port scanned as DTLS 1.2 with its certificate; `s_server` serves one client at a time, and must be fresh for the one-hello check to be answered.
 - Envoy 1.31 to 1.40, and 1.41 in development (official Docker images, 2026-12-25), each with several settings: up to 1.38 *No PQ*, from 1.39 X25519MLKEM768 as well. Only 1.41 followed its `ecdh_curves`, which Envoy's own release notes for 1.41 agree with. No other QUIC client was used to compare.
@@ -421,7 +421,7 @@ DTLS runs over UDP and is scanned with `--protocol dtls`.
 - DTLS clients (2026-12-26): wolfSSL 5.9.6's example client offering DTLS 1.3 with SecP256r1MLKEM768 alone (*PQ only*), and with its usual groups (*PQ with fallback*). OpenSSL 3.5.10 and GnuTLS's `gnutls-cli --udp` on AlmaLinux 10 offer DTLS 1.2 only. They are *No PQ*, although GnuTLS lists three ML-KEM groups. Each stops at once when it is refused.
 - VNC viewers (2026-12-26), Ubuntu 26.04 on port 5901: TigerVNC 1.15.0 takes VeNCrypt's `X509None` and offers TLS 1.2 and 1.3 with classical groups only (*No PQ*), as does its anonymous kind (`TLSNone`). With `-SecurityTypes VncAuth` it leaves, as it should. GTK's `gvncviewer` 1.5.0 asks its user for certificates before it starts TLS; without them it left.
 - GTK's VNC viewer (gtk-vnc 1.5.0 with GnuTLS 3.8.13, Fedora 45, 2026-12-27), asked for certificates: TLS 1.0 to 1.3, ten classical groups and no ML-KEM (*No PQ*).
-- OpenVPN 2.7.10 with OpenSSL 3.5.10 on AlmaLinux 10 (2026-12-26): over UDP and TCP, with no key, with `tls-crypt`, and over UDP with `tls-auth` (SHA-1 with a direction, SHA-512 without). It offers three ML-KEM groups first (*PQ with fallback*), and logs Dernspur's refusal as a handshake failure. With `tls-crypt-v2`, the client's key or the server's reads it, over UDP and TCP.
+- OpenVPN 2.7.10 with OpenSSL 3.5.10 on AlmaLinux 10 (2026-12-26): over UDP and TCP, with no key, with `tls-crypt`, and over UDP with `tls-auth` (SHA-1 with a direction, SHA-512 without). It offers three ML-KEM groups first (*PQ with fallback*), and logs Hordwise's refusal as a handshake failure. With `tls-crypt-v2`, the client's key or the server's reads it, over UDP and TCP.
 
 ### TLS clients (protocol detected from the first byte of the ClientHello)
 
@@ -475,7 +475,7 @@ DTLS runs over UDP and is scanned with `--protocol dtls`.
 
 - Clients with default settings: 1.80 offered x25519, x448, P-256/384/521, three brainpool groups and ffdhe2048/3072/4096, no ML-KEM. 1.81 to 1.85 added X25519MLKEM768 at the end, and 1.86 to 1.86.2 added SecP256r1MLKEM768 and SecP384r1MLKEM1024 too, each time with only an x25519 key share: an OpenSSL 3.5.10 server asked for X25519MLKEM768 with a HelloRetryRequest, and the client sent it. 1.87 offered X25519MLKEM768 first with its key share. 1.80 with `-Djdk.tls.namedGroups=MLKEM768,x25519` offered MLKEM768 as 0x0768, a number from before IANA's (0x0201), reported as "MLKEM768 (pre-standard number)" and classified non-compliant.
 - The FIPS edition offered P-256/384/521 and FFDHE only.
-- As servers, scanned by dernspur: 1.80 accepted no ML-KEM group; 1.81 accepted X25519MLKEM768, and 1.86 and 1.87 all three hybrid groups, following the client's order.
+- As servers, scanned by hordwise: 1.80 accepted no ML-KEM group; 1.81 accepted X25519MLKEM768, and 1.86 and 1.87 all three hybrid groups, following the client's order.
 
 ### Thunderbird 162.0 on Windows 11 26H2 (listening mode, IMAP and SMTP STARTTLS)
 
@@ -535,7 +535,7 @@ DTLS runs over UDP and is scanned with `--protocol dtls`.
 
 ### STARTTLS: RDP
 
-- FreeRDP 3 (`xfreerdp3 +auth-only`): offered TLS, CredSSP and early user authorisation; Dernspur picks CredSSP.
+- FreeRDP 3 (`xfreerdp3 +auth-only`): offered TLS, CredSSP and early user authorisation; Hordwise picks CredSSP.
 
 ### IKEv2 VPN clients (UDP; `--protocol ike`, or automatic on ports 500 and 4500)
 

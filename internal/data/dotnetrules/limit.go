@@ -10,7 +10,7 @@
 //     On by default for programs built for 4.6 or later. The list has TLS 1.3 in
 //     it from .NET Framework 4.8 (4.7.2 ends it at TLS 1.2).
 //
-// Checked with programs built for 4.0 to 4.8 that connected to Dernspur, on
+// Checked with programs built for 4.0 to 4.8 that connected to Hordwise, on
 // Windows 10, Server 2019, 2022 and 2028, and with Microsoft's published source
 // (AppContextDefaultValues.Defaults.cs). The version a program's .config file
 // names (supportedRuntime's sku) changes nothing.

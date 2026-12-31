@@ -18,8 +18,8 @@ import (
 
 	"golang.org/x/net/quic"
 
-	"github.com/dernspur/dernspur/internal/data/report/httpreport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/httpreport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
 )
 
 // TestHTTP3NotScanned: the cases where the advert is only reported, each

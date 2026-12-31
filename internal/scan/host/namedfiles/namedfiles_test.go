@@ -5,8 +5,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
 )
 
 // The programs are read once however many ask, and only for this machine itself.

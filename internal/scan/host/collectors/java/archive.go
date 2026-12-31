@@ -39,7 +39,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
 )
 
 // maxArchiveDepth is how many archives inside archives are opened: an EAR

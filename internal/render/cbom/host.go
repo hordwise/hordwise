@@ -1,7 +1,7 @@
 package cbom
 
-// This file builds a CBOM from a host report ("dernspur host --format cbom"): a
-// scan of the machine dernspur ran on.
+// This file builds a CBOM from a host report ("hordwise host --format cbom"): a
+// scan of the machine hordwise ran on.
 //
 //   - The CBOM's subject (metadata.component) is the machine, as a
 //     component of type "operating-system", with its name, operating
@@ -49,9 +49,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // BuildHost makes a CycloneDX CBOM from one host report.
@@ -74,26 +74,26 @@ func BuildHost(subjects subject.Set, report *machinereport.Report) *BOM {
 func hostComponent(subjects subject.Set, report *machinereport.Report) *Component {
 	m := report.Machine
 	properties := []Property{
-		{"dernspur:role", "machine"},
-		{"dernspur:os", m.OS},
-		{"dernspur:architecture", m.Architecture},
-		{"dernspur:administrator", m.Administrator.YesNo()},
-		{"dernspur:fips-mode", report.FIPSText()},
+		{"hordwise:role", "machine"},
+		{"hordwise:os", m.OS},
+		{"hordwise:architecture", m.Architecture},
+		{"hordwise:administrator", m.Administrator.YesNo()},
+		{"hordwise:fips-mode", report.FIPSText()},
 	}
 	if m.OSID != "" {
-		properties = append(properties, Property{"dernspur:os-id", m.OSID})
+		properties = append(properties, Property{"hordwise:os-id", m.OSID})
 	}
 	if m.MachineID != "" {
-		properties = append(properties, Property{"dernspur:machine-id", m.MachineID + " (from " + m.MachineIDSource + ")"})
+		properties = append(properties, Property{"hordwise:machine-id", m.MachineID + " (from " + m.MachineIDSource + ")"})
 	}
 	for _, address := range m.Addresses {
-		properties = append(properties, Property{"dernspur:ip-address", address})
+		properties = append(properties, Property{"hordwise:ip-address", address})
 	}
 	if report.PackageManager != "" {
-		properties = append(properties, Property{"dernspur:package-manager", report.PackageManager})
+		properties = append(properties, Property{"hordwise:package-manager", report.PackageManager})
 	}
 	if report.TPM != nil {
-		properties = append(properties, Property{"dernspur:tpm", report.TPM.String()})
+		properties = append(properties, Property{"hordwise:tpm", report.TPM.String()})
 	}
 	for _, s := range subjects.Hosts { // the subjects' properties of the machine
 		if described, ok := s.(subject.Described); ok && s.Present(report) {
@@ -110,7 +110,7 @@ func hostComponent(subjects subject.Set, report *machinereport.Report) *Componen
 		}
 	}
 	if d := report.DiskSearch; d != nil {
-		properties = append(properties, Property{"dernspur:disk-search", fmt.Sprintf(
+		properties = append(properties, Property{"hordwise:disk-search", fmt.Sprintf(
 			"searched %s; %d folders, %d files in %.1f seconds; %d folders and %d archives not readable",
 			strings.Join(d.Started, ", "), d.Folders, d.Files, d.Seconds, d.FoldersNotRead, d.ArchivesNotRead)})
 	}

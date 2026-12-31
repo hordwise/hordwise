@@ -1,4 +1,4 @@
-// Package machinereport is the report on one machine, made by "dernspur
+// Package machinereport is the report on one machine, made by "hordwise
 // host". It puts together what each topic has to say, holds what belongs to
 // no topic (the machine itself, what was running, what was searched), and
 // the answers about post-quantum cryptography worked out from it all.

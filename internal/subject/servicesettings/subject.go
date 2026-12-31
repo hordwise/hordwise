@@ -16,13 +16,13 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/data/servicerules"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/layout"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/servicerules"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/layout"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // Name is the subject's name.
@@ -311,7 +311,7 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		version := commonVersion(settings)
 		properties := []subject.Property{}
 		for _, s := range settings {
-			properties = append(properties, subject.Property{Name: "dernspur:tls-setting", Value: settingFact(s, version)})
+			properties = append(properties, subject.Property{Name: "hordwise:tls-setting", Value: settingFact(s, version)})
 		}
 		b.AddApplication(subject.ApplicationComponent{Ref: componentPrefix + name, Name: name, Version: version,
 			Description: "TLS settings read from its configuration", Properties: properties})

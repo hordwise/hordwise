@@ -8,7 +8,7 @@ package java
 // Java's own TLS, so it has its own answer to whether it can use
 // post-quantum key exchange. Its class names do not tell: every version
 // from 1.80 holds ML-KEM classes. What was found with the jars from Maven
-// Central and a small BCJSSE client and server against dernspur
+// Central and a small BCJSSE client and server against hordwise
 // (December 2026):
 //
 //   - 1.80 (and older): no hybrid group. org/bouncycastle/tls/NamedGroup
@@ -41,7 +41,7 @@ import (
 	"bytes"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
 )
 
 // The class files read, as their paths end (a shaded copy has more in

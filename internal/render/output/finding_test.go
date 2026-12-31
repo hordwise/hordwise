@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
 )
 
 // TestFindingBullet: a finding has its reasons under it, each on a line of its

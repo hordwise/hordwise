@@ -1,7 +1,7 @@
 package sshreport
 
 // Lookups of an SSH algorithm name's building blocks, for parts of
-// dernspur that read names from configuration files rather than from a
+// hordwise that read names from configuration files rather than from a
 // server's KEXINIT (the host scan, for Red Hat's crypto policy and
 // sshd_config), so that an algorithm allowed by the configuration and one
 // offered on the wire get the same primitives and classification.

@@ -2,7 +2,7 @@ package ike
 
 // This file is the client side of the IKE scanner: it reads the first
 // message an IPsec VPN client (an IKE "initiator") sends when it connects
-// to dernspur in listening mode (dernspur listen ... --protocol ike),
+// to hordwise in listening mode (hordwise listen ... --protocol ike),
 // and describes what it offers.
 //
 // As with TLS and SSH, the client lists everything in its first message:
@@ -16,7 +16,7 @@ package ike
 //     payload lists transforms (encryption, hash, authentication method
 //     and group, all in one).
 //
-// dernspur answers with "no proposal chosen", so the client gives up
+// hordwise answers with "no proposal chosen", so the client gives up
 // politely. UDP has no connections, so the listener hands this file one
 // message at a time.
 
@@ -27,8 +27,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 )
 
 // nonESPMarker is the 4 zero bytes in front of IKE messages on port 4500
@@ -126,7 +126,7 @@ func ScanClient(datagram []byte) (*ikereport.ClientReport, []byte) {
 	}
 
 	report.Notes = append(report.Notes,
-		"The client will report that the server refused its proposals, as Dernspur answered \"no proposal chosen\".")
+		"The client will report that the server refused its proposals, as Hordwise answered \"no proposal chosen\".")
 	// An IKEv1 client names its method in each transform.
 	if report.Version == "IKEv2" {
 		report.Notes = append(report.Notes, ikereport.AuthenticationLaterNote)

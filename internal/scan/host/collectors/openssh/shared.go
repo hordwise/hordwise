@@ -8,13 +8,13 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/data/sshkey"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
-	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/opensshreport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/data/sshkey"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/scan/host/sysconfig"
 )
 
 // orEmpty turns nil into an empty list, so the JSON shows [] rather than
@@ -95,7 +95,7 @@ func readAuthorityKeys(root, file string, knownHosts bool) []opensshreport.Autho
 		authority := opensshreport.AuthorityKey{File: file, Hosts: hosts, Algorithm: settingreport.Algorithm{Primitives: []string{}}}
 		report, ok := sshkey.ParseFile([]byte(line))
 		if !ok {
-			authority.Note = "a line in " + file + " holds no key Dernspur understands"
+			authority.Note = "a line in " + file + " holds no key Hordwise understands"
 			keys = append(keys, authority)
 			continue
 		}

@@ -36,7 +36,7 @@ import (
 	"errors"
 	"os"
 
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 const (

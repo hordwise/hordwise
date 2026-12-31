@@ -10,12 +10,12 @@ package java
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/vercmp"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/vercmp"
 )
 
 // LibraryName is the finder's name.
@@ -202,15 +202,15 @@ func (LibraryFinder) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		if l.Inside != "" {
 			where += "!" + l.Inside
 		}
-		properties := []subject.Property{{Name: "dernspur:archive", Value: where}, {Name: "dernspur:identified-by", Value: l.IdentifiedBy}}
+		properties := []subject.Property{{Name: "hordwise:archive", Value: where}, {Name: "hordwise:identified-by", Value: l.IdentifiedBy}}
 		if l.Artifact != "" {
-			properties = append(properties, subject.Property{Name: "dernspur:artifact", Value: l.Artifact})
+			properties = append(properties, subject.Property{Name: "hordwise:artifact", Value: l.Artifact})
 		}
 		if l.Package != nil {
-			properties = append(properties, subject.Property{Name: "dernspur:package", Value: l.Package.Name + " " + l.Package.Version})
+			properties = append(properties, subject.Property{Name: "hordwise:package", Value: l.Package.Name + " " + l.Package.Version})
 		}
 		for _, capability := range l.Capabilities {
-			properties = append(properties, subject.Property{Name: "dernspur:capability", Value: capability})
+			properties = append(properties, subject.Property{Name: "hordwise:capability", Value: capability})
 		}
 		version := l.Version
 		if version == "" {

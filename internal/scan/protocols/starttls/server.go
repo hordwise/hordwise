@@ -1,12 +1,12 @@
 package starttls
 
 // This file, server_more.go and server_binary.go are the server side of STARTTLS, for
-// listening mode (dernspur listen). Negotiate (starttls.go) plays the
+// listening mode (hordwise listen). Negotiate (starttls.go) plays the
 // client to scan a server; Accept plays the server, so that a client that
 // starts in plain text gets as far as sending its TLS ClientHello, which
 // the TLS package then reads.
 //
-// dernspur only plays each server far enough for that: it greets the
+// hordwise only plays each server far enough for that: it greets the
 // client, says it supports STARTTLS (and nothing else useful), answers
 // the client's request to start TLS with "go ahead", and refuses any
 // other command politely. No login is ever accepted.
@@ -26,12 +26,12 @@ import (
 	"net"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/util/connect"
 )
 
-// serverName is the name dernspur gives itself in greetings.
-const serverName = "dernspur"
+// serverName is the name hordwise gives itself in greetings.
+const serverName = "hordwise"
 
 // maxCommands is how many commands a client may send before asking for
 // TLS. Real clients ask within two or three.
@@ -50,7 +50,7 @@ type Accepted struct {
 	Protocol string
 
 	// Transcript lists what each side said, in order, for example
-	// "client: EHLO laptop" and "Dernspur: 250 STARTTLS". Binary messages
+	// "client: EHLO laptop" and "Hordwise: 250 STARTTLS". Binary messages
 	// are described in words.
 	Transcript []string
 
@@ -62,7 +62,7 @@ type Accepted struct {
 
 // transcript records the conversation.
 func (a *Accepted) client(text string) { a.Transcript = append(a.Transcript, "client: "+text) }
-func (a *Accepted) server(text string) { a.Transcript = append(a.Transcript, "Dernspur: "+text) }
+func (a *Accepted) server(text string) { a.Transcript = append(a.Transcript, "Hordwise: "+text) }
 
 // Accept plays the server's side of a protocol's plain-text start, up to
 // the point where the client is about to send its TLS ClientHello. reader
@@ -181,7 +181,7 @@ func acceptMail(conn net.Conn, reader *bufio.Reader, a *Accepted, protocol, hell
 // IMAP (RFC 9051, STARTTLS in RFC 2595)
 // ---------------------------------------------------------------------------
 
-// imapCapabilities is what dernspur says it supports. LOGINDISABLED
+// imapCapabilities is what hordwise says it supports. LOGINDISABLED
 // tells the client it cannot log in without TLS.
 const imapCapabilities = "IMAP4rev1 STARTTLS LOGINDISABLED"
 
@@ -383,7 +383,7 @@ func say(conn net.Conn, a *Accepted, lines ...string) error {
 }
 
 // hear reads one line from the client and records it. Passwords are never
-// recorded: dernspur refuses logins, but a client might still send one.
+// recorded: hordwise refuses logins, but a client might still send one.
 func hear(reader *bufio.Reader, a *Accepted) (string, error) {
 	line, err := readLine(reader)
 	if err != nil {

@@ -13,10 +13,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/windowsreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/windowsreport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // Name is the subject's name.
@@ -103,15 +103,15 @@ var kindLabels = map[string]string{
 func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 	w := report.WindowsCrypto
 	for _, f := range w.SystemFiles {
-		properties := []subject.Property{{Name: "dernspur:found-by", Value: "Windows system file"}, {Name: "dernspur:role", Value: f.Role}}
+		properties := []subject.Property{{Name: "hordwise:found-by", Value: "Windows system file"}, {Name: "hordwise:role", Value: f.Role}}
 		if f.Name == "bcryptprimitives.dll" {
 			names := []string{}
 			for _, a := range w.CNGAlgorithms {
 				names = append(names, a.Name+" ("+a.Kind+")")
 			}
-			properties = append(properties, subject.Property{Name: "dernspur:cng-algorithms", Value: strings.Join(names, ", ")})
+			properties = append(properties, subject.Property{Name: "hordwise:cng-algorithms", Value: strings.Join(names, ", ")})
 			for _, capability := range Capabilities(w.CNGAlgorithms) {
-				properties = append(properties, subject.Property{Name: "dernspur:capability", Value: capability})
+				properties = append(properties, subject.Property{Name: "hordwise:capability", Value: capability})
 			}
 		}
 		b.AddApplication(subject.ApplicationComponent{

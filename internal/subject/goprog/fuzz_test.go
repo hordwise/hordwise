@@ -3,8 +3,8 @@ package goprog
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/goreport"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/goreport"
 )
 
 // The Go version and GODEBUG settings come from a program's own file.

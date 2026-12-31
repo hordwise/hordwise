@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
 )
 
 // TestNamedPipeDoesNotStopTheScan puts a named pipe where the policy's state

@@ -3,8 +3,8 @@ package collecting
 // Which package each thing found came from.
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
 )
 
 // Owned is implemented by a finder whose items can belong to a package, so

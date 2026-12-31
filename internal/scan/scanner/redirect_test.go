@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
 )
 
 func TestSameDomain(t *testing.T) {

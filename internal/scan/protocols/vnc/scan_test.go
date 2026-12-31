@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/vncreport"
+	"github.com/hordwise/hordwise/internal/data/report/vncreport"
 )
 
 // startServer starts a stand-in VNC server offering the given security

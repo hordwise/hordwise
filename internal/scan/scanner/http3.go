@@ -21,9 +21,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/httpreport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/util/hostname"
+	"github.com/hordwise/hordwise/internal/data/report/httpreport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/util/hostname"
 )
 
 // The values of Options.QUICCheck.
@@ -59,10 +59,10 @@ func checkHTTP3(report *netreport.Service, options Options) {
 	case strings.EqualFold(host, name) || strings.EqualFold(host, options.Host):
 		host = options.Host
 	case !options.FollowRedirects:
-		check.HTTP3Note = fmt.Sprintf("not scanned: it is on another server. To scan it too, use `--follow-redirects`, or run `dernspur --protocol quic %s %s`", host, port)
+		check.HTTP3Note = fmt.Sprintf("not scanned: it is on another server. To scan it too, use `--follow-redirects`, or run `hordwise --protocol quic %s %s`", host, port)
 		return
 	case !sameDomain(name, host):
-		check.HTTP3Note = fmt.Sprintf("not scanned: it is outside the domain %s, and Dernspur only follows servers within the scanned domain. If you are allowed to scan it, run `dernspur --protocol quic %s %s`", domainOf(name), host, port)
+		check.HTTP3Note = fmt.Sprintf("not scanned: it is outside the domain %s, and Hordwise only follows servers within the scanned domain. If you are allowed to scan it, run `hordwise --protocol quic %s %s`", domainOf(name), host, port)
 		return
 	}
 

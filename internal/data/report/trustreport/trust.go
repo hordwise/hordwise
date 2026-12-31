@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
 )
 
 // StoreSystem is the Kind of the system's own trust store, for the

@@ -12,14 +12,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/certreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/judge/policy"
-	"github.com/dernspur/dernspur/internal/scan/host/certificates"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors/machinecerts"
-	"github.com/dernspur/dernspur/internal/subject/list"
-	machinecertssubject "github.com/dernspur/dernspur/internal/subject/machinecerts"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/certreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/judge/policy"
+	"github.com/hordwise/hordwise/internal/scan/host/certificates"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/machinecerts"
+	"github.com/hordwise/hordwise/internal/subject/list"
+	machinecertssubject "github.com/hordwise/hordwise/internal/subject/machinecerts"
 )
 
 // makeCert makes a certificate with the given key, signed by issuerKey

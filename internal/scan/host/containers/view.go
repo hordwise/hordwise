@@ -16,7 +16,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/containerpaths"
+	"github.com/hordwise/hordwise/internal/data/containerpaths"
 )
 
 // View is the file system a container sees.
@@ -61,7 +61,7 @@ func (i Image) from(layer int) []string {
 }
 
 // notFound is a folder that no container has: what is not there is said to be in it.
-const notFound = ".dernspur-not-found"
+const notFound = ".hordwise-not-found"
 
 // Locate gives where on this machine to read a file. path is either the
 // file's place on this machine (inside the container's folder) or a path as

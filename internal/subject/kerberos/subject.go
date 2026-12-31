@@ -8,10 +8,10 @@
 package kerberos
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/kerberosreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/kerberosreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // Name is the subject's name.
@@ -125,7 +125,7 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		b.AddProtocol(subject.ProtocolComponent{
 			Ref:  "protocol:kerberos:" + in(setting.Container) + setting.File + ":" + setting.Realm + ":" + setting.Name,
 			Name: "Kerberos (" + setting.Name + place(setting) + ")", Kind: "other", Version: "5", Assets: assets,
-			Properties: []subject.Property{{Name: "dernspur:source", Value: setting.File}},
+			Properties: []subject.Property{{Name: "hordwise:source", Value: setting.File}},
 		})
 	}
 }

@@ -9,7 +9,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/dernspur/dernspur/internal/util/privatefile"
+	"github.com/hordwise/hordwise/internal/util/privatefile"
 )
 
 // openForAppend opens the results file for adding to, creating it if it is

@@ -14,13 +14,13 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/diskreport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/layout"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/diskreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/layout"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // Name is the subject's name.
@@ -113,7 +113,7 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, r *machin
 		if disks.DisksNotReadable == 1 {
 			them = "it"
 		}
-		rows = append(rows, []string{"Disks not read:", fmt.Sprintf("%d. To include %s, run Dernspur as root.", disks.DisksNotReadable, them)})
+		rows = append(rows, []string{"Disks not read:", fmt.Sprintf("%d. To include %s, run Hordwise as root.", disks.DisksNotReadable, them)})
 	}
 	d.Table(2, rows)
 	for _, volume := range disks.Volumes {
@@ -210,19 +210,19 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 			if m.Detail != "" {
 				text += " (" + m.Detail + ")"
 			}
-			properties = append(properties, subject.Property{Name: "dernspur:disk-unlock", Value: text})
+			properties = append(properties, subject.Property{Name: "hordwise:disk-unlock", Value: text})
 		}
 		if len(v.SameKey) > 0 {
-			properties = append(properties, subject.Property{Name: "dernspur:note", Value: "the same key encrypts: " + strings.Join(v.SameKey, ", ")})
+			properties = append(properties, subject.Property{Name: "hordwise:note", Value: "the same key encrypts: " + strings.Join(v.SameKey, ", ")})
 		}
 		if v.HeaderFile != "" {
-			properties = append(properties, subject.Property{Name: "dernspur:note", Value: "its header is in " + v.HeaderFile})
+			properties = append(properties, subject.Property{Name: "hordwise:note", Value: "its header is in " + v.HeaderFile})
 		}
 		if v.Unprotected {
-			properties = append(properties, subject.Property{Name: "dernspur:note", Value: "protection is off, which leaves the key on the disk for anyone to read"})
+			properties = append(properties, subject.Property{Name: "hordwise:note", Value: "protection is off, which leaves the key on the disk for anyone to read"})
 		}
 		if v.Unread != "" {
-			properties = append(properties, subject.Property{Name: "dernspur:note", Value: v.Unread})
+			properties = append(properties, subject.Property{Name: "hordwise:note", Value: v.Unread})
 		}
 		component := subject.ProtocolComponent{
 			Ref:        "protocol:disk:" + v.Device,

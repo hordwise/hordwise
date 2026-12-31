@@ -1,7 +1,7 @@
 # Host scan: VPN and disks
 
 A VPN that only connects out cannot be found by scanning the network, and an
-encrypted disk cannot be seen at all. Both are easy to overlook, and this page helps you check them with `dernspur host`.
+encrypted disk cannot be seen at all. Both are easy to overlook, and this page helps you check them with `hordwise host`.
 
 ## Contents
 
@@ -17,7 +17,7 @@ encrypted disk cannot be seen at all. Both are easy to overlook, and this page h
 Both need administrator rights for a full answer:
 
 ```sh
-sudo dernspur host --full
+sudo hordwise host --full
 ```
 
 ```text
@@ -33,11 +33,11 @@ strongSwan connection cstest
 VPN checks work on Linux and FreeBSD. The answer covers two things: the
 **software** installed and the **settings** of each connection.
 
-On Windows and macOS, the report says "VPN not checked" and has a note, as Dernspur does not read VPN settings there.
+On Windows and macOS, the report says "VPN not checked" and has a note, as Hordwise does not read VPN settings there.
 On Windows, the note also says when Routing and Remote Access is running, which is Windows' own VPN server. To
 check a VPN server, such as SSTP or IKEv2, [scan it over the network](SERVERS.md).
 
-Dernspur judges only key establishment. The other algorithms in a connection's proposals,
+Hordwise judges only key establishment. The other algorithms in a connection's proposals,
 such as its ciphers, are listed but not judged.
 
 ### The software
@@ -50,7 +50,7 @@ such as its ciphers, are listed but not judged.
 | NetBird | 0.85, if it is switched on at both devices |
 
 NetBird's ML-KEM is switched on by the variable `NB_ENABLE_PQ_MLKEM=true` or by
-`netbird up --enable-pq-mlkem`. Dernspur reads the variable from a running NetBird, as
+`netbird up --enable-pq-mlkem`. Hordwise reads the variable from a running NetBird, as
 root, and answers "ready" or "not ready" by it. It does not read the saved setting, as
 that file holds private keys. A new enough NetBird without the variable is "unknown".
 
@@ -78,7 +78,7 @@ the ML-KEM choice, or a classical proposal after the first. The reason says so.
 WireGuard uses X25519, which a quantum computer could break. A tunnel is ready
 only if **every peer has a pre-shared key**, which is mixed into its keys. X25519 is then
 compliant, as the key protects the traffic too. A tunnel with no peers is not assessed, nor is
-one with a pre-shared key kept outside its file, where Dernspur cannot check it. The
+one with a pre-shared key kept outside its file, where Hordwise cannot check it. The
 files cannot show whether that key was shared safely. A key of all zeros counts
 as none, as WireGuard ignores it.
 
@@ -131,7 +131,7 @@ method that must be combined with another does not count. A BitLocker volume wit
 A TPM 1.2 is at less risk than network unlock, as it never stores its public
 key on the disk. It still relies on RSA.
 
-LUKS can keep a volume's header in a file or on another disk. Dernspur finds the
+LUKS can keep a volume's header in a file or on another disk. Hordwise finds the
 header if `/etc/crypttab` names it (`header=`). For any other such volume, the
 answer is unknown while it is open, as the header says how it can be unlocked. A
 closed one looks like random data and is not found.

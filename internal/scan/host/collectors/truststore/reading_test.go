@@ -152,7 +152,7 @@ func TestUnreadableStores(t *testing.T) {
 	result := Read(root, []string{"/opt/ssl"})
 	result.AddJavaStore(root, "/java", nil)
 	problems := strings.Join(result.Problems, "\n")
-	for _, want := range []string{"could not read the trust store /etc/ssl/cert.pem: ", "Dernspur could not read 1 certificate in /etc/ssl/certs/ca-certificates.crt", "could not read the Java trust store "} {
+	for _, want := range []string{"could not read the trust store /etc/ssl/cert.pem: ", "Hordwise could not read 1 certificate in /etc/ssl/certs/ca-certificates.crt", "could not read the Java trust store "} {
 		if !strings.Contains(problems, want) {
 			t.Errorf("no %q in\n%s", want, problems)
 		}

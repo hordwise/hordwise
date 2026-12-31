@@ -10,11 +10,11 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/layout"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/layout"
 )
 
 // ClientSubject is an SSH client as a subject. It holds nothing.
@@ -130,9 +130,9 @@ func (ClientSubject) AddToCBOM(report *netreport.Client, b subject.CBOM) {
 	}
 	symmetric, symmetricProperties := SymmetricAssets(ssh.Encryption, ssh.MAC, ssh.Compression)
 
-	properties := []subject.Property{{Name: "dernspur:role", Value: "client"}, {Name: "dernspur:client-banner", Value: ssh.ClientBanner}}
+	properties := []subject.Property{{Name: "hordwise:role", Value: "client"}, {Name: "hordwise:client-banner", Value: ssh.ClientBanner}}
 	for _, marker := range ssh.ExtensionMarkers {
-		properties = append(properties, subject.Property{Name: "dernspur:ssh-feature", Value: marker.Name + ": " + marker.Description})
+		properties = append(properties, subject.Property{Name: "hordwise:ssh-feature", Value: marker.Name + ": " + marker.Description})
 	}
 	properties = append(properties, symmetricProperties...)
 

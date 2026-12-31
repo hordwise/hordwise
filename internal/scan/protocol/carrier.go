@@ -5,10 +5,10 @@ package protocol
 import (
 	"slices"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
 )
 
-// Carrier is a protocol dernspur scans whose result is a TLS report
+// Carrier is a protocol hordwise scans whose result is a TLS report
 // (report.TLS): QUIC, for example, carries TLS 1.3 inside it. A carrier
 // has no part of the report of its own, so it is not a Scanning: the
 // TLS subject judges, summarises and draws what it found. It only knows how

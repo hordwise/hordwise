@@ -31,7 +31,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/scan/protocols/udppace"
+	"github.com/hordwise/hordwise/internal/scan/protocols/udppace"
 )
 
 // The opcodes used (the top five bits of the first byte).

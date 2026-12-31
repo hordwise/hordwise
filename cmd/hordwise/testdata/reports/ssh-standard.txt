@@ -1,0 +1,1041 @@
+Share with care. This report describes weaknesses in the systems it covers. Think before you share or
+save it.
+
+HORDWISE MACHINE REPORT
+=======================
+Machine:        box.example
+System:
+Architecture:
+Addresses:      (none)
+Run as root:    unknown
+FIPS mode:      unknown
+Packages from:  (none)
+Scanned:        0001-01-01 00:00:00 UTC, took 0.0 seconds
+Policy:         Hordwise standard policy, version (date) (built-in)
+
+Key establishment:  PQ in some software (no TLS found, SSH partly ready, no VPN found)
+Authentication:     Classical
+PQ readiness:       Key establishment not ready
+
+SSH
+---
+  This section covers everything on this machine that makes or sets up SSH connections. That includes the
+  software, its settings and, if the system has one, the crypto policy that limits which algorithms the
+  software may use.
+
+  SOFTWARE
+    These tables show whether each item can use post-quantum key establishment, and whether it meets the
+    policy. Host keys, which prove the server's identity, are under SERVER SETTINGS.
+
+    Programs (2 of 5 ready)
+      NAME                 FOR  POST-QUANTUM  POLICY COMPLIANCE
+      OpenSSH server 10.6  SSH  ready         compliant
+      OpenSSH client 10.0  SSH  ready         compliant
+      OpenSSH client       SSH  unknown       not assessed
+          Reason:             ssh's default key establishment methods apply, and its version is not
+                              known; 1 other setting applies only to some hosts
+          Path:               /opt/unknown/ssh_config
+      OpenSSH server       SSH  not ready     non-compliant
+          Reason:             `KexAlgorithms` lists no post-quantum key establishment (set in
+                              /etc/ssh/sshd_config)
+          Path:               /etc/ssh/sshd_config
+      OpenSSH client 10.6  SSH  not ready     non-compliant
+          Reason:             `KexAlgorithms` lists no post-quantum key establishment (set in
+                              /opt/ssh/ssh_config)
+          Path:               /opt/ssh/ssh_config
+
+  SERVER SETTINGS
+    This section shows how this machine's SSH server is set up: the algorithms it offers, and the host
+    keys that prove its identity.
+
+    /etc/ssh/sshd_config
+      Program:  /usr/sbin/sshd (version not known)
+      Starts:   automatically, either with the machine or when somebody connects
+
+      SETTING                      SET IN
+      KexAlgorithms                /etc/ssh/sshd_config
+          Value:  curve25519-sha256
+      HostKeyAlgorithms
+          Value:  not known, as Hordwise could not read /etc/ssh/keys.conf
+      PubkeyAcceptedAlgorithms     /etc/ssh/sshd_config
+          Value:  rsa-sha2-512
+      CASignatureAlgorithms        /etc/ssh/sshd_config
+          Value:  -*ed25519*
+      HostbasedAuthentication      /etc/ssh/sshd_config
+          Value:  yes
+      HostbasedAcceptedAlgorithms  /etc/ssh/sshd_config
+          Value:  ssh-ed25519
+      RequiredRSASize              /etc/ssh/sshd_config
+          Value:  2048
+      Ciphers                      /etc/ssh/sshd_config
+          Value:  aes128-cbc
+      MACs                         /etc/ssh/sshd_config
+          Value:  -hmac-sha1
+
+    Algorithms that these settings allow (/etc/ssh/sshd_config)
+      NAME               TYPE                        POLICY COMPLIANCE
+      curve25519-sha256  key establishment           non-compliant (X25519: quantum-vulnerable)
+      rsa-sha2-512       login key algorithm         compliant (classical, accepted for now; PKCS1-v1.5:
+                                                     older padding)
+      ssh-ed25519        host-based login algorithm  compliant (classical, accepted for now)
+      aes128-cbc         cipher                      compliant (AES-128: weaker against quantum
+                                                     computers; CBC: no built-in integrity check)
+      “Classical, accepted for now” means that a future quantum computer could break the key. The policy
+      accepts it for now, because post-quantum certificates and keys are not yet widely available.
+      PKCS1-v1.5 is an older way of preparing data for an RSA signature. The policy prefers RSA-PSS, but
+      PKCS1-v1.5 is still widely used, especially in certificates.
+      “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a
+      risk today, as traffic can be recorded now. Authentication is a future risk.
+      A future quantum computer could weaken ciphers that have a 128-bit key, such as AES-128, which is
+      why the policy prefers a 256-bit key.
+      GCM and ChaCha20-Poly1305 detect tampering by themselves. Other modes, such as CBC, rely on a
+      separate integrity check.
+
+    Host keys (/etc/ssh/sshd_config)
+      Host keys prove to a client which server it has reached. RSA, ECDSA and Ed25519 keys are classical,
+      which means that a future quantum computer could forge them. A post-quantum type, such as OpenSSH's
+      `ssh-mldsa44-ed25519`, protects against this.
+      Some host keys may be missing from this report, as Hordwise could not read /etc/ssh/keys.conf.
+      FILE            POLICY COMPLIANCE  FINGERPRINT
+      /etc/ssh/rsa    non-compliant      SHA256:one
+          Key:                RSA 1024 bits
+          Policy compliance:  (SHA-1: no longer safe for signatures; not offered, because it is shorter
+                              than `RequiredRSASize` allows)
+      /etc/ssh/ecdsa  compliant          SHA256:two
+          Key:                ECDSA P-256
+          Policy compliance:  (classical, accepted for now; not offered, because `HostKeyAlgorithms`
+                              leaves it out)
+      /etc/ssh/lost
+          Key:                no public key beside it
+      An attacker can create two different documents with the same SHA-1 hash, which means that a
+      signature on one is also valid for the other. SHA-1 is being phased out.
+
+    Host certificates (HostCertificate) (/etc/ssh/sshd_config)
+      Host certificate /etc/ssh/lost-cert.pub: not found
+      /etc/ssh/ecdsa-cert.pub
+        Key:              ECDSA P-256 [compliant] (classical, accepted for now)
+        Certificate ID:   web
+        Valid for names:  (none)
+        Valid:            2020-01-02 to 2021-01-02 (expired)
+        Signed by key:    Ed25519, SHA256:ca [compliant] (classical, accepted for now)
+
+    Trusted user certificate authorities (TrustedUserCAKeys) (/etc/ssh/sshd_config)
+      FOR                   KEY                    POLICY COMPLIANCE
+      /etc/ssh/lost-ca.pub  not found
+      (any user)            Ed25519, SHA256:users  compliant (classical, accepted for now)
+      Certificates signed by these keys are not accepted, because `CASignatureAlgorithms` leaves out
+      their kind: SHA256:users.
+
+    SSH keys that users can log in with (/etc/ssh/sshd_config)
+      This table counts the keys by kind. Hordwise found 4 keys for 2 users, in `.ssh/authorized_keys`.
+      Keys that the policy rejects for another reason are also listed by user. The key files of 1 user
+      could not be read. To read them, run Hordwise as root or administrator. More keys may come from the
+      command `/usr/bin/keys` (set by `AuthorizedKeysCommand`), which Hordwise does not run.
+      KIND           KEYS  USERS  POLICY COMPLIANCE
+      RSA 1024 bits  2     1      non-compliant (RSA-1024: RSA key too small; not accepted, because it is
+                                  shorter than `RequiredRSASize` allows)
+      Ed25519        1     1      compliant (classical, accepted for now; not accepted, because
+                                  `PubkeyAcceptedAlgorithms` leaves it out)
+      Keys the policy rejects for another reason, by user:
+        USER  POOR KEYS          POLICY COMPLIANCE
+        ann   2 × RSA 1024 bits  non-compliant (RSA key too small)
+            Where:              /home/ann/.ssh/authorized_keys (line 1, 4)
+      Certificate authorities trusted for logging in (cert-authority lines):
+        USER  AUTHORITY KEY  WHERE                                    POLICY COMPLIANCE
+        bob   Ed25519        /home/bob/.ssh/authorized_keys (line 3)  compliant (not preferred; not
+                                                                      accepted, because
+                                                                      `CASignatureAlgorithms` leaves it
+                                                                      out)
+
+    /usr/local/etc/ssh/sshd_config
+      Program:                      /usr/local/sbin/sshd (OpenSSH 10.6)
+      Starts:                       not by itself
+      Post-quantum authentication:  accepted (`ssh-mldsa44-ed25519`)
+
+      SETTING
+      KexAlgorithms
+          Value:   not set, which means that sshd uses its own default
+      HostKeyAlgorithms
+          Value:   not set, which means that sshd uses its own default
+      PubkeyAuthentication
+          Value: no (nobody can log in with a key)   Set in: /usr/local/etc/ssh/sshd_config
+      AuthenticationMethods
+          Value: password (nobody can log in with a key)   Set in: /usr/local/etc/ssh/sshd_config
+      PubkeyAcceptedAlgorithms
+          Value:   not set for every connection (a `Match` block sets it for some connections)
+      Ciphers
+          Value:   not set, which means that sshd uses its own default
+      MACs
+          Value:   not set, which means that sshd uses its own default
+
+    Host keys (/usr/local/etc/ssh/sshd_config)
+      None were found.
+
+    Authorized keys, not accepted (/usr/local/etc/ssh/sshd_config)
+      The server does not let anybody log in with a key, because of `PubkeyAuthentication` and
+      `AuthenticationMethods`. These keys would work again if that setting changed.
+      This table counts the keys by kind. Hordwise found 1 key for 1 user, in `.ssh/authorized_keys`.
+      KIND     KEYS  USERS  POLICY COMPLIANCE
+      Ed25519  1     1      compliant (classical, accepted for now)
+
+  CLIENT SETTINGS
+    This section shows how this machine's SSH client is set up: the algorithms it offers when it connects
+    to a server.
+
+    /etc/ssh/ssh_config
+      Program:                      /usr/bin/ssh (OpenSSH 10.0)
+      Post-quantum authentication:  not supported, as it needs OpenSSH 10.6 or later
+
+      SETTING
+      KexAlgorithms
+          Value:   not set, which means that ssh uses its own default
+      HostKeyAlgorithms
+          Value:   +ssh-rsa (a `Host` or `Match` block sets it for some connections)
+          Set in:  /etc/ssh/ssh_config
+      CASignatureAlgorithms
+          Value: rsa-sha2-256   Set in: /etc/crypto-policies/back-ends/openssh.config
+      Ciphers
+          Value: aes256-ctr   Set in: /etc/ssh/ssh_config
+      MACs
+          Value: hmac-sha2-256   Set in: /etc/ssh/ssh_config
+
+    Algorithms that these settings allow (/etc/ssh/ssh_config)
+      NAME           TYPE                POLICY COMPLIANCE
+      ssh-rsa        host key algorithm  non-compliant (SHA-1: no longer safe for signatures)
+      aes256-ctr     cipher              compliant
+      hmac-sha2-256  MAC                 compliant
+
+    Trusted host certificate authorities (@cert-authority) (/etc/ssh/ssh_config)
+      FOR                        KEY                    POLICY COMPLIANCE
+      *.example.com              Ed25519, SHA256:hosts  compliant (classical, accepted for now)
+      /etc/ssh/ssh_known_hosts2  damaged
+      Certificates signed by these keys are not accepted, because `CASignatureAlgorithms` leaves out
+      their kind: SHA256:hosts.
+
+    Only for some hosts (/etc/ssh/ssh_config)
+      FILE                 CONDITION   SETTING                 POST-QUANTUM
+      /etc/ssh/ssh_config  Host old    -mlkem*,sntrup*         no post-quantum key establishment
+      /etc/ssh/ssh_config  Host older  -mlkem768x25519-sha256  post-quantum key establishment offered
+      /etc/ssh/ssh_config  Host new    mlkem*                  post-quantum key establishment offered
+
+    /opt/ssh/ssh_config
+      Program:                      /opt/ssh/ssh (OpenSSH 10.6)
+      Post-quantum authentication:  left out by `PubkeyAcceptedAlgorithms`. To allow it, add
+                                    `ssh-mldsa44-ed25519`
+
+      SETTING                   VALUE                                               SET IN
+      KexAlgorithms             curve25519-sha256                                   /opt/ssh/ssh_config
+      PubkeyAcceptedAlgorithms  ssh-ed25519                                         /opt/ssh/ssh_config
+      Ciphers                   not set, which means that ssh uses its own default
+      MACs                      not set, which means that ssh uses its own default
+
+    Algorithms that these settings allow (/opt/ssh/ssh_config)
+      NAME               TYPE                 POLICY COMPLIANCE
+      curve25519-sha256  key establishment    non-compliant (X25519: quantum-vulnerable)
+      ssh-ed25519        login key algorithm  compliant (classical, accepted for now)
+
+    /opt/unknown/ssh_config
+      Program:  /opt/unknown/ssh (version not known)
+
+      SETTING        VALUE                                               SET IN
+      KexAlgorithms  not set, which means that ssh uses its own default
+      Ciphers        not set, which means that ssh uses its own default
+      MACs           not set, which means that ssh uses its own default
+
+    Only for some hosts (/opt/unknown/ssh_config)
+      FILE                     CONDITION  SETTING             POST-QUANTUM
+      /opt/unknown/ssh_config  Host old   +curve25519-sha256  not known, as the version of ssh is not
+                                                              known
+
+PLATFORMS
+---------
+  This section covers the cryptography settings of the operating system, and of runtimes such as Java and
+  the .NET Framework. A runtime is software that other programs run on. Other software is listed in the
+  TLS, SSH and VPN sections.
+
+  JAVA
+    Java has its own TLS code and its own list of trusted root certificate authorities, which is why
+    Hordwise assesses each installation separately. A Java program uses the cryptography of the
+    installation it runs on.
+    None were found.
+
+PROBLEMS
+--------
+  This section lists anything the scan could not do, which may leave the report incomplete.
+  None were found.
+
+=== VERDICTS ===
+{
+  "items": [
+    {
+      "part": "openssh_server",
+      "item": "/etc/ssh/sshd_config",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SSH-server-no-post-quantum"
+          ],
+          "text": "no post-quantum key establishment"
+        }
+      ]
+    },
+    {
+      "part": "openssh_server",
+      "item": "/usr/local/etc/ssh/sshd_config",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "sshd_key_establishment",
+      "item": "curve25519-sha256",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "X25519"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "ssh_signature_algorithm",
+      "item": "PubkeyAcceptedAlgorithms rsa-sha2-512",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "classical, accepted for now"
+        },
+        {
+          "primitives": [
+            "PKCS1-v1.5"
+          ],
+          "text": "older padding"
+        }
+      ]
+    },
+    {
+      "part": "ssh_signature_algorithm",
+      "item": "HostbasedAcceptedAlgorithms ssh-ed25519",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "Ed25519"
+          ],
+          "text": "classical, accepted for now"
+        }
+      ]
+    },
+    {
+      "part": "sshd_cipher",
+      "item": "aes128-cbc",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "AES-128"
+          ],
+          "text": "weaker against quantum computers"
+        },
+        {
+          "primitives": [
+            "CBC"
+          ],
+          "text": "no built-in integrity check"
+        }
+      ]
+    },
+    {
+      "part": "sshd_host_key",
+      "item": "/etc/ssh/rsa",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures"
+        }
+      ]
+    },
+    {
+      "part": "sshd_host_key",
+      "item": "/etc/ssh/ecdsa",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "ECDSA",
+            "P-256"
+          ],
+          "text": "classical, accepted for now"
+        }
+      ]
+    },
+    {
+      "part": "ssh_host_certificate_key",
+      "item": "/etc/ssh/ecdsa-cert.pub",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "ECDSA",
+            "P-256"
+          ],
+          "text": "classical, accepted for now"
+        }
+      ]
+    },
+    {
+      "part": "ssh_host_certificate_authority",
+      "item": "/etc/ssh/ecdsa-cert.pub",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "Ed25519"
+          ],
+          "text": "classical, accepted for now"
+        }
+      ]
+    },
+    {
+      "part": "ssh_user_ca",
+      "item": "/etc/ssh/ca.pub: Ed25519",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "Ed25519"
+          ],
+          "text": "classical, accepted for now"
+        }
+      ]
+    },
+    {
+      "part": "authorized_key_kind",
+      "item": "RSA 1024 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA-1024"
+          ],
+          "text": "RSA key too small"
+        }
+      ]
+    },
+    {
+      "part": "authorized_key_kind",
+      "item": "Ed25519",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "Ed25519"
+          ],
+          "text": "classical, accepted for now"
+        }
+      ]
+    },
+    {
+      "part": "weak_authorized_key",
+      "item": "RSA 1024 bits",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA-1024"
+          ],
+          "text": "RSA key too small"
+        }
+      ]
+    },
+    {
+      "part": "authorized_authority_key",
+      "item": "Ed25519",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "Ed25519"
+          ],
+          "text": "classical, accepted for now"
+        }
+      ]
+    },
+    {
+      "part": "openssh_client",
+      "item": "/etc/ssh/ssh_config",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "openssh_client",
+      "item": "/opt/ssh/ssh_config",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SSH-client-no-post-quantum"
+          ],
+          "text": "no post-quantum key establishment"
+        }
+      ]
+    },
+    {
+      "part": "ssh_signature_algorithm",
+      "item": "HostKeyAlgorithms ssh-rsa",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "SHA-1"
+          ],
+          "text": "no longer safe for signatures"
+        }
+      ]
+    },
+    {
+      "part": "ssh_client_cipher",
+      "item": "aes256-ctr",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "ssh_client_mac",
+      "item": "hmac-sha2-256",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "ssh_client_key_establishment",
+      "item": "curve25519-sha256",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "X25519"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "ssh_signature_algorithm",
+      "item": "PubkeyAcceptedAlgorithms ssh-ed25519",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "Ed25519"
+          ],
+          "text": "classical, accepted for now"
+        }
+      ]
+    },
+    {
+      "part": "ssh_host_ca",
+      "item": "/etc/ssh/ssh_known_hosts: Ed25519",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "Ed25519"
+          ],
+          "text": "classical, accepted for now"
+        }
+      ]
+    }
+  ],
+  "compliant": null,
+  "non_compliant": [
+    "SSH server host key /etc/ssh/rsa: RSA 1024 bits (SHA-1: no longer safe for signatures)",
+    "SSH authorized keys of ann in /home/ann/.ssh/authorized_keys: key RSA 1024 bits (RSA-1024: RSA key too small)",
+    "/etc/ssh/ssh_config allows SSH client host key algorithm: ssh-rsa (SHA-1: no longer safe for signatures)",
+    "OpenSSH server (/etc/ssh/sshd_config) (SSH-server-no-post-quantum: no post-quantum key establishment)",
+    "/etc/ssh/sshd_config allows SSH server key establishment: curve25519-sha256 (X25519: quantum-vulnerable)",
+    "OpenSSH client 10.6 (/opt/ssh/ssh_config) (SSH-client-no-post-quantum: no post-quantum key establishment)",
+    "/opt/ssh/ssh_config allows SSH client key establishment: curve25519-sha256 (X25519: quantum-vulnerable)"
+  ],
+  "not_covered": [],
+  "not_judged": [],
+  "notes": [
+    "quantum-vulnerable: a future quantum computer could break it. The post-quantum replacements are ML-KEM for key establishment, and ML-DSA or SLH-DSA for signatures and certificates."
+  ]
+}
+
+=== CBOM ===
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:(different every time)",
+  "version": 1,
+  "metadata": {
+    "timestamp": "0001-01-01T00:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "hordwise",
+          "version": "dev",
+          "description": "Reports the cryptography of services, clients and machines"
+        }
+      ]
+    },
+    "component": {
+      "type": "operating-system",
+      "bom-ref": "machine",
+      "name": "box.example",
+      "properties": [
+        {
+          "name": "hordwise:role",
+          "value": "machine"
+        },
+        {
+          "name": "hordwise:os",
+          "value": "linux"
+        },
+        {
+          "name": "hordwise:architecture",
+          "value": ""
+        },
+        {
+          "name": "hordwise:administrator",
+          "value": "unknown"
+        },
+        {
+          "name": "hordwise:fips-mode",
+          "value": "unknown"
+        },
+        {
+          "name": "hordwise:ssh-server-config",
+          "value": "/etc/ssh/sshd_config: KexAlgorithms curve25519-sha256 (set in /etc/ssh/sshd_config); PubkeyAcceptedAlgorithms rsa-sha2-512 (set in /etc/ssh/sshd_config); CASignatureAlgorithms -*ed25519* (set in /etc/ssh/sshd_config); HostbasedAuthentication yes (set in /etc/ssh/sshd_config); HostbasedAcceptedAlgorithms ssh-ed25519 (set in /etc/ssh/sshd_config); RequiredRSASize 2048 (set in /etc/ssh/sshd_config); Ciphers aes128-cbc (set in /etc/ssh/sshd_config); MACs -hmac-sha1 (set in /etc/ssh/sshd_config)"
+        },
+        {
+          "name": "hordwise:ssh-server-config",
+          "value": "/usr/local/etc/ssh/sshd_config: KexAlgorithms not set (sshd's default); OpenSSH 10.6; PubkeyAuthentication no (set in /usr/local/etc/ssh/sshd_config); AuthenticationMethods password (set in /usr/local/etc/ssh/sshd_config)"
+        },
+        {
+          "name": "hordwise:ssh-client-config",
+          "value": "/etc/ssh/ssh_config: KexAlgorithms not set (ssh's default); OpenSSH 10.0; HostKeyAlgorithms +ssh-rsa (set in /etc/ssh/ssh_config); CASignatureAlgorithms rsa-sha2-256 (set in /etc/crypto-policies/back-ends/openssh.config); Ciphers aes256-ctr (set in /etc/ssh/ssh_config); MACs hmac-sha2-256 (set in /etc/ssh/ssh_config); 3 settings for some hosts"
+        },
+        {
+          "name": "hordwise:ssh-client-config",
+          "value": "/opt/ssh/ssh_config: KexAlgorithms curve25519-sha256 (set in /opt/ssh/ssh_config); OpenSSH 10.6; PubkeyAcceptedAlgorithms ssh-ed25519 (set in /opt/ssh/ssh_config)"
+        },
+        {
+          "name": "hordwise:ssh-client-config",
+          "value": "/opt/unknown/ssh_config: KexAlgorithms not set (ssh's default); 1 settings for some hosts"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:curve25519-sha256",
+      "name": "curve25519-sha256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "other/Curve25519",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "X25519, SHA-256"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:rsa-sha2-512",
+      "name": "rsa-sha2-512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.13",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "padding": "pkcs1v15",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "RSA, PKCS1-v1.5, SHA-512"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ssh-ed25519",
+      "name": "ssh-ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.112",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "EdDSA",
+          "ellipticCurve": "other/Ed25519",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "Ed25519"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ssh-encryption:aes128-cbc",
+      "name": "aes128-cbc",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.1.2",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "128",
+          "mode": "cbc",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 1,
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "AES-128, CBC"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:RSA-1024",
+      "name": "RSA-1024",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.5",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "padding": "pkcs1v15",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "RSA, PKCS1-v1.5, SHA-1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ECDSA-P-256",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.10045.4.3.2",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "nist/P-256",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "ECDSA, P-256, SHA-256"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:Ed25519",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.112",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "EdDSA",
+          "ellipticCurve": "other/Ed25519",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "Ed25519"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:sshd:/etc/ssh/sshd_config",
+      "name": "SSH server (/etc/ssh/sshd_config)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ssh",
+          "version": "2.0",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:curve25519-sha256"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:rsa-sha2-512"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ssh-ed25519"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ssh-encryption:aes128-cbc"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA-1024"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ECDSA-P-256"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:Ed25519"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:source",
+          "value": "/etc/ssh/sshd_config"
+        },
+        {
+          "name": "hordwise:ssh-authorized-keys",
+          "value": "4 keys for 2 users: 2 RSA 1024 bits, 1 Ed25519; the files of 1 user not read"
+        },
+        {
+          "name": "hordwise:ssh-weak-authorized-keys",
+          "value": "ann: 2 RSA 1024 bits in /home/ann/.ssh/authorized_keys"
+        },
+        {
+          "name": "hordwise:ssh-authorized-authority",
+          "value": "bob: Ed25519 in /home/bob/.ssh/authorized_keys line 3"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ssh-rsa",
+      "name": "ssh-rsa",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.5",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "padding": "pkcs1v15",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "RSA, PKCS1-v1.5, SHA-1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:rsa-sha2-256",
+      "name": "rsa-sha2-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.11",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "padding": "pkcs1v15",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "RSA, PKCS1-v1.5, SHA-256"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ssh-encryption:aes256-ctr",
+      "name": "aes256-ctr",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "256",
+          "mode": "ctr",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 5,
+          "classicalSecurityLevel": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "AES-256, CTR"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ssh-mac:hmac-sha2-256",
+      "name": "hmac-sha2-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.2.9",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC",
+          "cryptoFunctions": [
+            "tag"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "HMAC-SHA-256"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:ssh-client:/etc/ssh/ssh_config",
+      "name": "SSH client (/etc/ssh/ssh_config)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ssh",
+          "version": "2.0",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ssh-rsa"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:rsa-sha2-256"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ssh-encryption:aes256-ctr"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ssh-mac:hmac-sha2-256"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:Ed25519"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:source",
+          "value": "/etc/ssh/ssh_config"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:ssh-client:/opt/ssh/ssh_config",
+      "name": "SSH client (/opt/ssh/ssh_config)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ssh",
+          "version": "2.0",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:curve25519-sha256"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ssh-ed25519"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@ package netreport
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 )
 
 // TestNoteName checks when a server gets a name besides its host.

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject/servicesettings"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject/servicesettings"
 )
 
 // The lists built into stunnel 5.72 (AlmaLinux 10) and 5.82 (FreeBSD 15.1), as

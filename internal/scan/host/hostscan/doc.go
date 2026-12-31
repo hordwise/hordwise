@@ -1,4 +1,4 @@
-// Package hostscan scans the machine dernspur runs on ("dernspur
+// Package hostscan scans the machine hordwise runs on ("hordwise
 // host"): which cryptographic libraries and runtimes are installed, which
 // versions, and how the system is set up to use them. It is the
 // counterpart of the scanner package, which looks at servers from the

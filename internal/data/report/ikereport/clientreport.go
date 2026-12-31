@@ -4,16 +4,16 @@ import (
 	"encoding/hex"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 )
 
 // This file defines the shape of an IKE *client* report: what a VPN client
-// (an IKE "initiator") offered when it connected to dernspur in
+// (an IKE "initiator") offered when it connected to hordwise in
 // listening mode (see client.go). The server report is in report.go.
 
 // AuthenticationLaterNote is a note on every IKEv2 client. An IKEv1 client's transforms
 // show how it authenticates.
-const AuthenticationLaterNote = "Dernspur cannot see how the client authenticates (a certificate, a pre-shared key or EAP), as the client says it later and encrypted."
+const AuthenticationLaterNote = "Hordwise cannot see how the client authenticates (a certificate, a pre-shared key or EAP), as the client says it later and encrypted."
 
 // ClientReport is the result of reading one IKE client's first message.
 type ClientReport struct {

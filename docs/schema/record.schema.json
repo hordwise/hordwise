@@ -267,7 +267,7 @@
           "type": "string"
         },
         "not_read": {
-          "description": "A sentence saying why Dernspur could not read the file.",
+          "description": "A sentence saying why Hordwise could not read the file.",
           "type": "string"
         },
         "owner": {
@@ -318,7 +318,7 @@
           "type": "string"
         },
         "thumbprint": {
-          "description": "The name Windows gives a certificate that Dernspur could not read.",
+          "description": "The name Windows gives a certificate that Hordwise could not read.",
           "type": "string"
         }
       },
@@ -592,7 +592,7 @@
           "type": "string"
         },
         "store": {
-          "description": "Where Dernspur found it.",
+          "description": "Where Hordwise found it.",
           "type": "string"
         },
         "subject": {
@@ -708,7 +708,7 @@
       "description": "A listening client's coverage.",
       "properties": {
         "complete": {
-          "description": "Whether Dernspur read the client's offer in full.",
+          "description": "Whether Hordwise read the client's offer in full.",
           "type": "boolean"
         },
         "incomplete": {
@@ -723,7 +723,7 @@
         },
         "options": {
           "$ref": "#/$defs/coverage.ClientOptions",
-          "description": "The options that change what Dernspur reads."
+          "description": "The options that change what Hordwise reads."
         }
       },
       "required": [
@@ -1103,11 +1103,11 @@
       "description": "The encrypted volumes.",
       "properties": {
         "disks_not_readable": {
-          "description": "Disks Dernspur could not look at.",
+          "description": "Disks Hordwise could not look at.",
           "type": "integer"
         },
         "not_checked": {
-          "description": "A sentence saying why Dernspur could not list the volumes.",
+          "description": "A sentence saying why Hordwise could not list the volumes.",
           "type": "string"
         },
         "volumes": {
@@ -1258,7 +1258,7 @@
           "type": "boolean"
         },
         "unread": {
-          "description": "A sentence saying why Dernspur could not read the details.",
+          "description": "A sentence saying why Hordwise could not read the details.",
           "type": "string"
         }
       },
@@ -1403,7 +1403,7 @@
           "type": "array"
         },
         "checked": {
-          "description": "When Dernspur saved the result.",
+          "description": "When Hordwise saved the result.",
           "format": "date-time",
           "type": "string"
         },
@@ -1423,7 +1423,7 @@
           "type": "array"
         },
         "not_linked": {
-          "description": "Why Dernspur could not tell which machine it runs on.",
+          "description": "Why Hordwise could not tell which machine it runs on.",
           "type": "string"
         },
         "operating_system": {
@@ -1536,7 +1536,7 @@
           "type": "array"
         },
         "made": {
-          "description": "When Dernspur made the overview.",
+          "description": "When Hordwise made the overview.",
           "format": "date-time",
           "type": "string"
         },
@@ -1851,7 +1851,7 @@
           "type": "string"
         },
         "http3_note": {
-          "description": "A sentence saying whether Dernspur scanned the advertised QUIC service.",
+          "description": "A sentence saying whether Hordwise scanned the advertised QUIC service.",
           "type": "string"
         },
         "location": {
@@ -1872,11 +1872,11 @@
           "type": "string"
         },
         "redirect_note": {
-          "description": "A sentence saying what Dernspur did about the redirect.",
+          "description": "A sentence saying what Hordwise did about the redirect.",
           "type": "string"
         },
         "requested": {
-          "description": "The address Dernspur asked for.",
+          "description": "The address Hordwise asked for.",
           "type": "string"
         },
         "status": {
@@ -2322,7 +2322,7 @@
           "type": "string"
         },
         "not_from_package": {
-          "description": "True when Dernspur could list packages and none owns this, which means system updates do not reach it.",
+          "description": "True when Hordwise could list packages and none owns this, which means system updates do not reach it.",
           "type": "boolean"
         },
         "nss_fips_only": {
@@ -2436,7 +2436,7 @@
           "type": "string"
         },
         "identified_by": {
-          "description": "How Dernspur recognised it.",
+          "description": "How Hordwise recognised it.",
           "examples": [
             "pom.properties",
             "manifest",
@@ -2491,7 +2491,7 @@
       "description": "A Java program that was running.",
       "properties": {
         "installation": {
-          "description": "The Java installation folder it ran on; empty if Dernspur did not find that installation.",
+          "description": "The Java installation folder it ran on; empty if Hordwise did not find that installation.",
           "type": "string"
         },
         "name": {
@@ -2590,10 +2590,10 @@
       "type": "object"
     },
     "jsonreport.Judged": {
-      "description": "What Dernspur says about one report, by its own rules and your policy.",
+      "description": "What Hordwise says about one report, by its own rules and your policy.",
       "properties": {
-        "dernspur_version": {
-          "description": "The version of Dernspur whose rules these are, which can be newer than the one that scanned.",
+        "hordwise_version": {
+          "description": "The version of Hordwise whose rules these are, which can be newer than the one that scanned.",
           "type": "string"
         },
         "policy": {
@@ -2646,7 +2646,7 @@
         }
       },
       "required": [
-        "dernspur_version",
+        "hordwise_version",
         "policy",
         "summary",
         "verdicts"
@@ -2993,7 +2993,7 @@
       "description": "The disk search's coverage.",
       "properties": {
         "archives_not_read": {
-          "description": "Archives that could not be read, or were read only in part because more is packed inside them than Dernspur unpacks.",
+          "description": "Archives that could not be read, or were read only in part because more is packed inside them than Hordwise unpacks.",
           "type": "integer"
         },
         "files": {
@@ -3042,7 +3042,7 @@
           "type": "array"
         },
         "whole_disk": {
-          "description": "Whether Dernspur searched the whole machine.",
+          "description": "Whether Hordwise searched the whole machine.",
           "type": "boolean"
         }
       },
@@ -3076,7 +3076,7 @@
           "type": "array"
         },
         "program_ports": {
-          "description": "Which of those ports each program listens on; absent in results saved before Dernspur recorded it, and lists only programs that listen.",
+          "description": "Which of those ports each program listens on; absent in results saved before Hordwise recorded it, and lists only programs that listen.",
           "items": {
             "$ref": "#/$defs/machinereport.ProgramPorts"
           },
@@ -3135,7 +3135,7 @@
       "type": "object"
     },
     "machinereport.Machine": {
-      "description": "The machine Dernspur scanned.",
+      "description": "The machine Hordwise scanned.",
       "properties": {
         "addresses": {
           "description": "The machine's own IP addresses, loopback and link-local ones left out.",
@@ -3463,7 +3463,7 @@
           "type": "array"
         },
         "looked_for": {
-          "description": "The algorithms whose names Dernspur looked for in the file, as only the file tells whether it was built with them.",
+          "description": "The algorithms whose names Hordwise looked for in the file, as only the file tells whether it was built with them.",
           "items": {
             "type": "string"
           },
@@ -3485,7 +3485,7 @@
           "type": "array"
         },
         "program_ports": {
-          "description": "Which of those ports each program listens on; absent in results saved before Dernspur recorded it.",
+          "description": "Which of those ports each program listens on; absent in results saved before Hordwise recorded it.",
           "items": {
             "$ref": "#/$defs/machinereport.ProgramPorts"
           },
@@ -3522,7 +3522,7 @@
       "type": "object"
     },
     "machinereport.Report": {
-      "description": "A scan of the machine Dernspur ran on.",
+      "description": "A scan of the machine Hordwise ran on.",
       "properties": {
         "certificate_files": {
           "description": "Certificates found in files by the disk search.",
@@ -3625,7 +3625,7 @@
               "type": "null"
             }
           ],
-          "description": "The encrypted volumes; null where Dernspur does not look for them."
+          "description": "The encrypted volumes; null where Hordwise does not look for them."
         },
         "disk_search": {
           "anyOf": [
@@ -3729,7 +3729,7 @@
         },
         "machine": {
           "$ref": "#/$defs/machinereport.Machine",
-          "description": "The machine Dernspur scanned."
+          "description": "The machine Hordwise scanned."
         },
         "node_programs": {
           "description": "The running Node.js programs with an option that switches TLS 1.3 off.",
@@ -3767,7 +3767,7 @@
           "type": "array"
         },
         "package_manager": {
-          "description": "The package manager Dernspur asked; empty if it supports none here.",
+          "description": "The package manager Hordwise asked; empty if it supports none here.",
           "type": "string"
         },
         "packages": {
@@ -3793,7 +3793,7 @@
               "type": "null"
             }
           ],
-          "description": "Facts only the machine could give, which Dernspur needs to judge the record later."
+          "description": "Facts only the machine could give, which Hordwise needs to judge the record later."
         },
         "refused_cas": {
           "description": "Certificate authorities that the administrator or distribution refuses on purpose.",
@@ -3811,7 +3811,7 @@
               "type": "null"
             }
           ],
-          "description": "The visibility of running programs; null if Dernspur did not look."
+          "description": "The visibility of running programs; null if Hordwise did not look."
         },
         "running_gnutls_configs": {
           "description": "The GnuTLS settings files that running programs were started with (GNUTLS_SYSTEM_PRIORITY_FILE).",
@@ -3856,7 +3856,7 @@
               "type": "null"
             }
           ],
-          "description": "Secure Boot's state and keys; null where Dernspur does not look."
+          "description": "Secure Boot's state and keys; null where Hordwise does not look."
         },
         "service_check": {
           "anyOf": [
@@ -3920,7 +3920,7 @@
               "type": "null"
             }
           ],
-          "description": "The TPM; null if Dernspur saw none."
+          "description": "The TPM; null if Hordwise saw none."
         },
         "trust_stores": {
           "description": "The lists of trusted certificate authorities.",
@@ -4038,11 +4038,11 @@
       "description": "The visibility of running programs.",
       "properties": {
         "complete": {
-          "description": "Whether Dernspur could see every program, so that \"not seen\" means something.",
+          "description": "Whether Hordwise could see every program, so that \"not seen\" means something.",
           "type": "boolean"
         },
         "containers": {
-          "description": "Programs in containers, which Dernspur leaves out.",
+          "description": "Programs in containers, which Hordwise leaves out.",
           "type": "integer"
         },
         "debug_privilege_off": {
@@ -4170,7 +4170,7 @@
           "type": "string"
         },
         "listening_on": {
-          "description": "The address and port Dernspur listened on.",
+          "description": "The address and port Hordwise listened on.",
           "type": "string"
         },
         "problems": {
@@ -4192,7 +4192,7 @@
           "type": "string"
         },
         "protocol_detection": {
-          "description": "A sentence saying how Dernspur recognised the protocol.",
+          "description": "A sentence saying how Hordwise recognised the protocol.",
           "type": "string"
         },
         "ssh": {
@@ -4229,7 +4229,7 @@
           "type": "string"
         },
         "starttls_transcript": {
-          "description": "The plain-text lines exchanged before TLS began, each after \"client: \" or \"Dernspur: \".",
+          "description": "The plain-text lines exchanged before TLS began, each after \"client: \" or \"Hordwise: \".",
           "items": {
             "type": "string"
           },
@@ -4310,7 +4310,7 @@
           "description": "The server's answer to an HTTPS request, including redirects and HTTP/3."
         },
         "https_check_note": {
-          "description": "A sentence saying why Dernspur did or did not make the HTTPS check.",
+          "description": "A sentence saying why Hordwise did or did not make the HTTPS check.",
           "type": "string"
         },
         "ike": {
@@ -4358,7 +4358,7 @@
           "description": "PPTP scan results."
         },
         "protocol": {
-          "description": "The protocol Dernspur scanned.",
+          "description": "The protocol Hordwise scanned.",
           "examples": [
             "tls",
             "quic",
@@ -4373,7 +4373,7 @@
           "type": "string"
         },
         "protocol_detection": {
-          "description": "A sentence saying how Dernspur chose the protocol.",
+          "description": "A sentence saying how Hordwise chose the protocol.",
           "type": "string"
         },
         "protocol_name": {
@@ -4423,7 +4423,7 @@
           "description": "SSH scan results."
         },
         "starttls": {
-          "description": "For a server that starts in plain text, the protocol Dernspur used to ask it for TLS.",
+          "description": "For a server that starts in plain text, the protocol Hordwise used to ask it for TLS.",
           "examples": [
             "smtp",
             "imap",
@@ -4594,7 +4594,7 @@
           "type": "string"
         },
         "note": {
-          "description": "A sentence saying why Dernspur could not describe the key.",
+          "description": "A sentence saying why Hordwise could not describe the key.",
           "type": "string"
         },
         "sha256_fingerprint": {
@@ -4704,7 +4704,7 @@
           "type": "array"
         },
         "command": {
-          "description": "An AuthorizedKeysCommand. Dernspur cannot list its keys, as it never runs one.",
+          "description": "An AuthorizedKeysCommand. Hordwise cannot list its keys, as it never runs one.",
           "type": "string"
         },
         "files": {
@@ -4998,7 +4998,7 @@
           "type": "string"
         },
         "note": {
-          "description": "A sentence saying why Dernspur could not describe the file.",
+          "description": "A sentence saying why Hordwise could not describe the file.",
           "type": "string"
         },
         "path": {
@@ -5069,7 +5069,7 @@
           "type": "boolean"
         },
         "note": {
-          "description": "A sentence saying why Dernspur could not describe the key.",
+          "description": "A sentence saying why Hordwise could not describe the key.",
           "type": "string"
         },
         "path": {
@@ -5417,7 +5417,7 @@
           "type": "string"
         },
         "file": {
-          "description": "The provider's own file; empty if Dernspur did not find it.",
+          "description": "The provider's own file; empty if Hordwise did not find it.",
           "type": "string"
         },
         "has_ml_kem": {
@@ -5578,7 +5578,7 @@
           "type": "string"
         },
         "file": {
-          "description": "The FIPS provider's own file; empty if Dernspur did not find it.",
+          "description": "The FIPS provider's own file; empty if Hordwise did not find it.",
           "type": "string"
         },
         "images": {
@@ -5903,7 +5903,7 @@
       "type": "object"
     },
     "results.FailedTarget": {
-      "description": "A target Dernspur could not scan.",
+      "description": "A target Hordwise could not scan.",
       "properties": {
         "host": {
           "description": "The host name or address, as you typed it.",
@@ -5929,7 +5929,7 @@
       "description": "Results from connecting to the machine's services.",
       "properties": {
         "services": {
-          "description": "Each listening port Dernspur considered.",
+          "description": "Each listening port Hordwise considered.",
           "items": {
             "$ref": "#/$defs/servicereport.Service"
           },
@@ -5945,11 +5945,11 @@
       "description": "One listening service.",
       "properties": {
         "address": {
-          "description": "The address Dernspur connected to.",
+          "description": "The address Hordwise connected to.",
           "type": "string"
         },
         "application": {
-          "description": "The kind of Java server, where Dernspur could tell.",
+          "description": "The kind of Java server, where Hordwise could tell.",
           "type": "string"
         },
         "container": {
@@ -5957,7 +5957,7 @@
           "type": "string"
         },
         "names_skipped": {
-          "description": "Sentences saying why Dernspur did not try some host names.",
+          "description": "Sentences saying why Hordwise did not try some host names.",
           "items": {
             "type": "string"
           },
@@ -5979,7 +5979,7 @@
           "type": "array"
         },
         "protocol": {
-          "description": "The protocol Dernspur assumed for the port; \"auto\" means it looked.",
+          "description": "The protocol Hordwise assumed for the port; \"auto\" means it looked.",
           "type": "string"
         },
         "protocol_name": {
@@ -6343,7 +6343,7 @@
           "type": "string"
         },
         "not_read": {
-          "description": "A sentence saying why Dernspur could not read the key.",
+          "description": "A sentence saying why Hordwise could not read the key.",
           "type": "string"
         },
         "revoked": {
@@ -6476,7 +6476,7 @@
           "type": "string"
         },
         "not_read": {
-          "description": "A sentence saying why Dernspur could not read it.",
+          "description": "A sentence saying why Hordwise could not read it.",
           "type": "string"
         },
         "owner": {
@@ -6579,7 +6579,7 @@
           "type": "array"
         },
         "looked_for": {
-          "description": "The algorithms whose names Dernspur looked for in the file, as only the file tells whether it was built with them.",
+          "description": "The algorithms whose names Hordwise looked for in the file, as only the file tells whether it was built with them.",
           "items": {
             "type": "string"
           },
@@ -6594,7 +6594,7 @@
           "type": "boolean"
         },
         "not_from_package": {
-          "description": "True when Dernspur could list packages and none owns this, which means system updates do not reach it.",
+          "description": "True when Hordwise could list packages and none owns this, which means system updates do not reach it.",
           "type": "boolean"
         },
         "other_paths": {
@@ -7039,10 +7039,10 @@
               "type": "null"
             }
           ],
-          "description": "The key of the authority that signed it, where Dernspur has that certificate."
+          "description": "The key of the authority that signed it, where Hordwise has that certificate."
         },
         "issuer_match": {
-          "description": "How Dernspur matched the issuer's certificate.",
+          "description": "How Hordwise matched the issuer's certificate.",
           "examples": [
             "signature checked",
             "issuer name and key identifier (signature not checked)"
@@ -7153,10 +7153,10 @@
               "type": "null"
             }
           ],
-          "description": "The key of the authority that signed it, where Dernspur has that certificate."
+          "description": "The key of the authority that signed it, where Hordwise has that certificate."
         },
         "issuer_match": {
-          "description": "How Dernspur matched the issuer's certificate.",
+          "description": "How Hordwise matched the issuer's certificate.",
           "examples": [
             "signature checked",
             "issuer name and key identifier (signature not checked)"
@@ -7612,7 +7612,7 @@
           "type": "array"
         },
         "server_name_sent": {
-          "description": "The server name Dernspur asked for (SNI).",
+          "description": "The server name Hordwise asked for (SNI).",
           "type": "string"
         },
         "session_features": {
@@ -7740,7 +7740,7 @@
           "description": "Whether the server issues session tickets."
         },
         "tested_with": {
-          "description": "The TLS version Dernspur used to test the features of TLS 1.2 and older.",
+          "description": "The TLS version Hordwise used to test the features of TLS 1.2 and older.",
           "type": "string"
         }
       },
@@ -8490,7 +8490,7 @@
           "type": "array"
         },
         "other_settings": {
-          "description": "Registry values Dernspur shows but does not apply to the lists.",
+          "description": "Registry values Hordwise shows but does not apply to the lists.",
           "items": {
             "type": "string"
           },
@@ -8522,7 +8522,7 @@
           "type": "string"
         },
         "windows_build": {
-          "description": "The Windows build whose defaults Dernspur used.",
+          "description": "The Windows build whose defaults Hordwise used.",
           "type": "integer"
         }
       },
@@ -8740,30 +8740,30 @@
       }
     }
   ],
-  "description": "One line of a dernspur results file, or one report as --format json prints it, which adds \"judged\". A later version may add fields, so a reader must allow ones not listed here.",
+  "description": "One line of a hordwise results file, or one report as --format json prints it, which adds \"judged\". A later version may add fields, so a reader must allow ones not listed here.",
   "properties": {
     "client_report": {
       "$ref": "#/$defs/netreport.Client",
       "description": "The report on a client seen in listening mode (record \"client\")."
     },
-    "dernspur_version": {
-      "description": "The version of Dernspur that wrote the record.",
-      "type": "string"
-    },
     "error": {
-      "description": "A sentence saying why Dernspur could not scan the target.",
+      "description": "A sentence saying why Hordwise could not scan the target.",
       "type": "string"
     },
     "format": {
       "const": 1,
       "description": "The version of the record's layout."
     },
+    "hordwise_version": {
+      "description": "The version of Hordwise that wrote the record.",
+      "type": "string"
+    },
     "judged": {
       "$ref": "#/$defs/jsonreport.Judged",
-      "description": "What Dernspur worked out from the record. Only --format json prints it; a results file never holds it."
+      "description": "What Hordwise worked out from the record. Only --format json prints it; a results file never holds it."
     },
     "machine_id": {
-      "description": "Identifies the machine Dernspur ran on.",
+      "description": "Identifies the machine Hordwise ran on.",
       "type": "string"
     },
     "machine_id_source": {
@@ -8778,11 +8778,11 @@
     },
     "machine_report": {
       "$ref": "#/$defs/machinereport.Report",
-      "description": "The report on the machine Dernspur ran on (record \"machine\")."
+      "description": "The report on the machine Hordwise ran on (record \"machine\")."
     },
     "readiness_report": {
       "$ref": "#/$defs/estate.Report",
-      "description": "The overview of a results file (record \"readiness\", which only dernspur report prints)."
+      "description": "The overview of a results file (record \"readiness\", which only hordwise report prints)."
     },
     "record": {
       "description": "The kind of record, which tells you which report it holds.",
@@ -8800,7 +8800,7 @@
       "type": "string"
     },
     "run_id": {
-      "description": "A UUID shared by the records of one run of Dernspur.",
+      "description": "A UUID shared by the records of one run of Hordwise.",
       "type": "string"
     },
     "run_targets": {
@@ -8815,12 +8815,12 @@
       "description": "The number of targets in the run, one record each; null for a listening session."
     },
     "saved_at": {
-      "description": "When Dernspur wrote the record, by the scanning machine's clock.",
+      "description": "When Hordwise wrote the record, by the scanning machine's clock.",
       "format": "date-time",
       "type": "string"
     },
     "scanned_from": {
-      "description": "The name of the machine Dernspur ran on.",
+      "description": "The name of the machine Hordwise ran on.",
       "type": "string"
     },
     "service_report": {
@@ -8833,7 +8833,7 @@
     },
     "target": {
       "$ref": "#/$defs/results.FailedTarget",
-      "description": "The target Dernspur could not scan (record \"error\")."
+      "description": "The target Hordwise could not scan (record \"error\")."
     }
   },
   "required": [
@@ -8842,6 +8842,6 @@
     "run_targets",
     "saved_at"
   ],
-  "title": "dernspur record, format 1",
+  "title": "hordwise record, format 1",
   "type": "object"
 }

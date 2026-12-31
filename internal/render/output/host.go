@@ -1,7 +1,7 @@
 package output
 
 // This file writes the text form of a host report: a scan of the machine
-// dernspur ran on ("dernspur host"). It uses the same layout helpers
+// hordwise ran on ("hordwise host"). It uses the same layout helpers
 // as the server reports in text.go.
 
 import (
@@ -11,11 +11,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // WriteHostText writes one host report as plain text.
@@ -52,7 +52,7 @@ func writeHostReport(text *document, report *machinereport.Report) {
 	text.allClosed = true
 	defer func() { text.allClosed = false }()
 
-	title(text, "DERNSPUR MACHINE REPORT")
+	title(text, "HORDWISE MACHINE REPORT")
 	machineID := m.MachineID
 	if source := machineIDSources[m.MachineIDSource]; machineID != "" && source != "" {
 		machineID += " (" + source + ")"
@@ -161,7 +161,7 @@ func drawHosts(text *document, report *machinereport.Report, section subject.Sec
 // listing them again here only repeated them (the user's choice,
 // 2026-12-11), so the section is written only when something is left: a
 // kind of finding added later, until its section shows it. The full list
-// is in the JSON report and the readiness report made by dernspur report.
+// is in the JSON report and the readiness report made by hordwise report.
 // NOT COVERED BY POLICY follows in the same way. tabled names the findings the
 // software tables show.
 func writeOtherFindings(text *document, report *machinereport.Report, tabled []string) {

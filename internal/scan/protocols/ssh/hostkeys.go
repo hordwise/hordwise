@@ -15,7 +15,7 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"github.com/dernspur/dernspur/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/util/connect"
 )
 
 // errGotHostKey is how we stop a connection once we have the host key. It
@@ -34,7 +34,7 @@ func fetchHostKey(via connect.Way, address string, algorithm string, timeout tim
 	insecure := ssh.InsecureAlgorithms()
 
 	config := &ssh.ClientConfig{
-		User:              "dernspur",
+		User:              "hordwise",
 		HostKeyAlgorithms: []string{algorithm},
 		HostKeyCallback: func(hostname string, remote net.Addr, key ssh.PublicKey) error {
 			hostKey = key

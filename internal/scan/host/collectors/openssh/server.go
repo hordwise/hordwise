@@ -14,19 +14,19 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/opensshrules"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/data/sshkey"
-	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
-	"github.com/dernspur/dernspur/internal/scan/host/policyfiles"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
-	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
-	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/opensshrules"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/opensshreport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/data/sshkey"
+	"github.com/hordwise/hordwise/internal/scan/host/libfiles"
+	"github.com/hordwise/hordwise/internal/scan/host/policyfiles"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
+	"github.com/hordwise/hordwise/internal/scan/host/sysconfig"
 )
 
 // sshdPlace is where one OpenSSH server keeps its settings, and where its
@@ -313,8 +313,8 @@ func collectServers(report *machinereport.Report, root string, named []serviceco
 				hasCertificate(server.HostCertificates, key.Type))
 		}
 		if config.Unreadable != "" && server.Unreadable != "" {
-			report.Problems = append(report.Problems, "Dernspur could not read "+server.Unreadable+
-				", which means that the SSH server's key establishment settings are not known. To read them, run Dernspur as "+problem.Administrator()+".")
+			report.Problems = append(report.Problems, "Hordwise could not read "+server.Unreadable+
+				", which means that the SSH server's key establishment settings are not known. To read them, run Hordwise as "+problem.Administrator()+".")
 		}
 		report.SSHServers = append(report.SSHServers, server)
 	}
@@ -397,7 +397,7 @@ func readSSHHostCertificates(root string, named []string, now time.Time) []opens
 		}
 		report, ok := sshkey.ParseFile(data)
 		if !ok || report.Certificate == nil {
-			cert.Note = file + " holds no OpenSSH certificate Dernspur understands"
+			cert.Note = file + " holds no OpenSSH certificate Hordwise understands"
 			found = append(found, cert)
 			continue
 		}
@@ -452,7 +452,7 @@ func readSSHHostKeys(root, configFolder string, named []string) []opensshreport.
 		report, ok := sshkey.ParseFile(data)
 		if !ok {
 			keys = append(keys, opensshreport.HostKey{Path: path, Algorithm: settingreport.Algorithm{Primitives: []string{}},
-				Note: public + " holds no key Dernspur understands"})
+				Note: public + " holds no key Hordwise understands"})
 			continue
 		}
 		keys = append(keys, opensshreport.HostKey{

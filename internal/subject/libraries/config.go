@@ -8,11 +8,11 @@ import (
 	"cmp"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/opensslreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/opensslreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 var (
@@ -84,7 +84,7 @@ func (Finder) MachineProperties(report *machinereport.Report) []subject.Property
 		if len(config.Settings) > 0 {
 			text += "; own settings: " + strings.Join(config.Settings, "; ")
 		}
-		properties = append(properties, subject.Property{Name: "dernspur:openssl-config", Value: text})
+		properties = append(properties, subject.Property{Name: "hordwise:openssl-config", Value: text})
 	}
 	return properties
 }

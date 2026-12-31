@@ -14,7 +14,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/dernspur/dernspur/internal/util/textfile"
+	"github.com/hordwise/hordwise/internal/util/textfile"
 )
 
 // NewDecoder reads XML from r as UTF-8.
@@ -22,7 +22,7 @@ import (
 // UTF-16 is recognised by its byte order mark, as textfile does. Any other
 // encoding is read as ISO-8859-1, in which each byte is one letter. That is
 // right for the plain letters of nearly every encoding, which is all that the
-// names, numbers and switches Dernspur looks for are made of. Letters with
+// names, numbers and switches Hordwise looks for are made of. Letters with
 // accents, in a comment for example, may come out wrong.
 func NewDecoder(r io.Reader) *xml.Decoder {
 	decoder := xml.NewDecoder(textfile.Reader(r))

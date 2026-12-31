@@ -1,7 +1,7 @@
 package output
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
 	"strings"
 )
 

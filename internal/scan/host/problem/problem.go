@@ -9,14 +9,14 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
-// CouldNot says what could not be done and why: "Dernspur could not list the
+// CouldNot says what could not be done and why: "Hordwise could not list the
 // network addresses: no such device". what starts with a verb.
 func CouldNot(what string, err error) string {
-	return "Dernspur could not " + what + ": " + cause(err)
+	return "Hordwise could not " + what + ": " + cause(err)
 }
 
 // cause is an error's text without the operation and the path that Go puts before
@@ -28,7 +28,7 @@ func cause(err error) string {
 	return strings.TrimSuffix(err.Error(), ".") // Windows' own end with one
 }
 
-// Administrator is what a user of this system runs Dernspur as to read
+// Administrator is what a user of this system runs Hordwise as to read
 // everything: "root", or "administrator" on Windows.
 func Administrator() string { return machinereport.AdministratorOf(runtime.GOOS) }
 
@@ -60,22 +60,22 @@ func AddFiles(report *machinereport.Report) {
 }
 
 // filesText is the problem of the files with one reason. advise says that running
-// Dernspur as root would help, as it was not.
+// Hordwise as root would help, as it was not.
 func filesText(reason machinereport.FileNotRead, paths []string, advise bool) string {
 	several := len(paths) > 1
 	count := wording.Count(len(paths), "file")
 	switch {
 	case reason.Refused:
-		text, them := "Dernspur did not have permission to read "+paths[0], "it"
+		text, them := "Hordwise did not have permission to read "+paths[0], "it"
 		if several {
-			text, them = "Dernspur did not have permission to read "+count+": "+wording.List(paths), "them"
+			text, them = "Hordwise did not have permission to read "+count+": "+wording.List(paths), "them"
 		}
 		if advise {
-			text += ". To include " + them + ", run Dernspur as " + Administrator() + "."
+			text += ". To include " + them + ", run Hordwise as " + Administrator() + "."
 		}
 		return text
 	case several:
-		return "Dernspur could not read " + count + " (" + reason.Cause + "): " + wording.List(paths)
+		return "Hordwise could not read " + count + " (" + reason.Cause + "): " + wording.List(paths)
 	}
-	return "Dernspur could not read " + paths[0] + ": " + reason.Cause
+	return "Hordwise could not read " + paths[0] + ": " + reason.Cause
 }

@@ -5,7 +5,7 @@ package collecting
 import (
 	"io/fs"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 )
 
 // Recogniser is implemented by what reads for a finder whose things are files that the disk search offers it.

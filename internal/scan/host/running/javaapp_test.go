@@ -3,7 +3,7 @@ package running
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
 )
 
 func TestJavaApplication(t *testing.T) {

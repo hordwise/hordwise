@@ -5,25 +5,25 @@
 // # THE FILE
 //
 // The file is "JSON Lines": one complete JSON record per line, added to the
-// end after each scan (dernspur --save results.jsonl). Nothing already
+// end after each scan (hordwise --save results.jsonl). Nothing already
 // in the file is ever changed, so:
 //
 //   - The history is kept: every scan is there, with its time.
 //   - A crash, a full disk or a USB stick pulled out mid-write can damage
 //     at most the last line. Reading skips a damaged line and says so.
-//   - The file can be read without dernspur: each line is ordinary JSON
+//   - The file can be read without hordwise: each line is ordinary JSON
 //     (for example with jq, PowerShell's ConvertFrom-Json, or any editor).
 //
 // Each record is one of four kinds:
 //
 //	service  a scan of a service: the full report
 //	client   a client seen in listening mode: the full client report
-//	machine  a scan of the machine dernspur ran on (dernspur host)
+//	machine  a scan of the machine hordwise ran on (hordwise host)
 //	error    a target that could not be scanned (host not found, nothing
 //	         listening, and so on)
 //
 // Latest picks the newest result for each server, client and host, which is what
-// the environment CBOM is built from (dernspur report results.jsonl --format cbom).
+// the environment CBOM is built from (hordwise report results.jsonl --format cbom).
 //
 // # TELLING SERVERS APART
 //
@@ -65,13 +65,13 @@ import (
 
 	"strconv"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/util/emptylists"
-	"github.com/dernspur/dernspur/internal/util/textfile"
-	"github.com/dernspur/dernspur/internal/util/version"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/util/emptylists"
+	"github.com/hordwise/hordwise/internal/util/textfile"
+	"github.com/hordwise/hordwise/internal/util/version"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // The kinds of record.
@@ -81,7 +81,7 @@ const (
 	KindMachine = "machine"
 	KindError   = "error"
 
-	// KindReadiness is the overview of a whole results file, as "dernspur
+	// KindReadiness is the overview of a whole results file, as "hordwise
 	// report --format json" prints it (package jsonreport). It is never in a
 	// results file, and is skipped if printed reports are read as one.
 	KindReadiness = "readiness"
@@ -127,14 +127,14 @@ type Record struct {
 	// version).
 	Format int `json:"format"`
 
-	// DernspurVersion is the version of dernspur that wrote the record
+	// HordwiseVersion is the version of hordwise that wrote the record
 	// ("v0.5.0", or "dev ..." for a development build).
-	DernspurVersion string `json:"dernspur_version,omitempty"`
+	HordwiseVersion string `json:"hordwise_version,omitempty"`
 
 	// RecordID tells this record from every other, so that one received
 	// twice can be recognised. RunID is shared by the records of one run of
-	// dernspur: a list of targets, a host scan or a listening session.
-	// Both are UUIDs, made here by the dernspur that writes the record. They identify;
+	// hordwise: a list of targets, a host scan or a listening session.
+	// Both are UUIDs, made here by the hordwise that writes the record. They identify;
 	// they prove nothing about who sent a record.
 	RecordID string `json:"record_id,omitempty"`
 	RunID    string `json:"run_id,omitempty"`
@@ -148,7 +148,7 @@ type Record struct {
 	// SavedAt is when the record was written.
 	SavedAt time.Time `json:"saved_at"`
 
-	// ScannedFrom is the name of the machine dernspur ran on, useful
+	// ScannedFrom is the name of the machine hordwise ran on, useful
 	// when the program is carried from machine to machine.
 	ScannedFrom string `json:"scanned_from,omitempty"`
 
@@ -167,7 +167,7 @@ type Record struct {
 	// Client is the report on a client (kind "client").
 	Client *netreport.Client `json:"client_report,omitempty"`
 
-	// Machine is the report on the machine dernspur ran on (kind "machine").
+	// Machine is the report on the machine hordwise ran on (kind "machine").
 	Machine *machinereport.Report `json:"machine_report,omitempty"`
 
 	// Target and Error describe a failed scan (kind "error").
@@ -222,7 +222,7 @@ func newRecord(kind string, from Origin, site string) Record {
 	return Record{
 		Kind:            kind,
 		Format:          CurrentFormat,
-		DernspurVersion: version.String(),
+		HordwiseVersion: version.String(),
 		// Version 7 sorts roughly by time, which suits a database's
 		// index. Nothing here relies on that order.
 		RecordID:        uuid.NewV7().String(),
@@ -263,7 +263,7 @@ func CheckWritable(path string) error {
 
 // Append adds one record to the end of the file, creating the file if it
 // does not exist. The record is written with a single write, so two
-// dernspur runs adding to the same local file at once do not mix their
+// hordwise runs adding to the same local file at once do not mix their
 // lines up. (On a network share that is not guaranteed; a mixed-up line is
 // skipped when the file is read.)
 //
@@ -332,7 +332,7 @@ func encodeLine(record Record) ([]byte, error) {
 }
 
 // Read reads every record in the file, oldest first. Lines that cannot be
-// read (damaged, or not dernspur records) are skipped, and each is
+// read (damaged, or not hordwise records) are skipped, and each is
 // counted in the returned warnings. One more warning says if the file
 // holds things this version does not know, which a newer one wrote.
 func Read(path string) ([]Record, []string, error) {
@@ -360,7 +360,7 @@ func Read(path string) ([]Record, []string, error) {
 			case decodeErr == nil && record.Kind == KindReadiness:
 			case decodeErr != nil:
 				damaged.add(lineNumber)
-			case record.DernspurVersion == "":
+			case record.HordwiseVersion == "":
 				// Every record names the version that saved it, and other programs write JSON
 				// Lines too.
 				damaged.add(lineNumber)
@@ -374,7 +374,7 @@ func Read(path string) ([]Record, []string, error) {
 				records = append(records, record)
 				newest = max(newest, record.Format)
 				if field != "" {
-					unknown, unknownFrom = field, record.DernspurVersion
+					unknown, unknownFrom = field, record.HordwiseVersion
 				}
 			}
 		}
@@ -389,9 +389,9 @@ func Read(path string) ([]Record, []string, error) {
 		return nil, nil, &NotResultsError{path}
 	}
 	if damaged.count > 0 {
-		reason := "as they are damaged or are not Dernspur results"
+		reason := "as they are damaged or are not Hordwise results"
 		if damaged.count == 1 {
-			reason = "as it is damaged or is not a Dernspur result"
+			reason = "as it is damaged or is not a Hordwise result"
 		}
 		warnings = append(warnings, damaged.warning(path, reason))
 	}
@@ -400,17 +400,17 @@ func Read(path string) ([]Record, []string, error) {
 		if older.count == 1 {
 			saved, again = "it", "that service or machine"
 		}
-		warnings = append(warnings, older.warning(path, "as an older version of Dernspur saved "+saved)+". To see the results, scan "+again+" again")
+		warnings = append(warnings, older.warning(path, "as an older version of Hordwise saved "+saved)+". To see the results, scan "+again+" again")
 	}
 	if strangers.count > 0 {
-		warnings = append(warnings, strangers.warning(path, "as this version of Dernspur does not know that kind of result")+". Use a newer version to read the whole file")
+		warnings = append(warnings, strangers.warning(path, "as this version of Hordwise does not know that kind of result")+". Use a newer version to read the whole file")
 	}
 	switch {
 	case newest > CurrentFormat:
-		warnings = append(warnings, fmt.Sprintf("%s was written by a newer version of Dernspur (its record format is %d, and this version knows up to %d). "+
+		warnings = append(warnings, fmt.Sprintf("%s was written by a newer version of Hordwise (its record format is %d, and this version knows up to %d). "+
 			"Some answers may be missing or wrong. Use a newer version to read it", path, newest, CurrentFormat))
 	case unknown != "":
-		warnings = append(warnings, fmt.Sprintf("%s was probably written by a newer version of Dernspur (%s), as it has something that this version does not know (%q). "+
+		warnings = append(warnings, fmt.Sprintf("%s was probably written by a newer version of Hordwise (%s), as it has something that this version does not know (%q). "+
 			"This report leaves it out. To see everything, use the newest version", path, unknownFrom, unknown))
 	}
 	return records, warnings, nil
@@ -421,7 +421,7 @@ func Read(path string) ([]Record, []string, error) {
 type NotResultsError struct{ path string }
 
 func (e *NotResultsError) Error() string {
-	return e.path + " has no Dernspur results. It may be another kind of file, or damaged"
+	return e.path + " has no Hordwise results. It may be another kind of file, or damaged"
 }
 
 // skippedLines counts the lines of a file that were passed over for one reason, and
@@ -452,7 +452,7 @@ func (s *skippedLines) warning(path, reason string) string {
 	return fmt.Sprintf("%s of %s %s skipped, %s (%s)", wording.Count(s.count, "line"), path, wording.Were(s.count), reason, lines)
 }
 
-// printedRecord is a record as "--format json" prints it, with what Dernspur
+// printedRecord is a record as "--format json" prints it, with what Hordwise
 // says about it. That is worked out again, so it is let past and not kept.
 type printedRecord struct {
 	Record
@@ -512,7 +512,7 @@ func (r Record) valid() bool {
 }
 
 // Latest picks the newest result for each server, each client and each
-// host (machine scanned with "dernspur host"), which is the current
+// host (machine scanned with "hordwise host"), which is the current
 // state of the environment. Older results of the same
 // server stay in the file as history, but are not returned.
 //
@@ -592,7 +592,7 @@ func Latest(records []Record) (servers, clients, hosts []Record, failed []string
 }
 
 // BySite keeps only the records made at the given site (any case), for
-// an environment CBOM of one site (dernspur report ... --site london).
+// an environment CBOM of one site (hordwise report ... --site london).
 func BySite(records []Record, site string) []Record {
 	kept := []Record{}
 	for _, record := range records {
@@ -652,7 +652,7 @@ func ClientKey(record Record) string {
 	return key + placeKey(true, record)
 }
 
-// HostKey identifies a machine scanned with "dernspur host": the
+// HostKey identifies a machine scanned with "hordwise host": the
 // machine, plus the site if one was given, for example
 // "machine=3f2a9c0d41b7e865" or "site=london|machine=3f2a9c0d41b7e865".
 // Rescanning the same machine replaces the older result.
@@ -750,7 +750,7 @@ func HTTP3Record(record Record) (quic Record, ok bool) {
 
 // ClientLabel names a client for people to read, for example
 // "client 192.0.2.9 (connected to laptop1, port 8443)". The port is the one
-// Dernspur listened on, which is part of ClientKey; the client's own changes
+// Hordwise listened on, which is part of ClientKey; the client's own changes
 // with every connection.
 func ClientLabel(record Record) string {
 	label := "client " + record.Client.Client.IPAddress

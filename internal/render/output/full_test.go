@@ -7,12 +7,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/judge/estate"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/judge/estate"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // withReports is readinessReport with a report behind a server, a machine and
@@ -27,13 +27,13 @@ func withReports() *estate.Report {
 
 func TestFullReport(t *testing.T) {
 	text := written(t, func(out *strings.Builder) error { return WriteReadinessFullText(list.All(), out, withReports()) })
-	wantInOrder(t, text, "DERNSPUR POST-QUANTUM READINESS REPORT\n", "\n\nDERNSPUR SERVICE REPORT\n====", "\n\nDERNSPUR MACHINE REPORT\n====", "\n\nDERNSPUR CLIENT REPORT\n====")
+	wantInOrder(t, text, "HORDWISE POST-QUANTUM READINESS REPORT\n", "\n\nHORDWISE SERVICE REPORT\n====", "\n\nHORDWISE MACHINE REPORT\n====", "\n\nHORDWISE CLIENT REPORT\n====")
 	wantNone(t, text, "#part-", "old.example:443\n\n") // the reports keep their own titles
 
 	markdown := written(t, func(out *strings.Builder) error { return WriteReadinessFullMarkdown(list.All(), out, withReports()) })
 	checkMarkdownIsSafe(t, markdown)
-	wantInOrder(t, markdown, "# Dernspur post-quantum readiness report\n", "\n# old.example:443\n", "- **Target:** example.test", "\n# box\n", "- **Machine:** box", "\n# client 192.0.2.7\n", "- **Client:** 192.0.2.7")
-	wantNone(t, markdown, "<a ", "<div", "# Dernspur service report", "# Dernspur machine report", "# Dernspur client report")
+	wantInOrder(t, markdown, "# Hordwise post-quantum readiness report\n", "\n# old.example:443\n", "- **Target:** example.test", "\n# box\n", "- **Machine:** box", "\n# client 192.0.2.7\n", "- **Client:** 192.0.2.7")
+	wantNone(t, markdown, "<a ", "<div", "# Hordwise service report", "# Hordwise machine report", "# Hordwise client report")
 
 	page := written(t, func(out *strings.Builder) error { return WriteReadinessFullHTML(list.All(), out, withReports()) })
 	checkHTMLIsSafe(t, page)

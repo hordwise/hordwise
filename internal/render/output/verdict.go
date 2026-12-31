@@ -14,7 +14,7 @@ package output
 //     needs attention ("❌ **non-compliant**");
 //   - a web page: the word in colour (green, amber or red).
 //
-// Only the words dernspur writes as verdicts are marked, so the same
+// Only the words hordwise writes as verdicts are marked, so the same
 // words in a sentence or in a scanned name are never coloured.
 //
 // The mark is made of characters from Unicode's "private use" area, which
@@ -27,12 +27,12 @@ import (
 	"html"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/judge/policy"
-	"github.com/dernspur/dernspur/internal/render/mdtext"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/judge/policy"
+	"github.com/hordwise/hordwise/internal/render/mdtext"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // The characters that make up a mark: start, level, split, word, end.

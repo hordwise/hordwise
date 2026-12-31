@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
 )
 
 // Classifications: what a verdict says, as policy files, the JSON report and

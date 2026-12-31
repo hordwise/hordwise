@@ -3,7 +3,7 @@ package dotnet
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
+	"github.com/hordwise/hordwise/internal/scan/host/sysconfig"
 )
 
 // fakeRegistry is a registry made of maps, for the tests.

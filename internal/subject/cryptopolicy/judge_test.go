@@ -5,14 +5,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/judge/policy"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/cryptopolicy"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/judge/policy"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/cryptopolicy"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 var (
@@ -131,7 +131,7 @@ func TestCryptoPolicyInTheCBOM(t *testing.T) {
 		names, noted := []string{}, false
 		for _, p := range r.added {
 			names = append(names, p.Name)
-			noted = noted || slices.ContainsFunc(p.Properties, func(p subject.Property) bool { return p.Name == "dernspur:note" && strings.Contains(p.Value, note) })
+			noted = noted || slices.ContainsFunc(p.Properties, func(p subject.Property) bool { return p.Name == "hordwise:note" && strings.Contains(p.Value, note) })
 		}
 		if !slices.Equal(names, c.names) || noted != c.noted {
 			t.Errorf("%s: %q, noted %v", name, names, noted)

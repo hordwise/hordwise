@@ -1,6 +1,6 @@
 # Getting started
 
-Dernspur finds the services, clients and machines that will not be ready for
+Hordwise finds the services, clients and machines that will not be ready for
 post-quantum cryptography: encryption that a quantum computer cannot break.
 This page takes you from a download to a first answer, and you do not need to
 know any cryptography to follow it. The [user guide](README.md) has everything
@@ -12,25 +12,25 @@ which can appear in logs or set off an intrusion detection system.
 ## Get the program
 
 You need one file. Download the one for your system from the
-[latest release](https://github.com/dernspur/dernspur/releases/latest).
+[latest release](https://github.com/hordwise/hordwise/releases/latest).
 There is nothing to install. [Getting the program](README.md#getting-the-program)
 lists the files, and says how to check a download and what to do if Windows or
 macOS will not run it.
 
-The commands below are for Linux and FreeBSD. Rename the file to `dernspur`
-and make it runnable with `chmod +x dernspur`. On Windows, type
-`dernspur.exe` in place of `./dernspur`.
+The commands below are for Linux and FreeBSD. Rename the file to `hordwise`
+and make it runnable with `chmod +x hordwise`. On Windows, type
+`hordwise.exe` in place of `./hordwise`.
 
 ## Quick start
 
 Scan one service, such as a website:
 
 ```sh
-./dernspur example.com 443
+./hordwise example.com 443
 ```
 
 Put your own server's name and port in place of `example.com 443`. Mail,
-database, directory, remote desktop, SSH and VPN ports work too: Dernspur
+database, directory, remote desktop, SSH and VPN ports work too: Hordwise
 usually works out the protocol itself. This is the summary from a real scan of
 a test server on the same computer (`openssl s_server`, a TLS server with an
 ordinary certificate):
@@ -47,8 +47,8 @@ Nothing was saved (--no-save). To see the full report, scan again with --full.
 Your own scan prints the same three lines, with your server's name in place of
 `127.0.0.1 port 8443`.
 
-Every scan is saved to a file called `dernspur.jsonl` in the folder you are
-in, and Dernspur prints a short summary. The file is the real result: each
+Every scan is saved to a file called `hordwise.jsonl` in the folder you are
+in, and Hordwise prints a short summary. The file is the real result: each
 scan adds a line to it, and it becomes a history that you can report on later.
 Use `--save results.jsonl` to choose another file, or `--no-save` to keep
 nothing.
@@ -101,7 +101,7 @@ standard policy accepts classical ones. For what is left for later, add
 For the reasons behind them, print the full report by adding `--full`:
 
 ```sh
-./dernspur example.com 443 --full
+./hordwise example.com 443 --full
 ```
 
 Below the same three lines, each thing the server accepts is marked
@@ -112,7 +112,7 @@ better. If your organisation has its own standard,
 For a page that is easier to read and to send to others:
 
 ```sh
-./dernspur example.com 443 --format html > example.html
+./hordwise example.com 443 --format html > example.html
 ```
 
 [This example report](examples/server-report.md) shows a server that gives
@@ -121,10 +121,10 @@ post-quantum key establishment to every client that prefers it.
 ## Scan the machine you are on
 
 A network scan sees only what a service offers. To see what a machine could
-offer, and what it uses as a client, run Dernspur on it:
+offer, and what it uses as a client, run Hordwise on it:
 
 ```sh
-./dernspur host --format html > machine.html
+./hordwise host --format html > machine.html
 ```
 
 It sees more as root or Administrator (on Linux and FreeBSD, put `sudo` in
@@ -144,21 +144,21 @@ mail.example.com 25
 192.0.2.10 22
 ```
 
-Scan them. Each result is added to `dernspur.jsonl`, and Dernspur prints
+Scan them. Each result is added to `hordwise.jsonl`, and Hordwise prints
 one line for each service:
 
 ```sh
-./dernspur scan --targets services.txt
+./hordwise scan --targets services.txt
 ```
 
 Then ask which of them are ready, and what needs doing:
 
 ```sh
-./dernspur report --format html > readiness.html
+./hordwise report --format html > readiness.html
 ```
 
 To add machines, carry the program and the results file to each one and run
-`./dernspur host`, which adds to `dernspur.jsonl` in the folder you are
+`./hordwise host`, which adds to `hordwise.jsonl` in the folder you are
 in. Every scan adds to the file. A new one made with `sudo` still belongs to
 you.
 

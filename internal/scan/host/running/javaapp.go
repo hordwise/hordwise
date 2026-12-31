@@ -10,8 +10,8 @@ import (
 	"path"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/scan/host/regularfile"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 // javaApplications say what to look for in a command line, in order. main

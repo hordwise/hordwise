@@ -9,11 +9,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/opensshreport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // NotSet is a setting's value where the file does not have it. program is "sshd" or "ssh".
@@ -23,7 +23,7 @@ func NotSet(program string) string {
 
 // NotKnown is a setting's value where a file that may have it could not be read.
 func NotKnown(unreadable string) string {
-	return "not known, as Dernspur could not read " + unreadable
+	return "not known, as Hordwise could not read " + unreadable
 }
 
 // SymmetricSettingRows are the Ciphers and MACs rows of an SSH server's or

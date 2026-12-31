@@ -3,8 +3,8 @@ package output
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // The heading of a client's summary says it is a client, whatever was read.

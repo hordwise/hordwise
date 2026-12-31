@@ -47,7 +47,7 @@ func TestWhichAnswersRedirect(t *testing.T) {
 		if report.HTTP3 == "" || !strings.HasPrefix(report.Status, strconv.Itoa(c.status)) {
 			t.Errorf("%d: status %q, HTTP/3 %q", c.status, report.Status, report.HTTP3)
 		}
-		if agent != "dernspur" {
+		if agent != "hordwise" {
 			t.Errorf("%d: introduced as %q", c.status, agent)
 		}
 	}

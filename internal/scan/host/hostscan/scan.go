@@ -9,14 +9,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/scan/host/collecting"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors"
-	"github.com/dernspur/dernspur/internal/scan/host/containers"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/scan/host/running"
-	"github.com/dernspur/dernspur/internal/scan/host/tpm"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors"
+	"github.com/hordwise/hordwise/internal/scan/host/containers"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/scan/host/running"
+	"github.com/hordwise/hordwise/internal/scan/host/tpm"
 )
 
 // Options are the settings for one scan of this machine.
@@ -128,7 +128,7 @@ func Scan(options Options) *machinereport.Report {
 	// mode and Libreswan's package, so they come after those).
 	collectAll(afterSearch)
 	if runtime.GOOS == "darwin" {
-		report.Notes = append(report.Notes, "On macOS, Dernspur does not yet read VPN settings, FileVault disk encryption, the keychains, or Homebrew and MacPorts packages.")
+		report.Notes = append(report.Notes, "On macOS, Hordwise does not yet read VPN settings, FileVault disk encryption, the keychains, or Homebrew and MacPorts packages.")
 	}
 	// The security chip, only on the real machine.
 	if options.root == "/" || options.root == "" {

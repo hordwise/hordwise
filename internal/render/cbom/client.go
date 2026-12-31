@@ -1,21 +1,21 @@
 package cbom
 
 // This file builds a CBOM from a client report, from listening mode
-// (dernspur listen). It is laid out like the server CBOM (see
+// (hordwise listen). It is laid out like the server CBOM (see
 // build.go): one protocol component per TLS version the client offered,
 // or one for SSH, pointing by bom-ref at the algorithm components it
 // offered. Clients have no certificates or keys to list.
 //
 // The CBOM's subject (metadata.component) is the client, and every
-// protocol component has the property "dernspur:role" set to "client",
+// protocol component has the property "hordwise:role" set to "client",
 // so a reader can tell this inventory from a server's.
 
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // BuildClient makes a CycloneDX CBOM from one client report.
@@ -42,14 +42,14 @@ func BuildClient(subjects subject.Set, report *netreport.Client) *BOM {
 // (see DescribeClient).
 func clientComponent(report *netreport.Client) *Component {
 	properties := []Property{
-		{"dernspur:role", "client"},
-		{"dernspur:ip-address", report.Client.IPAddress},
-		{"dernspur:client-port", report.Client.Port.String()},
-		{"dernspur:listening-on", report.ListeningOn},
-		{"dernspur:protocol-detection", report.ProtocolDetection},
+		{"hordwise:role", "client"},
+		{"hordwise:ip-address", report.Client.IPAddress},
+		{"hordwise:client-port", report.Client.Port.String()},
+		{"hordwise:listening-on", report.ListeningOn},
+		{"hordwise:protocol-detection", report.ProtocolDetection},
 	}
 	if report.StartTLS != "" {
-		properties = append(properties, Property{"dernspur:starttls", report.StartTLS})
+		properties = append(properties, Property{"hordwise:starttls", report.StartTLS})
 	}
 	return &Component{
 		Type:        "application",
@@ -84,10 +84,10 @@ func (b *builder) AddTLSClient(report *netreport.Client) {
 	}
 	var properties []subject.Property
 	if report.TLS.ServerNameRequested != "" {
-		properties = append(properties, subject.Property{Name: "dernspur:server-name-requested", Value: report.TLS.ServerNameRequested})
+		properties = append(properties, subject.Property{Name: "hordwise:server-name-requested", Value: report.TLS.ServerNameRequested})
 	}
 	for _, protocol := range report.TLS.ALPNProtocols {
-		properties = append(properties, subject.Property{Name: "dernspur:alpn-protocol", Value: protocol})
+		properties = append(properties, subject.Property{Name: "hordwise:alpn-protocol", Value: protocol})
 	}
 	for _, property := range clientSessionFeatureProperties(report.TLS.SessionFeatures) {
 		properties = append(properties, subject.Property{Name: property.Name, Value: property.Value})
@@ -147,7 +147,7 @@ func (b *builder) addTLSClient(report *tlsreport.ClientReport) {
 		// TLS 1.3 suites go with TLS 1.3, and the older suites with the
 		// older versions.
 		suites := []CipherSuite{}
-		properties := []Property{{"dernspur:role", "client"}}
+		properties := []Property{{"hordwise:role", "client"}}
 		for _, suite := range report.CipherSuites {
 			if suite.IsTLS13() != isTLS13 {
 				continue

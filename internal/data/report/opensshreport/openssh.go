@@ -6,10 +6,10 @@ package opensshreport
 import (
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
 )
 
 // AuthorizedKeys sums up the keys that can log in to an SSH server.
@@ -66,7 +66,7 @@ func (a *AuthorizedKeys) PoorKeys(v *judgement.Report) []UserKey {
 	return a.judgedKeys(v, false)
 }
 
-// UnreadKeys gives the keys that Dernspur could not read, of which it knows at most
+// UnreadKeys gives the keys that Hordwise could not read, of which it knows at most
 // the name of the kind. The policy has nothing to say about them.
 func (a *AuthorizedKeys) UnreadKeys(v *judgement.Report) []UserKey {
 	return a.judgedKeys(v, true)

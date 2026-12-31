@@ -9,15 +9,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/policyinfo"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/judge/estate"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/judge/estate"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 func summaryOf(keyEstablishment, reason, certificate, overall string) judgement.Summary {
@@ -69,7 +69,7 @@ func TestReadinessTextOfEverything(t *testing.T) {
 func TestReadinessTextOfNothing(t *testing.T) {
 	text := written(t, func(out *strings.Builder) error { return WriteReadinessText(list.All(), out, &estate.Report{}) })
 	wantInOrder(t, text, "SERVICES\n--------\n", "  None were found.\n  No scans of services in the results file.\n",
-		"MACHINES\n--------\n", "  None were found.\n  Run `dernspur host`")
+		"MACHINES\n--------\n", "  None were found.\n  Run `hordwise host`")
 	doc := &document{}
 	readinessTable(doc, [][]string{{"NAME"}}, "")
 	if doc.String() != "  None were found.\n" {

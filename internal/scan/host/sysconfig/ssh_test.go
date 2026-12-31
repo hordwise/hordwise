@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/opensslrules"
+	"github.com/hordwise/hordwise/internal/data/opensslrules"
 )
 
 const (

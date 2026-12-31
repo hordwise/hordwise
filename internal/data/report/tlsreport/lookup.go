@@ -1,7 +1,7 @@
 package tlsreport
 
 // This file looks up TLS versions, groups and signature schemes by name,
-// for other parts of dernspur that read names from configuration files
+// for other parts of hordwise that read names from configuration files
 // rather than from the network. For example, the host scan reads Red Hat's
 // crypto policy, which lists groups as OpenSSL names ("X25519",
 // "secp256r1", "x25519_mlkem768"), and Windows' SChannel settings, which

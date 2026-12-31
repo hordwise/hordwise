@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 func TestLinkHosts(t *testing.T) {
@@ -58,10 +58,10 @@ func TestLinkHosts(t *testing.T) {
 		}
 	}
 	shared := slices.IndexFunc(bom.Components, func(c Component) bool { return c.BOMRef == "service:"+results.ServerKey(servers[2]) })
-	if got := property(bom.Components[shared], "dernspur:runs-on"); !strings.Contains(got, "several machines (box-1, box-2)") {
+	if got := property(bom.Components[shared], "hordwise:runs-on"); !strings.Contains(got, "several machines (box-1, box-2)") {
 		t.Errorf("shared address: %q", got)
 	}
-	if !slices.Contains(bom.Metadata.Properties, Property{"dernspur:services-linked-to-machines", "5 of 8"}) {
+	if !slices.Contains(bom.Metadata.Properties, Property{"hordwise:services-linked-to-machines", "5 of 8"}) {
 		t.Errorf("metadata: %v", bom.Metadata.Properties)
 	}
 }
@@ -78,12 +78,12 @@ func TestLinkClients(t *testing.T) {
 	ref := "client:" + results.ClientKey(clients[0])
 
 	components, dependsOn, _ := environmentParts(t, BuildEnvironment(list.All(), servers, clients, []results.Record{host}, nil, "r.jsonl"))
-	if !slices.Contains(dependsOn[ref], "machine:machine=web1") || !strings.HasPrefix(property(components[ref], "dernspur:runs-on"), "machine:machine=web1 (") {
+	if !slices.Contains(dependsOn[ref], "machine:machine=web1") || !strings.HasPrefix(property(components[ref], "hordwise:runs-on"), "machine:machine=web1 (") {
 		t.Errorf("client: depends on %v, %v", dependsOn[ref], components[ref].Properties)
 	}
 	bom := BuildEnvironment(list.All(), servers, clients, nil, nil, "r.jsonl")
 	components, _, _ = environmentParts(t, bom)
-	if hasProperty(components[ref].Properties, "dernspur:runs-on") || hasProperty(bom.Metadata.Properties, "dernspur:services-linked-to-machines") {
+	if hasProperty(components[ref].Properties, "hordwise:runs-on") || hasProperty(bom.Metadata.Properties, "hordwise:services-linked-to-machines") {
 		t.Errorf("no machines: %v, %v", components[ref].Properties, bom.Metadata.Properties)
 	}
 }
@@ -92,7 +92,7 @@ func TestLinkClients(t *testing.T) {
 // "0 of 0" says nothing.
 func TestNoServicesToLink(t *testing.T) {
 	bom := BuildEnvironment(list.All(), nil, nil, []results.Record{machineRecord("web1", machinereport.Report{})}, nil, "r.jsonl")
-	if hasProperty(bom.Metadata.Properties, "dernspur:services-linked-to-machines") {
+	if hasProperty(bom.Metadata.Properties, "hordwise:services-linked-to-machines") {
 		t.Errorf("properties = %v", bom.Metadata.Properties)
 	}
 }

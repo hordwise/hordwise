@@ -3,8 +3,8 @@ package servicesettings
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject/servicesettings"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject/servicesettings"
 )
 
 // FuzzRead gives every program's configuration the same text: a file on a

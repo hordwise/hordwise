@@ -3,8 +3,8 @@
 package vpnreport
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
 )
 
 // Settings is what the machine's VPN settings say.

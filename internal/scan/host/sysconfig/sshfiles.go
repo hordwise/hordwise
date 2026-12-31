@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/containers"
+	"github.com/hordwise/hordwise/internal/scan/host/containers"
 )
 
 // sshFiles is where the files of an SSH configuration are read from: a folder that

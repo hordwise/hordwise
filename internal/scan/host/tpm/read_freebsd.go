@@ -26,7 +26,7 @@ func Read(root string) *Info {
 		// not loaded (it is not by default), which only the firmware's
 		// list of devices shows.
 		if (root == "/" || root == "") && tpmWithoutDriver() {
-			return &Info{Version: "unknown", Problem: "Dernspur could not ask the TPM, as FreeBSD's tpm driver is not loaded. To load it, run `kldload tpm` as root."}
+			return &Info{Version: "unknown", Problem: "Hordwise could not ask the TPM, as FreeBSD's tpm driver is not loaded. To load it, run `kldload tpm` as root."}
 		}
 		return nil
 	}

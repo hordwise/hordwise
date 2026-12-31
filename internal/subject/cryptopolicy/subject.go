@@ -15,13 +15,13 @@ import (
 	"path"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/layout"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/layout"
 )
 
 // Name is the subject's name.
@@ -238,7 +238,7 @@ func sentence(words string) string {
 func (Subject) MachineProperties(report *machinereport.Report) []subject.Property {
 	properties := []subject.Property{}
 	if report.CryptoPolicy != nil {
-		properties = append(properties, subject.Property{Name: "dernspur:crypto-policy", Value: report.CryptoPolicy.Name})
+		properties = append(properties, subject.Property{Name: "hordwise:crypto-policy", Value: report.CryptoPolicy.Name})
 	}
 	return append(properties, containerProperties(report)...)
 }
@@ -263,7 +263,7 @@ func allowedBy(policy *cryptopolicyreport.Policy, in string) string {
 
 // source says which policy a component is from, and its files.
 func source(policy *cryptopolicyreport.Policy) subject.Property {
-	return subject.Property{Name: "dernspur:source", Value: "crypto policy " + policy.Name + ": " + strings.Join(policy.Files, ", ")}
+	return subject.Property{Name: "hordwise:source", Value: "crypto policy " + policy.Name + ": " + strings.Join(policy.Files, ", ")}
 }
 
 // refStart starts the reference of every component of a crypto policy.
@@ -283,7 +283,7 @@ func addTLS(policy *cryptopolicyreport.Policy, ref, in string, extra []subject.P
 	for _, version := range policy.TLSVersions {
 		properties := append([]subject.Property{source(policy)}, extra...)
 		if policy.TLSGroupsNote != "" {
-			properties = append(properties, subject.Property{Name: "dernspur:note", Value: "groups " + policy.TLSGroupsNote})
+			properties = append(properties, subject.Property{Name: "hordwise:note", Value: "groups " + policy.TLSGroupsNote})
 		}
 		b.AddProtocol(subject.ProtocolComponent{
 			Ref: refStart + ref + version.Name, Name: version.Name + allowedBy(policy, in),

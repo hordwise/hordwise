@@ -19,11 +19,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/judge/estate"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/judge/estate"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // The overview of the readiness report is written apart from its page, so
@@ -233,12 +233,12 @@ func overviewData(report *estate.Report, parts map[string][]int) map[string]any 
 
 	sections := []readinessSection{
 		pageSection("Services", "Service", "Protocol", "No scans of services in the results file.", "S", report.Services),
-		pageSection("Machines", "Machine", "Operating system", "No host scans in the results file. Run `dernspur host` on each machine to see why services are not ready.", "M", report.Machines),
+		pageSection("Machines", "Machine", "Operating system", "No host scans in the results file. Run `hordwise host` on each machine to see why services are not ready.", "M", report.Machines),
 	}
 	if len(report.Images) > 0 { // most machines have none, which is nothing to report
 		sections = append(sections, pageSection("Container images", "Image", "Machine", "", "I", report.Images))
 	}
-	sections = append(sections, pageSection("Clients", "Client", "Protocol", "There are no clients in the results file. To record some, use `dernspur listen`.", "C", report.Clients))
+	sections = append(sections, pageSection("Clients", "Client", "Protocol", "There are no clients in the results file. To record some, use `hordwise listen`.", "C", report.Clients))
 
 	return map[string]any{
 		"Report":           report,

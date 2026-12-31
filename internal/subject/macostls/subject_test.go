@@ -3,7 +3,7 @@ package macostls
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 )
 
 func TestStacks(t *testing.T) {

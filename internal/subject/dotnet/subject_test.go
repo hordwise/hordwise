@@ -3,8 +3,8 @@ package dotnet
 import (
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/dotnetreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/dotnetreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 )
 
 func TestReadiness(t *testing.T) {

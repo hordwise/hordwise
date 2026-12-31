@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
 )
 
 // TestConnectAsSentToRealListeners pins the fixed fields of the CONNECT

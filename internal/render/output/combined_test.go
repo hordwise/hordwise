@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 func combinedMarkdown(t *testing.T, parts ...Part) string {
@@ -57,7 +57,7 @@ func wantNone(t *testing.T, text string, pieces ...string) {
 func TestCombinedServers(t *testing.T) {
 	failed := Part{Name: "down.example port 443", Failure: "refused"}
 	text := combinedMarkdown(t, failed, Part{Server: tlsExample()}, failed)
-	wantInOrder(t, text, "# Dernspur service report\n", "- **Targets:** 1 scanned, 2 failed\n", "- **Policy:** Test policy, version 1 (built-in)\n",
+	wantInOrder(t, text, "# Hordwise service report\n", "- **Targets:** 1 scanned, 2 failed\n", "- **Policy:** Test policy, version 1 (built-in)\n",
 		"## Overview\n", "| Target | Protocol | Key establishment | Authentication | PQ readiness |\n|---|---|---|---|---|\n",
 		"| down.example port 443 | scan failed: refused | ", "| example.test port 443 | TLS | ", "| down.example",
 		"\n# example.test port 443\n", "- **Target:** example.test port 443")
@@ -70,7 +70,7 @@ func TestCombinedServers(t *testing.T) {
 
 func TestCombinedClients(t *testing.T) {
 	text := combinedMarkdown(t, Part{Client: tlsClientExample()}, Part{Client: tlsClientExample()})
-	wantInOrder(t, text, "# Dernspur client report\n", "- **Clients:** 2\n", "- **Policy:** Test policy (built-in)\n",
+	wantInOrder(t, text, "# Hordwise client report\n", "- **Clients:** 2\n", "- **Policy:** Test policy (built-in)\n",
 		"| Client | Protocol | Key establishment | Authentication | PQ readiness |", "| 192.0.2.7 port 50000 | TLS | ",
 		"\n# 192.0.2.7 port 50000\n", "- **Client:** 192.0.2.7\n", "- **Client's port:** 50000 (temporary")
 	wantNone(t, text, "**Targets:**", "**Results:**")
@@ -82,7 +82,7 @@ func TestCombinedServersAndClients(t *testing.T) {
 		{{Server: tlsExample()}, {Client: tlsClientExample()}},
 	} {
 		text := combinedMarkdown(t, parts...)
-		wantInOrder(t, text, "# Dernspur report\n", "- **Results:** 2\n", "| Target | Protocol |", "Authentication")
+		wantInOrder(t, text, "# Hordwise report\n", "- **Results:** 2\n", "| Target | Protocol |", "Authentication")
 		wantNone(t, text, "**Targets:**", "**Clients:**")
 	}
 }

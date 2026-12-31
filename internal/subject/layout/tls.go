@@ -12,10 +12,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // formatDate writes a time as a date.
@@ -185,7 +185,7 @@ func QUICDetails(d subject.Drawing, report *tlsreport.Report, v *judgement.Repor
 	d.Section("KEY ESTABLISHMENT", "")
 	d.Subheading("TLS 1.3 groups")
 	if len(report.KeyEstablishment.TLS13Groups) > 1 && report.KeyEstablishment.TLS13GroupsPreference == tlsreport.PreferenceUnknownFirst {
-		d.Note("The server chose the first group when it was offered them all. The others are in Dernspur's own order, best first.")
+		d.Note("The server chose the first group when it was offered them all. The others are in Hordwise's own order, best first.")
 	}
 	GroupTable(d, report.KeyEstablishment.TLS13Groups, v, tlsreport.PartTLS13Group)
 	drawSuites(d, report, v)
@@ -451,7 +451,7 @@ func issuerFound(match string, selfSigned bool) string {
 //
 //	"standard connection (TLS 1.3)"             TLS 1.3
 //	"TLS 1.2 handshake, RSA authentication"     TLS 1.2 (RSA authentication)
-//	"DTLS 1.3 handshake read by Dernspur"     DTLS 1.3
+//	"DTLS 1.3 handshake read by Hordwise"     DTLS 1.3
 //	"QUIC handshake for doq"                    QUIC (doq)
 //
 // Any other name stays as it is. Each is said once, and "TLS 1.2" not at all beside
@@ -463,7 +463,7 @@ func sentIn(seenDuring []string) []string {
 			name = strings.TrimSuffix(version, ")")
 		} else if protocol, rest, ok := strings.Cut(name, " handshake"); ok {
 			name = protocol
-			if detail := strings.TrimPrefix(strings.TrimPrefix(rest, ", "), " for "); detail != "" && detail != " read by Dernspur" {
+			if detail := strings.TrimPrefix(strings.TrimPrefix(rest, ", "), " for "); detail != "" && detail != " read by Hordwise" {
 				name += " (" + detail + ")"
 			}
 		}
@@ -511,7 +511,7 @@ func orderNote(d subject.Drawing, preference string) {
 	case tlsreport.PreferenceServer:
 		d.Note("This server decides the priority, which is listed below.")
 	case tlsreport.PreferenceClient:
-		d.Note("This server lets the client decide the priority. The list below is in Dernspur's own order, best first.")
+		d.Note("This server lets the client decide the priority. The list below is in Hordwise's own order, best first.")
 	}
 }
 

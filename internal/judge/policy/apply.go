@@ -14,12 +14,12 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/policyinfo"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // findings collects the summary lists while a report is being classified.
@@ -382,7 +382,7 @@ func appendOnce(list []string, item string) []string {
 // Clients (listening mode)
 // ---------------------------------------------------------------------------
 //
-// In listening mode (dernspur listen) the reports describe what a client
+// In listening mode (hordwise listen) the reports describe what a client
 // offered. They use the same primitives and the same "tls" and "ssh"
 // algorithm names as the server reports, so one policy covers both.
 

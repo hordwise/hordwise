@@ -1,7 +1,7 @@
 package tlsreport
 
 // This file defines the shape of a TLS *client* report: what a client
-// offered when it connected to dernspur in listening mode (see
+// offered when it connected to hordwise in listening mode (see
 // client.go). The server report is in report.go.
 //
 // A client lists everything it supports in its first message, the

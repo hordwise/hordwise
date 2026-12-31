@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
+	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
 )
 
 // withSavedMySQL puts the saved certificate and key of one of MySQL's ports in the place

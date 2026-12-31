@@ -3,9 +3,9 @@ package collecting
 // Which of the machine's own services are to be connected to.
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/processreport"
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/util/connect"
 )
 
 // Probing is a collector that wants this machine's own

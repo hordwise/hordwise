@@ -11,13 +11,13 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/layout"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/layout"
 )
 
 // Name is the subject's name: the key of its verdicts in the JSON, and
@@ -281,7 +281,7 @@ func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 				NotBefore:  c.ValidAfter,
 				NotAfter:   c.ValidBefore,
 				Format:     "OpenSSH",
-				Properties: []subject.Property{{Name: "dernspur:certificate-authority-key", Value: certinfo.KeyAlgorithmName(c.SigningKeyAlgorithm, int(c.SigningKeyBits), c.SigningKeyCurve)}},
+				Properties: []subject.Property{{Name: "hordwise:certificate-authority-key", Value: certinfo.KeyAlgorithmName(c.SigningKeyAlgorithm, int(c.SigningKeyBits), c.SigningKeyCurve)}},
 			}
 		}
 		assets = append(assets, k)
@@ -289,9 +289,9 @@ func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 	symmetric, symmetricProperties := SymmetricAssets(ssh.Encryption, ssh.MAC, ssh.Compression)
 	assets = append(assets, symmetric...)
 
-	properties := []subject.Property{{Name: "dernspur:server-banner", Value: ssh.ServerBanner}}
+	properties := []subject.Property{{Name: "hordwise:server-banner", Value: ssh.ServerBanner}}
 	for _, marker := range ssh.ExtensionMarkers {
-		properties = append(properties, subject.Property{Name: "dernspur:ssh-feature", Value: marker.Name + ": " + marker.Description})
+		properties = append(properties, subject.Property{Name: "hordwise:ssh-feature", Value: marker.Name + ": " + marker.Description})
 	}
 	properties = append(properties, symmetricProperties...)
 
@@ -330,7 +330,7 @@ func SymmetricAssets(encryption, macs, compression []sshreport.AlgorithmReport) 
 				Name: a.Name, Role: list.role, Primitives: a.Primitives,
 			})
 			if a.Direction != "" {
-				properties = append(properties, subject.Property{Name: "dernspur:ssh-" + list.kind + "-direction", Value: a.Name + ": " + a.Direction})
+				properties = append(properties, subject.Property{Name: "hordwise:ssh-" + list.kind + "-direction", Value: a.Name + ": " + a.Direction})
 			}
 		}
 	}
@@ -339,7 +339,7 @@ func SymmetricAssets(encryption, macs, compression []sshreport.AlgorithmReport) 
 		if a.Direction != "" {
 			value += " (" + a.Direction + ")"
 		}
-		properties = append(properties, subject.Property{Name: "dernspur:ssh-compression", Value: value})
+		properties = append(properties, subject.Property{Name: "hordwise:ssh-compression", Value: value})
 	}
 	return assets, properties
 }

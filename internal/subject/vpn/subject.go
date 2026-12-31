@@ -14,14 +14,14 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/vpnreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/ike"
-	"github.com/dernspur/dernspur/internal/subject/layout"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/vpnreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/ike"
+	"github.com/hordwise/hordwise/internal/subject/layout"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // Name is the subject's name.
@@ -123,7 +123,7 @@ const presharedReason = "a pre-shared key also protects the traffic"
 
 // keyNotChecked is why X25519 is not judged in a tunnel with a pre-shared key that is kept
 // outside the file.
-const keyNotChecked = "Dernspur could not check whether every peer has a pre-shared key"
+const keyNotChecked = "Hordwise could not check whether every peer has a pre-shared key"
 
 // Judge classifies what the VPN settings allow: IPsec key exchanges by the
 // IKE rules, and WireGuard's X25519.
@@ -193,12 +193,12 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, r *machin
 		if n == 1 {
 			them = "it"
 		}
-		d.Note("Dernspur could not read " + wording.List(vpn.NotRead) + ". To read " + them + ", run Dernspur as root.")
+		d.Note("Hordwise could not read " + wording.List(vpn.NotRead) + ". To read " + them + ", run Hordwise as root.")
 	}
 	if len(vpn.IPsec)+len(vpn.WireGuard) == 0 {
 		none := "None were found."
 		if len(vpn.NotRead) > 0 {
-			none = "None were found in the settings that Dernspur could read."
+			none = "None were found in the settings that Hordwise could read."
 		}
 		d.Line(2, none)
 	}
@@ -280,16 +280,16 @@ func peersText(t *vpnreport.WireGuardTunnel) string {
 func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 	vpn := settings(report)
 	for _, c := range vpn.IPsec {
-		properties := []subject.Property{{Name: "dernspur:source", Value: c.File}, {Name: "dernspur:ike-version", Value: c.IKEVersion},
-			{Name: "dernspur:ike-proposals", Value: c.Proposals}}
+		properties := []subject.Property{{Name: "hordwise:source", Value: c.File}, {Name: "hordwise:ike-version", Value: c.IKEVersion},
+			{Name: "hordwise:ike-proposals", Value: c.Proposals}}
 		if c.Proposals == "" {
 			properties[2].Value = "not set: " + c.Software + "'s default proposals"
 		}
 		if c.ProposalsSetIn != "" && c.ProposalsSetIn != c.File {
-			properties = append(properties, subject.Property{Name: "dernspur:ike-proposals-set-in", Value: c.ProposalsSetIn})
+			properties = append(properties, subject.Property{Name: "hordwise:ike-proposals-set-in", Value: c.ProposalsSetIn})
 		}
 		for _, esp := range c.ESPProposals {
-			properties = append(properties, subject.Property{Name: "dernspur:esp-proposals", Value: esp})
+			properties = append(properties, subject.Property{Name: "hordwise:esp-proposals", Value: esp})
 		}
 		version := "2"
 		if c.IKEVersion == "IKEv1" {
@@ -329,9 +329,9 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 			Ref:  "protocol:wireguard:" + t.File,
 			Name: "WireGuard tunnel " + t.Name,
 			Kind: "other",
-			Properties: []subject.Property{{Name: "dernspur:source", Value: t.File + " (" + t.Source + ")"},
-				{Name: "dernspur:wireguard-peers", Value: strconv.Itoa(t.Peers)},
-				{Name: "dernspur:wireguard-peers-with-preshared-key", Value: strconv.Itoa(t.PeersWithPresharedKey)}},
+			Properties: []subject.Property{{Name: "hordwise:source", Value: t.File + " (" + t.Source + ")"},
+				{Name: "hordwise:wireguard-peers", Value: strconv.Itoa(t.Peers)},
+				{Name: "hordwise:wireguard-peers-with-preshared-key", Value: strconv.Itoa(t.PeersWithPresharedKey)}},
 			Assets: algorithms,
 		})
 	}

@@ -19,16 +19,16 @@ import (
 	"text/tabwriter"
 	"unicode"
 
-	"github.com/dernspur/dernspur/internal/data/catalogue"
-	"github.com/dernspur/dernspur/internal/data/report/httpreport"
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/policyinfo"
-	"github.com/dernspur/dernspur/internal/judge/estate"
-	"github.com/dernspur/dernspur/internal/judge/policy"
-	"github.com/dernspur/dernspur/internal/render/mdtext"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/catalogue"
+	"github.com/hordwise/hordwise/internal/data/report/httpreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/judge/estate"
+	"github.com/hordwise/hordwise/internal/judge/policy"
+	"github.com/hordwise/hordwise/internal/render/mdtext"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // WriteText writes the report as plain text.
@@ -289,7 +289,7 @@ func targetText(target netreport.Target) string {
 
 // writeSummary writes the lines at the top: what was scanned, and when.
 func writeSummary(text *document, report *netreport.Service) {
-	title(text, "DERNSPUR SERVICE REPORT")
+	title(text, "HORDWISE SERVICE REPORT")
 	writeHeader(text, [][]string{
 		{"Target:", targetText(report.Target)},
 		{"Protocol:", report.ProtocolName},
@@ -318,7 +318,7 @@ func policyText(info *policyinfo.Info) string {
 
 // notTrustedLabel is the row that says which algorithms the policy file does
 // not trust, which every report has near its top, so that a reader sees why
-// its answers are stricter than Dernspur's own. It is left out (writeHeader)
+// its answers are stricter than Hordwise's own. It is left out (writeHeader)
 // when there are none.
 const notTrustedLabel = "Not trusted:"
 

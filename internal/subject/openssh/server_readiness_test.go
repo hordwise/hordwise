@@ -5,12 +5,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/opensshreport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
 )
 
 // The answer for each server that is there: by its own version or its
@@ -117,7 +117,7 @@ func TestMachineProperties(t *testing.T) {
 	}
 	got := []string{}
 	for _, p := range append(Server{}.MachineProperties(report), Client{}.MachineProperties(report)...) {
-		got = append(got, strings.TrimPrefix(p.Name, "dernspur:ssh-")+" "+p.Value)
+		got = append(got, strings.TrimPrefix(p.Name, "hordwise:ssh-")+" "+p.Value)
 	}
 	want := []string{
 		"server-config a: KexAlgorithms k (set in f1); OpenSSH 9.9; HostKeyAlgorithms h (set in f2); PubkeyAcceptedAlgorithms p (set in f6); Ciphers c (set in f3); MACs m (set in f4)",

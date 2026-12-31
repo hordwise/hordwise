@@ -4,9 +4,9 @@ package servicesettings
 // machine alone unless told otherwise.
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
-	"github.com/dernspur/dernspur/internal/data/servicerules"
-	"github.com/dernspur/dernspur/internal/scan/host/serviceconf"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/servicerules"
+	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
 )
 
 // readMongoDB gives the TLS settings of each file that switches TLS on.

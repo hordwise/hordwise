@@ -28,7 +28,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/util/textfile"
+	"github.com/hordwise/hordwise/internal/util/textfile"
 )
 
 // sharedSize is the size of a key that both sides have.

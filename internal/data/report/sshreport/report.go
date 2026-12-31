@@ -1,6 +1,6 @@
 package sshreport
 
-import "github.com/dernspur/dernspur/internal/data/report/scalar"
+import "github.com/hordwise/hordwise/internal/data/report/scalar"
 
 // This file defines the shape of the SSH scan results. The structures here
 // are turned straight into JSON: the `json:"..."` tags give each field its

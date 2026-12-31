@@ -3,8 +3,8 @@ package openssh
 import (
 	"strconv"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // The settings of the SSH server and client, as properties of the machine in
@@ -16,7 +16,7 @@ var (
 	_ subject.Described = Client{}
 )
 
-// MachineProperties gives one "dernspur:ssh-server-config" property for each
+// MachineProperties gives one "hordwise:ssh-server-config" property for each
 // sshd configuration read.
 func (Server) MachineProperties(report *machinereport.Report) []subject.Property {
 	var properties []subject.Property
@@ -49,12 +49,12 @@ func (Server) MachineProperties(report *machinereport.Report) []subject.Property
 		if server.MACsSetting != "" {
 			text += "; MACs " + server.MACsSetting + " (set in " + server.MACsSetIn + ")"
 		}
-		properties = append(properties, subject.Property{Name: "dernspur:ssh-server-config", Value: text})
+		properties = append(properties, subject.Property{Name: "hordwise:ssh-server-config", Value: text})
 	}
 	return properties
 }
 
-// MachineProperties gives one "dernspur:ssh-client-config" property for each
+// MachineProperties gives one "hordwise:ssh-client-config" property for each
 // ssh client configuration read.
 func (Client) MachineProperties(report *machinereport.Report) []subject.Property {
 	var properties []subject.Property
@@ -81,7 +81,7 @@ func (Client) MachineProperties(report *machinereport.Report) []subject.Property
 		if len(client.Overrides) > 0 {
 			text += "; " + strconv.Itoa(len(client.Overrides)) + " settings for some hosts"
 		}
-		properties = append(properties, subject.Property{Name: "dernspur:ssh-client-config", Value: text})
+		properties = append(properties, subject.Property{Name: "hordwise:ssh-client-config", Value: text})
 	}
 	return properties
 }

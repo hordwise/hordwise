@@ -15,14 +15,14 @@ import (
 
 	"golang.org/x/net/html"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
-// The only elements, attributes and classes dernspur writes. A page with
+// The only elements, attributes and classes hordwise writes. A page with
 // anything else in it has had something added by the scanned text.
 var (
 	allowedElements = map[string]bool{
@@ -99,7 +99,7 @@ func overviewClass(value string) bool {
 	return value != ""
 }
 
-// checkHTMLIsSafe fails the test if the page holds anything dernspur did
+// checkHTMLIsSafe fails the test if the page holds anything hordwise did
 // not write. It returns the text of the page, as a reader would see it.
 func checkHTMLIsSafe(t *testing.T, page string) string {
 	t.Helper()
@@ -114,7 +114,7 @@ func checkHTMLIsSafe(t *testing.T, page string) string {
 		switch node.Type {
 		case html.ElementNode:
 			if !allowedElements[node.Data] {
-				t.Errorf("the page has an element dernspur does not write: <%s>", node.Data)
+				t.Errorf("the page has an element hordwise does not write: <%s>", node.Data)
 			}
 			if node.Data == "style" {
 				styles++
@@ -125,7 +125,7 @@ func checkHTMLIsSafe(t *testing.T, page string) string {
 					found = found || attribute.Key == allowed
 				}
 				if !found {
-					t.Errorf("<%s> has an attribute dernspur does not write: %s=%q", node.Data, attribute.Key, attribute.Val)
+					t.Errorf("<%s> has an attribute hordwise does not write: %s=%q", node.Data, attribute.Key, attribute.Val)
 				}
 				if attribute.Key == "href" && !(strings.HasPrefix(attribute.Val, "#") && ownSection.MatchString(attribute.Val[1:])) {
 					t.Errorf("a link that is not to one of the page's sections: %q", attribute.Val)
@@ -134,13 +134,13 @@ func checkHTMLIsSafe(t *testing.T, page string) string {
 					t.Errorf("a button for something that is not one of the page's lists: %q", attribute.Val)
 				}
 				if attribute.Key == "id" && !ownSection.MatchString(attribute.Val) && !ownList.MatchString(attribute.Val) && !overviewIDs[attribute.Val] {
-					t.Errorf("an id dernspur does not write: %q", attribute.Val)
+					t.Errorf("an id hordwise does not write: %q", attribute.Val)
 				}
 				if attribute.Key == "class" && !allowedClasses[attribute.Val] && !overviewClass(attribute.Val) {
-					t.Errorf("<%s> has a class dernspur does not write: %q", node.Data, attribute.Val)
+					t.Errorf("<%s> has a class hordwise does not write: %q", node.Data, attribute.Val)
 				}
 				if attribute.Key == "style" && !columnWidth.MatchString(attribute.Val) {
-					t.Errorf("a style dernspur does not write: %q", attribute.Val)
+					t.Errorf("a style hordwise does not write: %q", attribute.Val)
 				}
 			}
 		case html.TextNode:
@@ -180,7 +180,7 @@ func TestWriteHTMLTLS(t *testing.T) {
 	}
 	page := out.String()
 	for _, want := range []string{
-		"<!DOCTYPE html>", "<title>Dernspur service report</title>", "<h1>Dernspur service report</h1>",
+		"<!DOCTYPE html>", "<title>Hordwise service report</title>", "<h1>Hordwise service report</h1>",
 		`<p class="meta">example.test port 443 (IP address 192.0.2.1) · `,
 		"<summary><h2>2. Non-compliant findings</h2></summary>\n<div class=\"section-body\" id=\"section-2\">\n<p class=\"note\">This section lists everything that the policy does not accept, with the reason. Each is a security risk that should be assessed.</p>\n<table class=\"list\">\n<tbody>\n<tr><td class=\"ref mark-bad\">2.1</td><td>Certificate key: ECDSA P-256 (moving away from P-256)</td></tr>\n</tbody>\n</table>",
 		`<tr><td class="ref">3.2</td><td>TLS 1.2</td><td>yes</td><td><span class="fair">compliant</span><ul><li>not preferred</li></ul></td></tr>`,
@@ -224,7 +224,7 @@ func filledHTMLReports(text string) map[string]func(*strings.Builder) error {
 
 // TestHTMLOfEverythingIsSafe fills every text field of each kind of report
 // with hostile text, and checks the page has no element, attribute or class
-// that dernspur does not write, and that the hostile text is shown as
+// that hordwise does not write, and that the hostile text is shown as
 // text and not dropped.
 func TestHTMLOfEverythingIsSafe(t *testing.T) {
 	for name, write := range filledHTMLReports(hostile) {
@@ -343,8 +343,8 @@ func TestCombinedPage(t *testing.T) {
 	}
 	checkHTMLIsSafe(t, out.String())
 	page := withoutBreaks(out.String())
-	if strings.Count(page, "<h1>Dernspur post-quantum readiness report</h1>") != 1 {
-		t.Errorf("want one title, got %d", strings.Count(page, "<h1>Dernspur post-quantum readiness report</h1>"))
+	if strings.Count(page, "<h1>Hordwise post-quantum readiness report</h1>") != 1 {
+		t.Errorf("want one title, got %d", strings.Count(page, "<h1>Hordwise post-quantum readiness report</h1>"))
 	}
 	for _, want := range []string{
 		`id="search"`, // the overview's search box
@@ -843,7 +843,7 @@ func TestReportsHaveTheSameTop(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := page.String()
-	order := []string{`<div class="warning" data-random="yes">`, "<h1>Dernspur service report</h1>", `<p class="meta">`, `<details class="facts">`, `</details>`, "How to read this report", `<div class="boxes">`, `<div class="toolbar">`, `<nav class="contents">`, `<details class="section"`}
+	order := []string{`<div class="warning" data-random="yes">`, "<h1>Hordwise service report</h1>", `<p class="meta">`, `<details class="facts">`, `</details>`, "How to read this report", `<div class="boxes">`, `<div class="toolbar">`, `<nav class="contents">`, `<details class="section"`}
 	at := 0
 	for _, want := range order {
 		found := strings.Index(text[at:], want)

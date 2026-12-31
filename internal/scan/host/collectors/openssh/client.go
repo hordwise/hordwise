@@ -17,13 +17,13 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/opensshreport"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/sshreport"
-	"github.com/dernspur/dernspur/internal/scan/host/libfiles"
-	"github.com/dernspur/dernspur/internal/scan/host/problem"
-	"github.com/dernspur/dernspur/internal/scan/host/sysconfig"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/opensshreport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/sshreport"
+	"github.com/hordwise/hordwise/internal/scan/host/libfiles"
+	"github.com/hordwise/hordwise/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/scan/host/sysconfig"
 )
 
 // sshClientPlace is where one OpenSSH client keeps its settings, and where
@@ -105,8 +105,8 @@ func collectClients(report *machinereport.Report, root string) {
 			client.HostAuthorities = append(client.HostAuthorities, readAuthorityKeys(root, name, true)...)
 		}
 		if client.Unreadable != "" {
-			report.Problems = append(report.Problems, "Dernspur could not read "+client.Unreadable+
-				", which means that the SSH client's key establishment settings are not known. To read them, run Dernspur as "+problem.Administrator()+".")
+			report.Problems = append(report.Problems, "Hordwise could not read "+client.Unreadable+
+				", which means that the SSH client's key establishment settings are not known. To read them, run Hordwise as "+problem.Administrator()+".")
 		}
 		report.SSHClients = append(report.SSHClients, client)
 	}

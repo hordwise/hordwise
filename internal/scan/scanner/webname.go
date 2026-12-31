@@ -11,9 +11,9 @@ import (
 	"crypto/tls"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/tlsport"
-	"github.com/dernspur/dernspur/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/tlsport"
+	"github.com/hordwise/hordwise/internal/util/connect"
 )
 
 // webService is the name of a web server, as for port 443.

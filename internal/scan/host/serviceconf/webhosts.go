@@ -29,7 +29,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
 )
 
 // maxWebNames is the most names given for one port; the rest are noted in
@@ -121,7 +121,7 @@ func (p *WebPort) Add(names []string) {
 		case usable == "": // "_" and the like: nothing to send, nothing to say
 		case slices.Contains(p.Names, usable):
 		case len(p.Names) >= maxWebNames:
-			p.skip("Dernspur tried only the first " + strconv.Itoa(maxWebNames) + " names")
+			p.skip("Hordwise tried only the first " + strconv.Itoa(maxWebNames) + " names")
 		default:
 			p.Names = append(p.Names, usable)
 		}

@@ -10,16 +10,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
 )
 
 // testNames are names that only these tests know, and their addresses. The
 // test servers listen on 127.0.0.1 only, so nothing answers at ::1 there.
 var testNames = map[string][]string{
-	"two.dernspur.test":   {"::1", "127.0.0.1"},
-	"other.dernspur.test": {"127.0.0.1"},
-	"none.dernspur.test":  {},
-	"many.dernspur.test":  {"127.0.0.1", "127.0.0.2", "127.0.0.3", "127.0.0.4", "127.0.0.5"},
+	"two.hordwise.test":   {"::1", "127.0.0.1"},
+	"other.hordwise.test": {"127.0.0.1"},
+	"none.hordwise.test":  {},
+	"many.hordwise.test":  {"127.0.0.1", "127.0.0.2", "127.0.0.3", "127.0.0.4", "127.0.0.5"},
 }
 
 // The names are added once, before any test starts, as tests run side by side.
@@ -38,8 +38,8 @@ func init() {
 func TestHostAddresses(t *testing.T) {
 	t.Parallel()
 	for host, want := range map[string][]string{
-		"two.dernspur.test":  {"::1", "127.0.0.1"},
-		"many.dernspur.test": {"127.0.0.1", "127.0.0.2", "127.0.0.3", "127.0.0.4"},
+		"two.hordwise.test":  {"::1", "127.0.0.1"},
+		"many.hordwise.test": {"127.0.0.1", "127.0.0.2", "127.0.0.3", "127.0.0.4"},
 		"192.0.2.1":          {"192.0.2.1"},
 		"2001:db8::1":        {"2001:db8::1"},
 	} {
@@ -47,7 +47,7 @@ func TestHostAddresses(t *testing.T) {
 			t.Errorf("%s: %v, %v", host, got, err)
 		}
 	}
-	if _, err := lookUpHost("none.dernspur.test"); err == nil || !strings.Contains(err.Error(), "could not find an address for this host name (it has none)") {
+	if _, err := lookUpHost("none.hordwise.test"); err == nil || !strings.Contains(err.Error(), "could not find an address for this host name (it has none)") {
 		t.Errorf("a name without addresses: %v", err)
 	}
 	if got := scannedFirst("b", []string{"a", "b", "c"}); !slices.Equal(got, []string{"b", "a", "c"}) {
@@ -61,12 +61,12 @@ func TestNextAddressTried(t *testing.T) {
 	t.Parallel()
 	for _, protocol := range []string{ProtocolAuto, ProtocolTLS} {
 		port, _ := requestCounter(t)
-		report, err := Scan(Options{Host: "two.dernspur.test", Port: port, Protocol: protocol, Timeout: 2 * time.Second, RedirectCheck: RedirectOff})
+		report, err := Scan(Options{Host: "two.hordwise.test", Port: port, Protocol: protocol, Timeout: 2 * time.Second, RedirectCheck: RedirectOff})
 		if err != nil {
 			t.Errorf("%s: %v", protocol, err)
 			continue
 		}
-		if report.Target.IPAddress != "127.0.0.1" || report.Target.Host != "two.dernspur.test" || !acceptedAnyVersion(report.TLS) {
+		if report.Target.IPAddress != "127.0.0.1" || report.Target.Host != "two.hordwise.test" || !acceptedAnyVersion(report.TLS) {
 			t.Errorf("%s: target %+v, TLS accepted %v", protocol, report.Target, acceptedAnyVersion(report.TLS))
 		}
 	}
@@ -83,7 +83,7 @@ func TestNoAddressAnswers(t *testing.T) {
 	_, port, _ := net.SplitHostPort(listener.Addr().String())
 	listener.Close() // nothing listens there now
 
-	_, err = Scan(Options{Host: "two.dernspur.test", Port: port, Timeout: time.Second})
+	_, err = Scan(Options{Host: "two.hordwise.test", Port: port, Timeout: time.Second})
 	if !errors.Is(err, errCannotConnect) {
 		t.Fatalf("error %v", err)
 	}
@@ -155,15 +155,15 @@ func TestAddressChosenOnlyWhenNeeded(t *testing.T) {
 func TestRedirectLooksUpItsOwnName(t *testing.T) {
 	t.Parallel()
 	second, _ := requestCounter(t)
-	first := redirectingServer(t, func() string { return "https://other.dernspur.test:" + second + "/" })
-	report, err := Scan(Options{Host: "two.dernspur.test", Port: first, Timeout: 2 * time.Second, FollowRedirects: true, RedirectCheck: RedirectOn})
+	first := redirectingServer(t, func() string { return "https://other.hordwise.test:" + second + "/" })
+	report, err := Scan(Options{Host: "two.hordwise.test", Port: first, Timeout: 2 * time.Second, FollowRedirects: true, RedirectCheck: RedirectOn})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if report.HTTPS == nil || report.RedirectScan == nil {
 		t.Fatalf("the redirect was not followed: %+v", report.HTTPS)
 	}
-	if got := report.RedirectScan.Target; got.Host != "other.dernspur.test" || got.IPAddress != "127.0.0.1" {
+	if got := report.RedirectScan.Target; got.Host != "other.hordwise.test" || got.IPAddress != "127.0.0.1" {
 		t.Errorf("scanned %+v", got)
 	}
 }
@@ -172,8 +172,8 @@ func TestRedirectLooksUpItsOwnName(t *testing.T) {
 // says nothing, and the report says that it was. A refusal is an answer.
 func TestNextAddressTriedOverUDP(t *testing.T) {
 	t.Parallel()
-	const host = "two.dernspur.test" // nothing listens at ::1
-	const note = "Nothing answered at ::1. Dernspur scanned the server at 127.0.0.1 instead, as the name leads to both."
+	const host = "two.hordwise.test" // nothing listens at ::1
+	const note = "Nothing answered at ::1. Hordwise scanned the server at 127.0.0.1 instead, as the name leads to both."
 	for name, test := range map[string]struct {
 		protocol, port string
 		accepted       bool
@@ -212,7 +212,7 @@ func TestNoAddressAnswersOverUDP(t *testing.T) {
 	for _, protocol := range []string{ProtocolDTLS, ProtocolQUIC, "ike"} {
 		t.Run(protocol, func(t *testing.T) {
 			t.Parallel()
-			report, err := Scan(Options{Host: "two.dernspur.test", Port: port, Protocol: protocol, Timeout: 200 * time.Millisecond})
+			report, err := Scan(Options{Host: "two.hordwise.test", Port: port, Protocol: protocol, Timeout: 200 * time.Millisecond})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -232,7 +232,7 @@ func TestNoAddressAnswersOverUDP(t *testing.T) {
 	}
 	t.Run("openvpn", func(t *testing.T) { // whose silence is an error
 		t.Parallel()
-		_, err := Scan(Options{Host: "two.dernspur.test", Port: port, Protocol: "openvpn", Timeout: 200 * time.Millisecond})
+		_, err := Scan(Options{Host: "two.hordwise.test", Port: port, Protocol: "openvpn", Timeout: 200 * time.Millisecond})
 		if err == nil || !strings.Contains(err.Error(), "[::1]:"+port) || !strings.Contains(err.Error(), "127.0.0.1:"+port) {
 			t.Errorf("the error does not name both addresses: %v", err)
 		}

@@ -8,12 +8,12 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // ErrEncrypted means a keystore's certificates are encrypted with a
 // password.
-var ErrEncrypted = errors.New("its certificates are encrypted with a password, which Dernspur does not guess")
+var ErrEncrypted = errors.New("its certificates are encrypted with a password, which Hordwise does not guess")
 
 // Keystore is what a JKS or PKCS #12 file holds, for the inventory of
 // certificate files: every certificate, trusted ones and private keys'

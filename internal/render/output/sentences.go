@@ -24,7 +24,7 @@ var sectionSentences = map[string]string{
 	// its sentence names the protocol (layout.VersionsSection).
 	"KEY ESTABLISHMENT":           "Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic recorded today could be decrypted by a future quantum computer. This is known as \"harvest now, decrypt later\".",
 	"SIGNATURE SCHEMES":           "Signature schemes are the algorithms that prove a server's identity. A server can only use one that matches the key in its certificate. They play no part in encrypting the traffic: see KEY ESTABLISHMENT and CIPHER SUITES for that.",
-	"CERTIFICATES":                "A certificate proves the server's identity. This section lists the certificates the server sent, and the certificate authorities above each one. If the server did not send the root authority, Dernspur looks for it in the scanning machine's trust store.",
+	"CERTIFICATES":                "A certificate proves the server's identity. This section lists the certificates the server sent, and the certificate authorities above each one. If the server did not send the root authority, Hordwise looks for it in the scanning machine's trust store.",
 	"HOST KEY ALGORITHMS":         "This section lists the signature algorithms that the server can use with its host keys to prove its identity.",
 	"HOST KEYS":                   "Host keys are the server's own keys, which prove its identity to clients.",
 	"PROTOCOL FEATURES SIGNALLED": "SSH servers and clients announce some optional features as extra names in their list of key establishment methods. This section lists those names.",
@@ -41,8 +41,8 @@ var sectionSentences = map[string]string{
 	"ORACLE NET LISTENER":         "This section shows what the Oracle Net listener on this port said, and what protects connections to it.",
 	"OTHER SIGNALS":               "This section lists other things the client's first message shows about it.",
 	"EXTENSIONS SENT":             "This section lists the TLS extensions in the client's first message, in the order sent.",
-	"CONVERSATION BEFORE TLS":     "This section shows what the client and Dernspur said to each other before TLS started.",
-	"HTTPS REQUEST":               "Dernspur can ask a web server for its home page, to see whether it sends visitors to another address or offers HTTP/3. Either may need scanning too.",
+	"CONVERSATION BEFORE TLS":     "This section shows what the client and Hordwise said to each other before TLS started.",
+	"HTTPS REQUEST":               "Hordwise can ask a web server for its home page, to see whether it sends visitors to another address or offers HTTP/3. Either may need scanning too.",
 }
 
 // sectionSentence is the sentence for a heading, or "" if it has none.

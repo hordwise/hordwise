@@ -16,9 +16,9 @@
 package nodejs
 
 import (
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/subject"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // Name is the subject's name.
@@ -84,7 +84,7 @@ func (Subject) MachineProperties(report *machinereport.Report) []subject.Propert
 		if p.Container != "" {
 			text += " in " + p.Container
 		}
-		properties = append(properties, subject.Property{Name: "dernspur:node-run-option", Value: text})
+		properties = append(properties, subject.Property{Name: "hordwise:node-run-option", Value: text})
 	}
 	return properties
 }

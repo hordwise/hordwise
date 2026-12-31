@@ -208,7 +208,7 @@ func TestDatabaseClients(t *testing.T) {
 		{"logs in, though it knows TLS", MySQL, "\x21\x00\x00\x01\x00\x8a" + strings.Repeat("\x00", 31), "client: MySQL login without asking for TLS", "without asking for TLS"},
 
 		{"TLS at once", MSSQL, "\x16\x03\x01", "client: started TLS straight away, without the mssql exchange", ""},
-		{"asks for TLS", XMPP, asking[XMPP], "Dernspur: <proceed/>", ""},
+		{"asks for TLS", XMPP, asking[XMPP], "Hordwise: <proceed/>", ""},
 		{"asks for TLS", XMPP, asking[XMPP], "client: <starttls/>", ""},
 		{"asks for TLS", XMPP, asking[XMPP], `client: opened an XMPP stream for domain "chat.test"`, ""},
 	} {

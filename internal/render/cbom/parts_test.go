@@ -8,12 +8,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/httpreport"
-	"github.com/dernspur/dernspur/internal/data/report/netreport"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/httpreport"
+	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
 // protocolRefs gives the references of a protocol component's algorithms, keys
@@ -90,7 +90,7 @@ func TestClientVersions(t *testing.T) {
 			t.Errorf("%s: %v, want %v", version, got, want)
 		}
 	}
-	if hasProperty(bom.Metadata.Component.Properties, "dernspur:server-name-requested") {
+	if hasProperty(bom.Metadata.Component.Properties, "hordwise:server-name-requested") {
 		t.Error("a client that asked for no name has one")
 	}
 }
@@ -103,7 +103,7 @@ func TestClientProblems(t *testing.T) {
 	unknown.Problems = []string{"closed at once"}
 	known.TLS = &tlsreport.ClientReport{Problems: []string{"closed at once"}}
 	for name, client := range map[string]*netreport.Client{"unknown": unknown, "known": known} {
-		want := []Property{{"dernspur:problem", "closed at once"}}
+		want := []Property{{"hordwise:problem", "closed at once"}}
 		if got := BuildClient(list.All(), client).Metadata.Properties; !slices.Equal(got, want) {
 			t.Errorf("%s client: %v, want %v", name, got, want)
 		}
@@ -242,11 +242,11 @@ func TestScansInsideAScan(t *testing.T) {
 		}
 	}
 	for _, want := range []Property{
-		{"dernspur:problem", "first"},
-		{"dernspur:problem", "redirect target b.test port 443: second"},
-		{"dernspur:problem", "QUIC on a.test UDP port 443: third"},
-		{"dernspur:problem", "QUIC on b.test UDP port 443: fourth"},
-		{"dernspur:https-check", "https://b.test/: 200 OK (cut off), advertises HTTP/3 (h3)"},
+		{"hordwise:problem", "first"},
+		{"hordwise:problem", "redirect target b.test port 443: second"},
+		{"hordwise:problem", "QUIC on a.test UDP port 443: third"},
+		{"hordwise:problem", "QUIC on b.test UDP port 443: fourth"},
+		{"hordwise:https-check", "https://b.test/: 200 OK (cut off), advertises HTTP/3 (h3)"},
 	} {
 		if !slices.Contains(bom.Metadata.Properties, want) {
 			t.Errorf("no %v in %v", want, bom.Metadata.Properties)

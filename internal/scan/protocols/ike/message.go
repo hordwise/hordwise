@@ -28,7 +28,7 @@ import (
 	"encoding/binary"
 	"errors"
 
-	"github.com/dernspur/dernspur/internal/data/report/ikereport"
+	"github.com/hordwise/hordwise/internal/data/report/ikereport"
 )
 
 // Payload types (IANA "IKEv2 Payload Types").

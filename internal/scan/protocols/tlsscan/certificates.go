@@ -26,8 +26,8 @@ import (
 	"encoding/hex"
 	"sort"
 
-	"github.com/dernspur/dernspur/internal/data/certinfo"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 	"time"
 )
 

@@ -1,6 +1,6 @@
 # Host scan: certificates and keys
 
-Certificates and keys prove who a machine, person or publisher is. This page explains what `dernspur host` finds, how it judges it, and what it does not look at. It should help you decide which findings need your attention.
+Certificates and keys prove who a machine, person or publisher is. This page explains what `hordwise host` finds, how it judges it, and what it does not look at. It should help you decide which findings need your attention.
 
 ## Contents
 
@@ -20,8 +20,8 @@ Certificates and keys prove who a machine, person or publisher is. This page exp
 Run the scan, then make a web page of the report, using your machine's name:
 
 ```sh
-dernspur host
-dernspur report --name web01 --format html > web01.html
+hordwise host
+hordwise report --name web01 --format html > web01.html
 ```
 
 For a more thorough scan, [run it as administrator](HOST.md#run-it-as-administrator).
@@ -48,7 +48,7 @@ everywhere today. This answer says where things stand, not that something is wro
 | Secure Boot | keys that decide what may start the machine |
 | Kernel module signing | keys that can sign Linux drivers |
 
-**Private keys are never shown or saved.** For machine certificates, Dernspur
+**Private keys are never shown or saved.** For machine certificates, Hordwise
 does not open the key file at all. For the list of key files, it reads only
 enough to tell the kind of key, never the secret part.
 
@@ -131,7 +131,7 @@ These do not change the machine's certificate answer.
 | Keystores | `.p12`, `.pfx`, `.jks`, `.jceks`, `.keystore`, `.truststore`; `.bcfks` is always encrypted |
 | Private keys | `.key`, `.p8`, `.pk8`, `.ppk`, SSH `id_*`, and `.pem` or `.der` holding a key |
 
-**Dernspur never guesses a password.** A keystore whose certificates are
+**Hordwise never guesses a password.** A keystore whose certificates are
 encrypted is listed as not read. The one exception is a password found in a
 [Java server's own settings](HOST-SERVICES.md), used for that server's
 keystore.
@@ -204,7 +204,7 @@ added are listed with your machine's own:
 | written straight into the list | containers only |
 | in a list mounted over the container's own | containers only |
 
-On Linux, as root, Dernspur reads a running container's list as the container sees it.
+On Linux, as root, Hordwise reads a running container's list as the container sees it.
 
 Some programs carry a list of their own, and take no notice of the container's. These have a
 row that names the program:
@@ -281,7 +281,7 @@ can replace the key:
 Keys named by web address are not fetched, and signatures are not verified.
 Expired and revoked keys are listed and not assessed.
 
-Dernspur marks every other key "non-compliant", as it is classical. The findings count them in
+Hordwise marks every other key "non-compliant", as it is classical. The findings count them in
 one line for each package manager, and the table lists each key.
 
 The kind of key of FreeBSD's own repositories cannot be told, as they keep
@@ -337,7 +337,7 @@ alone, as its size is not given.
 - **Users' own Windows stores** are not read.
 - **A settings line with a variable in it**, such as `$host`, is skipped.
 - **Parts of Apache's and ProFTPD's settings that are switched off** (`<IfDefine TLS>`) are
-  left out. Dernspur looks for the name in the settings, and in the options that the
+  left out. Hordwise looks for the name in the settings, and in the options that the
   distribution starts the server with (AlmaLinux, Red Hat, Debian and Ubuntu, and Apache on SUSE, with systemd). If it
   cannot tell, as in most containers, the part counts. It does not see a `-D` option that
   was typed by hand. Exim's `.ifdef` parts are treated the same, except that a name found
@@ -345,14 +345,14 @@ alone, as its size is not given.
 
   A part for a module (`<IfModule mod_ssl.c>`) is left out if the server does not have that
   module: no `LoadModule` line before the part loads it, and it is not built into the
-  program. On SUSE, the modules are those in `/etc/sysconfig/apache2`. If Dernspur could not read all the settings or the program, the part counts.
+  program. On SUSE, the modules are those in `/etc/sysconfig/apache2`. If Hordwise could not read all the settings or the program, the part counts.
 - **A few very old Windows certificates** cannot be read, and are listed as such.
 
 ## Reference
 
 ### Services whose settings are read for certificates
 
-Dernspur reads the settings of nginx, Apache, Postfix, Dovecot, HAProxy, OpenVPN,
+Hordwise reads the settings of nginx, Apache, Postfix, Dovecot, HAProxy, OpenVPN,
 PostgreSQL, MariaDB, MySQL, Exim, OpenLDAP, Prosody, ejabberd, Cockpit, coturn, Mosquitto,
 vsftpd, ProFTPD, Samba, Squid, stunnel, lighttpd, Redis, Valkey, MongoDB,
 RabbitMQ, Caddy, Traefik and Envoy. For Caddy, that includes the certificates that it requests by itself. A short name in the settings

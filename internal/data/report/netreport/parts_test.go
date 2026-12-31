@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
 )
 
 // parts gives the parts of a report that have this field: pointers to a struct with it, but

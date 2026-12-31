@@ -34,11 +34,11 @@ import (
 
 	"golang.org/x/net/quic"
 
-	"github.com/dernspur/dernspur/internal/data/report/coverage"
-	"github.com/dernspur/dernspur/internal/data/report/tlsreport"
-	"github.com/dernspur/dernspur/internal/scan/protocols/tlsscan"
-	"github.com/dernspur/dernspur/internal/util/connect"
-	"github.com/dernspur/dernspur/internal/util/hostname"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/scan/protocols/tlsscan"
+	"github.com/hordwise/hordwise/internal/util/connect"
+	"github.com/hordwise/hordwise/internal/util/hostname"
 )
 
 // applications are the protocols offered inside QUIC (the "ALPN" names). A
@@ -242,12 +242,12 @@ func (s *Scanner) Scan() *tlsreport.Report {
 
 	report.Notes = append(report.Notes,
 		"QUIC always uses TLS 1.3.",
-		"Dernspur tests only the QUIC key establishment groups listed in its documentation, and shows only the cipher suite that the server chose. The server may support others.")
+		"Hordwise tests only the QUIC key establishment groups listed in its documentation, and shows only the cipher suite that the server chose. The server may support others.")
 	return report
 }
 
 // chosenFirst moves the group that the server chose when it was offered them all to the
-// top of the list, and says that it did. Dernspur offers the post-quantum groups
+// top of the list, and says that it did. Hordwise offers the post-quantum groups
 // first, as a client that prefers them does.
 func chosenFirst(kex *tlsreport.KeyEstablishmentReport, chosen uint16) {
 	description, _ := tlsscan.DescribeTLS13Group(chosen)

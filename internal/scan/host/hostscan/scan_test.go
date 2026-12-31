@@ -11,21 +11,21 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dernspur/dernspur/internal/data/report/cryptopolicyreport"
-	"github.com/dernspur/dernspur/internal/data/report/goreport"
-	"github.com/dernspur/dernspur/internal/data/report/javareport"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/data/report/scalar"
-	"github.com/dernspur/dernspur/internal/data/report/settingreport"
-	"github.com/dernspur/dernspur/internal/data/report/softwarereport"
-	"github.com/dernspur/dernspur/internal/data/results"
-	"github.com/dernspur/dernspur/internal/judge"
-	"github.com/dernspur/dernspur/internal/judge/policy"
-	"github.com/dernspur/dernspur/internal/scan/host/collectors/libraries"
-	"github.com/dernspur/dernspur/internal/subject/list"
+	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
+	"github.com/hordwise/hordwise/internal/data/report/goreport"
+	"github.com/hordwise/hordwise/internal/data/report/javareport"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/results"
+	"github.com/hordwise/hordwise/internal/judge"
+	"github.com/hordwise/hordwise/internal/judge/policy"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/libraries"
+	"github.com/hordwise/hordwise/internal/subject/list"
 )
 
-// scanAndJudge scans and then judges, as "dernspur host" does.
+// scanAndJudge scans and then judges, as "hordwise host" does.
 func scanAndJudge(options Options, pol *policy.Policy) *machinereport.Report {
 	report := Scan(options)
 	judge.Host(list.All(), pol, report)
@@ -82,7 +82,7 @@ func TestScanThisMachine(t *testing.T) {
 	if report.Running == nil && !strings.Contains(strings.Join(report.Problems, " "), "check which programs are running") {
 		t.Error("the running programs were neither read nor said to be missing")
 	}
-	if own := slices.ContainsFunc(report.Problems, func(problem string) bool { return strings.HasPrefix(problem, "Dernspur was not run as ") }); own != m.Administrator.IsNo() {
+	if own := slices.ContainsFunc(report.Problems, func(problem string) bool { return strings.HasPrefix(problem, "Hordwise was not run as ") }); own != m.Administrator.IsNo() {
 		t.Errorf("administrator %v, problems %q", m.Administrator, report.Problems)
 	}
 	if report.Verdicts.Policy == nil || report.Verdicts.Policy.Name == "" {
@@ -305,11 +305,11 @@ func TestScanSampleDiskSearch(t *testing.T) {
 	}
 	libraries := []string{}
 	for _, l := range report.Libraries {
-		// This test program is part of dernspur and holds the texts
+		// This test program is part of hordwise and holds the texts
 		// libraries are recognised by (and other tests' made-up OpenSSL
-		// texts), but a copy of dernspur is never said to have them.
+		// texts), but a copy of hordwise is never said to have them.
 		if l.Path == "/opt/vendor/bin-tool" {
-			t.Errorf("a copy of dernspur is said to have %s built in", l.Name)
+			t.Errorf("a copy of hordwise is said to have %s built in", l.Name)
 			continue
 		}
 		libraries = append(libraries, l.UpstreamVersion+" "+l.FoundBy)

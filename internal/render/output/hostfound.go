@@ -36,11 +36,11 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/dernspur/dernspur/internal/data/report/judgement"
-	"github.com/dernspur/dernspur/internal/data/report/machinereport"
-	"github.com/dernspur/dernspur/internal/judge/readiness"
-	"github.com/dernspur/dernspur/internal/subject"
-	"github.com/dernspur/dernspur/internal/util/wording"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/judge/readiness"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 // answerOrder sorts the rows best first, as every report lists the best
@@ -451,7 +451,7 @@ var otherColumns = []string{"NAME", "PURPOSE", "PQ ALGORITHMS", "PATH", verdictC
 
 // otherLibraryRow is a library's row in the table of other libraries. All the
 // verdict's reasons are given, as the table has no REASON column. A library that
-// the policy has no rule for may well have algorithms that Dernspur does not know
+// the policy has no rule for may well have algorithms that Hordwise does not know
 // of (a FIPS provider), and only one that was assessed can be said to have none.
 func otherLibraryRow(other subject.OtherLibrary, verdict judgement.Verdict, place string) []string {
 	cell, algorithms := notAssessed("the policy has no rule for this library"), "not known"
@@ -498,7 +498,7 @@ func writeOtherLibraries(text *document, others [][]string) {
 // the scan could not look.
 func usedByText(text *document, report *machinereport.Report, part machinereport.PQPart) string {
 	running, search := report.Running, report.DiskSearch
-	// Dernspur's own phrases start with a capital, as a sentence does; a
+	// Hordwise's own phrases start with a capital, as a sentence does; a
 	// list of programs (below) is not capitalised, as their names are not
 	// ours to change.
 	switch part.Use {
@@ -632,7 +632,7 @@ func writeInUseNote(text *document, report *machinereport.Report) {
 		total := running.Seen + running.Hidden
 		// This follows from the sentence before it, which means it belongs in
 		// the same list item. What to do about it comes last.
-		const allCounts = "Dernspur therefore cannot tell which software is unused. To be safe, all the software listed counts towards the PQ readiness answer."
+		const allCounts = "Hordwise therefore cannot tell which software is unused. To be safe, all the software listed counts towards the PQ readiness answer."
 		switch {
 		case running.Complete:
 			points = append(points,
@@ -641,12 +641,12 @@ func writeInUseNote(text *document, report *machinereport.Report) {
 		case running.DebugPrivilegeOff:
 			points = append(points,
 				fmt.Sprintf("The IN USE BY column covers only %d of the %s that were running during the scan. "+
-					"Windows refused Dernspur the other %d, because the debug privilege was not switched on. %s Scan again with `--debug-privilege` to see more.",
+					"Windows refused Hordwise the other %d, because the debug privilege was not switched on. %s Scan again with `--debug-privilege` to see more.",
 					running.Seen, wording.Count(total+running.Protected, "process"), running.Hidden+running.Protected, allCounts))
 		default:
 			points = append(points,
 				fmt.Sprintf("The IN USE BY column covers only %d of the %s that were running during the scan. "+
-					"Dernspur could not look into the other %d, because it was not run as root or administrator. %s Scan as root or administrator to see every process.",
+					"Hordwise could not look into the other %d, because it was not run as root or administrator. %s Scan as root or administrator to see every process.",
 					running.Seen, wording.Count(total, "process"), running.Hidden, allCounts))
 		}
 		if running.Containers > 0 {

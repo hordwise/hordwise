@@ -1,6 +1,6 @@
 # Supported protocols
 
-This page lists what Dernspur can scan, and how far you can rely on each. If your product is not listed, do try it: a report of how it went is always welcome. To see exactly which
+This page lists what Hordwise can scan, and how far you can rely on each. If your product is not listed, do try it: a report of how it went is always welcome. To see exactly which
 products were tried, and what each test showed, read
 [What has been tested](TESTED.md).
 
@@ -58,7 +58,7 @@ pre-shared key, which cannot be seen from outside.
 ### What an IKE scan tells you
 
 IKEv2 adds a post-quantum exchange to a classical one, or uses ML-KEM on its
-own. Dernspur offers the server ML-KEM first and classical second, and sees
+own. Hordwise offers the server ML-KEM first and classical second, and sees
 which one it chooses:
 
 | The server | Key establishment |
@@ -70,7 +70,7 @@ which one it chooses:
 | answers other offers, but not those with ML-KEM | Unknown |
 
 Some servers go by their own order and others by the client's. With the second
-kind, check your clients too: `dernspur listen` shows what they
+kind, check your clients too: `hordwise listen` shows what they
 [ask for first](LISTENING.md).
 
 A server can have other settings for callers that it knows, such as another
@@ -81,7 +81,7 @@ signs in with. Under the strict policy, the PQ readiness is then *Unknown*.
 
 ### SSL VPN products
 
-Point Dernspur at the portal's address and port. Only the TLS part is seen,
+Point Hordwise at the portal's address and port. Only the TLS part is seen,
 not a separate data channel. Only the FortiGate (FortiOS 8.0.3) has been tried.
 
 | Product | Usual port |
