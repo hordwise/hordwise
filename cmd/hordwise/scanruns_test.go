@@ -103,13 +103,13 @@ func TestOneServer(t *testing.T) {
 	}
 	// The summary in full, for the web server and its HTTP/3 service.
 	wantAll(t, "the summary", o.out, "web.example port 443, HTTPS (TLS)", "  Key establishment: ", "  Authentication:  ", "  PQ readiness:  ",
-		"To read the full report:\n", ` report --site "R&D" --name web.example:443`+"\n")
+		"To read the full report as text:\n", ` report --site "R&D" --name web.example:443`+"\n")
 	if strings.Count(o.out, "  Key establishment:") != 2 {
 		t.Errorf("want the HTTP/3 service too:\n%s", o.out)
 	}
 
 	o = runAll(t, "web.example", "443", "--full")
-	wantAll(t, "the notes of a full report", o.message, "Saved to hordwise.jsonl. To read the full report:")
+	wantAll(t, "the notes of a full report", o.message, "Saved to hordwise.jsonl. To read the full report as text:")
 	wantNone(t, "the report", o.out, "Saved to")
 
 	// With one server in it, a list says no more than a scan of one.
@@ -164,7 +164,7 @@ func TestListOfServers(t *testing.T) {
 	}
 	wantAll(t, "the notes", o.message, "Scanning 3 targets, up to 1 at a time...", "error: could not scan bad.example port 8443. Made-up failure", "Finished: 2 scanned, 1 failed.")
 	wantAll(t, "a line for each", o.out, "web.example port 443, HTTPS (TLS)", ": key establishment \"", ", PQ readiness \"", "plain.example port 443",
-		"Saved to all.jsonl. To compare them:\n", " report all.jsonl --site london\n")
+		"Saved to all.jsonl. To compare them as text:\n", " report all.jsonl --site london\n")
 	if n := strings.Count(o.out, "key establishment \""); n != 3 { // one for HTTP/3
 		t.Errorf("%d lines, want 3:\n%s", n, o.out)
 	}

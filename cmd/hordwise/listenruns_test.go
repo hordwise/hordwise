@@ -27,7 +27,7 @@ func TestListenRuns(t *testing.T) {
 		t.Fatalf("exit code %d: %s", o.code, o.message)
 	}
 	wantAll(t, "one client", o.message, "Listening on 127.0.0.1 port ", " for 1 client. To stop, press Ctrl-C.")
-	wantAll(t, "one client", o.out, "To read the full report:\n", " report --site london --name 127.0.0.1\n")
+	wantAll(t, "one client", o.out, "To read the full report as text:\n", " report --site london --name 127.0.0.1\n")
 	records, _, err := results.Read(defaultSaveFile)
 	if err != nil || len(records) != 1 || records[0].Site != "london" || records[0].Client == nil {
 		t.Errorf("saved %+v, %v", records, err)
@@ -49,7 +49,7 @@ func TestListenRuns(t *testing.T) {
 	if o = listenFor(t, "2", 2, "--format", "json", "--save", "two.jsonl"); len(jsonLines(t, o.out)) != 2 {
 		t.Errorf("two clients as JSON: %.300s", o.out)
 	}
-	wantAll(t, "the notes of a report", o.message, "Saved to two.jsonl. To compare them:")
+	wantAll(t, "the notes of a report", o.message, "Saved to two.jsonl. To compare them as text:")
 	if o = listenFor(t, "2", 2, "--format", "cbom", "--no-save"); strings.Count(o.out, `"bomFormat"`) != 2 || strings.Contains(o.out, "\n\n") {
 		t.Errorf("two clients as CBOM: %.300s", o.out)
 	}

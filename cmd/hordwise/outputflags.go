@@ -166,10 +166,10 @@ func (d destination) afterScan(w io.Writer, saved int, one, site string, full bo
 		read += " --site " + quoted(site)
 	}
 	// Named even when it is the only result: the file keeps growing.
-	what := "To compare them"
+	what := "To compare them as text"
 	if one != "" {
 		read += " --name " + quoted(one)
-		what = "To read the full report"
+		what = "To read the full report as text"
 	}
 	fmt.Fprintf(w, "\nSaved to %s. %s:\n  %s\nor, as a web page:\n  %s --format html\n", d.path, what, read, read)
 }

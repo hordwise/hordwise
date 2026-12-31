@@ -25,7 +25,7 @@ www.example.com port 443, TLS
   Authentication:    Classical
   PQ readiness:      Ready
 
-Saved to hordwise.jsonl. To read the full report:
+Saved to hordwise.jsonl. To read the full report as text:
   ./hordwise report --name www.example.com:443
 or, as a web page:
   ./hordwise report --name www.example.com:443 --format html

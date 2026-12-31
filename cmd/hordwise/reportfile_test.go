@@ -116,7 +116,7 @@ func TestHints(t *testing.T) {
 	// The default file need not be named, and a list is compared.
 	out.Reset()
 	destination{path: defaultSaveFile}.afterScan(&out, 3, "", "london", false)
-	wantAll(t, "hint for a list", out.String(), "To compare them:\n  ./hordwise-linux-amd64 report --site london\n",
+	wantAll(t, "hint for a list", out.String(), "To compare them as text:\n  ./hordwise-linux-amd64 report --site london\n",
 		"  ./hordwise-linux-amd64 report --site london --format html")
 	// With nothing saved there is only the scan to run again, and no need
 	// if the full report has been printed.
