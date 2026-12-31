@@ -3,8 +3,8 @@
 This page takes you from one command to a report on several systems. You do not need to know any
 cryptography.
 
-The examples say `hordwise`. If you did not move it to your programs folder, type `./hordwise` on
-Linux, macOS and FreeBSD, or `.\hordwise.exe` on Windows.
+The examples on this page start with `./hordwise`, which runs the file in the folder you are in. On
+Windows, type `.\hordwise.exe` instead. The other pages say `hordwise`, for short.
 
 **Scan only what you are allowed to scan.** A scan makes 50 to 80 connections, which can appear in
 logs or set off an intrusion detection system.
@@ -14,7 +14,7 @@ logs or set off an intrusion detection system.
 Give Hordwise the name and port of a service, such as your own website:
 
 ```sh
-hordwise www.example.com 443
+./hordwise www.example.com 443
 ```
 
 A few seconds later you have three answers:
@@ -26,9 +26,9 @@ www.example.com port 443, TLS
   PQ readiness:      Ready
 
 Saved to hordwise.jsonl. To read the full report:
-  hordwise report --name www.example.com:443
+  ./hordwise report --name www.example.com:443
 or, as a web page:
-  hordwise report --name www.example.com:443 --format html
+  ./hordwise report --name www.example.com:443 --format html
 ```
 
 "PQ" is short for post-quantum: safe from a future quantum computer. If yours says *No PQ*, you are
@@ -43,7 +43,7 @@ The last line of the output gives the command for a full report. As a web page, 
 read:
 
 ```sh
-hordwise report --name www.example.com:443 --format html
+./hordwise report --name www.example.com:443 --format html
 ```
 
 There is no need to scan again. Every scan is saved in `hordwise.jsonl`, in the folder you are in,
@@ -55,7 +55,7 @@ A network scan shows what a service offers. To see which software, certificates 
 behind it, run Hordwise on the machine itself:
 
 ```sh
-sudo hordwise host
+sudo ./hordwise host
 ```
 
 On Windows, leave out `sudo` and use an administrator's terminal. It also works without these
@@ -75,7 +75,7 @@ mail.example.com 25
 Then scan the list:
 
 ```sh
-hordwise scan --targets services.txt
+./hordwise scan --targets services.txt
 ```
 
 ## Compare everything
@@ -84,7 +84,7 @@ This report covers every service and machine in `hordwise.jsonl`, and lists firs
 need attention:
 
 ```sh
-hordwise report --format html
+./hordwise report --format html
 ```
 
 Keep the file and the reports private. They say where your systems are weak.

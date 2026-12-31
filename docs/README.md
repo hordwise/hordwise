@@ -8,8 +8,10 @@ files it writes are its results (`hordwise.jsonl`, in the folder you run it from
 To scan a website, for example, type:
 
 ```sh
-hordwise example.com 443
+./hordwise example.com 443
 ```
+
+On Windows, type `.\hordwise.exe` in place of `./hordwise`.
 
 This returns something like:
 

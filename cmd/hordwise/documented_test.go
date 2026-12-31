@@ -12,8 +12,9 @@ import (
 var (
 	// documentedCommand finds a command in a line of a page's code block:
 	// Hordwise by any of the names the pages use, at the start of the line
-	// or after sudo, a pipe or "=" (PowerShell).
-	documentedCommand = regexp.MustCompile(`(?:^\s*|sudo |\| |= )(?:\.[/\\])?hordwise(?:\.exe|-linux-amd64|-windows-amd64\.exe)? (.*)$`)
+	// or after sudo, a pipe, "=" (PowerShell) or "&&" (cron), with or without
+	// its folder.
+	documentedCommand = regexp.MustCompile(`(?:^\s*|sudo |\| |= |&& )(?:\.[/\\]|/\S*/)?hordwise(?:\.exe|-linux-amd64|-windows-amd64\.exe)? (.*)$`)
 	commandWord       = regexp.MustCompile(`"[^"]*"|'[^']*'|[^\s"']+`)
 )
 

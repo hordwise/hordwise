@@ -20,7 +20,7 @@ see.
 ## The command is not found
 
 If Hordwise is in the folder you are in, type `./hordwise`, or `.\hordwise.exe` on Windows. To leave
-out the `./`, move it to your programs folder, as [Install](../start/install.md) describes.
+out the `./`, move it to a folder on your `PATH`, such as `/usr/local/bin`.
 
 If only `sudo hordwise` fails, give the whole path, such as `sudo /usr/local/bin/hordwise`.
 

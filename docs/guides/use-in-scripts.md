@@ -63,10 +63,31 @@ Do not test for the words of a reason in a script, as they may change. Test
 
 ## Run it on a schedule
 
+A scheduled job does not start in your folder, and needs full paths. These examples keep Hordwise and
+`services.txt` in one folder, and scan at 6 o'clock every morning.
+
+On Linux and FreeBSD, add a line with `crontab -e`:
+
+```text
+0 6 * * * cd /opt/hordwise && /opt/hordwise/hordwise scan --targets services.txt
+```
+
+On Windows, run this in PowerShell as administrator:
+
+```powershell
+$folder = 'C:\Program Files\Hordwise'
+$action = New-ScheduledTaskAction -Execute "$folder\hordwise.exe" -Argument 'scan --targets services.txt' -WorkingDirectory $folder
+$trigger = New-ScheduledTaskTrigger -Daily -At 6am
+Register-ScheduledTask -TaskName 'Hordwise' -Action $action -Trigger $trigger -User 'SYSTEM'
+```
+
+**Only administrators should be able to change the folder** if the job runs as root or `SYSTEM`. Anyone
+who can replace the program there can take over the machine.
+
 A few habits help a job run unattended:
 
-- **Use one folder.** Hordwise adds to `hordwise.jsonl` in the current folder. Change to the same
-  folder each time, or name the file with `--save`.
+- **Use one folder.** Hordwise adds to `hordwise.jsonl` in the folder the job starts in, which `cd` and
+  `-WorkingDirectory` set above. You can also name the file with `--save`.
 - **Do not run it too often.** Once a day is plenty, and some servers block an address that connects
   frequently.
 - **Keep the output private.** It lists your weak services.
