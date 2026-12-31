@@ -222,9 +222,10 @@ func TestNamedWebHosts(t *testing.T) {
 	}
 }
 
-// Whatever is on a command line, only full names that stand on it are kept.
+// Whatever is on a command line, only full names that stand on it are kept. A program that is
+// given a folder, or nothing, reads a file whose name it knows: then the folder must stand there.
 func FuzzNamed(f *testing.F) {
-	for _, line := range []string{"nginx: master process nginx -c /a -g x", "x -f /a -- /b", "x --config=/c -c", "x /r.conf --requirepass secret", "x -tc /a//b/../c", "sshd: x -f /a [listener] 0", "x --config-file /a"} {
+	for _, line := range []string{"nginx: master process nginx -c /a -g x", "x -f /a -- /b", "x --config=/c -c", "x /r.conf --requirepass secret", "x -tc /a//b/../c", "sshd: x -f /a [listener] 0", "x --config-file /a", "x -D/", "x -D /data", "x run"} {
 		f.Add(line)
 	}
 	f.Fuzz(func(t *testing.T, line string) {
@@ -233,6 +234,9 @@ func FuzzNamed(f *testing.F) {
 			for _, file := range named(option.programs[0], arguments) {
 				if !path.IsAbs(file) {
 					t.Errorf("%s: %q is not a full name", option.service, file)
+				}
+				if slices.Contains([]string{"postgresql.conf", "Caddyfile"}, path.Base(file)) && !strings.Contains(line, path.Base(file)) {
+					file = path.Dir(file)
 				}
 				// The end of a name is as written, unless it is "." or has "..".
 				if last := path.Base(file); last != "/" && file != "/srv" && !strings.Contains(line, "..") && strings.ToValidUTF8(line, "") == line && !strings.Contains(line, last) {
