@@ -46,9 +46,8 @@ This puts the two together.
 
 ## Results for a machine
 
-A machine usually has several programs that use cryptography, and some may be ready while others are not.
-`hordwise host` sums them up in one answer. If that answer is *PQ in some software*, the full report shows
-which programs are ready and which are not.
+A machine usually has several programs that use cryptography, and some may be PQ ready while others are not.
+`hordwise host` sums them up in one answer. If that answer is *PQ in some software*, the full report shows which programs are ready and which are not.
 
 [Scanning this machine](../reference/machine-scans.md#the-answers) explains every answer.
 

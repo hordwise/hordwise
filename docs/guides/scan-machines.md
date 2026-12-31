@@ -51,7 +51,7 @@ reports what each one accepts:
 sudo hordwise host --probe-services
 ```
 
-It makes many short connections, which appear in the services' logs. A tool such as fail2ban may
+It makes many short connections, which appear in the services' logs. A tool such as `fail2ban` may
 react to them.
 
 ## Leave out large folders

@@ -1,7 +1,7 @@
 # Scan many services
 
 This page helps you scan all your services in one go, and see at a glance which need attention. You
-need a list of them, which you can write yourself or make with nmap.
+need a list of them, which you can write yourself or make with `nmap`.
 
 ## Quick start
 
@@ -86,7 +86,7 @@ equipment. Hordwise leaves out the ports they usually use, but it cannot recogni
 # 192.0.2.7 9100   # LEFT OUT: often a printer, which may print what a scan sends
 ```
 
-Delete any line you do not want, and then scan the list as before.
+Delete or comment (`#`) any line you do not want, and then scan the list as before.
 
 ## Scan again later
 
