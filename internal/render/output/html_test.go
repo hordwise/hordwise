@@ -984,7 +984,7 @@ func TestPlainReportsHaveTheWarning(t *testing.T) {
 	if err := WriteText(list.All(), &text, tlsExample()); err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(text.String(), "Share with care") || WarningLine() != "" {
+	if strings.Contains(text.String(), "Share with care") || warningLine() != "" {
 		t.Error("with no warning, the report has none")
 	}
 

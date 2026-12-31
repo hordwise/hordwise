@@ -215,11 +215,11 @@ func warningScript() string {
 	return strings.Replace(warningJS, "PHRASES", string(list), 1)
 }
 
-// WarningLine gives the warning as one line of plain text, for the summary
-// that a scan prints at the terminal; "" if there is to be none. The random
+// warningLine gives the warning as one line of plain text, for a text or
+// Markdown report; "" if there is to be none. The random
 // choice needs a web page's script, so outside a web page it is the usual
 // words (the rule is in the options' help).
-func WarningLine() string {
+func warningLine() string {
 	switch warning {
 	case WarningNone:
 		return ""
@@ -233,7 +233,7 @@ func WarningLine() string {
 // above its title: Markdown as a quotation (the usual words keep their bold),
 // text as a line. A web page has its own (writeWarning).
 func writePlainWarning(text *document) {
-	line := WarningLine()
+	line := warningLine()
 	if text.warned || line == "" {
 		return
 	}

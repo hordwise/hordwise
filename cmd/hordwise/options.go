@@ -63,6 +63,19 @@ func (p *printOptions) check(what string, allowed []string) error {
 	return p.chooseWarning(format)
 }
 
+// checkScan is check for the commands that print a short summary unless the
+// full report is asked for (scan, listen and host). Only a full report has the
+// warning at its top, which means that --warning would do nothing to a summary.
+func (p *printOptions) checkScan(what string) error {
+	if err := p.check(what, scanFormats); err != nil {
+		return err
+	}
+	if p.warning.given && !p.wanted() {
+		return errors.New("--warning works only with a full report. Add --full to print one")
+	}
+	return nil
+}
+
 // warningFlag holds --warning's words and whether it was given, so that
 // --warning="" can be refused rather than taken for "not given".
 type warningFlag struct {

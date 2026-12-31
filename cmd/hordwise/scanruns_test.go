@@ -285,7 +285,7 @@ func TestWarningOption(t *testing.T) {
 	t.Cleanup(func() { output.SetWarning(output.WarningRandom) })
 	const usual = "Share with care."
 	for words, want := range map[string]string{"FIXED": usual, "random": usual, "off": "", "For the network team only.": "For the network team only."} {
-		o := runAll(t, "web.example", "443", "--no-save", "--warning", words)
+		o := runAll(t, "web.example", "443", "--no-save", "--full", "--warning", words)
 		if want != "" {
 			wantAll(t, words, o.out, want)
 		}

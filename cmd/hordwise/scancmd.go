@@ -96,7 +96,7 @@ func (o *scanOptions) run(command *cobra.Command, args []string) error {
 	if command.Flags().Changed("parallel") && o.targetsFile == "" {
 		return errors.New("--parallel works only with --targets, which scans a list of services")
 	}
-	if err := o.printOptions.check("a scan", scanFormats); err != nil {
+	if err := o.printOptions.checkScan("a scan"); err != nil {
 		return err
 	}
 	securityPolicy, err := o.loadPolicy()

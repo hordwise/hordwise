@@ -112,7 +112,7 @@ func (o *hostOptions) run(command *cobra.Command) error {
 		}
 	}
 	skipPaths := pathList(o.skipPath)
-	if err := o.printOptions.check("hordwise host", scanFormats); err != nil {
+	if err := o.printOptions.checkScan("hordwise host"); err != nil {
 		return err
 	}
 	securityPolicy, err := o.loadPolicy()

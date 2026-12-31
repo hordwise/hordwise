@@ -88,7 +88,7 @@ func (o *listenOptions) run(command *cobra.Command, address string) error {
 		}
 		options.Key = key
 	}
-	if err := o.printOptions.check("listening", scanFormats); err != nil {
+	if err := o.printOptions.checkScan("listening"); err != nil {
 		return err
 	}
 	securityPolicy, err := o.loadPolicy()
