@@ -102,7 +102,7 @@ Download the file for your system from the
 | Linux, Windows, FreeBSD | tested |
 | macOS | tested on one Intel Mac with macOS 26. On Apple silicon the automated tests pass, but no real scan has been tried. Machine scans do not read libraries or packages |
 
-[Getting the program](docs/README.md#getting-the-program) explains how to check
+[Install](docs/start/install.md) explains how to check
 a download, how to respond to warnings from Windows or macOS, and how to build
 Hordwise yourself.
 
@@ -136,7 +136,7 @@ could not be seen.
   detection system. Scan only services that you are allowed to scan.
 - **Protect the reports.** They list the weaknesses of your systems.
 - **Treat an absence with care.** Some servers do not answer plainly, and
-  [a missing result is not a "no"](docs/README.md#a-missing-result-is-not-a-no).
+  [a missing result is not a "no"](docs/help/troubleshooting.md#a-missing-result-is-not-a-no).
 
 On the network, the three kinds of scan behave differently:
 
@@ -152,8 +152,9 @@ A scan of the machine changes nothing on it apart from writing report files.
 
 | Guide | Contents |
 | --- | --- |
-| [Getting started](docs/GETTING-STARTED.md) | your first scans |
-| [User guide](docs/README.md) | every guide and option |
+| [Your first scan](docs/start/first-scan.md) | from one command to a report on several systems |
+| [Understand the results](docs/start/results.md) | what the answers mean, and what to do |
+| [User guide](docs/README.md) | every guide, and the reference pages |
 | [Supported protocols](docs/PROTOCOLS.md) | what can be scanned |
 | [What has been tested](docs/TESTED.md) | the products Hordwise has been tried against |
 | [Security](SECURITY.md) | how to report a security problem |

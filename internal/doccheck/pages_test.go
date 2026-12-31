@@ -16,10 +16,12 @@ import (
 //   - "## Contents", listing every section, on a page of over contentsWords;
 //   - the sections, those in sectionOrder in that order;
 //   - "## Next" last, with one to maxNext links;
-//   - at most maxWords words, except the pages in longPages.
+//   - at most maxWords words, except the pages in longPages. The pages that a newcomer reads
+//     first (docs/README.md and docs/start) have at most maxStartWords.
 const (
 	contentsWords = 1000
 	maxWords      = 3000
+	maxStartWords = 800
 	maxNext       = 3
 )
 
@@ -183,11 +185,25 @@ func matches(t *testing.T, pattern string) []string {
 	return paths
 }
 
+// guidePages are the pages of the user guide, in docs/ and its folders.
+func guidePages(t *testing.T) []string {
+	t.Helper()
+	paths := []string{}
+	for _, pattern := range []string{"docs/*.md", "docs/start/*.md", "docs/reference/*.md", "docs/help/*.md"} {
+		paths = append(paths, matches(t, pattern)...)
+	}
+	return paths
+}
+
 func TestPagesFollowTheLayout(t *testing.T) {
-	for _, path := range matches(t, "docs/*.md") {
-		name := filepath.Base(path)
-		for _, problem := range layoutProblems(load(t, path), longPages[name]) {
-			t.Errorf("docs/%s: %s", name, problem)
+	start := append(matches(t, "docs/start/*.md"), filepath.Join(root, "docs", "README.md"))
+	for _, path := range guidePages(t) {
+		page := load(t, path)
+		for _, problem := range layoutProblems(page, longPages[filepath.Base(path)]) {
+			t.Errorf("%s: %s", path, problem)
+		}
+		if slices.Contains(start, path) && page.words > maxStartWords {
+			t.Errorf("%s: has %d words; the limit for a newcomer's page is %d", path, page.words, maxStartWords)
 		}
 	}
 }

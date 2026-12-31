@@ -1,0 +1,78 @@
+# Understand the results
+
+Every scan gives the same three answers. This page says what they mean, which ones matter most, and
+what to do about them.
+
+```text
+old.example.com port 443, TLS
+  Key establishment: No PQ (no post-quantum key establishment)
+  Authentication:    Classical
+  PQ readiness:      Key establishment not ready
+```
+
+"PQ" is short for post-quantum: safe from a future quantum computer. "Classical" is everything
+older.
+
+## Key establishment
+
+**Look at this one first.** Key establishment is how two sides agree the keys that encrypt their
+traffic. If it is classical, someone can record the traffic today and decrypt it once a large quantum
+computer exists. This is known as "harvest now, decrypt later".
+
+| Answer | What it means |
+| --- | --- |
+| PQ only | only post-quantum key establishment is accepted |
+| PQ with fallback | post-quantum if both sides support it, otherwise classical. This is a good answer today |
+| Classical preferred | both are accepted, but classical is chosen first |
+| Encryption optional | connections without encryption are accepted, which anyone can read today |
+| No PQ | only classical is accepted |
+
+## Authentication
+
+Authentication is how a service proves its identity, with a certificate or an SSH key.
+
+*Classical* is normal, as post-quantum certificates are still rare (December 2026). It is a future
+risk, not a present one: forging a certificate needs a working quantum computer, and does nothing to
+traffic recorded earlier.
+
+## PQ readiness
+
+This puts the two together.
+
+| Answer | What to do |
+| --- | --- |
+| Ready | nothing about post-quantum for now. Look at the full report too, as *Ready* does not mean that the service has no other weaknesses |
+| Key establishment not ready | start here, with the services that carry your most sensitive traffic |
+| Authentication not ready | plan for it. You see this answer only with a policy that asks for post-quantum certificates, such as `--policy strict` |
+
+## Results for a machine
+
+A machine has many programs, which is why `hordwise host` answers for all of them together. *PQ in some
+software* means that some programs are ready and others are not. The full report names them. See
+[Scanning this machine](../HOST.md#the-answers).
+
+## Fix what is not ready
+
+The full report says why, under "Non-compliant findings":
+
+```sh
+hordwise report --name old.example.com:443
+```
+
+| Answer | What usually helps |
+| --- | --- |
+| No PQ | newer software. For many servers that means OpenSSL 3.5 or later, with TLS 1.3 switched on |
+| Classical preferred | changing the order in the server's settings |
+| Encryption optional | setting the server to require encryption |
+
+Then scan again. The new result is added to the file, and reports use the newest.
+
+## When the answer is "Unknown"
+
+Hordwise says *Unknown* when it could not find out. It is not a "no".
+[Troubleshooting](../help/troubleshooting.md) lists the usual causes.
+
+## Next
+
+- [Reports and results](../REPORTS.md): share what you found, as a web page or for other programs.
+- [Security policies](../POLICIES.md): decide for yourself what is acceptable.

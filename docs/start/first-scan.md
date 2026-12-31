@@ -1,0 +1,95 @@
+# Your first scan
+
+This page takes you from one command to a report on several systems. You do not need to know any
+cryptography.
+
+The examples say `hordwise`. If you did not move it to your programs folder, type `./hordwise` on
+Linux, macOS and FreeBSD, or `.\hordwise.exe` on Windows.
+
+**Scan only what you are allowed to scan.** A scan makes 50 to 80 connections, which can appear in
+logs or set off an intrusion detection system.
+
+## Quick start
+
+Give Hordwise the name and port of a service, such as your own website:
+
+```sh
+hordwise www.example.com 443
+```
+
+A few seconds later you have three answers:
+
+```text
+www.example.com port 443, TLS
+  Key establishment: PQ with fallback (X25519MLKEM768; also accepts classical key establishment)
+  Authentication:    Classical
+  PQ readiness:      Ready
+
+Saved to hordwise.jsonl. To read the full report:
+  hordwise report --name www.example.com:443
+or, as a web page:
+  hordwise report --name www.example.com:443 --format html
+```
+
+"PQ" is short for post-quantum: safe from a future quantum computer. If yours says *No PQ*, you are
+in good company. [Understand the results](results.md) explains each answer.
+
+It works for mail, database, SSH, VPN and
+[many other services](../PROTOCOLS.md) too, and usually finds the protocol by itself.
+
+## See the reasons
+
+The last line of the output gives the command for a full report. As a web page, it is the easiest to
+read:
+
+```sh
+hordwise report --name www.example.com:443 --format html
+```
+
+There is no need to scan again. Every scan is saved in `hordwise.jsonl`, in the folder you are in,
+and any report can be made from it.
+
+## Scan a machine
+
+A network scan shows what a service offers. To see which software, certificates and settings are
+behind it, run Hordwise on the machine itself:
+
+```sh
+sudo hordwise host
+```
+
+On Windows, leave out `sudo` and use an administrator's terminal. It also works without these
+rights, but sees less. It reads the local disks, which can take a few minutes, and changes nothing.
+
+## Scan several services
+
+List them in a text file, one on each line:
+
+```text
+www.example.com 443
+mail.example.com 25
+192.0.2.10 22
+```
+
+Then scan the list:
+
+```sh
+hordwise scan --targets services.txt
+```
+
+## Compare everything
+
+This report covers every service and machine in `hordwise.jsonl`, and lists first those that most
+need attention:
+
+```sh
+hordwise report --format html
+```
+
+Keep the file and the reports private. They say where your systems are weak.
+
+## Next
+
+- [Understand the results](results.md): what the answers mean, and what to do.
+- [Troubleshooting](../help/troubleshooting.md): when a scan finds less than you expected.
+- [Scanning services](../SERVERS.md): lists, VPNs and unusual ports.

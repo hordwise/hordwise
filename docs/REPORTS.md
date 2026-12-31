@@ -90,7 +90,7 @@ The JSON report has two layers. The report itself (`service_report`,
 ```json
 {
   "record": "service",
-  "format": 4,
+  "format": 1,
   "service_report": {
     "target": { "host": "example.com", "port": 443 },
     "tls": { "key_establishment": { "tls13_groups": [ { "name": "X25519MLKEM768" } ] } }
@@ -352,7 +352,7 @@ its answers and the reason, and any target whose latest scan failed.
 ### The answers
 
 Each line has the three answers that head that result's own report, and the two
-always agree. [Getting started](GETTING-STARTED.md#reading-the-results) explains
+always agree. [Getting started](start/results.md) explains
 them.
 
 | Answer | It is about |

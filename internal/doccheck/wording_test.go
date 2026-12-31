@@ -76,7 +76,7 @@ func wordingProblems(text string) []string {
 
 // TestPagesAvoidSoAndGet reads the pages of the guide and the front page.
 func TestPagesAvoidSoAndGet(t *testing.T) {
-	pages := append(matches(t, "docs/*.md"), matches(t, "docs/releases/*.md")...)
+	pages := append(guidePages(t), matches(t, "docs/releases/*.md")...)
 	for _, path := range append(pages, "../../README.md", "../../SECURITY.md") {
 		content, err := os.ReadFile(path)
 		if err != nil {

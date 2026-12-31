@@ -183,7 +183,7 @@ jobs:
       # A signed record, kept by GitHub, that each of these files was built by
       # this workflow from this commit. Someone who can only change a
       # release's files cannot make one. Made before the release, so that
-      # there is never a release without them. docs/README.md says how to
+      # there is never a release without them. docs/start/install.md says how to
       # check a file.
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:

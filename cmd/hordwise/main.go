@@ -21,7 +21,7 @@
 // commands.go builds the commands, options.go holds the options they share,
 // and this file the writing of reports. The protocols are in protocols/, the
 // scanning in scanner/, listening mode in listener/, the saved history in
-// results/ and the readiness report in estate/. docs/README.md lists every
+// results/ and the readiness report in estate/. docs/reference/commands.md lists every
 // option, with examples.
 package main
 
