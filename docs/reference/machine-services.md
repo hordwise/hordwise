@@ -62,9 +62,9 @@ default 100. Two scans can reach that.
 
 | Database | What happens |
 | --- | --- |
-| On this machine, listening on loopback | Checked in full (it never blocks loopback) |
-| Bound to one network address | Left alone |
-| Port 3306 used by anything else, such as Docker | Left alone |
+| On this machine, listening on loopback | Checked in full (it never blocks loopback). |
+| Bound to one network address | Left alone. |
+| Port 3306 used by anything else, such as Docker | Left alone. |
 
 On every other port, Hordwise first connects once and waits up to two seconds
 for a greeting. A database behind a proxy, or on an unusual port, greets first
@@ -298,9 +298,9 @@ ready, the report names the cause:
 
 | Cause | What to do |
 | --- | --- |
-| A named setting | Follow the advice |
-| Its settings or the service itself | The library supports ML-KEM: check them, or upgrade the service |
-| The library | Upgrade it |
+| A named setting | Follow the advice. |
+| Its settings or the service itself | The library supports ML-KEM: check them, or upgrade the service. |
+| The library | Upgrade it. |
 | Unknown | The library was not identified, or several differ. |
 
 A Java server's cause is its Java: a version without ML-KEM, or

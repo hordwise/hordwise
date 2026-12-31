@@ -76,11 +76,11 @@ each its own name with `--machine NAME`.
 Besides the system's own folders, the scan searches every local disk for
 software that brings its own cryptography.
 
-| To | Use |
+| What you want to do | Use |
 | --- | --- |
-| Leave folders out, such as a file server's storage | `--skip-path /srv/share,/var/lib/mysql` |
-| Search only certain folders | `--search-path /opt,/srv` |
-| Search caches too | `--include-caches` |
+| Leave folders out, such as a file server's storage. | `--skip-path /srv/share,/var/lib/mysql` |
+| Search only certain folders. | `--search-path /opt,/srv` |
+| Search caches too. | `--include-caches` |
 
 On Windows, quote the list: `--skip-path "D:\Shares,E:\Data"`.
 
@@ -135,10 +135,10 @@ containers that cause it.
 
 | Incus, by state and storage | What happens |
 | --- | --- |
-| Running, or stopped on `dir` or `btrfs` storage | Searched where it is |
-| Stopped, on ZFS storage | Mounted read-only, searched, unmounted (whole-machine scans as root; the next scan removes mounts left by one that was killed) |
-| Stopped on LVM storage, and virtual machines | Not seen |
-| Files the machine cannot reach (some installs) | Listed under problems |
+| Running, or stopped on `dir` or `btrfs` storage | Searched where it is. |
+| Stopped, on ZFS storage | Mounted read-only, searched, unmounted (whole-machine scans as root; the next scan removes mounts left by one that was killed). |
+| Stopped on LVM storage, and virtual machines | Not seen. |
+| Files the machine cannot reach (some installs) | Listed under problems. |
 
 To judge a virtual machine or container as a whole system, run Hordwise
 inside it.
@@ -153,9 +153,9 @@ programs, as there are many.
 | Key establishment | Meaning |
 | --- | --- |
 | PQ in all software | All TLS (web and similar), SSH and VPN software supports post-quantum key establishment, and is set up to use it. |
-| PQ in some software | Some does |
-| No PQ | None does |
-| None found | No such software |
+| PQ in some software | Some does. |
+| No PQ | None does. |
+| None found | No such software. |
 
 Brackets show the answer for each kind, as in "TLS partly ready, SSH ready, no VPN found".
 
@@ -190,7 +190,7 @@ other machines:
 | No running program uses it, but installed software may link to it, as the disk was not fully searched | The search was limited to some folders. |
 | No running program was seen using it; ... | The same, but the scan could not see every program (it was not run as root). |
 | Not running, but set to start; or not set to start | The same, for [an SSH server](machine-ssh.md#is-the-server-in-use). It still counts. |
-| Not running, or not seen running | The same, for a program or a setting rather than a library |
+| Not running, or not seen running | The same, for a program or a setting rather than a library. |
 
 When you run as administrator, software that nothing runs or needs does not
 count towards the TLS or SSH answer. An old library on the disk then does not
@@ -297,19 +297,19 @@ against the TLS answer if it does not ask for ML-KEM, or switches TLS 1.3 off.
 
 | Option | What it does |
 | --- | --- |
-| `--full` | Print the full report, not only the summary |
+| `--full` | Print the full report, not only the summary. |
 | `--format FORMAT` | The report's format: `text`, `markdown`, `html`, `json` or `cbom` (a [CBOM](cbom.md), a standard list of your cryptography). Any but `text` prints the full report. |
-| `--compact` | With `json` or `cbom`: no indentation |
-| `--save FILE` | The results file (default `hordwise.jsonl`) |
-| `--no-save` | Save nothing |
-| `--site NAME` | The network the machine is on |
-| `--machine NAME` | The name to give the machine |
-| `--policy FILE` | Judge with your own policy |
-| `--probe-services` | Also connect to the [listening services](machine-services.md) |
-| `--skip-path FOLDERS` | Do not search these |
-| `--search-path FOLDERS` | Search only these, not all disks |
-| `--include-caches` | Search caches too |
-| `--debug-privilege` | Windows: [see more of what is running](#see-what-is-running-on-windows) |
+| `--compact` | With `json` or `cbom`: no indentation. |
+| `--save FILE` | The results file (default `hordwise.jsonl`). |
+| `--no-save` | Save nothing. |
+| `--site NAME` | The network the machine is on. |
+| `--machine NAME` | The name to give the machine. |
+| `--policy FILE` | Judge with your own policy. |
+| `--probe-services` | Also connect to the [listening services](machine-services.md). |
+| `--skip-path FOLDERS` | Do not search these. |
+| `--search-path FOLDERS` | Search only these, not all disks. |
+| `--include-caches` | Search caches too. |
+| `--debug-privilege` | Windows: [see more of what is running](#see-what-is-running-on-windows). |
 
 Results name this machine's users, paths and weak points. Store them with the
 same care as other security records. Hordwise does not record passwords or

@@ -17,11 +17,11 @@ needs nothing extra on Windows. To run Hordwise as a job, start with
 
 | You want | Use | What it is |
 | --- | --- | --- |
-| What is ready and what is not | `report results.jsonl --format json` | One document, newest results only |
-| Everything about one service | `example.com 443 --format json` | One document |
-| Everything about this machine | `host --format json` | One document |
-| Everything about everything | `report results.jsonl --full --format json` | One document on each line, the overview first |
-| Every scan you have made | The results file | One record on each line, facts only |
+| What is ready and what is not | `report results.jsonl --format json` | One document, newest results only. |
+| Everything about one service | `example.com 443 --format json` | One document. |
+| Everything about this machine | `host --format json` | One document. |
+| Everything about everything | `report results.jsonl --full --format json` | One document on each line, the overview first. |
+| Every scan you have made | The results file | One record on each line, facts only. |
 
 You can also make a service's or machine's document later, without scanning again:
 add `--name NAME` to `report results.jsonl --format json`.
@@ -134,8 +134,8 @@ cryptography (`post_quantum`) and, where known, which `programs` use it and the
 | `running` | A program using it is running. |
 | `linked` | An installed program is built to use it, but none was seen running. |
 | `not seen` | No user was found. |
-| `set to start`, `switched off` | An SSH server that was not running, and whether it starts by itself |
-| Missing | Not known |
+| `set to start`, `switched off` | An SSH server that was not running, and whether it starts by itself. |
+| Missing | Not known. |
 
 **Software that is not ready and in use now:**
 
@@ -240,7 +240,7 @@ hordwise report results.jsonl --name example.com:443 --format json |
 
 | Limit | What to do |
 | --- | --- |
-| `reasons` and other sentences are written for people, and their wording changes | Decide on `summary.pq_readiness.state` and `post_quantum`, not on reasons |
+| `reasons` and other sentences are written for people, and their wording changes. | Decide on `summary.pq_readiness.state` and `post_quantum`, not on reasons. |
 | The [published layout](results-file.md) is still a draft. | Check `format`, and run your script again after you upgrade. |
 | The results file's records hold no answers. | Use `hordwise report` for answers. |
 | Several targets in one run print one document on each line. | jq reads them; in PowerShell, convert each line, as for the results file. |

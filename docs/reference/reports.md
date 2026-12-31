@@ -122,11 +122,11 @@ rate them.
 
 | Feature | Why it matters |
 | --- | --- |
-| Extended master secret | Stops the "triple handshake" attack |
-| Secure renegotiation | Stops an attacker adding data in front of a client's |
-| Encrypt-then-MAC | Stops padding attacks such as Lucky Thirteen; only for CBC suites |
+| Extended master secret | Stops the "triple handshake" attack. |
+| Secure renegotiation | Stops an attacker adding data in front of a client's. |
+| Encrypt-then-MAC | Stops padding attacks such as Lucky Thirteen; only for CBC suites. |
 | Compression | Should be `none`: compression inside TLS leaks secrets (CRIME). |
-| Session tickets | A stolen or unchanged ticket key undoes forward secrecy |
+| Session tickets | A stolen or unchanged ticket key undoes forward secrecy. |
 | OCSP stapling | The server sends proof that its certificate is not revoked. |
 
 In JSON they are under `session_features`. A feature that could not be tested
@@ -142,11 +142,11 @@ stapling.
 Every scan adds its result to `hordwise.jsonl` in the current folder. Nothing
 already in the file changes, and it keeps your whole history.
 
-| To | Use |
+| What you want to do | Use |
 | --- | --- |
-| Choose another file | `--save results.jsonl` |
-| Save nothing | `--no-save` |
-| Send results to another program | `--save -` (results on standard output, summary on standard error) |
+| Choose another file. | `--save results.jsonl` |
+| Save nothing. | `--no-save` |
+| Send results to another program. | `--save -` (results on standard output, summary on standard error) |
 
 Hordwise checks that it can write the file before it starts scanning.
 
@@ -158,7 +158,7 @@ Hordwise makes a **new** file private:
 | System | Who can read a new results file |
 | --- | --- |
 | Linux, FreeBSD, macOS | Its owner only (0600); after `sudo` or `doas`, that is you. |
-| Windows | You, administrators and Windows itself |
+| Windows | You, administrators and Windows itself. |
 
 It leaves an existing file's owner and permissions alone. FAT and exFAT drives, such as
 many USB sticks, have none. Others may be able to read what your shell creates,
@@ -173,7 +173,7 @@ root, or as an elevated administrator, it does not add to a file that:
 | The file | Why it is refused |
 | --- | --- |
 | Is a link | It could lead to any file on the machine. |
-| Has a second name (a hard link) | The same |
+| Has a second name (a hard link) | The same. |
 | Belongs to another user | They could read your results. |
 
 Your own file is fine, including under `sudo` or `doas`. On Windows,
@@ -347,9 +347,9 @@ with every format but `csv`.
 
 | Format | What to expect |
 | --- | --- |
-| Web page | Search, filter by answer or site, and sort by column |
-| Text, Markdown | A table of services, clients and images, and a short block for each machine |
-| CSV, JSON | Every certificate and every Go program |
+| Web page | Search, filter by answer or site, and sort by column. |
+| Text, Markdown | A table of services, clients and images, and a short block for each machine. |
+| CSV, JSON | Every certificate and every Go program. |
 
 The text and Markdown reports list only a machine's first five certificates or SSH keys and
 three Go programs.

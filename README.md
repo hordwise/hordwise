@@ -99,7 +99,7 @@ Download the file for your system from the
 
 | System | Notes |
 | --- | --- |
-| Linux, Windows, FreeBSD | Tested |
+| Linux, Windows, FreeBSD | Tested. |
 | macOS | Tested on one Intel Mac with macOS 26. On Apple silicon the automated tests pass, but no real scan has been tried. Machine scans do not read libraries or packages. |
 
 [Install](docs/start/install.md) explains how to check
@@ -152,12 +152,12 @@ A scan of the machine changes nothing on it apart from writing report files.
 
 | Guide | Contents |
 | --- | --- |
-| [Your first scan](docs/start/first-scan.md) | From one command to a report on several systems |
-| [Understand the results](docs/start/results.md) | What the answers mean, and what to do |
-| [User guide](docs/README.md) | A guide for each task, help, and the reference pages |
-| [Supported protocols](docs/reference/protocols.md) | What can be scanned |
-| [What has been tested](docs/internals/tested.md) | The products Hordwise has been tried against |
-| [Security](SECURITY.md) | How to report a security problem |
+| [Your first scan](docs/start/first-scan.md) | From one command to a report on several systems. |
+| [Understand the results](docs/start/results.md) | What the answers mean, and what to do. |
+| [User guide](docs/README.md) | A guide for each task, help, and the reference pages. |
+| [Supported protocols](docs/reference/protocols.md) | What can be scanned. |
+| [What has been tested](docs/internals/tested.md) | The products Hordwise has been tried against. |
+| [Security](SECURITY.md) | How to report a security problem. |
 
 ## Licence
 

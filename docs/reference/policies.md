@@ -71,9 +71,9 @@ separately from the cipher, and CBC and CTR ciphers depend on it:
 
 | MACs on offer | CBC and CTR |
 | --- | --- |
-| All sound | The mode does not count against the cipher. |
-| A weak one (such as `hmac-sha1`) could be chosen. | **Non-compliant** |
-| Not known, or disk encryption | Compliant; a mode with its own check is preferred |
+| All sound. | The mode does not count against the cipher. |
+| A weak one (such as `hmac-sha1`) could be chosen. | **Non-compliant**. |
+| Not known, or disk encryption. | Compliant; a mode with its own check is preferred. |
 
 In an OpenSSH settings file, a missing `MACs` line, or one starting with `+` or
 `^`, leaves `hmac-sha1` on. UMAC-64 and UMAC-128 are compliant. HMAC-SHA-1,
@@ -85,11 +85,11 @@ No single standard covers everything Hordwise checks. The policies draw on sever
 
 | Standard | What it covers |
 | --- | --- |
-| [RFC 9846](https://www.rfc-editor.org/rfc/rfc9846) and [RFC 8996](https://www.rfc-editor.org/rfc/rfc8996) | TLS 1.3, and the end of TLS 1.0 and 1.1 |
-| NIST FIPS 203, 204 and 205 | ML-KEM, ML-DSA and SLH-DSA |
-| [NIST SP 800-131A](https://csrc.nist.gov/pubs/sp/800/131/a/r3/ipd) | Algorithms being phased out, and when |
-| [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final) | The move to post-quantum cryptography |
-| [UK NCSC TLS guidance](https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data) | Recommended TLS settings, hybrid post-quantum included |
+| [RFC 9846](https://www.rfc-editor.org/rfc/rfc9846) and [RFC 8996](https://www.rfc-editor.org/rfc/rfc8996) | TLS 1.3, and the end of TLS 1.0 and 1.1. |
+| NIST FIPS 203, 204 and 205 | ML-KEM, ML-DSA and SLH-DSA. |
+| [NIST SP 800-131A](https://csrc.nist.gov/pubs/sp/800/131/a/r3/ipd) | Algorithms being phased out, and when. |
+| [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final) | The move to post-quantum cryptography. |
+| [UK NCSC TLS guidance](https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data) | Recommended TLS settings, hybrid post-quantum included. |
 
 The policies are stricter in places:
 
@@ -298,8 +298,8 @@ list is in `internal/judge/policy/aliases.go`). Reports use the standard's own n
 | Text after the end of the policy | The file is refused. |
 | One primitive named twice in a section, such as `P-256` and `p256` | The file is refused. |
 | A primitive Hordwise never reports, such as `P-257` | A warning; the scan goes ahead. |
-| `Kyber768`, `Dilithium3` or SPHINCS+ (pre-standard versions) | A warning with a hint |
-| An algorithm name close to a known one | A warning with a suggestion |
+| `Kyber768`, `Dilithium3` or SPHINCS+ (pre-standard versions) | A warning with a hint. |
+| An algorithm name close to a known one | A warning with a suggestion. |
 
 ```text
 warning: in my-policy.json, "TLS_AES_128_GCM_SHA25", under "algorithms", "tls", is not a name that Hordwise uses. The rule applies only if a server uses exactly that name. The nearest name is "TLS_AES_128_GCM_SHA256"
@@ -370,8 +370,8 @@ server's own as `end-entity`, the others as intermediate or root.
 | Point | What happens |
 | --- | --- |
 | A root's signature on itself, or any self-signed one | Not judged: it is trusted because it is in a trust store. Its key is judged. |
-| Which key signed | Found by checking the signature, and shown: `ECDSA with SHA-256 by ECDSA P-256` |
-| A weak signing key | Reported once, on its own certificate |
+| Which key signed | Found by checking the signature, and shown: `ECDSA with SHA-256 by ECDSA P-256`. |
+| A weak signing key | Reported once, on its own certificate. |
 | Servers rarely send the root | Hordwise adds it from this machine's trust store, and says so. Another machine may trust a different root. |
 
 An intermediate that a root signed with SHA-1 is flagged, but the root's own

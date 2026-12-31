@@ -18,7 +18,8 @@ import (
 //   - a name with a capital, digit or dot further on, such as macOS, strongSwan and x25519;
 //   - one of lowerCaseNames.
 //
-// A cell that is a sentence, or holds several, ends in a full stop. A phrase does not.
+// A sentence in a cell ends in a full stop, and an instruction ("Scan it again.") is a sentence. A
+// name, a link, code or a value has none.
 
 // lowerCaseNames are products and programs that write their names in lower case.
 var lowerCaseNames = []string{
@@ -29,9 +30,14 @@ var lowerCaseNames = []string{
 // firstWord finds a word at the start of a cell, after the signs of bold, italic and a link.
 var firstWord = regexp.MustCompile(`^[*_\[]*(\pL[\pL\pN.\-]*)`)
 
-// tableCells lists the text of every cell in the page's tables.
-func tableCells(content string) []string {
+// ruleLine is the line of dashes between a table's headings and its rows.
+var ruleLine = regexp.MustCompile(`^\|[\s\-|:]+$`)
+
+// tableCells lists the text of every cell in the page's tables, with or without the headings of
+// their columns.
+func tableCells(content string, headings bool) []string {
 	var cells []string
+	lastRow := 0 // where the cells of the row before this one start
 	inBlock := false
 	for _, line := range strings.Split(strings.ReplaceAll(content, "\r\n", "\n"), "\n") {
 		line = strings.TrimSpace(line)
@@ -42,6 +48,13 @@ func tableCells(content string) []string {
 		if inBlock || !strings.HasPrefix(line, "|") {
 			continue
 		}
+		if ruleLine.MatchString(line) {
+			if !headings {
+				cells = cells[:lastRow]
+			}
+			continue
+		}
+		lastRow = len(cells)
 		// "\|" is a sign in the text, and not the edge of a cell.
 		for _, cell := range strings.Split(strings.ReplaceAll(line, `\|`, " "), "|") {
 			cells = append(cells, strings.TrimSpace(cell))
@@ -53,7 +66,7 @@ func tableCells(content string) []string {
 // lowerCaseCells lists the cells of the page's tables that should start with a capital letter.
 func lowerCaseCells(content string) []string {
 	var found []string
-	for _, cell := range tableCells(content) {
+	for _, cell := range tableCells(content, true) {
 		m := firstWord.FindStringSubmatch(cell)
 		if m == nil || !unicode.IsLower([]rune(m[1])[0]) {
 			continue
@@ -75,14 +88,33 @@ var (
 	sentenceEnd = regexp.MustCompile(`[.?!][)*"]*$`)
 )
 
-// unfinishedCells lists the cells that hold more than one sentence, and have no full stop at the
-// end. Whether a cell with no full stop at all is a sentence or a phrase is left to the writer.
+// instructions are words that start one. Words that can also be a noun at the start of a cell are
+// here too, if no page uses them in that way.
+var instructions = []string{
+	"Add", "Ask", "Change", "Check", "Choose", "Compare", "Copy", "Decide", "Download", "Find", "Follow",
+	"Give", "Import", "Judge", "Keep", "Label", "Leave", "Link", "List", "Listen", "Look", "Make", "Open",
+	"Print", "Read", "Record", "Remove", "Report", "Run", "Save", "Scan", "Search", "See", "Send", "Set",
+	"Share", "Show", "Skip", "Start", "Stop", "Switch", "Take", "Turn", "Update", "Upgrade", "Use", "Wait", "Write",
+}
+
+// wholeLink is a cell that holds only a link, whose text is often the title of a page.
+var wholeLink = regexp.MustCompile(`^\[[^\]]*\]\([^)]*\)$`)
+
+// isInstruction says whether a cell tells the reader to do something.
+func isInstruction(cell, text string) bool {
+	words := strings.Fields(strings.TrimLeft(text, "*_["))
+	return len(words) > 1 && slices.Contains(instructions, strings.TrimRight(words[0], ",:")) &&
+		!wholeLink.MatchString(cell) && !strings.HasPrefix(text, "Check Point") // a company
+}
+
+// unfinishedCells lists the cells that hold an instruction or several sentences, and have no full
+// stop at the end. It cannot tell any other sentence from a phrase, which is left to the writer.
 func unfinishedCells(content string) []string {
 	var found []string
-	for _, cell := range tableCells(content) {
+	for _, cell := range tableCells(content, false) {
 		// Dots inside code, and the addresses of links, end no sentence.
 		text := codeSpan.ReplaceAllString(linkSyntax.ReplaceAllString(cell, "$1"), "`x`")
-		if newSentence.MatchString(text) && !sentenceEnd.MatchString(text) {
+		if (newSentence.MatchString(text) || isInstruction(cell, text)) && !sentenceEnd.MatchString(text) {
 			found = append(found, cell)
 		}
 	}
@@ -114,12 +146,15 @@ func TestTableCellsEndTheirSentences(t *testing.T) {
 
 func TestUnfinishedCells(t *testing.T) {
 	for line, want := range map[string]int{
-		"| One thing. Then another |":                     1,
-		"| Remove it. `x` is safer |":                     1,
-		"| One thing. Then another. | A phrase |":         0,
-		"| One thing. (Then another.) |":                  0,
-		"| `a. B` in code | See [a. B](c.md) at 5.4 |":    1, // the link's words count, the code's do not
-		"| OpenSSL 3.5 or later | Python's list, 1.2 A |": 0,
+		"| One thing. Then another |":                                             1,
+		"| Remove it. `x` is safer |":                                             1,
+		"| One thing. Then another. | A phrase |":                                 0,
+		"| One thing. (Then another.) |":                                          0,
+		"| `a. B` in code | See [a. B](c.md) at 5.4 |":                            1, // the link's words count, the code's do not
+		"| Download it and check it | [Check your clients](a.md) | Check Point |": 1,
+		"| Scan it again. | [Scan a service](a.md), or a list of them |":          1,
+		"| Report section |\n| --- |\n| Scan it again |":                          1, // a heading is not a sentence
+		"| OpenSSL 3.5 or later | Python's list, 1.2 A |":                         0,
 	} {
 		if got := unfinishedCells(line); len(got) != want {
 			t.Errorf("%q: found %q, want %d", line, got, want)

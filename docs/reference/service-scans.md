@@ -314,8 +314,8 @@ keeps a record of what you chose to scan.
 
 | In the list | Details |
 | --- | --- |
-| Ports | Every open TCP port, plus UDP 443 (QUIC), 500 and 4500 (IKE) and 1194 (OpenVPN) if you ran a UDP scan (`nmap -sU`) |
-| Names | The host names you gave nmap, so that certificates match; otherwise IP addresses |
+| Ports | Every open TCP port, plus UDP 443 (QUIC), 500 and 4500 (IKE) and 1194 (OpenVPN) if you ran a UDP scan (`nmap -sU`). |
+| Names | The host names you gave nmap, so that certificates match; otherwise IP addresses. |
 | nmap's guess | With `nmap -sV`, the service name as a comment. Hordwise does not rely on it. |
 
 **Risky ports are commented out**, with a warning. To scan one anyway, delete the `#` at the start of its

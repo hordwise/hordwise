@@ -59,8 +59,8 @@ The answer takes into account:
 | --- | --- |
 | Version | Each library and Java is judged on what it can do. |
 | Crypto policy | Limits the system's OpenSSL, GnuTLS, NSS, libssh and SSH server; images have their own. |
-| FIPS mode | Can remove ML-KEM (see below) |
-| Settings | Java's, SChannel's and the SSH server's lists |
+| FIPS mode | Can remove ML-KEM (see below). |
+| Settings | Java's, SChannel's and the SSH server's lists. |
 
 **FIPS mode** is a US government security setting. In it, Red Hat's OpenSSL
 has ML-KEM only from 3.5 (RHEL 9's FIPS provider is 3.0.7), and Red Hat's
@@ -83,7 +83,7 @@ containers too. With no list set, nothing is shown.
 | `(bundled copy)` | It came with other software, and system updates do not update it. |
 | `in chrome` | The library is built into that program's file. |
 | `(not from a package)` | Installed by hand or by other software; system updates miss it. |
-| `(and 148 other paths)` | The same file under other names (hard links), and any copies |
+| `(and 148 other paths)` | The same file under other names (hard links), and any copies. |
 
 FreeBSD's `/rescue` tools are an example. The JSON report has every name, in
 `other_paths`. In containers and images, each name is listed.
@@ -145,9 +145,9 @@ built with ML-KEM, from 3.8.8 on (Debian 13's is not).
 
 | GnuTLS | Answer |
 | --- | --- |
-| Allowed by Red Hat's or Fedora's crypto policy | Ready |
-| The system's copy, with no crypto policy | Ready if `/etc/gnutls/config` asks for ML-KEM |
-| An image's or a container's own copy | Goes by the file or crypto policy there |
+| Allowed by Red Hat's or Fedora's crypto policy | Ready. |
+| The system's copy, with no crypto policy | Ready if `/etc/gnutls/config` asks for ML-KEM. |
+| An image's or a container's own copy | Goes by the file or crypto policy there. |
 | A bundled copy | Unknown: its settings cannot be told. |
 
 To ask for it there, put this under `[overrides]`:
@@ -166,10 +166,10 @@ the connection is then classical.
 
 | Library | What it does | Answer |
 | --- | --- | --- |
-| Botan 3.7 and later | Lists ML-KEM, guesses classical | Unknown |
-| wolfSSL 5.8 built with ML-KEM | The same | Unknown |
-| Botan 3.6 | Does not list ML-KEM unless asked | Not ready |
-| wolfSSL without ML-KEM, or 5.7 and earlier | Cannot use standard ML-KEM | Not ready |
+| Botan 3.7 and later | Lists ML-KEM, guesses classical. | Unknown |
+| wolfSSL 5.8 built with ML-KEM | The same. | Unknown |
+| Botan 3.6 | Does not list ML-KEM unless asked. | Not ready |
+| wolfSSL without ML-KEM, or 5.7 and earlier | Cannot use standard ML-KEM. | Not ready |
 
 To be safe, the program or its settings must ask for ML-KEM to be guessed first.
 
@@ -207,11 +207,11 @@ versions, such as 25.0.5. Hordwise therefore reads Java's own TLS code:
 
 | ML-KEM group | Answer |
 | --- | --- |
-| Not there | Not ready, whatever the version |
-| On by default | Ready |
+| Not there | Not ready, whatever the version. |
+| On by default | Ready. |
 | There, but off by default | Not ready: programs must ask for it with `jdk.tls.namedGroups`. |
-| There, but the default cannot be read | Unknown, and non-compliant: scan a server that runs on it |
-| Code that cannot be read | Decided by the version |
+| There, but the default cannot be read | Unknown, and non-compliant: scan a server that runs on it. |
+| Code that cannot be read | Decided by the version. |
 
 Two settings can remove ML-KEM. In Red Hat's FIPS mode, Java cannot use it.
 `jdk.tls.disabledAlgorithms` can refuse X25519MLKEM768 or TLS 1.3.
@@ -258,8 +258,8 @@ use it. The report shows:
 | Shown | Notes |
 | --- | --- |
 | TLS versions, as server and as client | An unset version has the default for that Windows build. |
-| Cipher suites, groups, signatures | In Windows' order, from group policy if set |
-| Smallest key sizes | Only when suites that use them are on |
+| Cipher suites, groups, signatures | In Windows' order, from group policy if set. |
+| Smallest key sizes | Only when suites that use them are on. |
 
 Windows Server 2025 and Windows 11 24H2 and 26H2 have TLS 1.0 and 1.1 on by
 default. The Server 2028 preview (build 29706) has them off, and Hordwise

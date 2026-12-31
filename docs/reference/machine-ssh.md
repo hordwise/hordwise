@@ -231,10 +231,10 @@ Windows'. It is judged like the server, from `ssh_config`, with the rules
 
 | In `ssh_config` | Counts towards the answer? |
 | --- | --- |
-| Outside any block, or under `Host *` | Yes |
-| `Match all`, or conditions always true | Yes |
-| `Match final all`, where RHEL puts its crypto policy | Only if nothing in the rows above sets it, as OpenSSH reads it last |
-| `Host` blocks for particular servers, and files included inside one | No: listed as "Only for some hosts", unless an earlier setting for every host makes them useless |
+| Outside any block, or under `Host *` | Yes. |
+| `Match all`, or conditions always true | Yes. |
+| `Match final all`, where RHEL puts its crypto policy | Only if nothing in the rows above sets it, as OpenSSH reads it last. |
+| `Host` blocks for particular servers, and files included inside one | No: listed as "Only for some hosts", unless an earlier setting for every host makes them useless. |
 | `Match canonical` | No: it applies only when host names are made canonical. |
 | `Match exec` | No: the command is not run. |
 

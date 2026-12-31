@@ -19,13 +19,13 @@ judges them, and what it does not look at.
 
 | Report section | What it lists |
 | --- | --- |
-| Machine certificates | Certificates this machine presents to others |
-| Certificate files, private key files | Every other one on the disks |
-| Windows certificate stores | The other Windows stores |
-| Trust stores | The certificate authorities the machine trusts |
-| Package-signing keys | Keys that can sign software you install |
-| Secure Boot | Keys that decide what may start the machine |
-| Kernel module signing | Keys that can sign Linux drivers |
+| Machine certificates | Certificates this machine presents to others. |
+| Certificate files, private key files | Every other one on the disks. |
+| Windows certificate stores | The other Windows stores. |
+| Trust stores | The certificate authorities the machine trusts. |
+| Package-signing keys | Keys that can sign software you install. |
+| Secure Boot | Keys that decide what may start the machine. |
+| Kernel module signing | Keys that can sign Linux drivers. |
 
 **Private keys are never shown or saved.** For machine certificates, Hordwise
 does not open the key file at all. For the list of key files, it reads only
@@ -43,8 +43,8 @@ directly), are judged too.
 | Answer | Meaning |
 | --- | --- |
 | Ready | The key, signature and every issuer's are post-quantum (ML-DSA or SLH-DSA, two standard post-quantum signature methods). |
-| Partly | Some are |
-| Not ready | None are |
+| Partly | Some are. |
+| Not ready | None are. |
 | Unknown | A method is not recognised. |
 
 A root's signature on itself does not count. If an issuer cannot be found, the
