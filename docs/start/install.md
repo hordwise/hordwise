@@ -25,7 +25,8 @@ chmod +x hordwise
 ./hordwise version
 ```
 
-To type `hordwise` from any folder, move it to where your programs are:
+To run `hordwise` from any folder, move it to a folder on your `PATH`, the list of folders where the
+system looks for commands. `/usr/local/bin` is the usual choice:
 
 ```sh
 sudo mv hordwise /usr/local/bin/
