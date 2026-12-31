@@ -10,14 +10,13 @@ old.example.com port 443, TLS
   PQ readiness:      Key establishment not ready
 ```
 
-*PQ* is short for post-quantum: safe from a future quantum computer. *Classical* is everything
-older.
+*PQ* is short for Post-Quantum: safe from a future quantum computer (often called a *Cryptographically Relevant Quantum Computer* or *CRQC*). *Classical* is everything older.
 
 ## Key establishment
 
 **Look at this one first.** Key establishment is how two sides agree the keys that encrypt their
 traffic. If it is classical, someone can record the traffic today and decrypt it once a large quantum
-computer exists. This is known as *harvest now, decrypt later*.
+computer exists. This attack is known as *Harvest Now, Decrypt Later (HNDL)*.
 
 | Answer | What it means |
 | --- | --- |
@@ -31,7 +30,7 @@ computer exists. This is known as *harvest now, decrypt later*.
 
 Authentication is how a service proves its identity, with a certificate or an SSH key.
 
-*Classical* is normal, as post-quantum certificates are still rare (December 2026). It is a future
+*Classical* is acceptable and normal, as post-quantum certificates are still rare. It is a future
 risk, not a present one: forging a certificate needs a working quantum computer, and does nothing to
 traffic recorded earlier.
 
@@ -47,9 +46,11 @@ This puts the two together.
 
 ## Results for a machine
 
-A machine has many programs, which is why `hordwise host` answers for all of them together. *PQ in some
-software* means that some programs are ready and others are not. The full report names them. See
-[Scanning this machine](../reference/machine-scans.md#the-answers).
+A machine usually has several programs that use cryptography, and some may be ready while others are not.
+`hordwise host` sums them up in one answer. If that answer is *PQ in some software*, the full report shows
+which programs are ready and which are not.
+
+[Scanning this machine](../reference/machine-scans.md#the-answers) explains every answer.
 
 ## Fix what is not ready
 
