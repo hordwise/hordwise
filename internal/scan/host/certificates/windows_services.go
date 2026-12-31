@@ -12,7 +12,7 @@ package certificates
 //     Parameters\SslBindingInfo (one key per address and port, such as
 //     "0.0.0.0:443") and SslSniBindingInfo (per host name). Each holds the
 //     certificate's hash in SslCertHash and the program's identifier in
-//     AppId; IIS's is well known.
+//     AppId; those of IIS, SSTP and WinRM are known.
 //
 // Only these values are read. Whether a service is running is told in
 // hostscan by the port it listens on.
@@ -53,6 +53,7 @@ const (
 	httpKey      = `SYSTEM\CurrentControlSet\Services\HTTP\Parameters`
 	iisAppID     = "4dc3e181-e14b-4a21-b022-59fc669b0914"
 	sstpAppID    = "ba195980-cd49-458b-9e23-c84ee0adcd75" // Windows' own VPN server, over HTTPS
+	winrmAppID   = "afebb9ad-9b97-4a91-9ab5-daf4d59122f6" // seen on Windows Server 2022 and the 2028 preview
 	defaultRDP   = 3389
 	sha1HashSize = 20
 )
@@ -121,6 +122,8 @@ func httpService(registry ServiceRegistry, key string) string {
 		return "IIS (HTTP.sys)"
 	case sstpAppID:
 		return "SSTP VPN (Routing and Remote Access)"
+	case winrmAppID:
+		return "WinRM over HTTPS (Windows Remote Management)"
 	}
 	return "HTTP.sys binding (application " + guid + ")"
 }

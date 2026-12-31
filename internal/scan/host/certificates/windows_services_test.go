@@ -53,7 +53,11 @@ func TestWindowsServices(t *testing.T) {
 	iis, _ := hex.DecodeString("81e1c34d4be1214ab02259fc669b0914")
 	// The SSTP VPN's, {ba195980-cd49-458b-9e23-c84ee0adcd75}.
 	sstp, _ := hex.DecodeString("805919ba49cd8b459e23c84ee0adcd75")
+	// WinRM's, {afebb9ad-9b97-4a91-9ab5-daf4d59122f6}.
+	winrm, _ := hex.DecodeString("adb9ebaf979b914a9ab5daf4d59122f6")
 	registry := serviceRegistry{
+		httpKey + `\SslBindingInfo\0.0.0.0:5986|SslCertHash`:             webHash,
+		httpKey + `\SslBindingInfo\0.0.0.0:5986|AppId`:                   winrm,
 		httpKey + `\SslBindingInfo\[::]:443|SslCertHash`:                 webHash,
 		httpKey + `\SslBindingInfo\[::]:443|AppId`:                       sstp,
 		rdpKey + "|SSLCertificateSHA1Hash":                               rdpHash,
@@ -71,7 +75,7 @@ func TestWindowsServices(t *testing.T) {
 	for _, b := range bindings {
 		got[b.Where] = b
 	}
-	if len(bindings) != 5 {
+	if len(bindings) != 6 {
 		t.Fatalf("%d bindings: %+v", len(bindings), bindings)
 	}
 	rdp := got[`HKLM\`+rdpKey]
@@ -84,6 +88,9 @@ func TestWindowsServices(t *testing.T) {
 	}
 	if vpn := got[`HKLM\`+httpKey+`\SslBindingInfo\[::]:443`]; vpn.Service != "SSTP VPN (Routing and Remote Access)" || vpn.Port != 443 {
 		t.Errorf("SSTP: %+v", vpn)
+	}
+	if remote := got[`HKLM\`+httpKey+`\SslBindingInfo\0.0.0.0:5986`]; remote.Service != "WinRM over HTTPS (Windows Remote Management)" || remote.Port != 5986 {
+		t.Errorf("WinRM: %+v", remote)
 	}
 	if sni := got[`HKLM\`+httpKey+`\SslSniBindingInfo\www.example.test:8443`]; sni.Service != "HTTP.sys binding" || sni.Port != 8443 || sni.Host != "www.example.test" {
 		t.Errorf("SNI: %+v", sni)
@@ -100,7 +107,7 @@ func TestWindowsServices(t *testing.T) {
 		{Owner: "user S-1-5-21-1", Thumbprint: "0102030405060708090A0B0C0D0E0F1011121314"},
 	}}
 	result.AttachWindowsServices(bindings)
-	if n := len(result.Certificates[0].Services); n != 4 {
+	if n := len(result.Certificates[0].Services); n != 5 {
 		t.Errorf("the web certificate has %d services: %+v", n, result.Certificates[0].Services)
 	}
 	if len(result.Certificates[1].Services) != 0 {
