@@ -3,8 +3,9 @@
 Everything about running `hordwise host`: what it searches, what counts as in use, and what it cannot see.
 If this is your first machine scan, start with [Scan your machines](../guides/scan-machines.md).
 
-It runs on Linux, Windows and FreeBSD, and partly on [macOS](#limits). It only reads: apart from writing its
-results file, it changes nothing on the machine. It makes no network connections unless you ask for them with
+It runs on Linux, Windows and FreeBSD, and partly on [macOS](#limits). It changes no software or settings: it
+writes only its results file and any report you save, and may [mount a stopped container's
+storage](#containers) read-only while it searches. It makes no network connections unless you ask for them with
 [`--probe-services`](machine-services.md).
 
 ## Contents

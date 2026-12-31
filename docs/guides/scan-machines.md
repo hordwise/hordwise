@@ -23,8 +23,10 @@ web01 (this machine)
 
 This is a common result: some programs on `web01` are ready and others are not.
 
-It is safe on a live server. Hordwise only reads, and makes no network connections. It also works
-without administrator rights, but sees less, and the report says what it missed.
+It is safe on a live server. Hordwise changes no software or settings, and makes no network
+connections. The only file it writes is its results file, `hordwise.jsonl`.
+
+It also works without administrator rights, but sees less, and the report says what it missed.
 
 ## Find out what to change
 

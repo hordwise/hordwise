@@ -146,7 +146,7 @@ On the network, the three kinds of scan behave differently:
 | A client (`hordwise listen`) | None: it waits for the client to connect |
 | The machine it runs on (`hordwise host`) | None, unless you add `--probe-services`, which connects to that machine's own services |
 
-A scan of the machine changes nothing on it apart from writing report files.
+A scan of the machine does not change it, apart from writing the results file and any report you save.
 
 ## Documentation
 

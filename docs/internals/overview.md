@@ -31,8 +31,11 @@ more pages explain each kind of scan:
 ## The ideas behind every scan
 
 - **Look, never change.** Hordwise never logs in to a server, never
-  completes a login, and changes nothing on the machine it scans. It
-  installs nothing and writes only the files you ask for.
+  completes a login, and changes no software or settings on the machine it
+  scans. It installs nothing. The only files it writes are its results
+  (`hordwise.jsonl`, unless you add `--no-save`) and the reports you save. To
+  search a stopped container on ZFS, a scan as root mounts its dataset
+  read-only for a while, in a temporary folder.
 - **Never run what it finds.** On a machine, programs such as `java`,
   `openssl`, `sshd` or `node` are only read as files, never started. The
   only programs it runs are fixed system tools, from fixed system folders,

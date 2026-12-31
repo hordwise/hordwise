@@ -59,7 +59,8 @@ sudo hordwise host
 ```
 
 On Windows, leave out `sudo` and use an administrator's terminal. It also works without these
-rights, but sees less. It reads the local disks, which can take a few minutes, and changes nothing.
+rights, but sees less. It reads the local disks, which can take a few minutes. The only file it
+writes is its results file, `hordwise.jsonl`.
 
 ## Scan several services
 
