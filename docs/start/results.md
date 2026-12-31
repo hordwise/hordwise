@@ -10,7 +10,7 @@ old.example.com port 443, TLS
   PQ readiness:      Key establishment not ready
 ```
 
-*PQ* is short for Post-Quantum: safe from a future quantum computer (often called a *Cryptographically Relevant Quantum Computer* or *CRQC*). *Classical* is everything older.
+*PQ* is short for post-quantum: safe from a future quantum computer (often called a *Cryptographically Relevant Quantum Computer* or *CRQC*). *Classical* is everything older.
 
 ## Key establishment
 
