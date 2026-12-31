@@ -19,13 +19,13 @@ judges them, and what it does not look at.
 
 | Report section | What it lists |
 | --- | --- |
-| Machine certificates | certificates this machine presents to others |
-| Certificate files, private key files | every other one on the disks |
-| Windows certificate stores | the other Windows stores |
-| Trust stores | the certificate authorities the machine trusts |
-| Package-signing keys | keys that can sign software you install |
-| Secure Boot | keys that decide what may start the machine |
-| Kernel module signing | keys that can sign Linux drivers |
+| Machine certificates | Certificates this machine presents to others |
+| Certificate files, private key files | Every other one on the disks |
+| Windows certificate stores | The other Windows stores |
+| Trust stores | The certificate authorities the machine trusts |
+| Package-signing keys | Keys that can sign software you install |
+| Secure Boot | Keys that decide what may start the machine |
+| Kernel module signing | Keys that can sign Linux drivers |
 
 **Private keys are never shown or saved.** For machine certificates, Hordwise
 does not open the key file at all. For the list of key files, it reads only
@@ -42,10 +42,10 @@ directly), are judged too.
 
 | Answer | Meaning |
 | --- | --- |
-| ready | the key, signature and every issuer's are post-quantum (ML-DSA or SLH-DSA, two standard post-quantum signature methods) |
-| partly | some are |
-| not ready | none are |
-| unknown | a method is not recognised |
+| Ready | The key, signature and every issuer's are post-quantum (ML-DSA or SLH-DSA, two standard post-quantum signature methods) |
+| Partly | Some are |
+| Not ready | None are |
+| Unknown | A method is not recognised |
 
 A root's signature on itself does not count. If an issuer cannot be found, the
 chain is marked incomplete and the answer is at best "partly". An expired
@@ -70,8 +70,8 @@ certificate. Each shows:
 
 | System | Looked in |
 | --- | --- |
-| Linux, FreeBSD | the usual certificate folders, Let's Encrypt, and files named in services' settings |
-| Windows | the Personal, Web Hosting and Remote Desktop stores, for the machine and users whose profile is loaded |
+| Linux, FreeBSD | The usual certificate folders, Let's Encrypt, and files named in services' settings |
+| Windows | The Personal, Web Hosting and Remote Desktop stores, for the machine and users whose profile is loaded |
 
 Certificates of authorities are not listed here, as the trust stores cover
 them. One is listed if its private key is kept next to it, because many
@@ -85,8 +85,8 @@ problem.
 
 | System | What you are told |
 | --- | --- |
-| Windows | none on this machine, software store, TPM (security chip), smart card or other |
-| Linux, FreeBSD | the path of the key file, or that the key is in the same file as the certificate |
+| Windows | None on this machine, software store, TPM (security chip), smart card or other |
+| Linux, FreeBSD | The path of the key file, or that the key is in the same file as the certificate |
 
 ### Containers and Kubernetes
 
@@ -152,10 +152,10 @@ machine often has several, and they can disagree.
 
 | Store | Where it comes from |
 | --- | --- |
-| The system's | the operating system, and any roots you added. macOS has two: its own, and one for `curl` and `openssl` |
-| OpenSSL's | each OpenSSL's default list |
-| Java's | each Java's `cacerts` or `jssecacerts` |
-| Application lists | files such as Python's `certifi` |
+| The system's | The operating system, and any roots you added. macOS has two: its own, and one for `curl` and `openssl` |
+| OpenSSL's | Each OpenSSL's default list |
+| Java's | Each Java's `cacerts` or `jssecacerts` |
+| Application lists | Files such as Python's `certifi` |
 | Built into programs | Node.js, Chromium and Electron apps, some Go programs, RubyGems |
 
 The text report has one table of the stores, then lists only what needs your
@@ -163,9 +163,9 @@ attention:
 
 | Listed | Why |
 | --- | --- |
-| non-compliant roots | weak even today, such as RSA 1024 bits |
-| locally added roots | your own authorities, and which stores have them |
-| disabled roots | authorities that somebody turned off, only counted |
+| Non-compliant roots | Weak even today, such as RSA 1024 bits |
+| Locally added roots | Your own authorities, and which stores have them |
+| Disabled roots | Authorities that somebody turned off, only counted |
 
 The JSON report lists every root.
 
@@ -180,9 +180,9 @@ added are listed with your machine's own:
 
 | Added how | Where it is noticed |
 | --- | --- |
-| in the folder meant for it, such as `/usr/local/share/ca-certificates` | images and containers |
-| written straight into the list | containers only |
-| in a list mounted over the container's own | containers only |
+| In the folder meant for it, such as `/usr/local/share/ca-certificates` | Images and containers |
+| Written straight into the list | Containers only |
+| In a list mounted over the container's own | Containers only |
 
 On Linux, as root, Hordwise reads a running container's list as the container sees it.
 
@@ -238,21 +238,21 @@ can replace the key:
 
 | Key | Verdict |
 | --- | --- |
-| post-quantum | compliant |
-| RSA of 2048 bits or more, elliptic curves | non-compliant |
-| smaller or older (RSA 1024, DSA) | non-compliant |
+| Post-quantum | Compliant |
+| RSA of 2048 bits or more, elliptic curves | Non-compliant |
+| Smaller or older (RSA 1024, DSA) | Non-compliant |
 
 ### Package-signing keys
 
 | Package manager | Keys read |
 | --- | --- |
-| apt | those each repository names, and the global keyrings |
-| rpm | imported keys, and key files the enabled repositories name |
-| pkg (FreeBSD) | each enabled repository's trusted keys |
-| apk (Alpine) | the files in `/etc/apk/keys` and `/lib/apk/keys` |
-| pacman (Arch Linux) | the keys in its keyring that GnuPG marks as valid |
-| Flatpak | each remote's keys, for programs of all users and of single ones |
-| OSTree (Fedora Silverblue and similar) | each remote's keys |
+| apt | Those each repository names, and the global keyrings |
+| rpm | Imported keys, and key files the enabled repositories name |
+| pkg (FreeBSD) | Each enabled repository's trusted keys |
+| apk (Alpine) | The files in `/etc/apk/keys` and `/lib/apk/keys` |
+| pacman (Arch Linux) | The keys in its keyring that GnuPG marks as valid |
+| Flatpak | Each remote's keys, for programs of all users and of single ones |
+| OSTree (Fedora Silverblue and similar) | Each remote's keys |
 
 Keys named by web address are not fetched, and signatures are not verified.
 Expired and revoked keys are listed and not assessed.
@@ -271,7 +271,7 @@ software:
 | --- | --- |
 | apt | `trusted=yes` (`Trusted: yes` in a `.sources` file) |
 | rpm | `gpgcheck=0`, unless `repo_gpgcheck=1` has the list of packages checked |
-| pkg (FreeBSD) | no `signature_type`, or `none` |
+| pkg (FreeBSD) | No `signature_type`, or `none` |
 | apk (Alpine) | `allow-untrusted` in `/etc/apk/config` |
 | pacman (Arch Linux) | `SigLevel` with `Never` or `Optional` |
 | Flatpak, OSTree | `gpg-verify=false` (added with `--no-gpg-verify`) |
@@ -297,9 +297,9 @@ On Linux, the report says whether drivers must be signed to load:
 
 | Shown | Meaning |
 | --- | --- |
-| required | an unsigned driver is refused |
-| checked, but a module without one can still load | an unsigned driver loads, and the kernel is marked "tainted" |
-| not checked | no check is made |
+| Required | An unsigned driver is refused |
+| Checked, but a module without one can still load | An unsigned driver loads, and the kernel is marked "tainted" |
+| Not checked | No check is made |
 
 As root, you also see the keys the kernel trusts, each once with its keyrings. An RSA key is judged as RSA
 alone, as its size is not given.
@@ -342,7 +342,7 @@ Certificates that a machine or its users log in with are found too:
 
 | Used for | Read from |
 | --- | --- |
-| 802.1X, to join a wired or wireless network | the connections of NetworkManager, and `/etc/wpa_supplicant/*.conf` |
+| 802.1X, to join a wired or wireless network | The connections of NetworkManager, and `/etc/wpa_supplicant/*.conf` |
 | Kerberos logins with a certificate (PKINIT) | `krb5.conf` and the server's `kdc.conf` |
 
 The report does not say whether the Kerberos client is running, as it is whoever logs in.

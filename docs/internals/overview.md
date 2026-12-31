@@ -11,9 +11,9 @@ more pages explain each kind of scan:
 
 | Page | What it explains |
 | --- | --- |
-| [How a network scan works](network.md) | how servers are scanned over the network, and how listening mode reads clients |
-| [How a host scan works](machine.md) | what `hordwise host` reads on a machine, and how |
-| [How a host scan finds what is in use](in-use.md) | which software is in use, connecting to the machine's services, and their TLS settings |
+| [How a network scan works](network.md) | How servers are scanned over the network, and how listening mode reads clients |
+| [How a host scan works](machine.md) | What `hordwise host` reads on a machine, and how |
+| [How a host scan finds what is in use](in-use.md) | Which software is in use, connecting to the machine's services, and their TLS settings |
 
 ---
 
@@ -78,10 +78,10 @@ There are two judges on purpose, because they answer different questions:
 
 | | The policy | Readiness |
 |---|---|---|
-| Asks | do *you* allow this? | can this be broken by a quantum computer? |
-| The rules are | yours, in a file you can edit | Hordwise's own; your file can take algorithms away, and say whether classical certificates are accepted |
-| Changes when | your organisation's standard does | what is known about cryptography or a product does |
-| Gives | a verdict on every item | the summary at the top of a report, and the readiness report |
+| Asks | Do *you* allow this? | Can this be broken by a quantum computer? |
+| The rules are | Yours, in a file you can edit | Hordwise's own; your file can take algorithms away, and say whether classical certificates are accepted |
+| Changes when | Your organisation's standard does | What is known about cryptography or a product does |
+| Gives | A verdict on every item | The summary at the top of a report, and the readiness report |
 
 A policy can allow X25519 until your migration, and its findings are then
 compliant. Traffic to the server can still be recorded now and decrypted later,
@@ -93,8 +93,8 @@ Each built-in policy answers one question:
 
 | Policy | The question |
 | --- | --- |
-| `standard` | is this as good as a well-run public system can be today? |
-| `strict` | is this ready for the next step, which not everyone can take yet? |
+| `standard` | Is this as good as a well-run public system can be today? |
+| `strict` | Is this ready for the next step, which not everyone can take yet? |
 
 Both ask the same of key establishment: is a client that prefers post-quantum given
 it? A server that keeps classical for the other clients has done its part. One
@@ -124,10 +124,10 @@ fails if a new one does not.
 
 | Output | Facts | Policy classifications | Readiness answers |
 |---|---|---|---|
-| Text, Markdown and HTML reports | yes | yes | yes |
-| JSON report | yes | yes, in the `judged` block, with the policy used and what it does not trust | yes, in the `judged` block |
-| Results file | yes | no | no |
-| CBOM | yes | no | no |
+| Text, Markdown and HTML reports | Yes | Yes | Yes |
+| JSON report | Yes | Yes, in the `judged` block, with the policy used and what it does not trust | Yes, in the `judged` block |
+| Results file | Yes | No | No |
+| CBOM | Yes | No | No |
 
 The CBOM holds facts only. It is meant to be passed to other systems, which
 apply their own policy, and a CBOM made from many machines' results would
@@ -141,9 +141,9 @@ In the code, every command works in the same three steps, kept apart:
 
 | Step | Package | What it does |
 |---|---|---|
-| Scan | `internal/scan` | gathers facts. It is not given a policy |
-| Judge | `internal/judge` | works out the verdicts and the readiness, for a report just made or one read from a results file |
-| Draw | `internal/render` | writes the text, Markdown, web page, JSON or CBOM |
+| Scan | `internal/scan` | Gathers facts. It is not given a policy |
+| Judge | `internal/judge` | Works out the verdicts and the readiness, for a report just made or one read from a results file |
+| Draw | `internal/render` | Writes the text, Markdown, web page, JSON or CBOM |
 
 The scanner is one part of the program, and judging and drawing are another. Each check
 has a package in both: one that reads, under `internal/scan`, and one that judges and draws

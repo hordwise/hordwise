@@ -20,10 +20,10 @@ Both kinds of report mark each verdict, and keep the word beside the mark:
 
 | Verdict | Web page | Markdown |
 | --- | --- | --- |
-| compliant, *PQ only*, *PQ with fallback* or *Ready* | green | ✅ |
-| compliant with a reason, *Classical preferred*, *PQ in some software* or *Classical* | amber | ⚠️ |
-| **non-compliant**, *No PQ*, *Encryption optional* or *Authentication not ready* | red | ❌ |
-| not covered, or *Unknown* | grey | ❓ |
+| Compliant, *PQ only*, *PQ with fallback* or *Ready* | Green | ✅ |
+| Compliant with a reason, *Classical preferred*, *PQ in some software* or *Classical* | Amber | ⚠️ |
+| **Non-compliant**, *No PQ*, *Encryption optional* or *Authentication not ready* | Red | ❌ |
+| Not covered, or *Unknown* | Grey | ❓ |
 
 *Key establishment not ready* is amber if some post-quantum is there, and red if not.
 
@@ -42,8 +42,8 @@ boxes side by side, and **How to read this report** says what each means.
 | Report | Its parts |
 | --- | --- |
 | A service or client | **Findings** says what follows the policy and what does not, **Details** has everything behind those findings, and **Problems and notes** says what else to know about the scan |
-| A machine | no **Findings** part, as each finding is beside the software or key it is about |
-| Several results | an overview with one toolbar, then a card for each report. The stripe on a card's left edge gives its PQ readiness, and a link leads back to the overview |
+| A machine | No **Findings** part, as each finding is beside the software or key it is about |
+| Several results | An overview with one toolbar, then a card for each report. The stripe on a card's left edge gives its PQ readiness, and a link leads back to the overview |
 
 A report with more than four sections has a contents list under the toolbar.
 
@@ -58,9 +58,9 @@ right hands, a fix list. In the wrong hands, a way in. Share with care.").
 
 | Option | The warning |
 | --- | --- |
-| `--warning fixed` | always the usual words |
-| `--warning off` | left out |
-| `--warning "Internal use only."` | your own words, shown as plain text |
+| `--warning fixed` | Always the usual words |
+| `--warning off` | Left out |
+| `--warning "Internal use only."` | Your own words, shown as plain text |
 
 Text and Markdown reports have it too, always in the usual or your own words.
 
@@ -88,11 +88,11 @@ A toolbar stays at the top of the window as you scroll.
 
 | Use | What it does |
 | --- | --- |
-| the search box | hides every row, heading and section without the words you type, and opens those that have them. A heading that matches keeps its whole table. The explanations behind **?** buttons are not searched |
-| the **Show** menu | keeps the rows that need attention (any verdict that is not green), or those that are ready |
-| a column heading | sorts a table of five or more rows by that column. Click again to reverse the order |
-| the **Policy compliance** heading | puts what is non-compliant first |
-| the **Ref** heading | goes back to the first order |
+| The search box | Hides every row, heading and section without the words you type, and opens those that have them. A heading that matches keeps its whole table. The explanations behind **?** buttons are not searched |
+| The **Show** menu | Keeps the rows that need attention (any verdict that is not green), or those that are ready |
+| A column heading | Sorts a table of five or more rows by that column. Click again to reverse the order |
+| The **Policy compliance** heading | Puts what is non-compliant first |
+| The **Ref** heading | Goes back to the first order |
 
 Clear the box and the menu to put the page back as it was.
 

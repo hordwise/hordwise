@@ -18,8 +18,8 @@ themselves.
 
 | Policy | Choose it to find |
 | --- | --- |
-| `standard` | what you can and should fix today |
-| `strict` | what will be left to do after that |
+| `standard` | What you can and should fix today |
+| `strict` | What will be left to do after that |
 
 They differ in two ways. `strict` refuses classical certificates and SSH keys, and it refuses TLS 1.2
 even for older clients.

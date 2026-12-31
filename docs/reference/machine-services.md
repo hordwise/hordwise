@@ -18,10 +18,10 @@ services themselves.
 
 | | Reading settings | Connecting (`--probe-services`) |
 | --- | --- | --- |
-| Happens | always | only when you ask |
+| Happens | Always | Only when you ask |
 | Systems | Linux, FreeBSD | Linux, FreeBSD, Windows |
-| Sees | what the settings say | what the service accepts |
-| Stopped services | yes | no |
+| Sees | What the settings say | What the service accepts |
+| Stopped services | Yes | No |
 
 ## Connect to the services
 
@@ -38,9 +38,9 @@ The **listening services** table has a row for each service that answered:
 
 | Port | Program | Service | TLS versions | Post-quantum |
 | --- | --- | --- | --- | --- |
-| 25 | exim | SMTP (STARTTLS) | TLS 1.3 | ready |
-| 443 | httpd | HTTPS (TLS) | TLS 1.2, TLS 1.3 | ready |
-| 3389 | unknown program | RDP (TLS) | TLS 1.2, TLS 1.3 | ready |
+| 25 | exim | SMTP (STARTTLS) | TLS 1.3 | Ready |
+| 443 | httpd | HTTPS (TLS) | TLS 1.2, TLS 1.3 | Ready |
+| 3389 | Unknown program | RDP (TLS) | TLS 1.2, TLS 1.3 | Ready |
 
 The full table also lists the key establishment groups each accepted. If a service
 accepted something the policy does not, such as TLS 1.0, the findings under the
@@ -62,9 +62,9 @@ default 100. Two scans can reach that.
 
 | Database | What happens |
 | --- | --- |
-| on this machine, listening on loopback | checked in full (it never blocks loopback) |
-| bound to one network address | left alone |
-| port 3306 used by anything else, such as Docker | left alone |
+| On this machine, listening on loopback | Checked in full (it never blocks loopback) |
+| Bound to one network address | Left alone |
+| Port 3306 used by anything else, such as Docker | Left alone |
 
 On every other port, Hordwise first connects once and waits up to two seconds
 for a greeting. A database behind a proxy, or on an unusual port, greets first
@@ -83,8 +83,8 @@ then the other names it can find:
 | nginx, Apache | `server_name`, `ServerName`, `ServerAlias` |
 | Caddy, HAProxy | Caddyfile addresses; `ssl_fc_sni` and `req.ssl_sni` rules, and `crt-list` files |
 | Traefik, Envoy | `Host()`, `HostSNI()` rules (files, Docker labels); `server_names` |
-| Prosody, ejabberd | the chat domains: `VirtualHost`, `Component`; `hosts` |
-| certificates | the names each service's certificate lists |
+| Prosody, ejabberd | The chat domains: `VirtualHost`, `Component`; `hosts` |
+| Certificates | The names each service's certificate lists |
 | Windows | IIS and HTTP.sys bindings that use SNI (server name indication) |
 
 It tries up to ten names a port. A site that answers differently has a
@@ -131,12 +131,12 @@ of server and its folder, as a command line can hold passwords.
 
 | Server | Ports checked | Settings read for host names |
 | --- | --- | --- |
-| Tomcat | yes | `server.xml` |
-| Jetty | yes | `start.ini`, `start.d/*.ini` |
-| WildFly | yes | `standalone.xml` |
-| Spring Boot | yes | `application.properties` or `.yml` |
-| Quarkus, including Keycloak | yes | `application.properties`, `keycloak.conf` |
-| Elasticsearch, OpenSearch | yes | none yet |
+| Tomcat | Yes | `server.xml` |
+| Jetty | Yes | `start.ini`, `start.d/*.ini` |
+| WildFly | Yes | `standalone.xml` |
+| Spring Boot | Yes | `application.properties` or `.yml` |
+| Quarkus, including Keycloak | Yes | `application.properties`, `keycloak.conf` |
+| Elasticsearch, OpenSearch | Yes | None yet |
 
 Other Java programs, such as Kafka, are not connected to, but they are
 listed (see below).
@@ -155,10 +155,10 @@ that works:
 
 | Name from | Example |
 | --- | --- |
-| a server it knows (the table above) | Tomcat |
-| the product name in the manifest of the program's own jar | Apache Kafka |
-| the jar's file name, without its version | payroll-service |
-| the class it starts from | com.example.App |
+| A server it knows (the table above) | Tomcat |
+| The product name in the manifest of the program's own jar | Apache Kafka |
+| The jar's file name, without its version | `payroll-service` |
+| The class it starts from | `com.example.App` |
 
 The row's reason says which gave the name, and its PATH column shows the jar.
 It never uses the title of a library on the class path: `ant-jsch.jar` is
@@ -193,7 +193,7 @@ as root, Hordwise also reads them for the services that run in containers.
 | MariaDB, MySQL | `tls_version`, `tls_kex`, `force_pqc`, `ssl_cipher`, `tls_ciphersuites`; for MySQL's other ports `mysqlx_tls_kex`, `admin_tls_version` and the like; for a replica `replication_tls_kex`; for a replication group `group_replication_tls_kex` and `group_replication_recovery_tls_version` |
 | Postfix | `tls_eecdh_auto_curves`, `tls_ffdhe_auto_groups`, and `smtpd_tls_`, `smtp_tls_`, `lmtp_tls_` and `tlsproxy_tls_` with `protocols`, `ciphers` or `exclude_ciphers` (also `mandatory_`), `tls_high_cipherlist`, `tls_medium_cipherlist`, in `main.cf` and `master.cf`; `protocols` in `smtp_tls_policy_maps` |
 | Dovecot | `ssl_curve_list`, `ssl_min_protocol`, `ssl_cipher_list`, `ssl_cipher_suites` |
-| HAProxy | for its clients, `ssl-default-bind-` options and those on `bind` lines. For the servers behind it, `ssl-default-server-` options and those on `default-server`, `server`, `server-template` and `peer` lines |
+| HAProxy | For its clients, `ssl-default-bind-` options and those on `bind` lines. For the servers behind it, `ssl-default-server-` options and those on `default-server`, `server`, `server-template` and `peer` lines |
 | Exim | `tls_eccurve`, `openssl_options`, `tls_require_ciphers`, also in transports |
 | ProFTPD | `TLSECDHCurve`, `TLSProtocol`, `TLSCipherSuite` |
 | vsftpd | `ssl_ciphers`, `ssl_ciphersuites` and the version switches |
@@ -240,25 +240,25 @@ Without a setting, most servers use their library's list. These differ:
 
 | Server | What to do |
 | --- | --- |
-| nginx before 1.23.4 | add `ssl_protocols`, or it may not offer TLS 1.3 (Red Hat's packages do), and `proxy_ssl_protocols` |
-| PostgreSQL before 18 | upgrade, then set `ssl_groups` |
-| PostgreSQL 18 | set `ssl_groups = 'X25519MLKEM768:SecP256r1MLKEM768:prime256v1'` |
-| MySQL 8 and 9 | upgrade to 26.7 or later: they have no setting for this |
+| nginx before 1.23.4 | Add `ssl_protocols`, or it may not offer TLS 1.3 (Red Hat's packages do), and `proxy_ssl_protocols` |
+| PostgreSQL before 18 | Upgrade, then set `ssl_groups` |
+| PostgreSQL 18 | Set `ssl_groups = 'X25519MLKEM768:SecP256r1MLKEM768:prime256v1'` |
+| MySQL 8 and 9 | Upgrade to 26.7 or later: they have no setting for this |
 | MySQL group replication over XCom | XCom has no ML-KEM. From 26.7, use MySQL's own connections instead: `group_replication_communication_stack = MYSQL` |
-| RabbitMQ on Erlang before 28.3, or on one built with OpenSSL before 3.5 | run it on Erlang 29 or later, built with OpenSSL 3.5 or later. RabbitMQ uses Erlang's own TLS library |
-| Envoy before 1.40 | upgrade, or from 1.33 set `ecdh_curves: [X25519MLKEM768, X25519, P-256]` |
-| Envoy, for the servers behind it | set `tls_maximum_protocol_version: TLSv1_3` in the cluster: before 1.41, its own highest is TLS 1.2 |
-| Envoy's HTTP/3 before 1.39 | upgrade: it has no ML-KEM, whatever `ecdh_curves` says. Later releases have it; from 1.41 the settings decide, for clients only |
-| Postfix 3.10 | its own list has no ML-KEM. Set `tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1` |
-| Postfix before 3.10 | upgrade to 3.11 or later, whose own list has ML-KEM |
-| Exim | **never put an ML-KEM name in `tls_eccurve`**: every connection then fails. Remove the line, or set `auto` |
-| vsftpd | only switching TLS 1.3 off matters; there is no setting for groups |
-| coturn | remove `ec-curve-name`: whatever it says, coturn then uses classical key establishment only |
-| Prosody | its own list has no ML-KEM in 13.0. Set `curveslist = { "X25519MLKEM768", "X25519", "P-256", "P-384" }` in the global `ssl` table |
-| Samba, as a domain controller | its directory (LDAP) uses GnuTLS's `NORMAL` set, which has no ML-KEM. Set `tls priority = NORMAL:-VERS-SSL3.0:+GROUP-X25519-MLKEM768`, if its GnuTLS is 3.8.8 or later and built with ML-KEM |
+| RabbitMQ on Erlang before 28.3, or on one built with OpenSSL before 3.5 | Run it on Erlang 29 or later, built with OpenSSL 3.5 or later. RabbitMQ uses Erlang's own TLS library |
+| Envoy before 1.40 | Upgrade, or from 1.33 set `ecdh_curves: [X25519MLKEM768, X25519, P-256]` |
+| Envoy, for the servers behind it | Set `tls_maximum_protocol_version: TLSv1_3` in the cluster: before 1.41, its own highest is TLS 1.2 |
+| Envoy's HTTP/3 before 1.39 | Upgrade: it has no ML-KEM, whatever `ecdh_curves` says. Later releases have it; from 1.41 the settings decide, for clients only |
+| Postfix 3.10 | Its own list has no ML-KEM. Set `tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1` |
+| Postfix before 3.10 | Upgrade to 3.11 or later, whose own list has ML-KEM |
+| Exim | **Never put an ML-KEM name in `tls_eccurve`**: every connection then fails. Remove the line, or set `auto` |
+| vsftpd | Only switching TLS 1.3 off matters; there is no setting for groups |
+| coturn | Remove `ec-curve-name`: whatever it says, coturn then uses classical key establishment only |
+| Prosody | Its own list has no ML-KEM in 13.0. Set `curveslist = { "X25519MLKEM768", "X25519", "P-256", "P-384" }` in the global `ssl` table |
+| Samba, as a domain controller | Its directory (LDAP) uses GnuTLS's `NORMAL` set, which has no ML-KEM. Set `tls priority = NORMAL:-VERS-SSL3.0:+GROUP-X25519-MLKEM768`, if its GnuTLS is 3.8.8 or later and built with ML-KEM |
 | CUPS built with GnuTLS | `SSLOptions NoSystem` leaves the crypto policy for the same `NORMAL` set. Take `NoSystem` out |
-| Exim built with GnuTLS (Debian, Ubuntu) | without `tls_require_ciphers` it uses `NORMAL` too. Nothing cures it yet: their GnuTLS has no ML-KEM |
-| stunnel | its own list has no ML-KEM in older releases (5.72 has none, 5.82 does). Set `curves = X25519MLKEM768:X25519:P-256` |
+| Exim built with GnuTLS (Debian, Ubuntu) | Without `tls_require_ciphers` it uses `NORMAL` too. Nothing cures it yet: their GnuTLS has no ML-KEM |
+| stunnel | Its own list has no ML-KEM in older releases (5.72 has none, 5.82 does). Set `curves = X25519MLKEM768:X25519:P-256` |
 
 In Postfix from 3.6.17, 3.7.13, 3.8.8 and 3.9.2, both lists empty also work.
 
@@ -298,10 +298,10 @@ ready, the report names the cause:
 
 | Cause | What to do |
 | --- | --- |
-| a named setting | follow the advice |
-| its settings or the service itself | the library supports ML-KEM: check them, or upgrade the service |
-| the library | upgrade it |
-| unknown | the library was not identified, or several differ |
+| A named setting | Follow the advice |
+| Its settings or the service itself | The library supports ML-KEM: check them, or upgrade the service |
+| The library | Upgrade it |
+| Unknown | The library was not identified, or several differ |
 
 A Java server's cause is its Java: a version without ML-KEM, or
 FIPS mode. All that a service accepts is judged by your

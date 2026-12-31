@@ -24,9 +24,9 @@ A CBOM lists only what was scanned. Each kind of scan adds something different:
 
 | Scan | What it adds |
 | --- | --- |
-| [your services](scan-many-services.md) | what each accepts from the network, and its certificates |
-| [your machines](scan-machines.md) | software, settings, keys and certificates that the network does not show |
-| [your clients](check-clients.md) | what they offer |
+| [Your services](scan-many-services.md) | What each accepts from the network, and its certificates |
+| [Your machines](scan-machines.md) | Software, settings, keys and certificates that the network does not show |
+| [Your clients](check-clients.md) | What they offer |
 
 Services and machines work best together. The CBOM then says which machine a service runs on, where
 that can be told.

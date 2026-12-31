@@ -20,13 +20,13 @@ the full report on its own:
 
 | Option | What it makes | Good for |
 | --- | --- | --- |
-| `--full` | a readable report | the terminal |
-| `--format markdown` | the same report as [Markdown](web-reports.md) | a ticket, wiki or pull request |
-| `--format html` | one [web page](web-reports.md) | a browser or an email attachment |
-| `--format json` | every detail as [JSON](#the-json-report) | other programs |
-| `--format cbom` | a [CBOM](cbom.md), a standard list of your cryptography | inventory tools |
-| `--compact` | with `json` or `cbom`: one line, not indented | sending to another program |
-| `--warning WORDS` | for the warning to share with care, in `text`, `markdown` and `html`, not in the data formats: `random` (the default; only a web page changes its words), `fixed`, `off` or your own words | an organisation's own wording |
+| `--full` | A readable report | The terminal |
+| `--format markdown` | The same report as [Markdown](web-reports.md) | A ticket, wiki or pull request |
+| `--format html` | One [web page](web-reports.md) | A browser or an email attachment |
+| `--format json` | Every detail as [JSON](#the-json-report) | Other programs |
+| `--format cbom` | A [CBOM](cbom.md), a standard list of your cryptography | Inventory tools |
+| `--compact` | With `json` or `cbom`: one line, not indented | Sending to another program |
+| `--warning WORDS` | For the warning to share with care, in `text`, `markdown` and `html`, not in the data formats: `random` (the default; only a web page changes its words), `fixed`, `off` or your own words | An organisation's own wording |
 
 You never need to scan again for another format, as `hordwise report` can make every one of them from the
 results file.
@@ -100,11 +100,11 @@ In JSON, each certificate has a `details` object:
 
 | Kind | Fields |
 | --- | --- |
-| identity | version, IP addresses, email addresses, URIs |
-| what it may do | key usage, extended key usage, basic constraints (authority or not, path length) |
-| where to check it | OCSP servers, issuer certificate addresses, CRL distribution points |
-| other | policies, Certificate Transparency timestamps, list of extensions |
-| the certificate | the SHA-256 hash of it without its signature, and `der_base64`, the whole certificate |
+| Identity | Version, IP addresses, email addresses, URIs |
+| What it may do | Key usage, extended key usage, basic constraints (authority or not, path length) |
+| Where to check it | OCSP servers, issuer certificate addresses, CRL distribution points |
+| Other | Policies, Certificate Transparency timestamps, list of extensions |
+| The certificate | The SHA-256 hash of it without its signature, and `der_base64`, the whole certificate |
 
 Certificates in a chain also have their serial number and start date. To read
 `der_base64`, decode it with `base64 -d` and run `openssl x509 -inform der
@@ -122,12 +122,12 @@ rate them.
 
 | Feature | Why it matters |
 | --- | --- |
-| Extended master secret | stops the "triple handshake" attack |
-| Secure renegotiation | stops an attacker adding data in front of a client's |
-| Encrypt-then-MAC | stops padding attacks such as Lucky Thirteen; only for CBC suites |
-| Compression | should be `none`: compression inside TLS leaks secrets (CRIME) |
-| Session tickets | a stolen or unchanged ticket key undoes forward secrecy |
-| OCSP stapling | the server sends proof that its certificate is not revoked |
+| Extended master secret | Stops the "triple handshake" attack |
+| Secure renegotiation | Stops an attacker adding data in front of a client's |
+| Encrypt-then-MAC | Stops padding attacks such as Lucky Thirteen; only for CBC suites |
+| Compression | Should be `none`: compression inside TLS leaks secrets (CRIME) |
+| Session tickets | A stolen or unchanged ticket key undoes forward secrecy |
+| OCSP stapling | The server sends proof that its certificate is not revoked |
 
 In JSON they are under `session_features`. A feature that could not be tested
 is left out.
@@ -144,9 +144,9 @@ already in the file changes, and it keeps your whole history.
 
 | To | Use |
 | --- | --- |
-| choose another file | `--save results.jsonl` |
-| save nothing | `--no-save` |
-| send results to another program | `--save -` (results on standard output, summary on standard error) |
+| Choose another file | `--save results.jsonl` |
+| Save nothing | `--no-save` |
+| Send results to another program | `--save -` (results on standard output, summary on standard error) |
 
 Hordwise checks that it can write the file before it starts scanning.
 
@@ -157,8 +157,8 @@ Hordwise makes a **new** file private:
 
 | System | Who can read a new results file |
 | --- | --- |
-| Linux, FreeBSD, macOS | its owner only (0600); after `sudo` or `doas`, that is you |
-| Windows | you, administrators and Windows itself |
+| Linux, FreeBSD, macOS | Its owner only (0600); after `sudo` or `doas`, that is you |
+| Windows | You, administrators and Windows itself |
 
 It leaves an existing file's owner and permissions alone. FAT and exFAT drives, such as
 many USB sticks, have none. Others may be able to read what your shell creates,
@@ -172,9 +172,9 @@ root, or as an elevated administrator, it does not add to a file that:
 
 | The file | Why it is refused |
 | --- | --- |
-| is a link | it could lead to any file on the machine |
-| has a second name (a hard link) | the same |
-| belongs to another user | they could read your results |
+| Is a link | It could lead to any file on the machine |
+| Has a second name (a hard link) | The same |
+| Belongs to another user | They could read your results |
 
 Your own file is fine, including under `sudo` or `doas`. On Windows,
 Administrators and Windows itself may own it too.
@@ -206,8 +206,8 @@ Some names mean different things in different places:
 
 | Name | Kept apart by |
 | --- | --- |
-| `localhost`, `127.0.0.1`, `::1`, and listening-mode clients | the machine that ran the scan |
-| private addresses, names with no dot and `.local` names | the site; without one, the machine that ran the scan |
+| `localhost`, `127.0.0.1`, `::1`, and listening-mode clients | The machine that ran the scan |
+| Private addresses, names with no dot and `.local` names | The site; without one, the machine that ran the scan |
 
 A report then names the machine that ran the scan, as in `10.0.0.5:443 (scanned from laptop1)`.
 A client's name says which machine and port it connected to, as in
@@ -260,9 +260,9 @@ every report:
 
 | Format | Several reports become |
 | --- | --- |
-| `text`, `json` | one after another |
-| `markdown`, `html` | one page with an overview |
-| `cbom` | one CBOM |
+| `text`, `json` | One after another |
+| `markdown`, `html` | One page with an overview |
+| `cbom` | One CBOM |
 
 A web or Markdown page cannot hold a machine beside other results: use
 `--format text`, or narrow the choice with `--site NAME`. If nothing matches, the
@@ -318,10 +318,10 @@ sntrup761:
 
 | What | How it is judged |
 | --- | --- |
-| Service | by what it accepts, and what it chooses first. A web server and its HTTP/3 service have a line each. Oracle Net without TLS and PPTP are always *No PQ* |
-| Machine | by its TLS and SSH software and its VPN settings. Each part that cannot use a post-quantum key establishment method is named: what is in use first, then what programs on the disk need |
-| Container image | by its software; it has a key establishment answer only |
-| Client | by what it offers, and what it puts first |
+| Service | By what it accepts, and what it chooses first. A web server and its HTTP/3 service have a line each. Oracle Net without TLS and PPTP are always *No PQ* |
+| Machine | By its TLS and SSH software and its VPN settings. Each part that cannot use a post-quantum key establishment method is named: what is in use first, then what programs on the disk need |
+| Container image | By its software; it has a key establishment answer only |
+| Client | By what it offers, and what it puts first |
 
 A machine also lists its certificates, with the service that uses each, and its SSH
 servers' keys.
@@ -347,9 +347,9 @@ with every format but `csv`.
 
 | Format | What to expect |
 | --- | --- |
-| web page | search, filter by answer or site, and sort by column |
-| text, Markdown | a table of services, clients and images, and a short block for each machine |
-| CSV, JSON | every certificate and every Go program |
+| Web page | Search, filter by answer or site, and sort by column |
+| Text, Markdown | A table of services, clients and images, and a short block for each machine |
+| CSV, JSON | Every certificate and every Go program |
 
 The text and Markdown reports list only a machine's first five certificates or SSH keys and
 three Go programs.

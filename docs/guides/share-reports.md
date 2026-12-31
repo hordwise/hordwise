@@ -22,11 +22,11 @@ scanned, and can be searched, sorted and printed.
 
 | For | Send | Command |
 | --- | --- | --- |
-| a manager | the comparison of all systems | `hordwise report --format html` |
-| the person who runs one system | its full report | `hordwise report --name www.example.com:443 --format html` |
-| an auditor | the comparison, and every full report after it | `hordwise report --full --format html > everything.html` |
-| a ticket or a wiki | one report as Markdown | `hordwise report --name www.example.com:443 --format markdown` |
-| someone with a spreadsheet | the comparison as a table | `hordwise report --format csv > readiness.csv` |
+| A manager | The comparison of all systems | `hordwise report --format html` |
+| The person who runs one system | Its full report | `hordwise report --name www.example.com:443 --format html` |
+| An auditor | The comparison, and every full report after it | `hordwise report --full --format html > everything.html` |
+| A ticket or a wiki | One report as Markdown | `hordwise report --name www.example.com:443 --format markdown` |
+| Someone with a spreadsheet | The comparison as a table | `hordwise report --format csv > readiness.csv` |
 
 Every report explains its own answers, under "How to read this report". The spreadsheet does not, as
 it holds only the table.

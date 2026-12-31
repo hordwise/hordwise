@@ -35,16 +35,16 @@ quantum computer could break all of it, and a bigger key does not help.
 
 | What | `standard` | `strict` |
 | --- | --- | --- |
-| Post-quantum key establishment: ML-KEM, or a hybrid such as X25519MLKEM768 | compliant | compliant |
-| Classical key establishment as a **fallback** | compliant | compliant |
-| TLS 1.2 as a **fallback** | compliant | **non-compliant** |
-| Either where no post-quantum is offered, or classical is chosen first | **non-compliant** | **non-compliant** |
-| Classical certificates, certificate authorities and SSH host keys | compliant | **non-compliant** |
-| Post-quantum certificates and keys (ML-DSA, SLH-DSA) | compliant | compliant |
-| Classical keys that sign software (packages, Secure Boot) | **non-compliant** | **non-compliant** |
-| Software with no ML-KEM (host scan) | **non-compliant** | **non-compliant** |
-| AES-128 | compliant; the policy prefers a 256-bit key | the same |
-| Deprecated or weak: SHA-1, SHA-224, 3DES, TLS 1.0, RSA key transport, RSA 1024 bits | **non-compliant** | **non-compliant** |
+| Post-quantum key establishment: ML-KEM, or a hybrid such as X25519MLKEM768 | Compliant | Compliant |
+| Classical key establishment as a **fallback** | Compliant | Compliant |
+| TLS 1.2 as a **fallback** | Compliant | **Non-compliant** |
+| Either where no post-quantum is offered, or classical is chosen first | **Non-compliant** | **Non-compliant** |
+| Classical certificates, certificate authorities and SSH host keys | Compliant | **Non-compliant** |
+| Post-quantum certificates and keys (ML-DSA, SLH-DSA) | Compliant | Compliant |
+| Classical keys that sign software (packages, Secure Boot) | **Non-compliant** | **Non-compliant** |
+| Software with no ML-KEM (host scan) | **Non-compliant** | **Non-compliant** |
+| AES-128 | Compliant; the policy prefers a 256-bit key | The same |
+| Deprecated or weak: SHA-1, SHA-224, 3DES, TLS 1.0, RSA key transport, RSA 1024 bits | **Non-compliant** | **Non-compliant** |
 
 The reasons:
 
@@ -71,9 +71,9 @@ separately from the cipher, and CBC and CTR ciphers depend on it:
 
 | MACs on offer | CBC and CTR |
 | --- | --- |
-| all sound | the mode does not count against the cipher |
-| a weak one (such as `hmac-sha1`) could be chosen | **non-compliant** |
-| not known, or disk encryption | compliant; a mode with its own check is preferred |
+| All sound | The mode does not count against the cipher |
+| A weak one (such as `hmac-sha1`) could be chosen | **Non-compliant** |
+| Not known, or disk encryption | Compliant; a mode with its own check is preferred |
 
 In an OpenSSH settings file, a missing `MACs` line, or one starting with `+` or
 `^`, leaves `hmac-sha1` on. UMAC-64 and UMAC-128 are compliant. HMAC-SHA-1,
@@ -87,9 +87,9 @@ No single standard covers everything Hordwise checks. The policies draw on sever
 | --- | --- |
 | [RFC 9846](https://www.rfc-editor.org/rfc/rfc9846) and [RFC 8996](https://www.rfc-editor.org/rfc/rfc8996) | TLS 1.3, and the end of TLS 1.0 and 1.1 |
 | NIST FIPS 203, 204 and 205 | ML-KEM, ML-DSA and SLH-DSA |
-| [NIST SP 800-131A](https://csrc.nist.gov/pubs/sp/800/131/a/r3/ipd) | algorithms being phased out, and when |
-| [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final) | the move to post-quantum cryptography |
-| [UK NCSC TLS guidance](https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data) | recommended TLS settings, hybrid post-quantum included |
+| [NIST SP 800-131A](https://csrc.nist.gov/pubs/sp/800/131/a/r3/ipd) | Algorithms being phased out, and when |
+| [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final) | The move to post-quantum cryptography |
+| [UK NCSC TLS guidance](https://www.ncsc.gov.uk/guidance/using-tls-to-protect-data) | Recommended TLS settings, hybrid post-quantum included |
 
 The policies are stricter in places:
 
@@ -109,8 +109,8 @@ or GnuTLS, and judges each. The built-in policies fail two groups that common li
 
 | Suites | Why | To leave them out, add |
 | --- | --- | --- |
-| `AES128-SHA`, `AES256-GCM-SHA384` and others with no `ECDHE` or `DHE` in the name | whoever obtains the private key can decrypt recorded traffic | `:!kRSA` |
-| those that end in `-SHA` | SHA-1 is being phased out | `:!SHA1` |
+| `AES128-SHA`, `AES256-GCM-SHA384` and others with no `ECDHE` or `DHE` in the name | Whoever obtains the private key can decrypt recorded traffic | `:!kRSA` |
+| Those that end in `-SHA` | SHA-1 is being phased out | `:!SHA1` |
 
 This list has neither: `ECDHE+AESGCM:ECDHE+CHACHA20`.
 
@@ -142,10 +142,10 @@ Every algorithm is broken into its building blocks ("primitives"). For example,
 
 | Verdict | Meaning |
 | --- | --- |
-| compliant | it follows the policy |
-| compliant, with a reason after it | it follows the policy, but something else would be better |
-| **non-compliant** | the policy does not accept it: evaluate the risk |
-| **not covered** | the policy says nothing about it |
+| Compliant | It follows the policy |
+| Compliant, with a reason after it | It follows the policy, but something else would be better |
+| **Non-compliant** | The policy does not accept it: evaluate the risk |
+| **Not covered** | The policy says nothing about it |
 
 In a policy file and in JSON, the second is `compliant-not-preferred`. In JSON,
 the last is `not-covered`. A web page shows the first green and the second
@@ -172,7 +172,7 @@ section:
 | Setting | Values |
 | --- | --- |
 | `classical_authentication` | `allowed` (standard) or `refused` (strict): whether a system with a classical certificate or SSH host key, or an SSH server that accepts only classical login keys, can be **Ready** overall |
-| `do_not_trust` | algorithms that [stop counting](#stop-trusting-an-algorithm) as post-quantum |
+| `do_not_trust` | Algorithms that [stop counting](#stop-trusting-an-algorithm) as post-quantum |
 
 No policy can make classical key establishment count as ready.
 
@@ -195,9 +195,9 @@ Both are compliant, but not post-quantum. RSA-PSS is better where you can choose
 
 | Where | Can you use RSA-PSS? |
 | --- | --- |
-| TLS connections | yes: TLS 1.3 requires it, and most current TLS 1.2 software has it |
-| Certificates | sometimes: the certificate authority decides, and some software cannot read it |
-| SSH | no: SSH's standard RSA methods use PKCS1-v1.5 |
+| TLS connections | Yes: TLS 1.3 requires it, and most current TLS 1.2 software has it |
+| Certificates | Sometimes: the certificate authority decides, and some software cannot read it |
+| SSH | No: SSH's standard RSA methods use PKCS1-v1.5 |
 
 ## Write your own policy
 
@@ -250,17 +250,17 @@ A `uses` section judges a primitive differently for one way of using it:
 | Use | Covers |
 | --- | --- |
 | `key-establishment` | TLS groups and curves, DHE primes, SSH key establishment, IKE groups |
-| `end-entity` | the server's own certificate key, its handshake signatures, SSH host keys |
-| `certificate-authority` | all authorities, and the schemes a client accepts in certificates |
-| `certificate-authority-root` | keys in root certificates, and OpenSSH authority keys |
-| `certificate-authority-intermediate` | keys and signatures of intermediate certificates, including cross-signed roots a server sends |
-| `classical-fallback` | classical key establishment, where a client that prefers post-quantum is given it |
-| `tls-1.2-fallback` | the same for TLS 1.2, its curves and cipher suites |
+| `end-entity` | The server's own certificate key, its handshake signatures, SSH host keys |
+| `certificate-authority` | All authorities, and the schemes a client accepts in certificates |
+| `certificate-authority-root` | Keys in root certificates, and OpenSSH authority keys |
+| `certificate-authority-intermediate` | Keys and signatures of intermediate certificates, including cross-signed roots a server sends |
+| `classical-fallback` | Classical key establishment, where a client that prefers post-quantum is given it |
+| `tls-1.2-fallback` | The same for TLS 1.2, its curves and cipher suites |
 | `windows-dtls` | DTLS 1.2 in Windows' own TLS, which has no DTLS 1.3 |
-| `hybrid-classical` | the classical half of a hybrid with ML-KEM or sntrup761 |
+| `hybrid-classical` | The classical half of a hybrid with ML-KEM or sntrup761 |
 | `strong-mac` | SSH and IKE ciphers when every possible MAC passes |
 | `weak-mac` | SSH and IKE ciphers when a non-compliant MAC could be chosen |
-| `software-signing` | keys a machine trusts to sign software: package keys and Secure Boot (host scan) |
+| `software-signing` | Keys a machine trusts to sign software: package keys and Secure Boot (host scan) |
 
 The most specific rule wins: a root rule, then a `certificate-authority` rule,
 then the general one. Libraries follow only general rules.
@@ -293,13 +293,13 @@ list is in `internal/judge/policy/aliases.go`). Reports use the standard's own n
 
 | Mistake | What happens |
 | --- | --- |
-| a misspelt setting | the file is refused |
-| the same name twice in one section | the file is refused |
-| text after the end of the policy | the file is refused |
-| one primitive named twice in a section, such as `P-256` and `p256` | the file is refused |
-| a primitive Hordwise never reports, such as `P-257` | a warning; the scan goes ahead |
-| `Kyber768`, `Dilithium3` or SPHINCS+ (pre-standard versions) | a warning with a hint |
-| an algorithm name close to a known one | a warning with a suggestion |
+| A misspelt setting | The file is refused |
+| The same name twice in one section | The file is refused |
+| Text after the end of the policy | The file is refused |
+| One primitive named twice in a section, such as `P-256` and `p256` | The file is refused |
+| A primitive Hordwise never reports, such as `P-257` | A warning; the scan goes ahead |
+| `Kyber768`, `Dilithium3` or SPHINCS+ (pre-standard versions) | A warning with a hint |
+| An algorithm name close to a known one | A warning with a suggestion |
 
 ```text
 warning: in my-policy.json, "TLS_AES_128_GCM_SHA25", under "algorithms", "tls", is not a name that Hordwise uses. The rule applies only if a server uses exactly that name. The nearest name is "TLS_AES_128_GCM_SHA256"
@@ -346,8 +346,8 @@ You can name a whole family, one algorithm, or one size of it:
 | --- | --- |
 | `lattice` | ML-KEM, ML-DSA and sntrup761, which rest on the same kind of mathematics |
 | `hash-based` | SLH-DSA |
-| `ML-KEM`, `ML-DSA`, `SLH-DSA`, `sntrup761` | that algorithm, in every size |
-| `ML-KEM-768`, `ML-DSA-44` and so on | that size only |
+| `ML-KEM`, `ML-DSA`, `SLH-DSA`, `sntrup761` | That algorithm, in every size |
+| `ML-KEM-768`, `ML-DSA-44` and so on | That size only |
 
 Some points to know:
 
@@ -369,9 +369,9 @@ server's own as `end-entity`, the others as intermediate or root.
 
 | Point | What happens |
 | --- | --- |
-| A root's signature on itself, or any self-signed one | not judged: it is trusted because it is in a trust store. Its key is judged |
-| Which key signed | found by checking the signature, and shown: `ECDSA with SHA-256 by ECDSA P-256` |
-| A weak signing key | reported once, on its own certificate |
+| A root's signature on itself, or any self-signed one | Not judged: it is trusted because it is in a trust store. Its key is judged |
+| Which key signed | Found by checking the signature, and shown: `ECDSA with SHA-256 by ECDSA P-256` |
+| A weak signing key | Reported once, on its own certificate |
 | Servers rarely send the root | Hordwise adds it from this machine's trust store, and says so. Another machine may trust a different root |
 
 An intermediate that a root signed with SHA-1 is flagged, but the root's own

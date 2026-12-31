@@ -48,8 +48,8 @@ The report says who chooses the cipher suites and key establishment groups:
 
 | The server | The list shows |
 | --- | --- |
-| enforces its own order | what it prefers |
-| follows the client's order | the order Hordwise offered, best first |
+| Enforces its own order | What it prefers |
+| Follows the client's order | The order Hordwise offered, best first |
 
 A TLS 1.3 client can send a key for one group in advance. The server may then
 use that group to save time.
@@ -72,25 +72,25 @@ hordwise example.com 443 --protocol quic
 
 | What | NAME | Detected automatically |
 | --- | --- | --- |
-| TLS (HTTPS, LDAPS, IMAPS, SSL VPN portals and anything else that starts with TLS) | `tls` | yes (the default) |
-| SSH | `ssh` | yes |
-| SMTP, IMAP, POP3, FTP with STARTTLS | `smtp`, `imap`, `pop3`, `ftp` | yes |
-| NNTP (news), ManageSieve (mail filters) | `nntp`, `managesieve` | yes |
-| LMTP (mail delivery) | `lmtp` | on port 24, or if its greeting says LMTP |
-| IRC | `irc` | yes, and on port 6667 |
-| MySQL, MariaDB | `mysql` | yes |
-| PostgreSQL | `postgres` | port 5432 |
-| SQL Server | `mssql` | port 1433 |
-| LDAP StartTLS | `ldap` | ports 389 and 3268 |
-| RDP (Remote Desktop) | `rdp` | port 3389 |
-| XMPP: clients, server to server | `xmpp`, `xmpp-server` | ports 5222, 5269 |
-| VNC | `vnc` | yes; silent servers on ports 5900 to 5909 |
-| IKEv2 / IPsec (UDP) | `ike` | ports 500 and 4500 |
-| QUIC, such as HTTP/3 (UDP) | `quic` | no, except when [a web server advertises it](#http3) |
+| TLS (HTTPS, LDAPS, IMAPS, SSL VPN portals and anything else that starts with TLS) | `tls` | Yes (the default) |
+| SSH | `ssh` | Yes |
+| SMTP, IMAP, POP3, FTP with STARTTLS | `smtp`, `imap`, `pop3`, `ftp` | Yes |
+| NNTP (news), ManageSieve (mail filters) | `nntp`, `managesieve` | Yes |
+| LMTP (mail delivery) | `lmtp` | On port 24, or if its greeting says LMTP |
+| IRC | `irc` | Yes, and on port 6667 |
+| MySQL, MariaDB | `mysql` | Yes |
+| PostgreSQL | `postgres` | Port 5432 |
+| SQL Server | `mssql` | Port 1433 |
+| LDAP StartTLS | `ldap` | Ports 389 and 3268 |
+| RDP (Remote Desktop) | `rdp` | Port 3389 |
+| XMPP: clients, server to server | `xmpp`, `xmpp-server` | Ports 5222, 5269 |
+| VNC | `vnc` | Yes; silent servers on ports 5900 to 5909 |
+| IKEv2 / IPsec (UDP) | `ike` | Ports 500 and 4500 |
+| QUIC, such as HTTP/3 (UDP) | `quic` | No, except when [a web server advertises it](#http3) |
 | DTLS (TLS over UDP) | `dtls` | UDP ports 5684, 5683, 2083, 10161, if nothing answers on TCP |
-| OpenVPN (UDP or TCP) | `openvpn` | port 1194 |
-| Oracle Net (detection only) | `oracle` | port 1521 |
-| PPTP VPN (detection only) | `pptp` | port 1723 |
+| OpenVPN (UDP or TCP) | `openvpn` | Port 1194 |
+| Oracle Net (detection only) | `oracle` | Port 1521 |
+| PPTP VPN (detection only) | `pptp` | Port 1723 |
 
 Listening mode
 (`hordwise listen`) does not understand clients of `xmpp-server`, `nntp`,
@@ -137,8 +137,8 @@ quic` has `reuseport`.
 
 | DTLS version | What the report shows |
 | --- | --- |
-| 1.0 and 1.2 | cipher suites, curves, signature schemes and certificate |
-| 1.3 | the same |
+| 1.0 and 1.2 | Cipher suites, curves, signature schemes and certificate |
+| 1.3 | The same |
 
 Pre-shared-key (PSK) suites, common with CoAP, are tried too. A server that
 accepts only plain PSK has no certificate and no public-key cryptography, and
@@ -175,12 +175,12 @@ A server that refuses strict mode logs error 17821 about five times.
 | Server | What happens |
 | --- | --- |
 | Mail, FTP and MySQL saying they are busy | Hordwise waits 1, 2, then 4 seconds and retries |
-| Mail servers that greet late | detection waits 2 seconds; add `--protocol smtp` |
-| Silent servers (SQL Server, RDP, LDAP and others) | detection takes 2 seconds longer; `--protocol NAME` skips the wait |
-| Servers that need ALPN (an application's name), or refuse the host name | the scan retries with common ones, then without a host name |
-| Servers that hang up on quick connections (FortiGate) | the scan slows down, and says so |
-| OpenSSH 9.8 and later | may refuse a repeat scan for a few minutes, and host keys may be missing |
-| strongSwan | ignores an address for about 30 seconds after several quick IKE scans |
+| Mail servers that greet late | Detection waits 2 seconds; add `--protocol smtp` |
+| Silent servers (SQL Server, RDP, LDAP and others) | Detection takes 2 seconds longer; `--protocol NAME` skips the wait |
+| Servers that need ALPN (an application's name), or refuse the host name | The scan retries with common ones, then without a host name |
+| Servers that hang up on quick connections (FortiGate) | The scan slows down, and says so |
+| OpenSSH 9.8 and later | May refuse a repeat scan for a few minutes, and host keys may be missing |
+| strongSwan | Ignores an address for about 30 seconds after several quick IKE scans |
 
 **MySQL and MariaDB can block the scanning machine.** After 100 unfinished
 connections (`max_connect_errors`) they refuse the address, and anything else
@@ -235,10 +235,10 @@ Hordwise scans it too.
 
 | Where | What you see |
 | --- | --- |
-| Full report | a QUIC report after the HTTPS one |
-| The summary | an answer for each |
-| [Readiness report](reports.md#post-quantum-readiness-report) | a line for each |
-| [CBOM](cbom.md) | both, with QUIC named `TLS 1.3 (QUIC on www.example.com UDP port 443)` |
+| Full report | A QUIC report after the HTTPS one |
+| The summary | An answer for each |
+| [Readiness report](reports.md#post-quantum-readiness-report) | A line for each |
+| [CBOM](cbom.md) | Both, with QUIC named `TLS 1.3 (QUIC on www.example.com UDP port 443)` |
 
 If you also scanned the QUIC service on its own, the line shows the newest scan
 of it.
@@ -280,11 +280,11 @@ line. Put a value with spaces in double quotes.
 
 | Setting | Value |
 | --- | --- |
-| `protocol=` | a [protocol name](#protocols) |
-| `sni=` | the server name to ask for |
-| `site=` | the [network](reports.md#machines-and-sites) it is on |
-| `openvpn-key=` | that server's key file, relative to the folder you run in |
-| `timeout=` | above zero, such as `10s` or `1m30s` |
+| `protocol=` | A [protocol name](#protocols) |
+| `sni=` | The server name to ask for |
+| `site=` | The [network](reports.md#machines-and-sites) it is on |
+| `openvpn-key=` | That server's key file, relative to the folder you run in |
+| `timeout=` | Above zero, such as `10s` or `1m30s` |
 | `redirect-check=` | `auto`, `on` or `off` |
 | `quic-check=` | `on` or `off` |
 
@@ -314,9 +314,9 @@ keeps a record of what you chose to scan.
 
 | In the list | Details |
 | --- | --- |
-| Ports | every open TCP port, plus UDP 443 (QUIC), 500 and 4500 (IKE) and 1194 (OpenVPN) if you ran a UDP scan (`nmap -sU`) |
-| Names | the host names you gave nmap, so that certificates match; otherwise IP addresses |
-| nmap's guess | with `nmap -sV`, the service name as a comment. Hordwise does not rely on it |
+| Ports | Every open TCP port, plus UDP 443 (QUIC), 500 and 4500 (IKE) and 1194 (OpenVPN) if you ran a UDP scan (`nmap -sU`) |
+| Names | The host names you gave nmap, so that certificates match; otherwise IP addresses |
+| nmap's guess | With `nmap -sV`, the service name as a comment. Hordwise does not rely on it |
 
 **Risky ports are commented out**, with a warning. To scan one anyway, delete the `#` at the start of its
 line.

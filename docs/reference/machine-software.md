@@ -21,12 +21,12 @@ SSH has [its own page](machine-ssh.md).
 | --- | --- |
 | System libraries | OpenSSL and its providers, LibreSSL, AWS-LC, GnuTLS, NSS, libssh |
 | Building blocks | Libgcrypt, Nettle, liboqs |
-| Java | each installation, and libraries inside Java archives |
+| Java | Each installation, and libraries inside Java archives |
 | Windows | SChannel, .NET, WinHTTP, installed programs |
-| macOS | its own TLS, by version |
-| Bundled copies | libraries that came inside an application |
+| macOS | Its own TLS, by version |
+| Bundled copies | Libraries that came inside an application |
 | Built into programs | Go, Rust, Chrome, Electron, Node.js |
-| Settings | crypto policy, FIPS mode, `openssl.cnf`, `java.security` |
+| Settings | Crypto policy, FIPS mode, `openssl.cnf`, `java.security` |
 
 Nothing found is ever run, only read.
 
@@ -41,9 +41,9 @@ For a TLS connection, being post-quantum depends on **ML-KEM**, a new way of agr
 
 | Answer | Meaning |
 | --- | --- |
-| ready | it can use post-quantum key establishment |
-| not ready | it cannot |
-| unknown | it depends on something the scan cannot see; the reason says what |
+| Ready | It can use post-quantum key establishment |
+| Not ready | It cannot |
+| Unknown | It depends on something the scan cannot see; the reason says what |
 
 The machine has one answer for TLS and one for SSH: **ready** (all can),
 **partly** (some can), **not ready** (none can) or **none found**. The JSON
@@ -57,9 +57,9 @@ The answer takes into account:
 
 | What | Effect |
 | --- | --- |
-| Version | each library and Java is judged on what it can do |
-| Crypto policy | limits the system's OpenSSL, GnuTLS, NSS, libssh and SSH server; images have their own |
-| FIPS mode | can remove ML-KEM (see below) |
+| Version | Each library and Java is judged on what it can do |
+| Crypto policy | Limits the system's OpenSSL, GnuTLS, NSS, libssh and SSH server; images have their own |
+| FIPS mode | Can remove ML-KEM (see below) |
 | Settings | Java's, SChannel's and the SSH server's lists |
 
 **FIPS mode** is a US government security setting. In it, Red Hat's OpenSSL
@@ -80,10 +80,10 @@ containers too. With no list set, nothing is shown.
 
 | Shown | Meaning |
 | --- | --- |
-| `(bundled copy)` | it came with other software, and system updates do not update it |
-| `in chrome` | the library is built into that program's file |
-| `(not from a package)` | installed by hand or by other software; system updates miss it |
-| `(and 148 other paths)` | the same file under other names (hard links), and any copies |
+| `(bundled copy)` | It came with other software, and system updates do not update it |
+| `in chrome` | The library is built into that program's file |
+| `(not from a package)` | Installed by hand or by other software; system updates miss it |
+| `(and 148 other paths)` | The same file under other names (hard links), and any copies |
 
 FreeBSD's `/rescue` tools are an example. The JSON report has every name, in
 `other_paths`. In containers and images, each name is listed.
@@ -102,8 +102,8 @@ Hordwise lists a copy here only when it can show that:
 
 | Library | Shown to be unused for TLS when |
 | --- | --- |
-| Botan | programs need it, and none takes a TLS function from it (Linux and FreeBSD) |
-| Mbed TLS | programs need it, and nothing needs its TLS library, `libmbedtls` |
+| Botan | Programs need it, and none takes a TLS function from it (Linux and FreeBSD) |
+| Mbed TLS | Programs need it, and nothing needs its TLS library, `libmbedtls` |
 
 This needs a search of the whole disk, and `--search-path` turns it off.
 
@@ -116,9 +116,9 @@ shows.
 
 | Version | Built-in policies |
 | --- | --- |
-| 3.5 and later | compliant |
-| 3.0 to 3.4 | non-compliant: no built-in ML-KEM or ML-DSA |
-| 1.1 and older | non-compliant: no longer supported (Red Hat still fixes 1.1 in RHEL 8) |
+| 3.5 and later | Compliant |
+| 3.0 to 3.4 | Non-compliant: no built-in ML-KEM or ML-DSA |
+| 1.1 and older | Non-compliant: no longer supported (Red Hat still fixes 1.1 in RHEL 8) |
 
 The report also shows each OpenSSL's providers (add-ons, such as the FIPS one)
 and its `openssl.cnf`, wherever it is: whether it follows the crypto policy, and
@@ -145,10 +145,10 @@ built with ML-KEM, from 3.8.8 on (Debian 13's is not).
 
 | GnuTLS | Answer |
 | --- | --- |
-| allowed by Red Hat's or Fedora's crypto policy | ready |
-| the system's copy, with no crypto policy | ready if `/etc/gnutls/config` asks for ML-KEM |
-| an image's or a container's own copy | goes by the file or crypto policy there |
-| a bundled copy | unknown: its settings cannot be told |
+| Allowed by Red Hat's or Fedora's crypto policy | Ready |
+| The system's copy, with no crypto policy | Ready if `/etc/gnutls/config` asks for ML-KEM |
+| An image's or a container's own copy | Goes by the file or crypto policy there |
+| A bundled copy | Unknown: its settings cannot be told |
 
 To ask for it there, put this under `[overrides]`:
 `default-priority-string = NORMAL:+GROUP-X25519-MLKEM768`. A program can also choose itself.
@@ -166,10 +166,10 @@ the connection is then classical.
 
 | Library | What it does | Answer |
 | --- | --- | --- |
-| Botan 3.7 and later | lists ML-KEM, guesses classical | unknown |
-| wolfSSL 5.8 built with ML-KEM | the same | unknown |
-| Botan 3.6 | does not list ML-KEM unless asked | not ready |
-| wolfSSL without ML-KEM, or 5.7 and earlier | cannot use standard ML-KEM | not ready |
+| Botan 3.7 and later | Lists ML-KEM, guesses classical | Unknown |
+| wolfSSL 5.8 built with ML-KEM | The same | Unknown |
+| Botan 3.6 | Does not list ML-KEM unless asked | Not ready |
+| wolfSSL without ML-KEM, or 5.7 and earlier | Cannot use standard ML-KEM | Not ready |
 
 To be safe, the program or its settings must ask for ML-KEM to be guessed first.
 
@@ -183,9 +183,9 @@ Amazon's library can use OpenSSL's file name, `libcrypto.so`.
 
 | AWS-LC | Answer |
 | --- | --- |
-| 1.68 and later | ready |
-| 1.36 to 1.67, and FIPS 3 | unknown: offers ML-KEM only if asked |
-| earlier, and FIPS 2 | not ready |
+| 1.68 and later | Ready |
+| 1.36 to 1.67, and FIPS 3 | Unknown: offers ML-KEM only if asked |
+| Earlier, and FIPS 2 | Not ready |
 
 ## Java
 
@@ -196,9 +196,9 @@ follows the crypto policy.
 
 | Java | Built-in policies |
 | --- | --- |
-| 27 and later | compliant: offers ML-KEM in TLS by default |
-| 8 to 26 | non-compliant: no ML-KEM in TLS, unless the vendor added it |
-| 7 and older | non-compliant: no TLS 1.3 |
+| 27 and later | Compliant: offers ML-KEM in TLS by default |
+| 8 to 26 | Non-compliant: no ML-KEM in TLS, unless the vendor added it |
+| 7 and older | Non-compliant: no TLS 1.3 |
 
 Java 24 to 26 have ML-KEM and ML-DSA only for programs to call, not in TLS.
 
@@ -207,11 +207,11 @@ versions, such as 25.0.5. Hordwise therefore reads Java's own TLS code:
 
 | ML-KEM group | Answer |
 | --- | --- |
-| not there | not ready, whatever the version |
-| on by default | ready |
-| there, but off by default | not ready: programs must ask for it with `jdk.tls.namedGroups` |
-| there, but the default cannot be read | unknown, and non-compliant: scan a server that runs on it |
-| code cannot be read | decided by the version |
+| Not there | Not ready, whatever the version |
+| On by default | Ready |
+| There, but off by default | Not ready: programs must ask for it with `jdk.tls.namedGroups` |
+| There, but the default cannot be read | Unknown, and non-compliant: scan a server that runs on it |
+| Code cannot be read | Decided by the version |
 
 Two settings can remove ML-KEM. In Red Hat's FIPS mode, Java cannot use it.
 `jdk.tls.disabledAlgorithms` can refuse X25519MLKEM768 or TLS 1.3.
@@ -235,9 +235,9 @@ own TLS. It has its own row, and counts in the TLS answer:
 
 | Version | Answer | Policy rule (verdict) |
 | --- | --- | --- |
-| 1.87 and later | ready | `Bouncy-Castle-TLS-with-ML-KEM` (compliant) |
-| 1.81 to 1.86 | ready | `Bouncy-Castle-TLS-ML-KEM-after-classical` (compliant, but not preferred) |
-| 1.80 and older, or the FIPS edition | not ready | `Bouncy-Castle-TLS-without-ML-KEM` (non-compliant) |
+| 1.87 and later | Ready | `Bouncy-Castle-TLS-with-ML-KEM` (compliant) |
+| 1.81 to 1.86 | Ready | `Bouncy-Castle-TLS-ML-KEM-after-classical` (compliant, but not preferred) |
+| 1.80 and older, or the FIPS edition | Not ready | `Bouncy-Castle-TLS-without-ML-KEM` (non-compliant) |
 
 With 1.81 to 1.86, a client agrees ML-KEM only with a server that prefers it,
 such as OpenSSL 3.5. As a server, every version from 1.81 gives ML-KEM to a
@@ -257,9 +257,9 @@ use it. The report shows:
 
 | Shown | Notes |
 | --- | --- |
-| TLS versions, as server and as client | an unset version has the default for that Windows build |
-| Cipher suites, groups, signatures | in Windows' order, from group policy if set |
-| Smallest key sizes | only when suites that use them are on |
+| TLS versions, as server and as client | An unset version has the default for that Windows build |
+| Cipher suites, groups, signatures | In Windows' order, from group policy if set |
+| Smallest key sizes | Only when suites that use them are on |
 
 Windows Server 2025 and Windows 11 24H2 and 26H2 have TLS 1.0 and 1.1 on by
 default. The Server 2028 preview (build 29706) has them off, and Hordwise
@@ -287,10 +287,10 @@ installed) choose their own TLS version and never use TLS 1.3, where ML-KEM is.
 
 | Found | Effect |
 | --- | --- |
-| `SystemDefaultTlsVersions` and `SchUseStrongCrypto` are 0, or .NET 3.5 is installed | counts as "no" |
-| neither is set | shown, not counted |
-| an old program, and neither is 1 | listed as staying below TLS 1.3 |
-| a program whose `.config` turns both off | the same |
+| `SystemDefaultTlsVersions` and `SchUseStrongCrypto` are 0, or .NET 3.5 is installed | Counts as "no" |
+| Neither is set | Shown, not counted |
+| An old program, and neither is 1 | Listed as staying below TLS 1.3 |
+| A program whose `.config` turns both off | The same |
 
 To fix it, set `SystemDefaultTlsVersions` to 1 for both. Newer .NET (formerly .NET Core) follows the machine's
 settings.
@@ -316,11 +316,11 @@ The disk search looks for software that does not use the system's libraries:
 | --- | --- |
 | Bundled libraries | OpenSSL, LibreSSL, AWS-LC, GnuTLS, wolfSSL, Mbed TLS |
 | OpenSSL, LibreSSL or AWS-LC built into programs | Node.js, Python's `cryptography` package and others |
-| Rust programs (rustls) | ready depends on how it was built |
+| Rust programs (rustls) | Ready depends on how it was built |
 | Chrome, Edge, Envoy and Electron apps | BoringSSL |
-| Erlang's TLS (RabbitMQ, CouchDB) | ready depends on its version and the OpenSSL it was built with |
+| Erlang's TLS (RabbitMQ, CouchDB) | Ready depends on its version and the OpenSSL it was built with |
 | SSH libraries | Paramiko, AsyncSSH, ssh2, Net::SSH, phpseclib, SSH.NET; Java's JSch, SSHJ and Apache MINA SSHD |
-| Go programs | version, whether they use TLS, and their TLS defaults |
+| Go programs | Version, whether they use TLS, and their TLS defaults |
 | SSH programs | PuTTY, WinSCP, FileZilla, MobaXterm, Dropbear, Windows' `ssh.exe` |
 | Java archives | Bouncy Castle, Conscrypt, Tink and others |
 
@@ -378,8 +378,8 @@ A version that cannot be trusted is shown as "not known".
 | Debian, Ubuntu | `dpkg` | `libssl3t64 3.5.10-1~deb13u1` |
 | Alpine | `apk` | `libcrypto3 3.5.10-r0` |
 | Arch Linux | `pacman` | `openssl 4.1.1-1` |
-| FreeBSD | `pkg` | ports only; the base system is not packaged |
-| Windows | registry | installed programs only |
+| FreeBSD | `pkg` | Ports only; the base system is not packaged |
+| Windows | Registry | Installed programs only |
 
 Other cryptography packages are listed in the JSON report and the CBOM, and
 are not judged on their own.

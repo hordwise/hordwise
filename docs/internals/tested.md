@@ -45,10 +45,10 @@ the right one (2026-12-25).
 
 | Server | By address | Wrong name |
 | --- | --- | --- |
-| nginx with `ssl_reject_handshake`, HAProxy with `strict-sni` | refused; the report asks for `--sni` | the same |
-| Caddy | key establishment read, the rest unknown; the report asks for `--sni` | the same |
-| Caddy with `default_sni` | not tried | scanned without the name |
-| Java 25 (JSSE) with an `SNIMatcher` | scanned in full | scanned without the name |
+| nginx with `ssl_reject_handshake`, HAProxy with `strict-sni` | Refused; the report asks for `--sni` | The same |
+| Caddy | Key establishment read, the rest unknown; the report asks for `--sni` | The same |
+| Caddy with `default_sni` | Not tried | Scanned without the name |
+| Java 25 (JSSE) with an `SNIMatcher` | Scanned in full | Scanned without the name |
 
 With the right name, each was scanned in full (Caddy with `default_sni` was not tried).
 
@@ -578,12 +578,12 @@ DTLS runs over UDP and is scanned with `--protocol dtls`.
 | Repeat IKE scans | strongSwan: the fifth quick scan was not answered; half a minute was enough |
 | HTTPS redirects | nginx: a TLS 1.3-only portal redirecting to a gateway that also accepts TLS 1.2, and a JavaScript redirect then a meta refresh; Go's HTTPS server in the tests |
 | `nmap-to-list` | nmap 7.95 |
-| Environment CBOM | three nginx servers, an OpenSSH server, an unreachable target and a listening-mode client; it validates against CycloneDX 1.7 (2026-12-12; 1.6 before) |
-| Machines and sites | a local TLS server scanned as two machines and at two sites |
-| Machine ID | read on Linux, Windows, FreeBSD and macOS |
-| macOS 26.7.3 on Intel (2026-12-22, a virtual machine) | scanning, listening, and a scan of the machine itself, as an ordinary user and as root. The SSH settings reported agreed with `ssh -G`. On Apple silicon the automated tests pass (2026-12-23), but no real scan has been tried |
-| Connection features (2026-12-12) | a local mail server (port 25) and a local RDP server (port 3389), which do encrypt-then-MAC; www.google.com, which does not; none stapled OCSP, and all refused compression. Go's server in the tests, with stapling and session tickets |
-| Retrying with ALPN names | a stand-in only; no real product that needs it has been found |
+| Environment CBOM | Three nginx servers, an OpenSSH server, an unreachable target and a listening-mode client; it validates against CycloneDX 1.7 (2026-12-12; 1.6 before) |
+| Machines and sites | A local TLS server scanned as two machines and at two sites |
+| Machine ID | Read on Linux, Windows, FreeBSD and macOS |
+| macOS 26.7.3 on Intel (2026-12-22, a virtual machine) | Scanning, listening, and a scan of the machine itself, as an ordinary user and as root. The SSH settings reported agreed with `ssh -G`. On Apple silicon the automated tests pass (2026-12-23), but no real scan has been tried |
+| Connection features (2026-12-12) | A local mail server (port 25) and a local RDP server (port 3389), which do encrypt-then-MAC; www.google.com, which does not; none stapled OCSP, and all refused compression. Go's server in the tests, with stapling and session tickets |
+| Retrying with ALPN names | A stand-in only; no real product that needs it has been found |
 
 ## Next
 

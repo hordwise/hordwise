@@ -45,13 +45,13 @@ see [when you need to](service-scans.md#protocols).
 
 | VPN | What the report shows | Port | NAME |
 | --- | --- | --- | --- |
-| IKEv2 / IPsec | full scan, including ML-KEM. Tried with strongSwan, Windows, OPNsense, FortiGate | UDP 500, 4500 | `ike` |
-| IKEv1, L2TP over IPsec | detected, non-compliant; algorithms not listed | UDP 500, 4500 | `ike` |
-| OpenVPN | full TLS scan. Tried with 2.6 and OPNsense | 1194 | `openvpn` |
-| SSTP and SSL VPN portals | scanned as TLS (below) | 443 | `tls` |
+| IKEv2 / IPsec | Full scan, including ML-KEM. Tried with strongSwan, Windows, OPNsense, FortiGate | UDP 500, 4500 | `ike` |
+| IKEv1, L2TP over IPsec | Detected, non-compliant; algorithms not listed | UDP 500, 4500 | `ike` |
+| OpenVPN | Full TLS scan. Tried with 2.6 and OPNsense | 1194 | `openvpn` |
+| SSTP and SSL VPN portals | Scanned as TLS (below) | 443 | `tls` |
 | SSL VPN data channels (DTLS) | ocserv stays silent before login; others not tried | UDP 443 | `dtls` |
-| PPTP | detected, non-compliant: no public-key cryptography | 1723 | `pptp` |
-| WireGuard | **not scanned** | UDP 51820 | |
+| PPTP | Detected, non-compliant: no public-key cryptography | 1723 | `pptp` |
+| WireGuard | **Not scanned** | UDP 51820 | |
 
 **WireGuard** always uses X25519, and there is nothing to list. It ignores
 anyone who does not know its public key. It is not quantum-safe without a
@@ -65,11 +65,11 @@ which one it chooses:
 
 | The server | Key establishment |
 | --- | --- |
-| requires ML-KEM and does not allow IKEv1 | PQ only |
-| chooses ML-KEM when it is offered first, or requires it but still allows IKEv1 | PQ with fallback |
-| chooses classical although ML-KEM is offered first | Classical preferred |
-| accepts ML-KEM, but its choice could not be seen | Unknown |
-| answers other offers, but not those with ML-KEM | Unknown |
+| Requires ML-KEM and does not allow IKEv1 | PQ only |
+| Chooses ML-KEM when it is offered first, or requires it but still allows IKEv1 | PQ with fallback |
+| Chooses classical although ML-KEM is offered first | Classical preferred |
+| Accepts ML-KEM, but its choice could not be seen | Unknown |
+| Answers other offers, but not those with ML-KEM | Unknown |
 
 Some servers go by their own order and others by the client's. With the second
 kind, check your clients too: `hordwise listen` shows what they
@@ -131,7 +131,7 @@ tested TLS scan.
 | TLS | OpenSSL, curl, browsers, Thunderbird, Java's Bouncy Castle, Windows |
 | SSH | OpenSSH, PuTTY |
 | SMTP, IMAP, POP3, FTP | OpenSSL, curl |
-| LDAP, PostgreSQL, MySQL, SQL Server, XMPP | their usual client tools |
+| LDAP, PostgreSQL, MySQL, SQL Server, XMPP | Their usual client tools |
 | XMPP server-to-server | Prosody, OpenSSL |
 | LMTP | Postfix, OpenSSL |
 | ManageSieve | sieve-connect, OpenSSL |
@@ -149,12 +149,12 @@ QUIC clients are not read.
 
 | What | Why |
 | --- | --- |
-| WireGuard | see [VPNs](#vpns) |
-| Kerberos / PKINIT | not TLS, and probing needs credentials |
-| SMB, SNMP v1, v2c and v3 | no TLS or certificates |
-| IKE authentication (certificate or pre-shared key) | sent encrypted |
-| SSL 2.0 and 3.0, SSH version 1 | not tested on servers; a client offering SSL 3.0 is reported |
-| RDP, PostgreSQL or MySQL with TLS off | the server offers none, and the report says so |
+| WireGuard | See [VPNs](#vpns) |
+| Kerberos / PKINIT | Not TLS, and probing needs credentials |
+| SMB, SNMP v1, v2c and v3 | No TLS or certificates |
+| IKE authentication (certificate or pre-shared key) | Sent encrypted |
+| SSL 2.0 and 3.0, SSH version 1 | Not tested on servers; a client offering SSL 3.0 is reported |
+| RDP, PostgreSQL or MySQL with TLS off | The server offers none, and the report says so |
 
 ## Next
 

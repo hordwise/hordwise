@@ -56,9 +56,9 @@ slow.example.com 443 timeout=30s
 
 | Setting | When you need it |
 | --- | --- |
-| `sni=NAME` | you scan a web server by its address, and it wants to know which site you mean |
-| `protocol=NAME` | the service is on an unusual port, and Hordwise does not recognise it |
-| `timeout=TIME` | the service is slow to answer |
+| `sni=NAME` | You scan a web server by its address, and it wants to know which site you mean |
+| `protocol=NAME` | The service is on an unusual port, and Hordwise does not recognise it |
+| `timeout=TIME` | The service is slow to answer |
 
 There are [a few more](../reference/service-scans.md#from-a-list), such as one for OpenVPN keys.
 

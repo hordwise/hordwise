@@ -24,10 +24,10 @@ and runtime is therefore marked with how it is used, from two separate checks:
 
 | Mark | Meaning |
 | --- | --- |
-| **listening** | a running program that has it loaded is listening for network connections |
-| **running** | a running program has it loaded |
-| **linked** (installed software links to it) | nothing running has it loaded, but programs installed on the disk are built to load it |
-| **not seen** | neither check found a user |
+| **Listening** | A running program that has it loaded is listening for network connections |
+| **Running** | A running program has it loaded |
+| **Linked** (installed software links to it) | Nothing running has it loaded, but programs installed on the disk are built to load it |
+| **Not seen** | Neither check found a user |
 
 ### The running-programs check
 

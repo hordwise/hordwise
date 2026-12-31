@@ -41,10 +41,10 @@ The scan works without root or administrator rights, but sees less:
 
 | Without administrator rights | What the report shows |
 | --- | --- |
-| Not every running program is seen | everything found counts, used or not |
-| Some settings and users' files cannot be read | the report says which |
-| Linux cannot list closed encrypted disks | the disk answer is "unknown" |
-| VPN settings are usually closed to you | the VPN answer is "unknown" |
+| Not every running program is seen | Everything found counts, used or not |
+| Some settings and users' files cannot be read | The report says which |
+| Linux cannot list closed encrypted disks | The disk answer is "unknown" |
+| VPN settings are usually closed to you | The VPN answer is "unknown" |
 
 If `sudo` or `doas` creates the results file, it belongs to you, and you can read
 it without them. Only you and root can.
@@ -78,9 +78,9 @@ software that brings its own cryptography.
 
 | To | Use |
 | --- | --- |
-| leave folders out, such as a file server's storage | `--skip-path /srv/share,/var/lib/mysql` |
-| search only certain folders | `--search-path /opt,/srv` |
-| search caches too | `--include-caches` |
+| Leave folders out, such as a file server's storage | `--skip-path /srv/share,/var/lib/mysql` |
+| Search only certain folders | `--search-path /opt,/srv` |
+| Search caches too | `--include-caches` |
 
 On Windows, quote the list: `--skip-path "D:\Shares,E:\Data"`.
 
@@ -135,10 +135,10 @@ containers that cause it.
 
 | Incus, by state and storage | What happens |
 | --- | --- |
-| running, or stopped on `dir` or `btrfs` storage | searched where it is |
-| stopped, on ZFS storage | mounted read-only, searched, unmounted (whole-machine scans as root; the next scan removes mounts left by one that was killed) |
-| stopped on LVM storage, and virtual machines | not seen |
-| files the machine cannot reach (some installs) | listed under problems |
+| Running, or stopped on `dir` or `btrfs` storage | Searched where it is |
+| Stopped, on ZFS storage | Mounted read-only, searched, unmounted (whole-machine scans as root; the next scan removes mounts left by one that was killed) |
+| Stopped on LVM storage, and virtual machines | Not seen |
+| Files the machine cannot reach (some installs) | Listed under problems |
 
 To judge a virtual machine or container as a whole system, run Hordwise
 inside it.
@@ -152,10 +152,10 @@ programs, as there are many.
 
 | Key establishment | Meaning |
 | --- | --- |
-| PQ in all software | all TLS (web and similar), SSH and VPN software supports post-quantum key establishment, and is set up to use it |
-| PQ in some software | some does |
-| No PQ | none does |
-| None found | no such software |
+| PQ in all software | All TLS (web and similar), SSH and VPN software supports post-quantum key establishment, and is set up to use it |
+| PQ in some software | Some does |
+| No PQ | None does |
+| None found | No such software |
 
 Brackets show the answer for each kind, as in "TLS partly ready, SSH ready, no VPN found".
 
@@ -182,15 +182,15 @@ other machines:
 
 | The report says | It means |
 | --- | --- |
-| program names, "listening on ..." | a program other machines can reach is using it |
-| program names with ports in brackets, such as nginx (80, 443) | the same, in the web page: each program shows the ports it listens on (results saved by older versions give the ports of all the programs together) |
-| program names | running programs are using it |
-| no running program uses it, but installed software links to it: ... | nothing is using it now, but the software named is built to load it |
-| no running program uses it, and no installed software was found that links to it | nothing found uses it |
-| no running program uses it, but installed software may link to it, as the disk was not fully searched | the search was limited to some folders |
-| no running program was seen using it; ... | the same, but the scan could not see every program (it was not run as root) |
-| Not running, but set to start; or not set to start | the same, for [an SSH server](machine-ssh.md#is-the-server-in-use). It still counts |
-| Not running, or not seen running | the same, for a program or a setting rather than a library |
+| Program names, "listening on ..." | A program other machines can reach is using it |
+| Program names with ports in brackets, such as nginx (80, 443) | The same, in the web page: each program shows the ports it listens on (results saved by older versions give the ports of all the programs together) |
+| Program names | Running programs are using it |
+| No running program uses it, but installed software links to it: ... | Nothing is using it now, but the software named is built to load it |
+| No running program uses it, and no installed software was found that links to it | Nothing found uses it |
+| No running program uses it, but installed software may link to it, as the disk was not fully searched | The search was limited to some folders |
+| No running program was seen using it; ... | The same, but the scan could not see every program (it was not run as root) |
+| Not running, but set to start; or not set to start | The same, for [an SSH server](machine-ssh.md#is-the-server-in-use). It still counts |
+| Not running, or not seen running | The same, for a program or a setting rather than a library |
 
 When you run as administrator, software that nothing runs or needs does not
 count towards the TLS or SSH answer. An old library on the disk then does not
@@ -243,10 +243,10 @@ privilege** is switched on. That depends on how you start Hordwise:
 
 | Started from | Debug privilege |
 | --- | --- |
-| PowerShell, run as administrator | on |
-| Command Prompt, run as administrator | usually off |
-| SSH, as an administrator | usually on |
-| a scheduled task that runs Hordwise itself | usually off |
+| PowerShell, run as administrator | On |
+| Command Prompt, run as administrator | Usually off |
+| SSH, as an administrator | Usually on |
+| A scheduled task that runs Hordwise itself | Usually off |
 
 When it is off, the report says how many processes it could not read, and
 counts all the software it found. To switch the privilege on for the scan:
@@ -272,10 +272,10 @@ Hordwise reads these:
 | NetBird | `NB_ENABLE_PQ_MLKEM` |
 | Node.js | `--tls-max-v1.2`, `--openssl-config` and `--openssl-shared-config`, also in `NODE_OPTIONS` |
 | Traefik | `--configFile`; `--providers.file.directory` and `--providers.file.filename`, or their `TRAEFIK_` variables; `--serversTransport` options about TLS; `XDG_CONFIG_HOME` and `HOME`, to find its settings file |
-| nginx, Apache, HAProxy, Envoy, Caddy, Mosquitto and the OpenSSH server | the settings files named by `nginx -c`, `httpd -f`, `haproxy -f`, `envoy -c`, `caddy --config`, `mosquitto -c` and `sshd -f`; `XDG_CONFIG_HOME` and `HOME`, for `caddy --resume` |
-| Redis, Valkey and stunnel | the settings file, as in `redis-server FILE` |
+| nginx, Apache, HAProxy, Envoy, Caddy, Mosquitto and the OpenSSH server | The settings files named by `nginx -c`, `httpd -f`, `haproxy -f`, `envoy -c`, `caddy --config`, `mosquitto -c` and `sshd -f`; `XDG_CONFIG_HOME` and `HOME`, for `caddy --resume` |
+| Redis, Valkey and stunnel | The settings file, as in `redis-server FILE` |
 | PostgreSQL, MySQL, MariaDB, Redis, Valkey, Envoy and the OpenSSH server | TLS or SSH options, such as `postgres -c` and `sshd -o` |
-| Apache and Exim | the names defined with `-D` |
+| Apache and Exim | The names defined with `-D` |
 
 Running containers are covered too, except for NetBird. Nothing else is kept. Reading other users'
 programs needs root or administrator. Programs that are not running are left out, as are Java's
@@ -297,18 +297,18 @@ against the TLS answer if it does not ask for ML-KEM, or switches TLS 1.3 off.
 
 | Option | What it does |
 | --- | --- |
-| `--full` | print the full report, not only the summary |
-| `--format FORMAT` | the report's format: `text`, `markdown`, `html`, `json` or `cbom` (a [CBOM](cbom.md), a standard list of your cryptography). Any but `text` prints the full report |
-| `--compact` | with `json` or `cbom`: no indentation |
-| `--save FILE` | the results file (default `hordwise.jsonl`) |
-| `--no-save` | save nothing |
-| `--site NAME` | the network the machine is on |
-| `--machine NAME` | the name to give the machine |
-| `--policy FILE` | judge with your own policy |
-| `--probe-services` | also connect to the [listening services](machine-services.md) |
-| `--skip-path FOLDERS` | do not search these |
-| `--search-path FOLDERS` | search only these, not all disks |
-| `--include-caches` | search caches too |
+| `--full` | Print the full report, not only the summary |
+| `--format FORMAT` | The report's format: `text`, `markdown`, `html`, `json` or `cbom` (a [CBOM](cbom.md), a standard list of your cryptography). Any but `text` prints the full report |
+| `--compact` | With `json` or `cbom`: no indentation |
+| `--save FILE` | The results file (default `hordwise.jsonl`) |
+| `--no-save` | Save nothing |
+| `--site NAME` | The network the machine is on |
+| `--machine NAME` | The name to give the machine |
+| `--policy FILE` | Judge with your own policy |
+| `--probe-services` | Also connect to the [listening services](machine-services.md) |
+| `--skip-path FOLDERS` | Do not search these |
+| `--search-path FOLDERS` | Search only these, not all disks |
+| `--include-caches` | Search caches too |
 | `--debug-privilege` | Windows: [see more of what is running](#see-what-is-running-on-windows) |
 
 Results name this machine's users, paths and weak points. Store them with the

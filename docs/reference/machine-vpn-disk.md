@@ -58,11 +58,11 @@ the ML-KEM choice, or a classical proposal after the first. The reason says so.
 
 | These are not ready | Why |
 | --- | --- |
-| a classical choice first (`ke1_none-ke1_mlkem768`, or a classical proposal before the one with ML-KEM) | the connection is classical, even if the other side supports both |
-| no proposals of its own | neither program's defaults include ML-KEM |
+| A classical choice first (`ke1_none-ke1_mlkem768`, or a classical proposal before the one with ML-KEM) | The connection is classical, even if the other side supports both |
+| No proposals of its own | Neither program's defaults include ML-KEM |
 | IKEv1 only | IKEv1 has no post-quantum exchange |
-| Libreswan in FIPS mode | it will not load the connection |
-| Libreswan 5.4 and 5.4.1 | the other side can skip the ML-KEM step |
+| Libreswan in FIPS mode | It will not load the connection |
+| Libreswan 5.4 and 5.4.1 | The other side can skip the ML-KEM step |
 
 ### WireGuard
 
@@ -105,16 +105,16 @@ could someone with a copy of the disk open it one day with a quantum computer?
 
 | Unlocked by | Uses public-key cryptography? |
 | --- | --- |
-| passphrase, key file or recovery key | no |
-| random key, made anew each time (GELI, for swap space) | no |
-| FIDO2 token | no |
-| TPM 2.0 | no |
-| TPM 1.2 (BitLocker) | **yes**: RSA 2048 |
-| TPM 1.2 with a PIN or startup key | not known |
-| smart card | **yes** |
-| network unlock (Clevis with Tang, or BitLocker) | **yes** |
-| BitLocker certificate or recovery agent | **yes** |
-| BitLocker Active Directory account or group | not known |
+| Passphrase, key file or recovery key | No |
+| Random key, made anew each time (GELI, for swap space) | No |
+| FIDO2 token | No |
+| TPM 2.0 | No |
+| TPM 1.2 (BitLocker) | **Yes**: RSA 2048 |
+| TPM 1.2 with a PIN or startup key | Not known |
+| Smart card | **Yes** |
+| Network unlock (Clevis with Tang, or BitLocker) | **Yes** |
+| BitLocker certificate or recovery agent | **Yes** |
+| BitLocker Active Directory account or group | Not known |
 
 **One "yes" method exposes a volume**, even if it also has a passphrase. A
 method that must be combined with another does not count. A BitLocker volume with protection suspended is not ready: its key is on the disk.
@@ -148,9 +148,9 @@ It is for information only and changes no answer.
 
 | System | Needs |
 | --- | --- |
-| Linux | root, for a TPM 2.0's maker and firmware |
-| FreeBSD | root, and the `tpm` driver (`kldload tpm`) |
-| Windows | nothing more |
+| Linux | Root, for a TPM 2.0's maker and firmware |
+| FreeBSD | Root, and the `tpm` driver (`kldload tpm`) |
+| Windows | Nothing more |
 
 ## Limits
 

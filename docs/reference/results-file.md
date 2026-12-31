@@ -49,15 +49,15 @@ Every record starts with the same few fields, followed by the report itself:
 
 | Field | Meaning |
 | --- | --- |
-| `record` | the kind of record: `service`, `client`, `machine` or `error` |
-| `format` | the version of the record's layout (see [Changes over time](#changes-over-time)) |
-| `hordwise_version` | the version of Hordwise that wrote it |
-| `record_id` | a UUID that tells this record from every other |
-| `run_id` | a UUID shared by the records of one run of hordwise: a list of targets, one machine scan or one listening session |
-| `run_targets` | how many targets the run had, each making one record; `null` for a listening session, which has no number known in advance |
-| `saved_at` | when it was written, in UTC (by the scanning machine's clock) |
-| `scanned_from`, `machine_id`, `machine_id_source` | the machine Hordwise ran on, and where its identifier came from (`system`, `mac`, `hostname` or `option`; the first is the most dependable) |
-| `site` | the network the scan was made in, if the person scanning said (`--site`) |
+| `record` | The kind of record: `service`, `client`, `machine` or `error` |
+| `format` | The version of the record's layout (see [Changes over time](#changes-over-time)) |
+| `hordwise_version` | The version of Hordwise that wrote it |
+| `record_id` | A UUID that tells this record from every other |
+| `run_id` | A UUID shared by the records of one run of hordwise: a list of targets, one machine scan or one listening session |
+| `run_targets` | How many targets the run had, each making one record; `null` for a listening session, which has no number known in advance |
+| `saved_at` | When it was written, in UTC (by the scanning machine's clock) |
+| `scanned_from`, `machine_id`, `machine_id_source` | The machine Hordwise ran on, and where its identifier came from (`system`, `mac`, `hostname` or `option`; the first is the most dependable) |
+| `site` | The network the scan was made in, if the person scanning said (`--site`) |
 
 The report is in a field named for the kind: `service_report`, `client_report`
 or `machine_report`.
@@ -66,10 +66,10 @@ or `machine_report`.
 
 | Kind | What it is | Holds |
 | --- | --- | --- |
-| `service` | a scan of one service over the network | `service_report` |
-| `client` | a client seen in listening mode | `client_report` |
-| `machine` | a scan of the machine Hordwise ran on (`hordwise host`) | `machine_report` |
-| `error` | a target that could not be scanned | `target` (its `host`, and its `port` as a number) and `error` |
+| `service` | A scan of one service over the network | `service_report` |
+| `client` | A client seen in listening mode | `client_report` |
+| `machine` | A scan of the machine Hordwise ran on (`hordwise host`) | `machine_report` |
+| `error` | A target that could not be scanned | `target` (its `host`, and its `port` as a number) and `error` |
 
 A failed scan is kept as a record of its own, so that a missing service shows up
 as missing.
@@ -112,13 +112,13 @@ of the version you run.
 
 | In `judged` | What it holds |
 | --- | --- |
-| `hordwise_version` | the version whose rules these are, which can be newer than the one that scanned |
-| `policy` | the security policy used, and in `do_not_trust` the algorithms it [does not trust](policies.md#stop-trusting-an-algorithm) |
-| `summary` | the three lines at the top of a report: `key_establishment`, `authentication` and `pq_readiness`, each with a `state` (a fixed word) and a `reason` (a sentence) |
-| `verdicts` | the policy's verdicts, by protocol for a service or client (`tls`, `ssh`) and by topic for a machine (`library`, `openssh_server`, `machine_certificates`) |
-| `readiness` | for a machine: an answer on each topic, and the parts they come from |
-| `software` | for a machine: what each library, Java, Go program and so on can do |
-| `redirect_scan`, `quic_scan` | the same again for a scan inside a service's report |
+| `hordwise_version` | The version whose rules these are, which can be newer than the one that scanned |
+| `policy` | The security policy used, and in `do_not_trust` the algorithms it [does not trust](policies.md#stop-trusting-an-algorithm) |
+| `summary` | The three lines at the top of a report: `key_establishment`, `authentication` and `pq_readiness`, each with a `state` (a fixed word) and a `reason` (a sentence) |
+| `verdicts` | The policy's verdicts, by protocol for a service or client (`tls`, `ssh`) and by topic for a machine (`library`, `openssh_server`, `machine_certificates`) |
+| `readiness` | For a machine: an answer on each topic, and the parts they come from |
+| `software` | For a machine: what each library, Java, Go program and so on can do |
+| `redirect_scan`, `quic_scan` | The same again for a scan inside a service's report |
 
 `verdicts` follow the policy. In `summary`, it decides whether a classical
 certificate can be ready. What it does not trust counts in neither `summary` nor
@@ -133,9 +133,9 @@ certificate's SHA-256 fingerprint or a file's path. `software` uses the same two
 
 | You asked for | What Hordwise writes |
 | --- | --- |
-| one service, client or machine | one document, indented (one line with `--compact`) |
-| several targets, clients or results | JSON Lines: one document on each line. A target that could not be scanned is an `error` record |
-| `hordwise report FILE` | one document with `"record": "readiness"`, which has the overview in `readiness_report` |
+| One service, client or machine | One document, indented (one line with `--compact`) |
+| Several targets, clients or results | JSON Lines: one document on each line. A target that could not be scanned is an `error` record |
+| `hordwise report FILE` | One document with `"record": "readiness"`, which has the overview in `readiness_report` |
 | `hordwise report FILE --full` | JSON Lines: the overview, then every report |
 
 `hordwise report` also reads documents printed on one line each. It ignores
@@ -148,14 +148,14 @@ These hold everywhere in a record of format 1.
 | Kind of value | How it is written | When it is not known |
 | --- | --- | --- |
 | Yes or no | `true` or `false` | `null`, which also means "does not apply" |
-| Port | a number: `443` | `null` |
-| Key size in bits | a number: `3072` | `null` (also for a thing with no key size) |
-| Count | a number | always written |
-| List | `[...]` | an empty list is `[]`, never `null` |
-| A part of a report, such as `tpm` or `ssh` | an object | `null` when there is none |
-| Text | a string | usually left out when empty |
+| Port | A number: `443` | `null` |
+| Key size in bits | A number: `3072` | `null` (also for a thing with no key size) |
+| Count | A number | Always written |
+| List | `[...]` | An empty list is `[]`, never `null` |
+| A part of a report, such as `tpm` or `ssh` | An object | `null` when there is none |
+| Text | A string | Usually left out when empty |
 | Time | RFC 3339, in UTC, to the second | |
-| Duration | a number of seconds, in a field ending `_seconds` | |
+| Duration | A number of seconds, in a field ending `_seconds` | |
 
 The difference between `false` and `null` matters. `"fips_mode":false` says
 that the scan looked and FIPS mode is off; `"fips_mode":null` says that it
@@ -172,9 +172,9 @@ object:
 | Field | What it holds |
 | --- | --- |
 | `complete` | `true` if nothing stopped the scan from checking what it set out to check |
-| `incomplete` | why not, in fixed words such as `"no answer"`, `"blocked"` or `"not administrator"` |
-| `not_looked_at` | parts left out, such as `"service_check"` when you did not use `--probe-services` (not for clients) |
-| `options` | the options that change what a scan looks at, such as the timeout |
+| `incomplete` | Why not, in fixed words such as `"no answer"`, `"blocked"` or `"not administrator"` |
+| `not_looked_at` | Parts left out, such as `"service_check"` when you did not use `--probe-services` (not for clients) |
+| `options` | The options that change what a scan looks at, such as the timeout |
 
 The report's `problems` and `notes` explain, in sentences, what happened.
 

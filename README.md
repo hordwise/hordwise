@@ -16,9 +16,9 @@ first step.
 
 | Subject | Command | What Hordwise reports |
 | --- | --- | --- |
-| A service | `hordwise example.com 443` | the protocol versions, key establishment methods, ciphers, certificates and host keys it accepts |
-| A client | `hordwise listen :8443` | what the client offers when it connects |
-| The machine it runs on | `hordwise host` | its cryptographic libraries, settings, certificates, keys, services, containers, VPNs and disk encryption |
+| A service | `hordwise example.com 443` | The protocol versions, key establishment methods, ciphers, certificates and host keys it accepts |
+| A client | `hordwise listen :8443` | What the client offers when it connects |
+| The machine it runs on | `hordwise host` | Its cryptographic libraries, settings, certificates, keys, services, containers, VPNs and disk encryption |
 
 Services may use TLS, SSH, QUIC, IPsec, OpenVPN, RDP, VNC and
 [other protocols](docs/reference/protocols.md), including those of common databases and
@@ -66,8 +66,8 @@ own:
 
 | Policy | The question it answers |
 | --- | --- |
-| **standard** (the default) | Is this as good as a well-run public system can be today? |
-| **strict** | Is this ready for the next step, which not everyone can take yet? |
+| **Standard** (the default) | Is this as good as a well-run public system can be today? |
+| **Strict** | Is this ready for the next step, which not everyone can take yet? |
 
 Today they differ in two things. The standard policy allows classical certificates and SSH keys, as
 post-quantum ones are not yet widely available. It also allows TLS 1.2 for older clients. The strict
@@ -99,8 +99,8 @@ Download the file for your system from the
 
 | System | Notes |
 | --- | --- |
-| Linux, Windows, FreeBSD | tested |
-| macOS | tested on one Intel Mac with macOS 26. On Apple silicon the automated tests pass, but no real scan has been tried. Machine scans do not read libraries or packages |
+| Linux, Windows, FreeBSD | Tested |
+| macOS | Tested on one Intel Mac with macOS 26. On Apple silicon the automated tests pass, but no real scan has been tried. Machine scans do not read libraries or packages |
 
 [Install](docs/start/install.md) explains how to check
 a download, how to respond to warnings from Windows or macOS, and how to build
@@ -142,9 +142,9 @@ On the network, the three kinds of scan behave differently:
 
 | Scan | Connections Hordwise makes |
 | --- | --- |
-| A service | to the service you name |
-| A client (`hordwise listen`) | none: it waits for the client to connect |
-| The machine it runs on (`hordwise host`) | none, unless you add `--probe-services`, which connects to that machine's own services |
+| A service | To the service you name |
+| A client (`hordwise listen`) | None: it waits for the client to connect |
+| The machine it runs on (`hordwise host`) | None, unless you add `--probe-services`, which connects to that machine's own services |
 
 A scan of the machine changes nothing on it apart from writing report files.
 
@@ -152,12 +152,12 @@ A scan of the machine changes nothing on it apart from writing report files.
 
 | Guide | Contents |
 | --- | --- |
-| [Your first scan](docs/start/first-scan.md) | from one command to a report on several systems |
-| [Understand the results](docs/start/results.md) | what the answers mean, and what to do |
-| [User guide](docs/README.md) | a guide for each task, help, and the reference pages |
-| [Supported protocols](docs/reference/protocols.md) | what can be scanned |
-| [What has been tested](docs/internals/tested.md) | the products Hordwise has been tried against |
-| [Security](SECURITY.md) | how to report a security problem |
+| [Your first scan](docs/start/first-scan.md) | From one command to a report on several systems |
+| [Understand the results](docs/start/results.md) | What the answers mean, and what to do |
+| [User guide](docs/README.md) | A guide for each task, help, and the reference pages |
+| [Supported protocols](docs/reference/protocols.md) | What can be scanned |
+| [What has been tested](docs/internals/tested.md) | The products Hordwise has been tried against |
+| [Security](SECURITY.md) | How to report a security problem |
 
 ## Licence
 

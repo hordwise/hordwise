@@ -34,7 +34,7 @@ The folders the system's loader uses are searched first:
 
 | System | Folders |
 | --- | --- |
-| Linux | those in `/etc/ld.so.conf`, plus `/lib`, `/lib64`, `/usr/lib`, `/usr/lib64` and the multi-architecture folders |
+| Linux | Those in `/etc/ld.so.conf`, plus `/lib`, `/lib64`, `/usr/lib`, `/usr/lib64` and the multi-architecture folders |
 | FreeBSD | `/lib`, `/usr/lib`, `/usr/local/lib` |
 | Windows | `System32`, `SysWOW64` and the folders on `PATH` |
 

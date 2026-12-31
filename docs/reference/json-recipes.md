@@ -17,11 +17,11 @@ needs nothing extra on Windows. To run Hordwise as a job, start with
 
 | You want | Use | What it is |
 | --- | --- | --- |
-| what is ready and what is not | `report results.jsonl --format json` | one document, newest results only |
-| everything about one service | `example.com 443 --format json` | one document |
-| everything about this machine | `host --format json` | one document |
-| everything about everything | `report results.jsonl --full --format json` | one document on each line, the overview first |
-| every scan you have made | the results file | one record on each line, facts only |
+| What is ready and what is not | `report results.jsonl --format json` | One document, newest results only |
+| Everything about one service | `example.com 443 --format json` | One document |
+| Everything about this machine | `host --format json` | One document |
+| Everything about everything | `report results.jsonl --full --format json` | One document on each line, the overview first |
+| Every scan you have made | The results file | One record on each line, facts only |
 
 You can also make a service's or machine's document later, without scanning again:
 add `--name NAME` to `report results.jsonl --format json`.
@@ -62,10 +62,10 @@ answers below. A service or client also has a `protocol_name`, a machine an
 
 | Field | Values |
 | --- | --- |
-| `summary.key_establishment.state` | for a service or client: `No PQ`, `Encryption optional`, `Classical preferred`, `PQ with fallback` or `PQ only`; for a machine or image: `No PQ`, `PQ in some software`, `PQ in all software` or `None found` (no such software); for any: `Unknown` |
+| `summary.key_establishment.state` | For a service or client: `No PQ`, `Encryption optional`, `Classical preferred`, `PQ with fallback` or `PQ only`; for a machine or image: `No PQ`, `PQ in some software`, `PQ in all software` or `None found` (no such software); for any: `Unknown` |
 | `summary.authentication.state` | `PQ`, `PQ with fallback`, `PQ in some` (a machine), `Classical`, `Unknown`, `Not checked` or `None found`; empty if the protocol has neither certificate nor host key |
 | `summary.pq_readiness.state` | `Key establishment not ready`, `Authentication not ready`, `Ready` or `Unknown`; for a machine with no TLS, SSH or VPN software, `None found` |
-| `answer` | whether a post-quantum key establishment method can be used: `yes`, `partly`, `no`, `unknown` or `none`. `reasons` says why. It is `yes` even where classical is preferred or encryption is optional: to test whether something is ready, use `summary.pq_readiness.state` |
+| `answer` | Whether a post-quantum key establishment method can be used: `yes`, `partly`, `no`, `unknown` or `none`. `reasons` says why. It is `yes` even where classical is preferred or encryption is optional: to test whether something is ready, use `summary.pq_readiness.state` |
 
 A web server and the HTTP/3 service it advertised have an entry each. A
 container image has `summary.key_establishment` and `answer` only. A machine's
@@ -130,12 +130,12 @@ cryptography (`post_quantum`) and, where known, which `programs` use it and the
 
 | `use` | Meaning |
 | --- | --- |
-| `listening` | a program using it is waiting for connections |
-| `running` | a program using it is running |
-| `linked` | an installed program is built to use it, but none was seen running |
-| `not seen` | no user was found |
-| `set to start`, `switched off` | an SSH server that was not running, and whether it starts by itself |
-| missing | not known |
+| `listening` | A program using it is waiting for connections |
+| `running` | A program using it is running |
+| `linked` | An installed program is built to use it, but none was seen running |
+| `not seen` | No user was found |
+| `set to start`, `switched off` | An SSH server that was not running, and whether it starts by itself |
+| Missing | Not known |
 
 **Software that is not ready and in use now:**
 
@@ -240,10 +240,10 @@ hordwise report results.jsonl --name example.com:443 --format json |
 
 | Limit | What to do |
 | --- | --- |
-| `reasons` and other sentences are written for people, and their wording changes | decide on `summary.pq_readiness.state` and `post_quantum`, not on reasons |
-| the [published layout](results-file.md) is still a draft | check `format`, and run your script again after you upgrade |
-| the results file's records hold no answers | use `hordwise report` for answers |
-| several targets in one run print one document on each line | jq reads them; in PowerShell, convert each line, as for the results file |
+| `reasons` and other sentences are written for people, and their wording changes | Decide on `summary.pq_readiness.state` and `post_quantum`, not on reasons |
+| The [published layout](results-file.md) is still a draft | Check `format`, and run your script again after you upgrade |
+| The results file's records hold no answers | Use `hordwise report` for answers |
+| Several targets in one run print one document on each line | jq reads them; in PowerShell, convert each line, as for the results file |
 
 These reports list your weak systems. Keep the files you save as safe as the
 results file.

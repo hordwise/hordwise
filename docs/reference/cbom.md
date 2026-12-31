@@ -50,14 +50,14 @@ stay in the file as history.
 
 | In the CBOM | What happens |
 | --- | --- |
-| Servers and clients | each is a component |
-| Algorithms and certificates | listed once, however many use them |
-| Dependencies | link each server to its protocols and algorithms, and each certificate to its issuer |
-| Failed scans | targets whose latest scan failed are listed, to show the gaps |
-| Which machine a service runs on | a `hordwise:runs-on` property, [where it can be told](reports.md#which-machine-a-service-runs-on) |
-| Counts | the file's metadata says how many servers were linked to a machine, such as `2 of 5` |
-| Software on several machines | listed once if it is the same everywhere. A copy that differs, such as OpenSSL built without ML-KEM, is a component of its own, named after its machine |
-| Private keys, Java settings and service settings | always each machine's own, even at the same path |
+| Servers and clients | Each is a component |
+| Algorithms and certificates | Listed once, however many use them |
+| Dependencies | Link each server to its protocols and algorithms, and each certificate to its issuer |
+| Failed scans | Targets whose latest scan failed are listed, to show the gaps |
+| Which machine a service runs on | A `hordwise:runs-on` property, [where it can be told](reports.md#which-machine-a-service-runs-on) |
+| Counts | The file's metadata says how many servers were linked to a machine, such as `2 of 5` |
+| Software on several machines | Listed once if it is the same everywhere. A copy that differs, such as OpenSSL built without ML-KEM, is a component of its own, named after its machine |
+| Private keys, Java settings and service settings | Always each machine's own, even at the same path |
 
 To build the CBOM of one [site](reports.md#machines-and-sites) (network) only:
 
@@ -87,10 +87,10 @@ still use 3DES?":
 
 | Part | Example |
 | --- | --- |
-| cipher | AES-128-GCM |
-| integrity check (MAC) | HMAC-SHA-1 |
-| key derivation | HKDF-SHA-256; TLS-PRF-MD5-SHA-1 in TLS 1.0 and 1.1 |
-| key establishment | RSA key transport, when the suite uses it |
+| Cipher | AES-128-GCM |
+| Integrity check (MAC) | HMAC-SHA-1 |
+| Key derivation | HKDF-SHA-256; TLS-PRF-MD5-SHA-1 in TLS 1.0 and 1.1 |
+| Key establishment | RSA key transport, when the suite uses it |
 
 Its `tlsGroups` and `tlsSignatureSchemes` name the key establishment groups and signature schemes that
 can go with it.
@@ -115,7 +115,7 @@ is kept once, by its machine ID and site, and a new scan replaces the old one.
 | Java installation | `framework`, with its settings and checks as properties |
 | Go program | `application` |
 | Library inside a Java archive | `library`, with its Maven package URL when known |
-| Windows TLS (SChannel) | protocol components for each version, with the usable cipher suites |
+| Windows TLS (SChannel) | Protocol components for each version, with the usable cipher suites |
 | Windows cryptography files | `library`; the CNG algorithm list is a property of `bcryptprimitives.dll` |
 | Installed Windows program with its own cryptography | `application` |
 | Library that programs need | `hordwise:linked-by`, with the number and the first ten (JSON lists all). In a CBOM of everything, one for each machine, starting with its name |
@@ -136,9 +136,9 @@ offer.
 
 | Property of the SSH server | What it holds |
 | --- | --- |
-| `hordwise:ssh-authorized-keys` | how many keys, for how many users, of which kinds |
-| `hordwise:ssh-weak-authorized-keys` | each weak key: user, kind, how many and the file |
-| `hordwise:ssh-authorized-authority` | each certificate authority trusted to let users in |
+| `hordwise:ssh-authorized-keys` | How many keys, for how many users, of which kinds |
+| `hordwise:ssh-weak-authorized-keys` | Each weak key: user, kind, how many and the file |
+| `hordwise:ssh-authorized-authority` | Each certificate authority trusted to let users in |
 
 ### VPNs
 
@@ -162,13 +162,13 @@ properties. For software in an image or a container, read
 
 | What | In the CBOM | Property of the machine |
 | --- | --- | --- |
-| Machine certificate | certificate, with its issuers | `hordwise:machine-certificate` |
-| Certificate file | certificate | `hordwise:certificate-file` |
+| Machine certificate | Certificate, with its issuers | `hordwise:machine-certificate` |
+| Certificate file | Certificate | `hordwise:certificate-file` |
 | Private key file | `private-key` (kind and size) | `hordwise:key-file` |
-| Windows store | certificate | `hordwise:store-certificate` |
-| Trusted root | certificate the machine depends on | `hordwise:trust-store`, `hordwise:trusted-root` |
+| Windows store | Certificate | `hordwise:store-certificate` |
+| Trusted root | Certificate the machine depends on | `hordwise:trust-store`, `hordwise:trusted-root` |
 | Package-signing and kernel keys | `public-key` | `hordwise:software-signing-key`, `hordwise:kernel-key` |
-| Secure Boot | certificate | `hordwise:secure-boot-key` |
+| Secure Boot | Certificate | `hordwise:secure-boot-key` |
 
 Other properties are `hordwise:secure-boot` and
 `hordwise:kernel-module-signing`. Every trusted root is included, so that you
@@ -179,12 +179,12 @@ to a machine's CBOM; an environment CBOM lists each root once.
 
 | Field | Contents |
 | --- | --- |
-| `serialNumber` | the serial number |
+| `serialNumber` | The serial number |
 | `fingerprint` | SHA-256 of the certificate without its signature, as CycloneDX 1.7 defines it |
-| `hashes` | the usual fingerprint, of the whole certificate |
-| `certificateExtensions` | in the certificate's order, written as OpenSSL does, such as `CA:TRUE, pathlen:0`, with `critical;` first if critical. One CycloneDX does not name has its name and number only |
-| `hordwise:certificate-der-base64` | the whole certificate, so that nothing is lost |
-| `hordwise:issued-by` | the certificate that issued it, also in `dependencies` |
+| `hashes` | The usual fingerprint, of the whole certificate |
+| `certificateExtensions` | In the certificate's order, written as OpenSSL does, such as `CA:TRUE, pathlen:0`, with `critical;` first if critical. One CycloneDX does not name has its name and number only |
+| `hordwise:certificate-der-base64` | The whole certificate, so that nothing is lost |
+| `hordwise:issued-by` | The certificate that issued it, also in `dependencies` |
 
 ## Reading the results
 
@@ -195,10 +195,10 @@ version of Hordwise was released. They can change if a new attack is found.
 
 | Field | Meaning | Examples |
 | --- | --- | --- |
-| `nistQuantumSecurityLevel` | strength against a quantum computer, as a NIST category | 0 for RSA, elliptic curves and Diffie-Hellman, which it could break; 1 to 5 for ML-KEM, ML-DSA, SLH-DSA and hybrids with them (FIPS 203, 204 and 205); 1, 3 and 5 for AES-128, AES-192 and AES-256, which define those categories |
-| `classicalSecurityLevel` | strength in bits against today's computers (NIST SP 800-57 Part 1) | 112: 3DES, RSA 2048. 128: AES-128, P-256, ML-KEM-512. 256: AES-256 |
-| `algorithmFamily` | the family, from CycloneDX's list | AES, SHA-2, ECDH, ML-KEM, HMAC, HKDF |
-| `oid` | the algorithm's registered identifier | 2.16.840.1.101.3.4.1.46 for AES-256-GCM |
+| `nistQuantumSecurityLevel` | Strength against a quantum computer, as a NIST category | 0 for RSA, elliptic curves and Diffie-Hellman, which it could break; 1 to 5 for ML-KEM, ML-DSA, SLH-DSA and hybrids with them (FIPS 203, 204 and 205); 1, 3 and 5 for AES-128, AES-192 and AES-256, which define those categories |
+| `classicalSecurityLevel` | Strength in bits against today's computers (NIST SP 800-57 Part 1) | 112: 3DES, RSA 2048. 128: AES-128, P-256, ML-KEM-512. 256: AES-256 |
+| `algorithmFamily` | The family, from CycloneDX's list | AES, SHA-2, ECDH, ML-KEM, HMAC, HKDF |
+| `oid` | The algorithm's registered identifier | 2.16.840.1.101.3.4.1.46 for AES-256-GCM |
 
 An algorithm's `name` is its registered name, such as `secp256r1`. Its
 `description` holds anything that Hordwise adds, such as "P-256", or which
@@ -216,10 +216,10 @@ Hordwise leaves a field out rather than guess:
 
 | Field | Left out for |
 | --- | --- |
-| `nistQuantumSecurityLevel` | ciphers other than AES, hashes, MACs, and methods that NIST has not rated, such as sntrup761 |
-| `classicalSecurityLevel` | broken algorithms (MD5, SHA-1, RC4), MACs, key derivations, and where NIST gives none |
+| `nistQuantumSecurityLevel` | Ciphers other than AES, hashes, MACs, and methods that NIST has not rated, such as sntrup761 |
+| `classicalSecurityLevel` | Broken algorithms (MD5, SHA-1, RC4), MACs, key derivations, and where NIST gives none |
 | `algorithmFamily` | RSA, hybrid groups and others not on CycloneDX's list |
-| `oid` | where no identifier names it exactly: hybrid groups, elliptic curve Diffie-Hellman, AES in CTR mode, shortened MACs such as `hmac-sha1-96`, OpenSSH's `chacha20-poly1305` |
+| `oid` | Where no identifier names it exactly: hybrid groups, elliptic curve Diffie-Hellman, AES in CTR mode, shortened MACs such as `hmac-sha1-96`, OpenSSH's `chacha20-poly1305` |
 
 ## Limits
 

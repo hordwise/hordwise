@@ -17,8 +17,8 @@ them.
 
 | Answer | Meaning |
 | --- | --- |
-| ready | post-quantum key establishment is offered |
-| not ready | it is not |
+| Ready | Post-quantum key establishment is offered |
+| Not ready | It is not |
 
 The answer depends on `KexAlgorithms`, the list of key establishment methods. The report shows it under
 **Server settings** in the **SSH** section:
@@ -63,8 +63,8 @@ Keys never change the key establishment answer. They have their own, in the summ
 
 | Keys | Post-quantum when |
 | --- | --- |
-| Host keys | the server has a post-quantum one and offers it. Classical ones may be there too |
-| Login keys | the server accepts post-quantum ones. The keys that people have in `authorized_keys` do not count, as each person chooses their own. A server that [refuses every login key](#servers-that-refuse-every-login-key) has no such line |
+| Host keys | The server has a post-quantum one and offers it. Classical ones may be there too |
+| Login keys | The server accepts post-quantum ones. The keys that people have in `authorized_keys` do not count, as each person chooses their own. A server that [refuses every login key](#servers-that-refuse-every-login-key) has no such line |
 
 The `standard` [policy](policies.md) allows classical keys, and they do not stop a
 machine being *Ready*. With `--policy strict` it is *Authentication not ready* until both
@@ -77,9 +77,9 @@ says whether yours accepts them.
 
 | Setting | Changes the key establishment answer? |
 | --- | --- |
-| `KexAlgorithms` | yes |
-| `HostKeyAlgorithms`, `PubkeyAcceptedAlgorithms`, `CASignatureAlgorithms`, `HostbasedAcceptedAlgorithms`, `RequiredRSASize` | no |
-| `Ciphers`, `MACs` | no |
+| `KexAlgorithms` | Yes |
+| `HostKeyAlgorithms`, `PubkeyAcceptedAlgorithms`, `CASignatureAlgorithms`, `HostbasedAcceptedAlgorithms`, `RequiredRSASize` | No |
+| `Ciphers`, `MACs` | No |
 
 They are read as `sshd` reads them: included files, the first value wins, and
 `+`, `-` and `^` change the default list. On RHEL 8 the crypto policy (the
@@ -99,8 +99,8 @@ The server is judged by the policy rules `SSH-server-post-quantum` and
 
 | Row | Says |
 | --- | --- |
-| **Running** | whether the server was running during the scan, and the port it listens on |
-| **Starts** | whether it starts automatically, either with the machine or (not on Windows) when somebody connects |
+| **Running** | Whether the server was running during the scan, and the port it listens on |
+| **Starts** | Whether it starts automatically, either with the machine or (not on Windows) when somebody connects |
 
 Ubuntu and macOS can listen for SSH themselves, and start the server only when
 somebody connects. The row then names the program that listens.
@@ -129,10 +129,10 @@ Four settings list the signature algorithms that OpenSSH accepts, and with them 
 
 | Setting | Decides |
 | --- | --- |
-| `HostKeyAlgorithms` | which keys prove who a server is |
-| `PubkeyAcceptedAlgorithms` (`PubkeyAcceptedKeyTypes` before OpenSSH 8.5) | which keys people can log in with |
-| `CASignatureAlgorithms` | which certificate authorities' signatures count |
-| `HostbasedAcceptedAlgorithms` | which keys a whole machine can log in with, using its own host key |
+| `HostKeyAlgorithms` | Which keys prove who a server is |
+| `PubkeyAcceptedAlgorithms` (`PubkeyAcceptedKeyTypes` before OpenSSH 8.5) | Which keys people can log in with |
+| `CASignatureAlgorithms` | Which certificate authorities' signatures count |
+| `HostbasedAcceptedAlgorithms` | Which keys a whole machine can log in with, using its own host key |
 
 OpenSSH 10.6 accepts post-quantum keys in the first three by default. A list written
 for an older release leaves them out, and a person with such a key then cannot log in:
@@ -178,9 +178,9 @@ some of the settings could not be read.
 
 | Shown | From |
 | --- | --- |
-| host keys, with type, size and fingerprint | `HostKey`, or the default files (public halves) |
-| host certificates, with names and dates | `HostCertificate` |
-| authorities whose user certificates are accepted | `TrustedUserCAKeys` |
+| Host keys, with type, size and fingerprint | `HostKey`, or the default files (public halves) |
+| Host certificates, with names and dates | `HostCertificate` |
+| Authorities whose user certificates are accepted | `TrustedUserCAKeys` |
 
 Each of these has a heading of its own under **Server settings**: **Host keys**,
 **Host certificates**, **Trusted user certificate authorities** and **SSH keys
@@ -231,12 +231,12 @@ Windows'. It is judged like the server, from `ssh_config`, with the rules
 
 | In `ssh_config` | Counts towards the answer? |
 | --- | --- |
-| outside any block, or under `Host *` | yes |
-| `Match all`, or conditions always true | yes |
-| `Match final all`, where RHEL puts its crypto policy | only if nothing in the rows above sets it, as OpenSSH reads it last |
-| `Host` blocks for particular servers, and files included inside one | no: listed as "Only for some hosts", unless an earlier setting for every host makes them useless |
-| `Match canonical` | no: it applies only when host names are made canonical |
-| `Match exec` | no: the command is not run |
+| Outside any block, or under `Host *` | Yes |
+| `Match all`, or conditions always true | Yes |
+| `Match final all`, where RHEL puts its crypto policy | Only if nothing in the rows above sets it, as OpenSSH reads it last |
+| `Host` blocks for particular servers, and files included inside one | No: listed as "Only for some hosts", unless an earlier setting for every host makes them useless |
+| `Match canonical` | No: it applies only when host names are made canonical |
+| `Match exec` | No: the command is not run |
 
 The report also lists certificate authorities that the machine-wide
 `ssh_known_hosts` files trust, or the files that `GlobalKnownHostsFile` names instead, for all hosts or some.
