@@ -66,8 +66,8 @@ KEY ESTABLISHMENT
 =========================================================================================================
 
   Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic
-  recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
-  later".
+  recorded today could be decrypted by a future quantum computer. This is known as Harvest Now, Decrypt
+  Later (HNDL).
 
   TLS 1.3 groups
   --------------
@@ -175,8 +175,8 @@ KEY ESTABLISHMENT
 =========================================================================================================
 
   Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic
-  recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
-  later".
+  recorded today could be decrypted by a future quantum computer. This is known as Harvest Now, Decrypt
+  Later (HNDL).
 
   TLS 1.3 groups
   --------------

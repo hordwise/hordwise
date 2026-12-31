@@ -82,7 +82,7 @@ This section lists the versions of TLS that the scan looked for. Only TLS 1.3 su
 
 ## Key establishment
 
-Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt later".
+Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic recorded today could be decrypted by a future quantum computer. This is known as Harvest Now, Decrypt Later (HNDL).
 
 ### TLS 1.3 groups
 

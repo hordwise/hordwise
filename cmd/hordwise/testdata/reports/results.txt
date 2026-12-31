@@ -195,7 +195,8 @@ HOW TO READ THIS REPORT
   -----------------
     Key establishment is how two parties agree their encryption keys. Traffic protected only by classical
     key establishment can be harvested (recorded) now, and decrypted later by a future quantum computer.
-    Post-quantum (PQ) key establishment protects traffic from these "harvest now, decrypt later" attacks.
+    Post-quantum (PQ) key establishment protects traffic from these Harvest Now, Decrypt Later (HNDL)
+    attacks.
 
     A single service or client:
 
@@ -222,7 +223,7 @@ HOW TO READ THIS REPORT
   --------------
     Authentication is how a party proves its identity, using a certificate or SSH key. A classical one
     could be forged by a future quantum computer. This is a future risk: it does not put today's traffic
-    at risk of "harvest now, decrypt later" attacks.
+    at risk of Harvest Now, Decrypt Later attacks.
 
     A single service or client:
 
@@ -390,8 +391,8 @@ KEY ESTABLISHMENT
 =========================================================================================================
 
   Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic
-  recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
-  later".
+  recorded today could be decrypted by a future quantum computer. This is known as Harvest Now, Decrypt
+  Later (HNDL).
 
   TLS 1.3 groups
   --------------
@@ -734,8 +735,8 @@ KEY ESTABLISHMENT
 =========================================================================================================
 
   Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic
-  recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
-  later".
+  recorded today could be decrypted by a future quantum computer. This is known as Harvest Now, Decrypt
+  Later (HNDL).
 
   The tables are in the server's order, but in SSH the client's order of preference decides which
   algorithm is used.
@@ -2136,8 +2137,8 @@ KEY ESTABLISHMENT
 =========================================================================================================
 
   Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic
-  recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
-  later".
+  recorded today could be decrypted by a future quantum computer. This is known as Harvest Now, Decrypt
+  Later (HNDL).
 
   Groups
   ------

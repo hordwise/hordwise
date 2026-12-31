@@ -64,8 +64,8 @@ KEY ESTABLISHMENT
 =========================================================================================================
 
   Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic
-  recorded today could be decrypted by a future quantum computer. This is known as "harvest now, decrypt
-  later".
+  recorded today could be decrypted by a future quantum computer. This is known as Harvest Now, Decrypt
+  Later (HNDL).
 
   The tables are in the server's order, but in SSH the client's order of preference decides which
   algorithm is used.

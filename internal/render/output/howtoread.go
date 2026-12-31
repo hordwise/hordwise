@@ -81,7 +81,7 @@ func guide(of guideFor) []guidePart {
 		{heading: "Key establishment",
 			text: "Key establishment is how two parties agree their encryption keys. " +
 				"Traffic protected only by classical key establishment can be harvested (recorded) now, and decrypted later by a future quantum computer. " +
-				"Post-quantum (PQ) key establishment protects traffic from these \"harvest now, decrypt later\" attacks.",
+				"Post-quantum (PQ) key establishment protects traffic from these Harvest Now, Decrypt Later (HNDL) attacks.",
 			tables: of.tables([]guideWord{
 				guideAnswer(judgement.PQOnly, "only post-quantum key establishment is accepted"),
 				guideAnswer(judgement.PQWithFallback, "post-quantum if both sides support it, otherwise classical key establishment is used"),
@@ -98,7 +98,7 @@ func guide(of guideFor) []guidePart {
 			})},
 		{heading: judgement.AuthenticationLabel,
 			text: "Authentication is how a party proves its identity, using a certificate or SSH key. A classical one could be forged by a future quantum computer. " +
-				"This is a future risk: it does not put today's traffic at risk of \"harvest now, decrypt later\" attacks.",
+				"This is a future risk: it does not put today's traffic at risk of Harvest Now, Decrypt Later attacks.",
 			// The readiness report draws "Not checked" and "None found" in grey.
 			tables: of.tables(proof, "A machine, which may have many certificates and SSH servers", []guideWord{
 				guideAnswer(judgement.ProofPostQuantum, "all the machine's own certificates are post-quantum, and every SSH server supports post-quantum host keys and login keys"),

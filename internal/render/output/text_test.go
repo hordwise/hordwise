@@ -289,7 +289,7 @@ func TestWriteTextIKE(t *testing.T) {
 		"3DES                      non-compliant (64-bit block size; deprecated)",
 		"Key establishment:  Curve25519",
 		"PROTOCOL VERSIONS",
-		headed("KEY ESTABLISHMENT") + "\n  Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic recorded today could be decrypted by a future quantum computer. This is known as \"harvest now, decrypt later\".\n\n  IKEv2 agrees its first keys in one exchange. A second exchange can then add post-quantum key establishment.\n\n  The tables are in Hordwise's own order, best first.\n\n  Additional key establishment (post-quantum)\n  -------------------------------------------\n    None were found.",
+		headed("KEY ESTABLISHMENT") + "\n  Key establishment is how two parties agree their encryption keys. If it is not post-quantum, traffic recorded today could be decrypted by a future quantum computer. This is known as Harvest Now, Decrypt Later (HNDL).\n\n  IKEv2 agrees its first keys in one exchange. A second exchange can then add post-quantum key establishment.\n\n  The tables are in Hordwise's own order, best first.\n\n  Additional key establishment (post-quantum)\n  -------------------------------------------\n    None were found.",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("output is missing %q\n--- output ---\n%s", want, text)

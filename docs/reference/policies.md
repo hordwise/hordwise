@@ -49,7 +49,7 @@ quantum computer could break all of it, and a bigger key does not help.
 The reasons:
 
 - **Key establishment comes first** because traffic recorded today can be decrypted
-  once there is a quantum computer (*harvest now, decrypt later*). A classical
+  once there is a quantum computer (*Harvest Now, Decrypt Later*). A classical
   certificate puts no recorded traffic at risk: it could be forged only once
   there is such a computer.
 - **A fallback** is what a server keeps for clients without post-quantum key
