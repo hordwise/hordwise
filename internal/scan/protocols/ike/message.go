@@ -72,6 +72,10 @@ type transform struct {
 // server picks one algorithm of each type from a single proposal.
 type proposal struct {
 	Transforms []transform
+
+	// Number is the proposal's own number. A server's answer repeats that of the
+	// offer it chose. 0 in an offer stands for its place in the list, from 1.
+	Number byte
 }
 
 // ikeRequest says what to put in an IKE_SA_INIT request.
@@ -240,7 +244,11 @@ func buildSA(proposals []proposal) []byte {
 		}
 		sa = append(sa, more, 0)
 		sa = binary.BigEndian.AppendUint16(sa, uint16(8+len(transforms)))
-		sa = append(sa, byte(i+1), protocolIKE, 0, byte(len(p.Transforms))) // number, protocol, SPI size, count
+		number := p.Number
+		if number == 0 {
+			number = byte(i + 1)
+		}
+		sa = append(sa, number, protocolIKE, 0, byte(len(p.Transforms))) // number, protocol, SPI size, count
 		sa = append(sa, transforms...)
 	}
 	return sa
@@ -337,7 +345,7 @@ func parseSA(data []byte) ([]proposal, error) {
 		}
 		transforms := data[8+spiSize : length]
 
-		p := proposal{}
+		p := proposal{Number: data[4]}
 		for i := 0; i < count; i++ {
 			if len(transforms) < 8 {
 				return nil, errBad

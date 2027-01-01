@@ -39,6 +39,7 @@ import (
 	"crypto/mlkem"
 	"crypto/rand"
 	_ "embed"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"net"
@@ -97,6 +98,10 @@ type Scanner struct {
 	// answer, and addedAnswered is set once one did (see accepts).
 	addedLost     int
 	addedAnswered bool
+
+	// leftOut is set once the server accepted an offer that had to have a
+	// post-quantum exchange, and its answer had none.
+	leftOut bool
 }
 
 // addedLostLimit is how many of those offers may be lost before no more are
@@ -304,10 +309,24 @@ func (s *Scanner) scanIKEv2(report *ikereport.Report) {
 			report.PostQuantumPreferred = s.prefersMLKEM(report, supportedGroups)
 		}
 	}
+	if s.leftOut {
+		s.discountLeftOut(report)
+	}
 
 	// Step 6: one real offer, to see the server's own choice and the
 	// features it announces.
 	s.realOffer(report, supportedGroups)
+}
+
+// discountLeftOut takes back the additional exchanges of a server that leaves them out of
+// its answers. Most offers are answered by a request for another key, which does not say what
+// was chosen, so this can be known only from an offer with a real one (prefersMLKEM).
+func (s *Scanner) discountLeftOut(report *ikereport.Report) {
+	report.PostQuantumKeyEstablishment = []ikereport.AlgorithmReport{}
+	if !report.AcceptsMLKEM() { // it may still accept ML-KEM as the first exchange
+		report.PostQuantumRequired, report.PostQuantumPreferred = nil, nil
+	}
+	report.Notes = append(report.Notes, "The server accepted offers of post-quantum key establishment, but left it out of its answer. This report does not count it as supporting post-quantum.")
 }
 
 // addUnanswered notes the post-quantum exchanges whose offers got no answer.
@@ -706,14 +725,21 @@ func (s *Scanner) acceptsAsGiven(proposals []proposal, offeredGroups []uint16) b
 		s.addProblem("the server did not answer some IKEv2 offers, and the results may be incomplete")
 		return false
 	}
-	if _, found := response.findNotify(notifyInvalidKEPayload); found {
-		return true
+	if wanted, found := response.findNotify(notifyInvalidKEPayload); found {
+		// It names the group it chose, which must be one of those offered.
+		return len(wanted.Data) < 2 || containsID(offeredGroups, binary.BigEndian.Uint16(wanted.Data))
 	}
 	if _, found := response.findNotify(notifyNoProposalChosen); found {
 		return false
 	}
 	if response.Chosen != nil {
-		return true // accepted outright
+		// Accepted outright. An answer without the post-quantum exchange that every
+		// one of the proposals had accepts something else.
+		if hasPostQuantum(proposals) && !hasPostQuantum([]proposal{*response.Chosen}) {
+			s.leftOut = true
+			return false
+		}
+		return true
 	}
 	for _, n := range response.Notifies {
 		if n.Type < 16384 { // numbers below 16384 are errors
