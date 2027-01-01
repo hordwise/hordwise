@@ -469,7 +469,7 @@ func checkWritten(data []byte) error {
 }
 
 // checkNamesOnce reads one JSON value, and gives an error if an object in it
-// has the same name twice. where says what the value is, for the message.
+// has the same name twice, in capitals or not. where says what the value is, for the message.
 func checkNamesOnce(decoder *json.Decoder, where string) error {
 	token, err := decoder.Token()
 	if err != nil {
@@ -490,10 +490,12 @@ func checkNamesOnce(decoder *json.Decoder, where string) error {
 				return err
 			}
 			name, _ := token.(string) // always one: the decoder checks it
-			if seen[name] {
+			// Go's reader takes "Readiness" for "readiness", and the last one counts.
+			folded := strings.ToLower(strings.ToUpper(name)) // both, for letters such as the long s
+			if seen[folded] {
 				return fmt.Errorf("%s has %q twice. Keep one of them", where, name)
 			}
-			seen[name] = true
+			seen[folded] = true
 			if err := checkNamesOnce(decoder, strconv.Quote(name)); err != nil {
 				return err
 			}
