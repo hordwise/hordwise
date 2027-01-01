@@ -258,6 +258,10 @@ const (
 	StoreNetworkUnlock     = "BitLocker Network Unlock"
 )
 
+// StoreShieldedVM is the store of Hyper-V's own certificates. One protects data and one signs: the
+// certificate's DataUses says which (DataUseVirtualTPM).
+const StoreShieldedVM = "Shielded VM Local Certificates"
+
 // StoreProtectsData says whether the certificates of a Windows store protect data. What one
 // protects can be copied today and opened later, while a key that only proves who somebody is
 // (the other stores) is at risk once a quantum computer exists.
@@ -277,6 +281,9 @@ const (
 
 	// DataUseBackups is said by a backup program's settings, and not by the certificate.
 	DataUseBackups = "backups"
+
+	// DataUseVirtualTPM is said by the store that the certificate is in, and its name.
+	DataUseVirtualTPM = "Hyper-V virtual TPM"
 )
 
 // ProtectsData says whether the key opens disks, files or messages: the certificate says so, or

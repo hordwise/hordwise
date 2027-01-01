@@ -216,6 +216,12 @@ func windowsKeys() *machinereport.Report {
 	expired.NotAfter, expired.Expired, expired.PrivateKey = keysPast, true, "in the store"
 	r.StoreCertificates = []certreport.CertificateFile{
 		inStore(rootFile("cd34", "CN=Store Root One", "c2", keyRSA4096), `LocalMachine\AuthRoot`), inStore(rootFile("ef56", "CN=Store Root Two", "c3", keyP256), `LocalMachine\AuthRoot`), expired}
+	virtualTPM := inStore(certificateFile("0a1b", "CN=Shielded VM Encryption Certificate (UntrustedGuardian) (HOST)", "c6", certinfo.PublicKeyReport{Algorithm: "RSA", Bits: 2048}, "SHA256-RSA"), certreport.StoreShieldedVM)
+	virtualTPM.DataUses = []string{certreport.DataUseVirtualTPM}
+	signing := inStore(certificateFile("0a1b", "CN=Shielded VM Signing Certificate (UntrustedGuardian) (HOST)", "c7", certinfo.PublicKeyReport{Algorithm: "RSA", Bits: 2048}, "SHA256-RSA"), certreport.StoreShieldedVM)
+	r.StoreCertificates = append(r.StoreCertificates, virtualTPM, signing)
+	r.EncryptionKeys = []encryptionkeyreport.Key{{File: `C:\Users\ann\AppData\Roaming\Microsoft\Protect\S-1-5-21-1\BK-EXAMPLE`, Owner: "domain EXAMPLE", Program: encryptionkeyreport.ProgramDPAPI,
+		Use: encryptionkeyreport.UseSavedSecrets, PublicOnly: true, Algorithm: "RSA", Bits: 2048}}
 	r.UnsignedRepositories = []string{"example"}
 	r.SecureBoot = &signingreport.SecureBoot{State: "off", RefusedHashes: 7}
 	return r

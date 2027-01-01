@@ -112,18 +112,49 @@ CERTIFICATES AND KEYS
     Certificates in these stores
     ----------------------------
 
-      STORE                  SUBJECT         TYPE              KEY            VALID TO
-      ---------------------  --------------  ----------------  -------------  --------------------
-      LocalMachine\AuthRoot  Store Root One  root              RSA 4096 bits  2040-01-02
+      STORE                           TYPE              KEY            VALID TO              PRIVATE KEY
+      ------------------------------  ----------------  -------------  --------------------  ------------
+      LocalMachine\AuthRoot           root              RSA 4096 bits  2040-01-02
+          Subject:            Store Root One
           Signed with:        RSA with SHA-256 (self-signed)
           Policy compliance:  non-compliant (quantum-vulnerable root key)
-      LocalMachine\AuthRoot  Store Root Two  root              ECDSA P-256    2040-01-02
+      LocalMachine\AuthRoot           root              ECDSA P-256    2040-01-02
+          Subject:            Store Root Two
           Signed with:        RSA with SHA-256 (self-signed)
           Policy compliance:  non-compliant (quantum-vulnerable root key)
-      LocalMachine\CA        Expired         not an authority  RSA 1024 bits  2021-01-02 (expired)
-          Signed with:        RSA with SHA-1
-          Private key:        in the store
-          Policy compliance:  not assessed (expired)
+      LocalMachine\CA                 not an authority  RSA 1024 bits  2021-01-02 (expired)  in the store
+          Subject: Expired   Signed with: RSA with SHA-1   Policy compliance: not assessed (expired)
+      Shielded VM Local Certificates  not an authority  RSA 2048 bits  2040-01-02
+          Subject:            Shielded VM Encryption Certificate (UntrustedGuardian) (HOST)
+          Signed with:        RSA with SHA-256
+          Policy compliance:  non-compliant (quantum-vulnerable)
+      Shielded VM Local Certificates  not an authority  RSA 2048 bits  2040-01-02
+          Subject:            Shielded VM Signing Certificate (UntrustedGuardian) (HOST)
+          Signed with:        RSA with SHA-256
+          Policy compliance:  non-compliant (quantum-vulnerable)
+
+      “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today for
+      the certificates that open encrypted disks, files, messages, backups and virtual TPMs, such as
+      those of recovery agents and of EFS users, as what they open can be copied now. For the others, it
+      is a future risk.
+
+  ENCRYPTION KEYS
+  ---------------
+    This section lists the keys that can open encrypted files, messages, backups and saved secrets: those
+    of GnuPG, age, SOPS, Windows and backup programs. Hordwise never shows or saves the secret part, and
+    leaves out the names and email addresses that the keys contain.
+
+    KEY            PROGRAM        BELONGS TO      POLICY COMPLIANCE
+    -------------  -------------  --------------  -----------------
+    RSA 2048 bits  Windows DPAPI  domain EXAMPLE  non-compliant (quantum-vulnerable)
+        Used for:           Saved secrets (domain key)
+        File:               C:\Users\ann\AppData\Roaming\Microsoft\Protect\S-1-5-21-1\BK-EXAMPLE
+
+    “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today, as
+    what was encrypted with the key can be copied now, and opened later.
+
+    A domain key can open the passwords and private keys that Windows has saved for any user of the
+    domain. Its private half is on the domain controllers.
 
   PACKAGE-SIGNING KEYS
   --------------------
@@ -248,6 +279,58 @@ PROBLEMS
           "text": "quantum-vulnerable root key"
         }
       ]
+    },
+    {
+      "part": "certificate_file_key",
+      "item": "c600000000000000000000000000000000000000000000000000000000000000 (protects data)",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "certificate_file_key",
+      "item": "c700000000000000000000000000000000000000000000000000000000000000",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "certificate_file_signature",
+      "item": "c700000000000000000000000000000000000000000000000000000000000000",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "encryption_key",
+      "item": "C:\\Users\\ann\\AppData\\Roaming\\Microsoft\\Protect\\S-1-5-21-1\\BK-EXAMPLE",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
     }
   ],
   "compliant": null,
@@ -257,7 +340,10 @@ PROBLEMS
     "Trusted root CA CN=Domain Root (ECDSA P-256 key) in LocalMachine\\Root (quantum-vulnerable root key)",
     "Certificate file C:\\one.crt (File Root One): key RSA 4096 bits (quantum-vulnerable root key)",
     "Certificate file C:\\copy.crt (File Root One): key RSA 4096 bits (quantum-vulnerable root key)",
-    "2 root CA certificates in Windows certificate stores (quantum-vulnerable root key)"
+    "Certificate in Windows store Shielded VM Local Certificates (Shielded VM Encryption Certificate (UntrustedGuardian) (HOST)): key RSA 2048 bits (quantum-vulnerable)",
+    "Certificate in Windows store Shielded VM Local Certificates (Shielded VM Signing Certificate (UntrustedGuardian) (HOST)): key RSA 2048 bits, signature RSA with SHA-256 (quantum-vulnerable)",
+    "2 root CA certificates in Windows certificate stores (quantum-vulnerable root key)",
+    "Encryption key: RSA 2048 bits (C:\\Users\\ann\\AppData\\Roaming\\Microsoft\\Protect\\S-1-5-21-1\\BK-EXAMPLE) (quantum-vulnerable)"
   ],
   "not_covered": [],
   "not_judged": [],

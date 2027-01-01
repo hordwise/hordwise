@@ -76,3 +76,29 @@ func TestPurposeIsKept(t *testing.T) {
 		t.Errorf("got %+v", report.StoreCertificates)
 	}
 }
+
+// TestVirtualTPMs: of Hyper-V's two certificates, the one that encrypts opens the virtual TPMs, and is
+// a risk today. The names are those that Windows gives them, and neither says what it is for.
+func TestVirtualTPMs(t *testing.T) {
+	found := []certificates.StoreCertificate{}
+	add := func(store, name string, usage x509.KeyUsage) {
+		certificate, _, _ := testCertificate(t, name)
+		certificate.KeyUsage, certificate.ExtKeyUsage, certificate.IsCA = usage, nil, false
+		found = append(found, certificates.StoreCertificate{Store: "HKLM", Name: store, Certificate: certificate, Key: certificates.KeySoftware})
+	}
+	add(certreport.StoreShieldedVM, "Shielded VM Encryption Certificate (UntrustedGuardian) (HOST)", 0)
+	add("shielded vm local certificates", "our own", x509.KeyUsageKeyEncipherment)
+	add(certreport.StoreShieldedVM, "Shielded VM Signing Certificate (UntrustedGuardian) (HOST)", 0)
+	add(certreport.StoreShieldedVM, "our own that signs", x509.KeyUsageDigitalSignature)
+	add("Trusted People", "Shielded VM Encryption Certificate (UntrustedGuardian) (HOST)", 0)
+	report := &machinereport.Report{}
+	certfiles.AddStoreCertificates(report, found, nil, time.Now())
+	if len(report.StoreCertificates) != len(found) {
+		t.Fatalf("got %+v", report.StoreCertificates)
+	}
+	for i, c := range report.StoreCertificates {
+		if want := i < 2; slices.Equal(c.DataUses, []string{certreport.DataUseVirtualTPM}) != want || c.ProtectsData() != want {
+			t.Errorf("%s in %s: %q", c.Subject, c.Store, c.DataUses)
+		}
+	}
+}

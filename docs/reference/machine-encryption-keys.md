@@ -1,6 +1,6 @@
 # Encryption keys on a machine
 
-How `hordwise host` finds and judges the keys that open encrypted files, messages and backups:
+How `hordwise host` finds and judges the keys that open encrypted files, messages, backups and saved secrets:
 those of GnuPG, age, SOPS, Windows and some backup programs. They are in the report under
 **Certificates and keys**, as **Encryption keys**.
 
@@ -47,6 +47,7 @@ The [disk search](machine-scans.md) finds the keys, in any folder that it covers
 | --- | --- |
 | GnuPG | Each `.key` file in a folder called `private-keys-v1.d`, which is in `~/.gnupg` or, on Windows, `%APPDATA%\gnupg`. |
 | Windows | The certificates in each user's **Personal** store, which Windows keeps in files in `%APPDATA%\Microsoft\SystemCertificates\My`. |
+| Windows DPAPI | The domain's public key and the users' master keys, in `%APPDATA%\Microsoft\Protect`. |
 | SOPS | `sops/age/keys.txt`, in the user's folder of settings. |
 | Age | Files with a usual name: `key.txt`, `keys.txt`, `age.txt`, `age.key`, `age-key.txt`, `age-keys.txt`, `identity.txt`, `identities.txt`, `identities`, or one that ends in `.agekey`. |
 
@@ -55,7 +56,7 @@ The [disk search](machine-scans.md) finds the keys, in any folder that it covers
 - **No names or email addresses.** Hordwise leaves out those in keys and certificates. The report shows the user's folder and the file. To see which
   GnuPG key a file is, its owner can run `gpg --list-secret-keys --with-keygrip`: the file is named after the
   *keygrip*.
-- **Only private keys,** apart from those of backups. The public keys and certificates of other people are
+- **Only private keys,** apart from those of backups and of a Windows domain. The public keys and certificates of other people are
   not listed, and nor are keys that can only sign.
 
 ### Backup programs
@@ -91,6 +92,29 @@ Windows also copies the certificate of each user of EFS to the machine's **Trust
 report shows that copy, with the name on it, under
 [Windows certificate stores](machine-certificates.md#other-windows-stores). It is judged in the same way.
 
+PowerShell's type of certificate for documents is also the one that Microsoft's examples use for the
+**Always Encrypted** columns of SQL Server.
+
+### Secrets that Windows saves
+
+Windows saves passwords and private keys for its users, and encrypts them with the Data Protection API
+(DPAPI). In a domain, they can be opened in two ways: with the user's password, or with **the domain's
+key**, for when the password is lost. The report lists that key:
+
+```text
+KEY            PROGRAM        BELONGS TO   USED FOR                    POLICY COMPLIANCE
+-------------  -------------  -----------  --------------------------  ------------------------------------
+RSA 2048 bits  Windows DPAPI  domain CORP  Saved secrets (domain key)  non-compliant (quantum-vulnerable)
+```
+
+- **One key opens what every user of the domain has saved.** It is listed once, however many users have a copy
+  of its public half. The private half is on the domain controllers.
+- **What is at risk is a copy of a user's profile,** as in a backup or on a file server.
+- **Hordwise does not read the secrets.** It reads the domain's public key, `BK-` and the name of the domain, and
+  only the lengths and the key's identifier in each user's master key.
+- **An earlier key of the domain** is listed too, if a master key still uses it.
+- **Users of the machine itself,** who are not in a domain, have no such key.
+
 ### Certificates elsewhere
 
 Certificates with these purposes are judged as a risk today wherever Hordwise lists them: in other
@@ -122,6 +146,10 @@ For a file that Windows encrypted, `cipher /c FILE` lists the certificates that 
 
 For backups, no key is post-quantum yet. Limit who can copy the backups, and consider storing them on a disk or
 service that encrypts them with AES as well.
+
+The key of a Windows domain cannot simply be replaced: [Microsoft has no supported
+way](https://learn.microsoft.com/en-us/windows/win32/seccng/cng-dpapi-backup-keys-on-ad-domain-controllers) to change it.
+Limit who can copy users' profiles, and the backups that hold them.
 
 A new key does not protect copies that somebody already has. If such a file holds passwords or other
 secrets, change those too.

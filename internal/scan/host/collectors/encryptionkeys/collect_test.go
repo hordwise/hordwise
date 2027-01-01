@@ -52,7 +52,9 @@ func scanned(t *testing.T, root string) []encryptionkeyreport.Key {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(text), secret) || regexp.MustCompile(`(?i)example\.test|secret`).Match(text) {
+	// What a domain's key is for has the word in it.
+	checked := strings.ReplaceAll(string(text), encryptionkeyreport.UseSavedSecrets, "")
+	if strings.Contains(checked, secret) || regexp.MustCompile(`(?i)example\.test|secret`).MatchString(checked) {
 		t.Errorf("a secret, a name or an address is in the report: %s", text)
 	}
 	return report.EncryptionKeys

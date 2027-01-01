@@ -419,10 +419,10 @@ const (
 	futureRiskHelp = "This is a future risk: it does not put traffic recorded today at risk."
 	bothRisksHelp  = "Key establishment is a risk today, as traffic can be recorded now. Authentication is a future risk."
 
-	dataCertificateHelp = "This is a risk today for the certificates that open encrypted disks, files, messages and backups, " +
+	dataCertificateHelp = "This is a risk today for the certificates that open encrypted disks, files, messages, backups and virtual TPMs, " +
 		"such as those of recovery agents and of EFS users, as what they open can be copied now. For the others, it is a future risk."
 
-	dataKeyHelp = "This is a risk today, as files, messages and backups that were encrypted with the key can be copied now, and opened later."
+	dataKeyHelp = "This is a risk today, as what was encrypted with the key can be copied now, and opened later."
 
 	sha1ExchangeHelp = "SHA-1 is no longer safe for signatures, and is being phased out for every use. The policy prefers a method with SHA-256 or SHA-512."
 

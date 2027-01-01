@@ -155,10 +155,14 @@ other [Windows certificate stores](machine-certificates.md#what-is-found):
 | BitLocker Network Unlock | The disks of the machines that a Windows server unlocks over the network. |
 | BitLocker recovery agent | Every BitLocker disk that was set up with it. |
 | Encrypting File System recovery agent | Every file that was encrypted with EFS while it was set. |
+| Hyper-V virtual TPM | The virtual TPM of each virtual machine that was given one on this host. It often unlocks the virtual machine's BitLocker disk. |
 
 **These are a risk today**, unlike most certificates, which prove who somebody is. Somebody could copy
 an encrypted disk or file now, and open it with a future quantum computer. A classical key here is
 therefore *non-compliant*, even if the certificate has expired.
+
+Hyper-V makes two certificates, in the store **Shielded VM Local Certificates**. Hordwise goes by their names,
+because neither says what it is for. The one for signing protects no data, and is judged as proof of identity.
 
 The certificates of people who encrypt files with EFS are judged in the same way. See
 [encryption keys](machine-encryption-keys.md#windows-certificates).
