@@ -372,6 +372,7 @@ encryption: The ciphers offered, in order of preference.
 mac: The message authentication codes offered.
 compression: The compression methods offered.
 host_keys: Each distinct host key the server holds.
+group_exchange_bits: The size in bits of the smallest group the server gave for its diffie-hellman-group-exchange methods; null if it has none, or it was not measured.
 
 == sshreport.ClientReport: An SSH client's offer.
 client_banner: The line the client introduced itself with.

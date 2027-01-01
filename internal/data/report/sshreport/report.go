@@ -16,6 +16,10 @@ type Report struct {
 	// its order of preference.
 	KeyEstablishment []AlgorithmReport `json:"key_establishment"`
 
+	// GroupExchangeBits is the size in bits of the smallest group the server gave for
+	// its group exchange methods. It is 0 if it has none, or if that was not measured.
+	GroupExchangeBits scalar.Bits `json:"group_exchange_bits"`
+
 	// HostKeyAlgorithms lists the signature algorithms the server offers
 	// for proving its identity, in its order of preference.
 	HostKeyAlgorithms []AlgorithmReport `json:"host_key_algorithms"`

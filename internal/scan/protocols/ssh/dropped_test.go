@@ -71,7 +71,7 @@ func TestServerThatDropsLater(t *testing.T) {
 			t.Errorf("no %q in %q", want, problems)
 		}
 	}
-	if !strings.Contains(notes, "group size") || !slices.Equal(report.Incomplete, []string{coverage.HostKeyNotFetched}) {
+	if !strings.Contains(notes, "could not measure its size") || !slices.Equal(report.Incomplete, []string{coverage.HostKeyNotFetched}) {
 		t.Errorf("notes %q, incomplete %v", notes, report.Incomplete)
 	}
 }

@@ -97,10 +97,15 @@ is happening.
 
 ## SSH
 
-One connection is enough, as the server's first message lists every
-algorithm it supports. It gives the key establishment methods (including `mlkem768x25519-sha256` and
+The server's first message lists every algorithm it supports, which means that one
+connection is enough for the lists. It gives the key establishment methods (including `mlkem768x25519-sha256` and
 `sntrup761x25519-sha512`), ciphers and MACs. One part-finished handshake
 for each host key type fetches the host keys.
+
+With `diffie-hellman-group-exchange`, the server chooses the Diffie-Hellman group, and its list does
+not say how large that is. Hordwise asks for the smallest group that the server will give, which takes
+one to four more connections. The report shows the size, as in *2048-bit group or larger*: a client
+that asks for a larger group may be given one. If a group is under 2048 bits, the policy calls it non-compliant.
 
 ---
 

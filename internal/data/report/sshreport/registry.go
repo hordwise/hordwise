@@ -7,7 +7,12 @@ package sshreport
 // description of what kind of algorithm each one is. Names we do not
 // recognise are still reported, with the type "unknown".
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+)
 
 // Key exchange types: the values of AlgorithmReport.Type for a key
 // exchange (see KeyEstablishmentType).
@@ -27,6 +32,33 @@ const (
 // ServerChoosesGroup ends the type of a group exchange, for programs that read the
 // results. The reports leave it out, as the description says so too.
 const ServerChoosesGroup = ", group chosen by server"
+
+// GroupNotMeasured starts the note on a group exchange whose group was not seen. The reason
+// follows.
+const GroupNotMeasured = "For diffie-hellman-group-exchange methods, the server chooses the group, and Hordwise could not measure its size"
+
+// IsGroupExchange says whether a method is a group exchange that Hordwise can measure.
+func IsGroupExchange(name string) bool {
+	primitives := keyEstablishmentPrimitives[name]
+	return len(primitives) > 0 && primitives[0] == groupUnknown
+}
+
+// SetGroup fills in the size of the group that the server gave, and puts primitive, the
+// building block that a policy judges it by, in place of the one for an unknown group.
+func (r *Report) SetGroup(bits int, primitive string) {
+	r.GroupExchangeBits = scalar.Bits(bits)
+	for i := range r.KeyEstablishment {
+		method := &r.KeyEstablishment[i]
+		if !IsGroupExchange(method.Name) {
+			continue
+		}
+		method.Description = fmt.Sprintf("%d-bit group or larger, chosen by the server", bits)
+		method.Primitives = append([]string{primitive}, keyEstablishmentPrimitives[method.Name][1:]...)
+	}
+}
+
+// groupUnknown is the building block of a group exchange whose group was not measured.
+const groupUnknown = "FFDH-server-chosen"
 
 // keyEstablishmentDetails gives extra detail for well-known key exchange names.
 var keyEstablishmentDetails = map[string]string{
@@ -190,8 +222,8 @@ var keyEstablishmentPrimitives = map[string][]string{
 	"diffie-hellman-group16-sha512":        {"FFDH-4096", "SHA-512"},
 	"diffie-hellman-group17-sha512":        {"FFDH-6144", "SHA-512"},
 	"diffie-hellman-group18-sha512":        {"FFDH-8192", "SHA-512"},
-	"diffie-hellman-group-exchange-sha1":   {"FFDH-server-chosen", "SHA-1"},
-	"diffie-hellman-group-exchange-sha256": {"FFDH-server-chosen", "SHA-256"},
+	"diffie-hellman-group-exchange-sha1":   {groupUnknown, "SHA-1"},
+	"diffie-hellman-group-exchange-sha256": {groupUnknown, "SHA-256"},
 }
 
 // hostKeyAlgorithmPrimitives gives the building blocks of each host key
