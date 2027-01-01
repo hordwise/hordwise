@@ -62,6 +62,11 @@ func TestRedirectTarget(t *testing.T) {
 		{"http://example.com/", "", "", "plain HTTP"},
 		{"ftp://example.com/", "", "", "not HTTPS"},
 		{"https://vpn.example.com/login", "vpn.example.com", "443", "same server"},
+		// These would go into a command to copy.
+		{"https://a$(id).example.com/", "", "", "could not be read"},
+		{"https://a%3Bid.example.com/", "", "", "could not be read"},
+		{"https://-x.example.com/", "", "", "could not be read"},
+		{"https://gw2.example.com:70000/", "", "", "could not be read"},
 		{"https:///nohost", "", "", "could not be read"},
 	}
 	for _, test := range tests {

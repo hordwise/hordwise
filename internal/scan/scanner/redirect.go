@@ -134,6 +134,10 @@ func redirectTarget(location string, scannedName string, scannedPort string) (ho
 	if port == "" {
 		port = "443"
 	}
+	// Both end up in a command for the reader to copy.
+	if !hostname.IsPlain(host) || !hostname.IsPort(port) {
+		return "", "", "not scanned: the redirect address could not be read"
+	}
 	if host == strings.ToLower(scannedName) && port == scannedPort {
 		return host, port, "not scanned: there is nothing more to scan, as the redirect stays on the same server"
 	}
