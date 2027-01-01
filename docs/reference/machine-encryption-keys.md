@@ -50,7 +50,7 @@ The [disk search](machine-scans.md) finds the keys, in any folder that it covers
 | Windows | The certificates in each user's **Personal** store, which Windows keeps in files in `%APPDATA%\Microsoft\SystemCertificates\My`. |
 | Windows DPAPI | The domain's public key and the users' master keys, in `%APPDATA%\Microsoft\Protect`. |
 | SOPS | `sops/age/keys.txt`, in the user's folder of settings. |
-| Age | Files with a usual name: `key.txt`, `keys.txt`, `age.txt`, `age.key`, `age-key.txt`, `age-keys.txt`, `identity.txt`, `identities.txt`, `identities`, or one that ends in `.agekey`. |
+| Age | Files with a usual name: `key.txt`, `keys.txt`, `age.txt`, `age.key`, `age-key.txt`, `.age-key.txt`, `age-keys.txt`, `pq-key.txt`, `identity.txt`, `identities.txt`, `identities`, or one that ends in `.agekey`. |
 
 - **No secrets.** Hordwise keeps only the kind of key. It stops reading a GnuPG key before the
   secret part, and drops the secret part of an age key as it passes over it.

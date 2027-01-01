@@ -31,6 +31,7 @@ import (
 
 // ageNames are the usual names of files with age's keys, in lower case.
 var ageNames = []string{"key.txt", "keys.txt", "age.txt", "age.key", "age-key.txt", "age-keys.txt",
+	".age-key.txt", "pq-key.txt", // sops-nix, for NixOS
 	"identity.txt", "identities.txt", "identities"}
 
 // mayBeAgeKeys says whether a file may have age's keys, by its name. Some of the names are common
