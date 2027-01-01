@@ -7255,6 +7255,13 @@
           },
           "type": "array"
         },
+        "group_exchange_bits": {
+          "description": "The size in bits of the smallest group the server gave for its diffie-hellman-group-exchange methods; null if it has none, or it was not measured.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "host_key_algorithms": {
           "description": "The host key signature algorithms offered, in order of preference.",
           "items": {
@@ -7306,6 +7313,7 @@
         "compression",
         "encryption",
         "extension_markers",
+        "group_exchange_bits",
         "host_key_algorithms",
         "host_keys",
         "key_establishment",

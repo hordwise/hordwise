@@ -8,6 +8,8 @@ package ssh
 //     key exchange and host key algorithm it supports (see kexinit.go).
 //  2. For each host key algorithm, connect again to fetch the actual host
 //     key, and describe it (see hostkeys.go).
+//  3. If it has a group exchange method, connect again to see how large a group it
+//     gives (see groupexchange.go).
 
 import (
 	"errors"
@@ -40,6 +42,10 @@ type Scanner struct {
 
 	// incomplete says why the scan did not finish (package coverage).
 	incomplete []string
+
+	// turnedAway is that the server stopped answering, or dropped connections, while
+	// its host keys were fetched.
+	turnedAway bool
 }
 
 // Scan scans the server and returns the report. Problems along the way are
@@ -78,17 +84,13 @@ func (s *Scanner) Scan() *sshreport.Report {
 
 	report.KeyEstablishment, report.HostKeyAlgorithms, report.ExtensionMarkers = describeKexInit(kex)
 	report.Encryption, report.MAC, report.Compression = describeSymmetric(kex)
-	// Group exchange is explained only when the server offers it.
-	for _, method := range report.KeyEstablishment {
-		if strings.HasPrefix(method.Name, "diffie-hellman-group-exchange") {
-			report.Notes = append(report.Notes,
-				"For diffie-hellman-group-exchange methods, the server chooses the group size during each connection. Hordwise does not measure it, and a small, weak group would not show in this report.")
-			break
-		}
-	}
 
 	// Step 2: the host keys themselves.
 	report.HostKeys = s.collectHostKeys(kex.HostKeyAlgorithms)
+
+	// Step 3: the group of a group exchange. It comes last, as OpenSSH turns a machine away
+	// that connects often without logging in, and the host keys matter more.
+	s.describeGroups(report)
 
 	report.Incomplete = s.incomplete
 	report.Problems = s.problems
@@ -184,6 +186,7 @@ func (s *Scanner) collectHostKeys(algorithms []string) []sshreport.HostKeyReport
 			keys = append(keys, described)
 		}
 	}
+	s.turnedAway = silent > 0 || len(notTried) > 0 || len(cutOff) > 0
 	if len(notTried) > 0 {
 		s.incomplete = coverage.Add(s.incomplete, coverage.Blocked, coverage.HostKeyNotFetched)
 		s.addProblem("the server stopped answering, and Hordwise did not ask for the host key for " + strings.Join(notTried, ", ") +

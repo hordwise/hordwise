@@ -151,6 +151,7 @@ These SSH servers were scanned.
 - Ciphers, MACs and compression (read from the same KEXINIT message as the key establishment, with no extra connections) checked on OpenSSH 10.0p2 (Debian 13), 2026-12-12.
 - OpenSSH 10.6p2 (Alpine), 2026-12-25: a post-quantum host key (`ssh-mldsa44-ed25519`), a certificate for it, and certificates signed by a post-quantum authority. All were fetched and judged, with the fingerprints that `ssh-keygen` shows.
 - Microsoft's OpenSSH for Windows: 9.5 (built into Server 2025 and the Server 2028 preview) offers no post-quantum key establishment; the 10.4 preview from Win32-OpenSSH, with default settings, offers mlkem768x25519-sha256 first and both sntrup761 names.
+- The size of the group in `diffie-hellman-group-exchange-sha256` (2027-01-01): 2048 bits on OpenSSH 9.9 (AlmaLinux 10) and 9.5 (Windows Server). AlmaLinux gave 4096 or 8192 bits to a request that allowed more. FreeBSD 15.1 (10.0) and macOS 26 (10.5) do not offer the method.
 - The report matched `ssh -vv`
 
 ### Dropbear

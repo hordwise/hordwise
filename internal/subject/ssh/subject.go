@@ -258,7 +258,11 @@ func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 	ssh := report.SSH
 	var assets []subject.Asset
 	for _, kex := range ssh.KeyEstablishment {
-		assets = append(assets, subject.Algorithm{Name: kex.Name, Role: subject.KeyEstablishment, Primitives: kex.Primitives})
+		asset := subject.Algorithm{Name: kex.Name, Role: subject.KeyEstablishment, Primitives: kex.Primitives}
+		if ssh.GroupExchangeBits > 0 && sshreport.IsGroupExchange(kex.Name) { // two servers can have different groups under this name
+			asset.Ref = fmt.Sprintf("algorithm:%s:%d", kex.Name, ssh.GroupExchangeBits)
+		}
+		assets = append(assets, asset)
 	}
 	for _, a := range ssh.HostKeyAlgorithms {
 		assets = append(assets, subject.Algorithm{Name: a.Name, Role: subject.Signature, Primitives: a.Primitives})
