@@ -49,7 +49,7 @@ and is connected to only if its number is well known.
 
 Each program and library found by the disk search is read for the list of
 libraries it is built to load: an ELF file's `NEEDED` entries on Linux and
-FreeBSD, and a Windows file's import and delay-load import tables. Each
+FreeBSD (on Windows, ELF files are left alone), and a Windows file's import and delay-load import tables. Each
 name is then looked for the way the system's loader would look for it, so
 that the right copy is found. `ldd` is never used, because it can run the
 program.

@@ -320,6 +320,8 @@ FIPS mode. All that a service accepts is judged by your
   Kubernetes settings, Envoy's control plane, HAProxy pattern files (`-f`), and
   some one-line or brace-less Caddyfiles.
 - **A port open only inside a container** is not checked.
+- **Connecting stops after 20 minutes.** Services left then are listed as not checked.
+- **Settings of a program that an ordinary user started** replace nothing.
 
 To check from another machine, scan it over the network, giving the
 site's name with `--sni NAME`.

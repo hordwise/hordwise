@@ -342,6 +342,8 @@ scan.
 - **A scan sees one moment, from one place.** A load balancer or firewall may
   answer differently elsewhere.
 - **Some servers block repeated connections**, especially VNC.
+- **A scan of one service stops after 20 minutes.** Most take seconds. The report then says that
+  the scan stopped early.
 - **Some VPN servers answer DTLS only after a login** over TCP (ocserv, tried),
   and a scan finds nothing.
 
