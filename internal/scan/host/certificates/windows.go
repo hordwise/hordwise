@@ -25,6 +25,7 @@ import (
 	"strings"
 	"unicode/utf16"
 
+	"github.com/hordwise/hordwise/internal/data/report/certreport"
 	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 	"github.com/hordwise/hordwise/internal/scan/host/certread"
 )
@@ -40,10 +41,10 @@ type Registry interface {
 // Where the private key of a certificate is.
 const (
 	KeyNone     = "none on this machine"
-	KeySoftware = "software key store"
-	KeyTPM      = "TPM"
-	KeySmart    = "smart card"
-	KeyOther    = "other provider"
+	KeySoftware = certreport.KeyInSoftware
+	KeyTPM      = certreport.KeyInTPM
+	KeySmart    = certreport.KeyInSmartCard
+	KeyOther    = certreport.KeyInOtherProvider
 )
 
 // Own is one certificate the machine holds for its own use.

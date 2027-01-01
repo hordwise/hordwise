@@ -389,7 +389,7 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		text += ")"
 		if k.Algorithm != "" && !strings.HasPrefix(k.Algorithm, "not known") {
 			ref := b.AddPublicKey(subject.KeyComponent{
-				Ref: "private-key:" + k.Path, Name: k.Path, ID: k.SHA256Fingerprint,
+				Ref: subject.PrivateKeyRef(k.Path, ""), Name: k.Path, ID: k.SHA256Fingerprint,
 				Algorithm: k.Algorithm, Bits: int(k.Bits), Curve: k.Curve, Private: true,
 				Locations: subject.LocationsOf(k.Path),
 			})
@@ -408,8 +408,10 @@ var _ subject.Referring = Subject{}
 
 // MachineRefs says that a machine depends on its private keys, which are its
 // own: the same path on another machine holds another key (subject.Referring).
+// That goes for the private keys that other subjects add too (machinecerts and
+// openssh), as the references of all of them start the same.
 func (Subject) MachineRefs() []subject.MachineRef {
-	return []subject.MachineRef{{Prefix: "private-key:", PerMachine: true}}
+	return []subject.MachineRef{{Prefix: subject.PrivateKeyPrefix, PerMachine: true}}
 }
 
 // addCertificateFiles adds certificates found in files or Windows stores.

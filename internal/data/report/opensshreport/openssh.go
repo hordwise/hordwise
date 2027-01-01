@@ -399,6 +399,13 @@ type HostKey struct {
 	Note string `json:"note,omitempty"`
 }
 
+// PublicPath is the file the public key was read from: the private key's with
+// ".pub" after it, or Path itself where the configuration names the public file,
+// as it can when an agent holds the private key.
+func (k HostKey) PublicPath() string {
+	return strings.TrimSuffix(k.Path, ".pub") + ".pub"
+}
+
 // The names the policy's verdicts use for these (judgement.Item.Part), and in
 // each comment what the item is.
 const (

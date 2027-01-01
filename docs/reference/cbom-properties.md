@@ -184,6 +184,7 @@ For a server the values are `yes` or `no`, and for a client `offered` or
 | `certificate-authority-key` | The key of the authority that signed an SSH host certificate. |
 | `machine-certificate` | A certificate the machine's services use, and where it is. |
 | `certificate-file`, `key-file` | A certificate or private key in a file. |
+| `private-key-held-in`, `private-key-provider` | For a private key that Windows holds: where it is, such as `software key store` or `TPM`, and the name of the key storage provider. |
 | `store-certificate` | A certificate in another Windows store. |
 | `trust-store` | A list of trusted authorities. |
 | `container-trust-store` | The list in images or a container. |

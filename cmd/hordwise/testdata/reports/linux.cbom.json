@@ -1534,7 +1534,7 @@
       "evidence": {
         "occurrences": [
           {
-            "location": "/etc/ssh/ssh_host_ed25519_key"
+            "location": "/etc/ssh/ssh_host_ed25519_key.pub"
           }
         ]
       }
@@ -1561,7 +1561,7 @@
       "evidence": {
         "occurrences": [
           {
-            "location": "/etc/ssh/ssh_host_rsa_key"
+            "location": "/etc/ssh/ssh_host_rsa_key.pub"
           }
         ]
       }
@@ -1637,6 +1637,68 @@
           "value": "ann: Ed25519 in /home/ann/.ssh/authorized_keys line 4"
         }
       ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "private-key:/etc/ssh/ssh_host_ed25519_key",
+      "name": "/etc/ssh/ssh_host_ed25519_key",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.3.101.112",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "id": "SHA256:aa",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:Ed25519"
+            },
+            {
+              "type": "publicKey",
+              "ref": "key:SHA256:aa"
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/etc/ssh/ssh_host_ed25519_key"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "private-key:/etc/ssh/ssh_host_rsa_key",
+      "name": "/etc/ssh/ssh_host_rsa_key",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "id": "SHA256:bb",
+          "size": 1024,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA-1024"
+            },
+            {
+              "type": "publicKey",
+              "ref": "key:SHA256:bb"
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/etc/ssh/ssh_host_rsa_key"
+          }
+        ]
+      }
     },
     {
       "type": "cryptographic-asset",

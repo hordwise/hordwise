@@ -77,18 +77,19 @@ func TestLocations(t *testing.T) {
 		byRef[c.BOMRef] = c
 	}
 	for ref, want := range map[string][]string{
-		"library:/usr/lib/libssl.so.3@3.5.1": {"/usr/lib/libssl.so.3", "/opt/lib/libssl.so.3"},
-		"go:/usr/bin/caddy@go1.26":           {"/usr/bin/caddy", "/srv/caddy"},
-		`dotnet:C:\app\app.exe`:              {`C:\app\app.exe`},
-		"java:/usr/lib/jvm/java-21@21":       {"/usr/lib/jvm/java-21"},
-		"key:SHA256:host":                    {"/etc/ssh/ssh_host_ed25519_key"},
-		"certificate:" + both:                {"/etc/tls/web.pem [Docker container shop]", "/home/alice/web.pem"},
-		"certificate:" + stored:              {`HKLM\CA [Windows store Intermediate]`},
-		"certificate:" + own:                 {"/etc/ssl/ca.pem"},
-		"certificate:" + plain:               {}, // as the public lists are (see truststore)
-		"private-key:/srv/key.pem":           {"/srv/key.pem"},
-		"signing-key:rpm:AB12":               {"/etc/pki/rpm-gpg/KEY"},
-		"algorithm:Ed25519":                  {},
+		"library:/usr/lib/libssl.so.3@3.5.1":                         {"/usr/lib/libssl.so.3", "/opt/lib/libssl.so.3"},
+		"go:/usr/bin/caddy@go1.26":                                   {"/usr/bin/caddy", "/srv/caddy"},
+		`dotnet:C:\app\app.exe`:                                      {`C:\app\app.exe`},
+		"java:/usr/lib/jvm/java-21@21":                               {"/usr/lib/jvm/java-21"},
+		"key:SHA256:host":                                            {"/etc/ssh/ssh_host_ed25519_key.pub"},
+		"private-key:/etc/ssh/ssh_host_ed25519_key":                  {"/etc/ssh/ssh_host_ed25519_key"},
+		"certificate:" + both:                                        {"/etc/tls/web.pem [Docker container shop]", "/home/alice/web.pem"},
+		"certificate:" + stored:                                      {`HKLM\CA [Windows store Intermediate]`},
+		"certificate:" + own:                                         {"/etc/ssl/ca.pem"},
+		"certificate:" + plain:                                       {}, // as the public lists are (see truststore)
+		"private-key:/srv/key.pem":                                   {"/srv/key.pem"},
+		"signing-key:rpm:AB12":                                       {"/etc/pki/rpm-gpg/KEY"},
+		"algorithm:Ed25519":                                          {},
 		"jar:/srv/app.war!WEB-INF/lib/bcprov.jar#Bouncy Castle@1.80": {"/srv/app.war!WEB-INF/lib/bcprov.jar"},
 		"openssh:Docker container shop/usr/sbin/sshd@9.9":            {"/usr/sbin/sshd [Docker container shop]"},
 	} {
@@ -140,8 +141,8 @@ func TestLocationsNameTheirMachine(t *testing.T) {
 		"certificate:" + strings.Repeat("6", 64): {"/srv/app.crt [a]", "/etc/app.crt [b]"},
 		"private-key:machine=a:/srv/key.pem":     {"/srv/key.pem [a]"},
 		"private-key:machine=b:/srv/key.pem":     {"/srv/key.pem [b]"},
-		"key:SHA256:a":                           {"/etc/ssh/key [a]"},
-		"key:SHA256:b":                           {"/etc/ssh/key [b]"},
+		"key:SHA256:a":                           {"/etc/ssh/key.pub [a]"},
+		"key:SHA256:b":                           {"/etc/ssh/key.pub [b]"},
 	} {
 		if got := placesOf(components[ref]); !slices.Equal(got, want) {
 			t.Errorf("%s is at %q, want %q", ref, got, want)
