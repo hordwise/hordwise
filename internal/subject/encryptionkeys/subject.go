@@ -1,6 +1,6 @@
 // Package encryptionkeys is the subject for the keys that people and services open encrypted files,
 // messages and backups with: those of GnuPG, age and SOPS, the certificates of Windows' users, the
-// keys of Windows' domains, and those of backup programs (see package subject).
+// keys of Windows' domains and FreeBSD's crash dumps, and those of backup programs (see package subject).
 //
 // This package works only from the report. Reading the keys is in
 // scan/host/collectors/encryptionkeys. They have no part in the machine's "data at rest" answer
@@ -69,7 +69,7 @@ func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subje
 // Draw lists the keys.
 func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machinereport.PQReadiness, d subject.Drawing) {
 	d.Heading("ENCRYPTION KEYS")
-	d.Explain("This section lists the keys that can open encrypted files, messages, backups and saved secrets: those of GnuPG, age, SOPS, Windows and backup programs. " +
+	d.Explain("This section lists the keys that can open encrypted files, messages, backups, crash dumps and saved secrets: those of GnuPG, age, SOPS, Windows, FreeBSD and backup programs. " +
 		"Hordwise never shows or saves the secret part, and leaves out the names and email addresses that the keys contain.")
 	rows, notKnown, master, domain := [][]string{{"KEY", "PROGRAM", "BELONGS TO", "USED FOR", "FILE", "LINE", d.VerdictColumn()}}, false, false, false
 	for _, k := range report.EncryptionKeys {
@@ -120,6 +120,8 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 			text = k.Program + " key: used to encrypt backups"
 		case encryptionkeyreport.UseBackupMaster:
 			text = k.Program + " master key: used to encrypt backups"
+		case encryptionkeyreport.UseCrashDumps:
+			text = k.Program + " key: used to encrypt crash dumps"
 		case encryptionkeyreport.UseSavedSecrets:
 			text = k.Program + " domain key: used to encrypt the secrets that Windows saves for users"
 		}

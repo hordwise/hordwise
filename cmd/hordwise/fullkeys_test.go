@@ -227,8 +227,17 @@ func windowsKeys() *machinereport.Report {
 	return r
 }
 
+// freeBSDKeys is a FreeBSD machine that encrypts its crash dumps.
+func freeBSDKeys() *machinereport.Report {
+	r := emptyHost()
+	r.Machine.OS = "freebsd"
+	r.EncryptionKeys = []encryptionkeyreport.Key{{File: "/etc/crash/public.pem", Owner: "machine", Program: encryptionkeyreport.ProgramDumpon,
+		Use: encryptionkeyreport.UseCrashDumps, PublicOnly: true, Algorithm: "RSA", Bits: 4096}}
+	return r
+}
+
 func TestFullKeys(t *testing.T) {
-	for name, machine := range map[string]func() *machinereport.Report{"linux": linuxKeys, "windows": windowsKeys} {
+	for name, machine := range map[string]func() *machinereport.Report{"linux": linuxKeys, "windows": windowsKeys, "freebsd": freeBSDKeys} {
 		for _, use := range []string{policy.Standard, policy.Strict} {
 			compareUnderPolicy(t, fmt.Sprintf("keys-%s-%s.txt", name, use), machine(), use)
 		}

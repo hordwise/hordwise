@@ -1,6 +1,6 @@
 // Package encryptionkeyreport is the part of a machine's report about the keys that people and
 // services encrypt files, messages and backups with: those of GnuPG, age and SOPS, of Windows' users
-// and domains, and of backup programs.
+// and domains, of FreeBSD's crash dumps, and of backup programs.
 package encryptionkeyreport
 
 import (
@@ -25,7 +25,7 @@ type Key struct {
 	// starts with ProgramWindows.
 	Program string `json:"program"`
 
-	// Use is UseEncryption, UseBackups, UseBackupMaster or UseSavedSecrets, or UseNotKnown for a key that may only sign. A key that is known to
+	// Use is UseEncryption, UseBackups, UseBackupMaster, UseCrashDumps or UseSavedSecrets, or UseNotKnown for a key that may only sign. A key that is known to
 	// do nothing but sign is not listed, as it protects no data.
 	Use string `json:"use,omitempty"`
 
@@ -64,6 +64,9 @@ const (
 
 	// ProgramDPAPI is the part of Windows that encrypts the passwords and keys it saves for users.
 	ProgramDPAPI = ProgramWindows + " DPAPI"
+
+	// ProgramDumpon is the part of FreeBSD that sets up crash dumps.
+	ProgramDumpon = "FreeBSD dumpon"
 )
 
 // What a key is used for.
@@ -75,6 +78,9 @@ const (
 	// well, for when the first is lost.
 	UseBackups      = "backups"
 	UseBackupMaster = "backups (master key)"
+
+	// UseCrashDumps is the key that FreeBSD encrypts copies of its memory with.
+	UseCrashDumps = "crash dumps"
 
 	// UseSavedSecrets is the key of a Windows domain, which opens the secrets that Windows has saved
 	// for every user of the domain.

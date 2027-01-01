@@ -1,7 +1,7 @@
 # Encryption keys on a machine
 
-How `hordwise host` finds and judges the keys that open encrypted files, messages, backups and saved secrets:
-those of GnuPG, age, SOPS, Windows and some backup programs. They are in the report under
+How `hordwise host` finds and judges the keys that open encrypted files, messages, backups, crash dumps and saved
+secrets: those of GnuPG, age, SOPS, Windows, FreeBSD and some backup programs. They are in the report under
 **Certificates and keys**, as **Encryption keys**.
 
 **A classical key here is a risk today.** Somebody could copy an encrypted file or backup now, and open it with a
@@ -56,7 +56,7 @@ The [disk search](machine-scans.md) finds the keys, in any folder that it covers
 - **No names or email addresses.** Hordwise leaves out those in keys and certificates. The report shows the user's folder and the file. To see which
   GnuPG key a file is, its owner can run `gpg --list-secret-keys --with-keygrip`: the file is named after the
   *keygrip*.
-- **Only private keys,** apart from those of backups and of a Windows domain. The public keys and certificates of other people are
+- **Only private keys,** apart from those of backups, crash dumps and a Windows domain. The public keys and certificates of other people are
   not listed, and nor are keys that can only sign.
 
 ### Backup programs
@@ -115,6 +115,24 @@ RSA 2048 bits  Windows DPAPI  domain CORP  Saved secrets (domain key)  non-compl
 - **An earlier key of the domain** is listed too, if a master key still uses it.
 - **Users of the machine itself,** who are not in a domain, have no such key.
 
+### FreeBSD's crash dumps
+
+When FreeBSD crashes, it can save a copy of the kernel's memory, which can have passwords and keys in it. If you
+set up a public key with `dumpon`, the copy is encrypted, and only the private key opens it. FreeBSD 15.1 accepts
+only an RSA key of 2048 bits or more.
+
+Hordwise reads the key that the start-up settings name, such as those in `/etc/rc.conf`:
+
+| Setting | Notes |
+| --- | --- |
+| `dumpon_flags="-k FILE"` | The usual way. |
+| `dumppubkey="FILE"` | Deprecated, but FreeBSD 15.1 still reads it. |
+
+- **A machine with crash dumps switched off** (`dumpdev="NO"`) has no such key in the report, and nor has one that
+  does not encrypt them.
+- **A key that somebody set by hand** with `dumpon`, and did not put in the settings, is not found.
+- **Crash dumps are not looked for.** An old one could have been encrypted with an earlier key.
+
 ### Certificates elsewhere
 
 Certificates with these purposes are judged as a risk today wherever Hordwise lists them: in other
@@ -146,6 +164,9 @@ For a file that Windows encrypted, `cipher /c FILE` lists the certificates that 
 
 For backups, no key is post-quantum yet. Limit who can copy the backups, and consider storing them on a disk or
 service that encrypts them with AES as well.
+
+FreeBSD's crash dumps have no post-quantum choice yet. Limit who can copy them, and delete those in `/var/crash` that
+you no longer need.
 
 The key of a Windows domain cannot simply be replaced: [Microsoft has no supported
 way](https://learn.microsoft.com/en-us/windows/win32/seccng/cng-dpapi-backup-keys-on-ad-domain-controllers) to change it.
