@@ -192,6 +192,52 @@
       ]
     },
     {
+      "part": "tang_key",
+      "item": "/var/db/tang/a.jwk",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "P-521"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "tang_key",
+      "item": "/var/db/tang/b.jwk",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "ECDSA",
+            "P-521"
+          ],
+          "text": "classical, accepted for now"
+        }
+      ]
+    },
+    {
+      "part": "tang_key",
+      "item": "/var/db/tang/c.jwk",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "tang_key",
+      "item": "/var/db/tang/.d.jwk",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "P-521"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
       "part": "crypto_policy_tls_version",
       "item": "TLS 1.2",
       "classification": "compliant-not-preferred",
@@ -875,6 +921,8 @@
     "Secure Boot PK key (Maker PK): key RSA 4096 bits (quantum-vulnerable signing key)",
     "Kernel key in .builtin_trusted_keys (Example kernel): key RSA 4096 bits (quantum-vulnerable signing key)",
     "Disk unlock: tpm2 (/dev/sda3) (P-256: quantum-vulnerable)",
+    "Tang server key: ECDH P-521 (/var/db/tang/a.jwk) (P-521: quantum-vulnerable)",
+    "Tang server key: ECDH P-521 (/var/db/tang/.d.jwk) (P-521: quantum-vulnerable)",
     " allows SSH client key establishment: curve25519-sha256 (X25519: quantum-vulnerable)",
     "/etc/wireguard/wg0.conf uses WireGuard key establishment: Curve25519 (X25519: quantum-vulnerable)",
     "service nginx on port 443 for old.example: TLS 1.2 (no post-quantum key establishment)",

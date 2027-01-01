@@ -251,7 +251,7 @@ func keyOID(primitives []string) string {
 	switch {
 	case contains(primitives, "RSA"):
 		return oidRSAEncryption
-	case contains(primitives, "ECDSA"):
+	case contains(primitives, "ECDSA"), contains(primitives, "ECDH"):
 		return oidECPublicKey
 	case contains(primitives, "DSA"):
 		return oidDSA

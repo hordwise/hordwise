@@ -10,6 +10,7 @@ package main
 
 import (
 	"bytes"
+	"github.com/hordwise/hordwise/internal/data/report/tangreport"
 	"strings"
 	"testing"
 
@@ -56,7 +57,7 @@ var unjudgedSubjects = map[string]bool{"dotnet_framework": true,
 	"openssl_settings": true, "gnutls_settings": true, "nodejs": true, "winhttp": true, "macos_tls": true, "windows_crypto": true, "packages": true}
 
 // noReadiness are the subjects that give no readiness part: they hold facts only.
-var noReadiness = map[string]bool{"windows_crypto": true, "crypto_policy": true, "kerberos": true, "packages": true, "signing_keys": true, "trust_stores": true, "certificate_files": true}
+var noReadiness = map[string]bool{"windows_crypto": true, "crypto_policy": true, "kerberos": true, "packages": true, "signing_keys": true, "trust_stores": true, "certificate_files": true, "tang_server": true}
 
 // notInCBOM are the subjects whose facts are not in the CBOM.
 var notInCBOM = map[string]bool{"winhttp": true, "macos_tls": true}
@@ -74,6 +75,10 @@ var hostSamples = []hostSample{
 			Algorithm: algorithm, Primitives: primitives,
 			Unlock: []diskreport.UnlockMethod{{Type: "tpm2", Detail: "bound to PCR 7", PublicKey: scalar.Yes, Primitives: []string{"P-256"}}},
 		}}}
+	}},
+	{"tang_server", "/srv/tang/sample.jwk", func(r *machinereport.Report) {
+		r.TangServer = &tangreport.Server{Folder: "/srv/tang/sample.jwk", Ports: []int{}, Keys: []tangreport.Key{{
+			File: "/srv/tang/sample.jwk", Purpose: tangreport.PurposeExchange, Algorithm: "ECDH", Curve: "P-521", Bits: 521}}}
 	}},
 	{"openssh_server", "/etc/ssh/sample_sshd_config", func(r *machinereport.Report) {
 		r.SSHServers = []opensshreport.Server{{

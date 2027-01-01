@@ -74,6 +74,7 @@ var offered = map[string][]string{
 	"signing_keys":         {"Collecting"},
 	"trust_stores":         {"Collecting", "Searcher", "Started", "Pathed"},
 	"disk":                 {"Collecting", "Pathed"},
+	"tang_server":          {"Collecting", "AfterRunning"},
 	"crypto_policy":        {"Collecting", "Started", "Pathed", "Unused"},
 	"openssh_server":       {"Collecting", "Pathed", "Watched"},
 	"openssh_client":       {"Collecting", "Pathed"},

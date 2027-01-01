@@ -32,6 +32,7 @@ import (
 	"github.com/hordwise/hordwise/internal/subject/signingkeys"
 	"github.com/hordwise/hordwise/internal/subject/ssh"
 	"github.com/hordwise/hordwise/internal/subject/stackanswers"
+	"github.com/hordwise/hordwise/internal/subject/tang"
 	"github.com/hordwise/hordwise/internal/subject/tls"
 	"github.com/hordwise/hordwise/internal/subject/truststore"
 	"github.com/hordwise/hordwise/internal/subject/vnc"
@@ -80,6 +81,7 @@ var hosts = []subject.Host{
 	signingkeys.Subject{},
 	truststore.Subject{},
 	disk.Subject{},
+	tang.Subject{},
 	cryptopolicy.Subject{},
 	openssh.Server{},
 	openssh.Client{},

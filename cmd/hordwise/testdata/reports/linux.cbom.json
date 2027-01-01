@@ -1110,6 +1110,211 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ECDH-P-521",
+      "name": "ECDH-P-521",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "nist/P-521",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "ECDH, P-521"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "private-key:/var/db/tang/a.jwk",
+      "name": "/var/db/tang/a.jwk",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.10045.2.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "id": "a",
+          "size": 521,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ECDH-P-521"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:note",
+          "value": "Tang server: unlocking disks"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/var/db/tang/a.jwk"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ECDSA-P-521",
+      "name": "ECDSA-P-521",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.10045.2.1",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "nist/P-521",
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "ECDSA, P-521"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "private-key:/var/db/tang/b.jwk",
+      "name": "/var/db/tang/b.jwk",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.10045.2.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "id": "b",
+          "size": 521,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ECDSA-P-521"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:note",
+          "value": "Tang server: signing the keys"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/var/db/tang/b.jwk"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ML-KEM-768",
+      "name": "ML-KEM-768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.4.2",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM",
+          "parameterSetIdentifier": "768",
+          "cryptoFunctions": [
+            "keygen",
+            "encapsulate",
+            "decapsulate"
+          ],
+          "nistQuantumSecurityLevel": 3,
+          "classicalSecurityLevel": 192
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "ML-KEM-768"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "private-key:/var/db/tang/c.jwk",
+      "name": "/var/db/tang/c.jwk",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "2.16.840.1.101.3.4.4.2",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "id": "c",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ML-KEM-768"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:note",
+          "value": "Tang server: unlocking disks"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/var/db/tang/c.jwk"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "private-key:/var/db/tang/.d.jwk",
+      "name": "/var/db/tang/.d.jwk",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.10045.2.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "id": "d",
+          "size": 521,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ECDH-P-521"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:note",
+          "value": "Tang server: unlocking disks (replaced, still accepted)"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/var/db/tang/.d.jwk"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "algorithm:secp256r1",
       "name": "secp256r1",
       "cryptoProperties": {

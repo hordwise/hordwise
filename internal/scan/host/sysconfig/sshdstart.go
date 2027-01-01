@@ -177,30 +177,11 @@ func rcConfStarts(root, program string) string {
 	if strings.HasPrefix(program, "/usr/local/") {
 		service = "openssh"
 	}
-	on := false
-	for _, file := range []string{"/etc/defaults/rc.conf", "/etc/rc.conf", "/etc/rc.conf.local", "/etc/rc.conf.d/" + service, "/usr/local/etc/rc.conf.d/" + service} {
-		data, err := rootfs.ReadFile(root, file, maxStartFile)
-		if errors.Is(err, fs.ErrNotExist) {
-			continue
-		}
-		if err != nil {
-			return ""
-		}
-		for _, line := range strings.Split(string(data), "\n") {
-			name, value, found := strings.Cut(strings.TrimSpace(line), "=")
-			if !found || name != service+"_enable" {
-				continue
-			}
-			value, _, _ = strings.Cut(value, "#")
-			switch strings.ToLower(strings.Trim(strings.TrimSpace(value), `"'`)) {
-			case "yes", "true", "on", "1": // as rc.subr's checkyesno has it
-				on = true
-			default:
-				on = false
-			}
-		}
+	values, err := RCValues(root, service)
+	if err != nil {
+		return ""
 	}
-	return startsIf(on)
+	return startsIf(RCEnabled(values, service))
 }
 
 // launchdStarts reads macOS's list of the services switched on and off ("Remote

@@ -7,6 +7,7 @@ rights for a full answer.
 
 - [VPN](#vpn)
 - [Disk encryption](#disk-encryption)
+- [Tang server keys](#tang-server-keys)
 - [The TPM](#the-tpm)
 - [Limits](#limits)
 - [Next](#next)
@@ -138,6 +139,40 @@ Pools that are not imported are not seen.
 
 Only the cipher and the kinds of unlock are recorded: no keys, passwords or
 server addresses.
+
+## Tang server keys
+
+[Tang](https://github.com/latchset/tang) is a small server that lets other machines unlock their
+encrypted disks over the network. If this machine is such a server (Linux or FreeBSD), the report
+lists its keys:
+
+```text
+Server:  not running, and not set to start
+Folder:  /var/db/tang
+
+KEY          USED FOR          STATE    POLICY COMPLIANCE
+-----------  ----------------  -------  -----------------------------------------
+ECDH P-521   Unlocking disks   current  non-compliant (P-521: quantum-vulnerable)
+ECDSA P-521  Signing the keys  current  compliant (classical, accepted for now)
+```
+
+| Key | What it means |
+| --- | --- |
+| ECDH | A risk today. Somebody could copy a disk now, and work out its key with a future quantum computer. |
+| ECDSA | A future risk. The server signs its list of keys with it. |
+| ML-KEM | Post-quantum. Tang 17 and later can have these. They protect only the disks that use the `tang-pqc` method of Clevis 26 or later. |
+
+- **A replaced key still counts.** Tang hides it from new disks, and still unlocks the
+  disks that were set up with it.
+- **A server that is not running is listed too**, because its keys still open those disks.
+- **The data at rest answer does not change**, as it is about the disks of this machine.
+
+To reduce the risk, find the machines that use the server, and assess which hold sensitive data.
+Give their disks another way to unlock, such as a TPM 2.0 chip or a passphrase. Then remove the
+Tang method from those disks, as one that is left still opens them.
+
+Reading the keys needs root. Hordwise keeps only the public part of each key, and never connects
+to the server. It does not look for a Tang server in a container.
 
 ## The TPM
 

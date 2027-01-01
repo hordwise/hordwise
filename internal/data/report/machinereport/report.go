@@ -20,6 +20,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/servicereport"
 	"github.com/hordwise/hordwise/internal/data/report/signingreport"
 	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
+	"github.com/hordwise/hordwise/internal/data/report/tangreport"
 	"github.com/hordwise/hordwise/internal/data/report/trustreport"
 	"github.com/hordwise/hordwise/internal/data/report/vpnreport"
 	"github.com/hordwise/hordwise/internal/data/report/windowsreport"
@@ -65,6 +66,10 @@ type Report struct {
 	// DiskEncryption lists encrypted volumes. nil where
 	// this is not looked for (anything but Linux and Windows).
 	DiskEncryption *diskreport.Encryption `json:"disk_encryption"`
+
+	// TangServer is the machine's Tang server, which unlocks the disks of other machines; nil
+	// if there is none.
+	TangServer *tangreport.Server `json:"tang_server"`
 
 	// VPN is what the machine's VPN settings say: strongSwan,
 	// Libreswan and WireGuard. nil where none were found, and on Windows.

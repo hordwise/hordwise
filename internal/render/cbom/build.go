@@ -284,9 +284,14 @@ type publicKey struct {
 // addPublicKey adds a public key and its algorithm, and returns the key's
 // bom-ref.
 func (b *builder) addPublicKey(k publicKey) string {
+	role := roleKey
+	switch k.algorithm {
+	case "ECDH", "X25519", "X448", "ML-KEM-512", "ML-KEM-768", "ML-KEM-1024":
+		role = roleKeyEstablishment // such a key cannot sign, which roleKey would say of it
+	}
 	algorithmRef := b.addAlgorithm(algorithm{
 		name:       keyAlgorithmName(k.algorithm, k.bits, k.curve),
-		role:       roleKey,
+		role:       role,
 		primitives: certinfo.KeyPrimitives(k.algorithm, k.bits, k.curve),
 	})
 	return b.add(Component{

@@ -32,6 +32,8 @@ func KeyPrimitives(algorithm string, bits int, curve string) []string {
 		// Go names curves "P-256", "P-384" and so on, which are also
 		// the primitive names.
 		return []string{"ECDSA", curve}
+	case "ECDH": // a Tang server's exchange key
+		return []string{"ECDH", curve}
 	case "Ed25519":
 		return []string{"Ed25519"}
 	case "DSA", "ssh-dss":
@@ -185,8 +187,8 @@ func KeyAlgorithmName(algorithm string, bits int, curve string) string {
 	switch {
 	case algorithm == "RSA" && bits > 0:
 		return fmt.Sprintf("RSA-%d", bits)
-	case algorithm == "ECDSA" && curve != "":
-		return "ECDSA-" + curve
+	case (algorithm == "ECDSA" || algorithm == "ECDH") && curve != "":
+		return algorithm + "-" + curve
 	}
 	return algorithm
 }
