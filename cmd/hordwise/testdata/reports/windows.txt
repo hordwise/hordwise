@@ -290,7 +290,7 @@ CERTIFICATES AND KEYS
       BitLocker Network Unlock                   Unlock         not an authority  RSA 2048 bits
           Signed with:        RSA with SHA-512 (self-signed)
           Valid to:           2029-06-01
-          Private key:        in the store
+          Private key:        TPM (Microsoft Platform Crypto Provider)
           Policy compliance:  non-compliant (quantum-vulnerable)
 
       “Classical, accepted for now” means that a future quantum computer could break the key. The policy

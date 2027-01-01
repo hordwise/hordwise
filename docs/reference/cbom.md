@@ -165,6 +165,7 @@ properties. For software in an image or a container, read
 | --- | --- | --- |
 | Machine certificate | Certificate, with its issuers | `hordwise:machine-certificate` |
 | Private key of a machine certificate | `private-key`, linked to the certificate and its public key | `hordwise:machine-certificate` says where it is |
+| Private key of a certificate in a file or a Windows store | `private-key`, linked to the certificate and its public key, if the key is known to be that certificate's | `hordwise:certificate-file` or `hordwise:store-certificate` says where it is |
 | Certificate file | Certificate | `hordwise:certificate-file` |
 | Private key file | `private-key` (kind and size) | `hordwise:key-file` |
 | Encryption key of GnuPG, age, SOPS, hiera-eyaml, Windows, FreeBSD, macOS or a backup program | `private-key`, or `public-key` if only that half is there (kind and size) | None: a `hordwise:note` on the key says whose program it is, and its use |

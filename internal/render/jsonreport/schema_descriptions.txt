@@ -1218,7 +1218,9 @@ thumbprint: The name Windows gives a certificate that Hordwise could not read.
 not_read: A sentence saying why Hordwise could not read the file.
 copies: The other files with exactly the same contents, for a file that could not be read.
 ca: Whether it is an authority's certificate.
-private_key: Where its private key is, in words, if known.
+private_key: Where its private key is, in words, if known. Every certificate in a file says the same.
+private_key_location: Where its private key is, if the key is known to be this certificate's. {key file|software key store|TPM|smart card|other provider}
+key_provider: The path of the key file or keystore, or the Windows key provider that holds the key.
 data_uses: The data that the certificate says its key opens, such as EFS; absent if it says none.
 
 == certreport.KeyFile: A private key found in a file.

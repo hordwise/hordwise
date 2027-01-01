@@ -190,6 +190,12 @@ type CertificateFile struct {
 	// file", "in the keystore" or the path of the key file next to it; in a
 	// Windows store, the key store as for the machine's certificates.
 	PrivateKey string `json:"private_key,omitempty"`
+
+	// KeyLocation and KeyProvider say the same as a machine certificate's (KeyInFile with a path, or
+	// one of Windows' places with its provider). They are set only where the key is known to be this
+	// certificate's: PrivateKey is the same for every certificate in a file.
+	KeyLocation string `json:"private_key_location,omitempty"`
+	KeyProvider string `json:"key_provider,omitempty"`
 }
 
 // KeyFile is one private key file, described from its public part only.

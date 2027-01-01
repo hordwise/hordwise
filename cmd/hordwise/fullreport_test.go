@@ -195,7 +195,7 @@ func linuxMachine() *machinereport.Report {
 	r.CertificateFiles = []certreport.CertificateFile{
 		{Path: "/srv/root.crt", Owner: "machine", Format: "PEM", Subject: "CN=File Root", Issuer: "CN=File Root", NotBefore: before, NotAfter: after, SelfSigned: true, CA: true, SHA256Fingerprint: "c1", PublicKey: &large, SignatureAlgorithm: "SHA256-RSA"},
 		{Path: "/srv/issuing.crt", Owner: "machine", Format: "DER", Subject: "CN=File Issuing", Issuer: "CN=File Root", NotBefore: before, NotAfter: after, CA: true, SHA256Fingerprint: "c2", PublicKey: &large, SignatureAlgorithm: "SHA1-RSA"},
-		{Path: "/srv/leaf.crt", Owner: "user ann", Format: "PEM", Subject: "O=No common name", Issuer: "CN=File Issuing", NotBefore: before, NotAfter: after, SHA256Fingerprint: "c3", PublicKey: &small, SignatureAlgorithm: "MD5-RSA", PrivateKey: "in the same file"},
+		{Path: "/srv/leaf.crt", Owner: "user ann", Format: "PEM", Subject: "O=No common name", Issuer: "CN=File Issuing", NotBefore: before, NotAfter: after, SHA256Fingerprint: "c3", PublicKey: &small, SignatureAlgorithm: "MD5-RSA", PrivateKey: "in the same file", KeyLocation: certreport.KeyInFile, KeyProvider: "/srv/leaf.crt"},
 		{Path: "/srv/old.crt", Owner: "machine", Format: "PEM", Subject: "CN=Old", Issuer: "CN=File Issuing", NotBefore: before, NotAfter: expired, Expired: true, SHA256Fingerprint: "c4", PublicKey: &small, SignatureAlgorithm: "SHA1-RSA"},
 		{Path: "/srv/locked.p12", Owner: "machine", Format: "PKCS #12", NotRead: "it needs a password"}}
 	r.KeyFiles = []certreport.KeyFile{
@@ -298,7 +298,7 @@ func windowsMachine() *machinereport.Report {
 				PublicKey: &certinfo.PublicKeyReport{Algorithm: "RSA", Bits: 2048}, SignatureAlgorithm: "SHA1-RSA"},
 			{Store: `LocalMachine\CA`, FriendlyName: "Issuing", Owner: "machine", Subject: "CN=Store Issuing", Issuer: "CN=Store Root", NotBefore: before, NotAfter: after, CA: true, SHA256Fingerprint: "c5", PublicKey: &key, SignatureAlgorithm: "SHA256-RSA"},
 			{Store: `LocalMachine\TrustedPeople`, Owner: "machine", Subject: "CN=Peer", Issuer: "CN=Peer", NotBefore: before, NotAfter: after, SelfSigned: true, SHA256Fingerprint: "c6", PublicKey: &key, SignatureAlgorithm: "SHA1-RSA", PrivateKey: "in the store"},
-			{Store: certreport.StoreNetworkUnlock, Owner: "machine", Subject: "CN=Unlock", Issuer: "CN=Unlock", NotBefore: before, NotAfter: after, SelfSigned: true, SHA256Fingerprint: "c6", PublicKey: &key, SignatureAlgorithm: "SHA512-RSA", PrivateKey: "in the store"}},
+			{Store: certreport.StoreNetworkUnlock, Owner: "machine", Subject: "CN=Unlock", Issuer: "CN=Unlock", NotBefore: before, NotAfter: after, SelfSigned: true, SHA256Fingerprint: "c6", PublicKey: &key, SignatureAlgorithm: "SHA512-RSA", PrivateKey: "TPM (Microsoft Platform Crypto Provider)", KeyLocation: certreport.KeyInTPM, KeyProvider: "Microsoft Platform Crypto Provider"}},
 		StoreCertificatesLeftOut: []certreport.StoreLeftOut{{Reason: "Windows' own", Certificates: 12}, {Reason: "expired", Certificates: 1}},
 		Packages:                 []softwarereport.Package{{Manager: "windows", Name: "Sample Crypto Tool", Version: "1.0", Publisher: "Example Ltd"}},
 		SecureBoot:               &signingreport.SecureBoot{State: "off"},

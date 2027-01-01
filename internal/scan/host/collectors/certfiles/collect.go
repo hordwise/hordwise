@@ -334,6 +334,7 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 		case pairs.certificateKey[path] != "":
 			keyText = pairs.certificateKey[path]
 		}
+		owns := keyHolder(root, path, key, file, pairs.certificateKey[path])
 		listed, reasons := 0, map[string]bool{}
 		if file.Unread != "" {
 			unread := certreport.CertificateFile{Path: path, Owner: owner, Format: file.Format, NotRead: file.Unread, PrivateKey: keyText}
@@ -344,7 +345,7 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 			}
 			listed++
 		}
-		for _, c := range file.Certificates {
+		for i, c := range file.Certificates {
 			fingerprint := certread.Fingerprint(c)
 			if why := known[fingerprint]; why != "" {
 				reasons[why] = true
@@ -355,6 +356,9 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 				continue
 			}
 			entry := certificateFileFrom(path, owner, file.Format, c, keyText, now)
+			if i == owns.certificate {
+				entry.KeyLocation, entry.KeyProvider = certreport.KeyInFile, owns.keyFile
+			}
 			if slices.Contains(backupKeys, PublicKeyIdentity(c)) {
 				entry.DataUses = append(entry.DataUses, certreport.DataUseBackups)
 			}
@@ -610,6 +614,9 @@ func addStoreCertificates(report *machinereport.Report, found []certificates.Sto
 		entry := certificateFileFrom(s.Store, "machine", "Windows certificate store", s.Certificate, keyText, now)
 		entry.Store, entry.From, entry.DataUses = s.Name, s.From, uses
 		entry.FriendlyName = s.FriendlyName
+		if certreport.KeyHeldByWindows(s.Key) {
+			entry.KeyLocation, entry.KeyProvider = s.Key, s.Provider
+		}
 		report.StoreCertificates = append(report.StoreCertificates, entry)
 	}
 	for _, reason := range []string{leftTrusted, leftMachine, leftRefused} {
