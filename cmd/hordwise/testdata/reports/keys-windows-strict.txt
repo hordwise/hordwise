@@ -134,9 +134,9 @@ CERTIFICATES AND KEYS
           Policy compliance:  non-compliant (quantum-vulnerable)
 
       “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today for
-      the certificates that open encrypted disks, files, messages, backups and virtual TPMs, such as
-      those of recovery agents and of EFS users, as what they open can be copied now. For the others, it
-      is a future risk.
+      the certificates that open encrypted disks, files, messages, databases, backups and virtual TPMs,
+      such as those of recovery agents and of EFS users, as what they open can be copied now. For the
+      others, it is a future risk.
 
   ENCRYPTION KEYS
   ---------------
