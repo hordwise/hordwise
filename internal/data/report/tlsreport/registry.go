@@ -89,8 +89,8 @@ type CipherSuiteInfo struct {
 //
 //  1. suites that are weak whatever the key exchange (RC4, 3DES, DES, export,
 //     NULL, anonymous, MD5) come last;
-//  2. authenticated encryption (GCM, ChaCha20, CCM), then CBC with SHA-2, then
-//     CBC with SHA-1;
+//  2. authenticated encryption (GCM, ChaCha20, CCM), then CCM_8 (whose integrity
+//     check is short) and CBC with SHA-2, then CBC with SHA-1;
 //  3. forward secrecy: ECDHE, then DHE, then the rest (key transport);
 //  4. AES-256 and ChaCha20 before AES-128 (the built-in policy prefers them).
 //
@@ -105,6 +105,8 @@ func OfferRank(suite CipherSuiteInfo) int {
 	}
 	cipher := 2 // CBC with SHA-1
 	switch {
+	case strings.HasSuffix(name, "CCM_8"):
+		cipher = 1
 	case strings.Contains(name, "GCM") || strings.Contains(name, "CHACHA20") || strings.Contains(name, "CCM"):
 		cipher = 0
 	case strings.Contains(name, "CBC_SHA256") || strings.Contains(name, "CBC_SHA384"):
@@ -135,6 +137,10 @@ func init() {
 // LegacyCipherSuites are the TLS 1.0 to 1.2 suites we test for. The list
 // includes old and weak suites on purpose: finding them is part of the job.
 // They are offered best first (see OfferRank).
+//
+// It has every suite that OpenSSL can use, apart from those with a pre-shared key or a
+// password (SRP). Keep it under 128, as some old servers refuse a longer offer
+// (TestEverySuiteOfOpenSSL checks both).
 var LegacyCipherSuites = []CipherSuiteInfo{
 	// Ephemeral elliptic-curve Diffie-Hellman, ECDSA certificate.
 	{0xC02B, "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256", "ECDHE", "ECDSA"},
@@ -142,6 +148,8 @@ var LegacyCipherSuites = []CipherSuiteInfo{
 	{0xCCA9, "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256", "ECDHE", "ECDSA"},
 	{0xC0AC, "TLS_ECDHE_ECDSA_WITH_AES_128_CCM", "ECDHE", "ECDSA"},
 	{0xC0AD, "TLS_ECDHE_ECDSA_WITH_AES_256_CCM", "ECDHE", "ECDSA"},
+	{0xC0AE, "TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8", "ECDHE", "ECDSA"},
+	{0xC0AF, "TLS_ECDHE_ECDSA_WITH_AES_256_CCM_8", "ECDHE", "ECDSA"},
 	{0xC023, "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256", "ECDHE", "ECDSA"},
 	{0xC024, "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384", "ECDHE", "ECDSA"},
 	{0xC009, "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA", "ECDHE", "ECDSA"},
@@ -178,6 +186,8 @@ var LegacyCipherSuites = []CipherSuiteInfo{
 	{0xCCAA, "TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256", "DHE", "RSA"},
 	{0xC09E, "TLS_DHE_RSA_WITH_AES_128_CCM", "DHE", "RSA"},
 	{0xC09F, "TLS_DHE_RSA_WITH_AES_256_CCM", "DHE", "RSA"},
+	{0xC0A2, "TLS_DHE_RSA_WITH_AES_128_CCM_8", "DHE", "RSA"},
+	{0xC0A3, "TLS_DHE_RSA_WITH_AES_256_CCM_8", "DHE", "RSA"},
 	{0x0067, "TLS_DHE_RSA_WITH_AES_128_CBC_SHA256", "DHE", "RSA"},
 	{0x006B, "TLS_DHE_RSA_WITH_AES_256_CBC_SHA256", "DHE", "RSA"},
 	{0x0033, "TLS_DHE_RSA_WITH_AES_128_CBC_SHA", "DHE", "RSA"},
@@ -188,6 +198,7 @@ var LegacyCipherSuites = []CipherSuiteInfo{
 	{0xC053, "TLS_DHE_RSA_WITH_ARIA_256_GCM_SHA384", "DHE", "RSA"},
 	{0x00BE, "TLS_DHE_RSA_WITH_CAMELLIA_128_CBC_SHA256", "DHE", "RSA"},
 	{0x00C4, "TLS_DHE_RSA_WITH_CAMELLIA_256_CBC_SHA256", "DHE", "RSA"},
+	{0x009A, "TLS_DHE_RSA_WITH_SEED_CBC_SHA", "DHE", "RSA"},
 	{0x0016, "TLS_DHE_RSA_WITH_3DES_EDE_CBC_SHA", "DHE", "RSA"},
 	{0x0015, "TLS_DHE_RSA_WITH_DES_CBC_SHA", "DHE", "RSA"},
 	{0x0014, "TLS_DHE_RSA_EXPORT_WITH_DES40_CBC_SHA", "DHE_EXPORT", "RSA"},
@@ -199,6 +210,13 @@ var LegacyCipherSuites = []CipherSuiteInfo{
 	{0x006A, "TLS_DHE_DSS_WITH_AES_256_CBC_SHA256", "DHE", "DSA"},
 	{0x0032, "TLS_DHE_DSS_WITH_AES_128_CBC_SHA", "DHE", "DSA"},
 	{0x0038, "TLS_DHE_DSS_WITH_AES_256_CBC_SHA", "DHE", "DSA"},
+	{0xC056, "TLS_DHE_DSS_WITH_ARIA_128_GCM_SHA256", "DHE", "DSA"},
+	{0xC057, "TLS_DHE_DSS_WITH_ARIA_256_GCM_SHA384", "DHE", "DSA"},
+	{0x00BD, "TLS_DHE_DSS_WITH_CAMELLIA_128_CBC_SHA256", "DHE", "DSA"},
+	{0x00C3, "TLS_DHE_DSS_WITH_CAMELLIA_256_CBC_SHA256", "DHE", "DSA"},
+	{0x0044, "TLS_DHE_DSS_WITH_CAMELLIA_128_CBC_SHA", "DHE", "DSA"},
+	{0x0087, "TLS_DHE_DSS_WITH_CAMELLIA_256_CBC_SHA", "DHE", "DSA"},
+	{0x0099, "TLS_DHE_DSS_WITH_SEED_CBC_SHA", "DHE", "DSA"},
 	{0x0013, "TLS_DHE_DSS_WITH_3DES_EDE_CBC_SHA", "DHE", "DSA"},
 
 	// RSA key transport: no forward secrecy.
@@ -206,6 +224,8 @@ var LegacyCipherSuites = []CipherSuiteInfo{
 	{0x009D, "TLS_RSA_WITH_AES_256_GCM_SHA384", "RSA", "RSA"},
 	{0xC09C, "TLS_RSA_WITH_AES_128_CCM", "RSA", "RSA"},
 	{0xC09D, "TLS_RSA_WITH_AES_256_CCM", "RSA", "RSA"},
+	{0xC0A0, "TLS_RSA_WITH_AES_128_CCM_8", "RSA", "RSA"},
+	{0xC0A1, "TLS_RSA_WITH_AES_256_CCM_8", "RSA", "RSA"},
 	{0x003C, "TLS_RSA_WITH_AES_128_CBC_SHA256", "RSA", "RSA"},
 	{0x003D, "TLS_RSA_WITH_AES_256_CBC_SHA256", "RSA", "RSA"},
 	{0x002F, "TLS_RSA_WITH_AES_128_CBC_SHA", "RSA", "RSA"},
@@ -239,10 +259,22 @@ var LegacyCipherSuites = []CipherSuiteInfo{
 	// Anonymous: no server authentication at all.
 	{0x00A6, "TLS_DH_anon_WITH_AES_128_GCM_SHA256", "DHE", "none"},
 	{0x00A7, "TLS_DH_anon_WITH_AES_256_GCM_SHA384", "DHE", "none"},
+	{0x006C, "TLS_DH_anon_WITH_AES_128_CBC_SHA256", "DHE", "none"},
+	{0x006D, "TLS_DH_anon_WITH_AES_256_CBC_SHA256", "DHE", "none"},
 	{0x0034, "TLS_DH_anon_WITH_AES_128_CBC_SHA", "DHE", "none"},
 	{0x003A, "TLS_DH_anon_WITH_AES_256_CBC_SHA", "DHE", "none"},
+	{0x00BF, "TLS_DH_anon_WITH_CAMELLIA_128_CBC_SHA256", "DHE", "none"},
+	{0x00C5, "TLS_DH_anon_WITH_CAMELLIA_256_CBC_SHA256", "DHE", "none"},
+	{0x0046, "TLS_DH_anon_WITH_CAMELLIA_128_CBC_SHA", "DHE", "none"},
+	{0x0089, "TLS_DH_anon_WITH_CAMELLIA_256_CBC_SHA", "DHE", "none"},
+	{0x009B, "TLS_DH_anon_WITH_SEED_CBC_SHA", "DHE", "none"},
+	{0x001B, "TLS_DH_anon_WITH_3DES_EDE_CBC_SHA", "DHE", "none"},
+	{0x0018, "TLS_DH_anon_WITH_RC4_128_MD5", "DHE", "none"},
 	{0xC018, "TLS_ECDH_anon_WITH_AES_128_CBC_SHA", "ECDHE", "none"},
 	{0xC019, "TLS_ECDH_anon_WITH_AES_256_CBC_SHA", "ECDHE", "none"},
+	{0xC017, "TLS_ECDH_anon_WITH_3DES_EDE_CBC_SHA", "ECDHE", "none"},
+	{0xC016, "TLS_ECDH_anon_WITH_RC4_128_SHA", "ECDHE", "none"},
+	{0xC015, "TLS_ECDH_anon_WITH_NULL_SHA", "ECDHE", "none"},
 }
 
 // PSKCipherSuites are the pre-shared key (PSK) suites. A server that uses
