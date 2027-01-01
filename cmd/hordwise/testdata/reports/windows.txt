@@ -251,8 +251,9 @@ CERTIFICATES AND KEYS
       Private key:  software key store
 
       “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today for
-      the certificates that open encrypted disks, files, messages and backups, such as those of recovery
-      agents and of EFS users, as what they open can be copied now. For the others, it is a future risk.
+      the certificates that open encrypted disks, files, messages, backups and virtual TPMs, such as
+      those of recovery agents and of EFS users, as what they open can be copied now. For the others, it
+      is a future risk.
 
   WINDOWS CERTIFICATE STORES
   --------------------------
@@ -300,9 +301,9 @@ CERTIFICATES AND KEYS
 
   ENCRYPTION KEYS
   ---------------
-    This section lists the keys that can open encrypted files, messages and backups: those of GnuPG, age,
-    SOPS, Windows and backup programs. Hordwise never shows or saves the secret part, and leaves out the
-    names and email addresses that the keys contain.
+    This section lists the keys that can open encrypted files, messages, backups and saved secrets: those
+    of GnuPG, age, SOPS, Windows and backup programs. Hordwise never shows or saves the secret part, and
+    leaves out the names and email addresses that the keys contain.
 
     KEY            BELONGS TO  USED FOR    POLICY COMPLIANCE
     -------------  ----------  ----------  -----------------
@@ -312,7 +313,7 @@ CERTIFICATES AND KEYS
                             C:\Users\ann\AppData\Roaming\Microsoft\SystemCertificates\My\Certificates\8C58
 
     “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today, as
-    files, messages and backups that were encrypted with the key can be copied now, and opened later.
+    what was encrypted with the key can be copied now, and opened later.
 
 
 DISK AND BOOT

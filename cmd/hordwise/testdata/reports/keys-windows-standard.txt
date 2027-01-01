@@ -99,18 +99,52 @@ CERTIFICATES AND KEYS
     Certificates in these stores
     ----------------------------
 
-      STORE                  SUBJECT         TYPE              KEY            VALID TO
-      ---------------------  --------------  ----------------  -------------  --------------------
-      LocalMachine\AuthRoot  Store Root One  root              RSA 4096 bits  2040-01-02
+      STORE                           TYPE              KEY            VALID TO              PRIVATE KEY
+      ------------------------------  ----------------  -------------  --------------------  ------------
+      LocalMachine\AuthRoot           root              RSA 4096 bits  2040-01-02
+          Subject:            Store Root One
           Signed with:        RSA with SHA-256 (self-signed)
           Policy compliance:  compliant (classical, accepted for now)
-      LocalMachine\AuthRoot  Store Root Two  root              ECDSA P-256    2040-01-02
+      LocalMachine\AuthRoot           root              ECDSA P-256    2040-01-02
+          Subject:            Store Root Two
           Signed with:        RSA with SHA-256 (self-signed)
           Policy compliance:  compliant (classical, accepted for now)
-      LocalMachine\CA        Expired         not an authority  RSA 1024 bits  2021-01-02 (expired)
-          Signed with:        RSA with SHA-1
-          Private key:        in the store
-          Policy compliance:  not assessed (expired)
+      LocalMachine\CA                 not an authority  RSA 1024 bits  2021-01-02 (expired)  in the store
+          Subject: Expired   Signed with: RSA with SHA-1   Policy compliance: not assessed (expired)
+      Shielded VM Local Certificates  not an authority  RSA 2048 bits  2040-01-02
+          Subject:            Shielded VM Encryption Certificate (UntrustedGuardian) (HOST)
+          Signed with:        RSA with SHA-256
+          Policy compliance:  non-compliant (quantum-vulnerable)
+      Shielded VM Local Certificates  not an authority  RSA 2048 bits  2040-01-02
+          Subject:            Shielded VM Signing Certificate (UntrustedGuardian) (HOST)
+          Signed with:        RSA with SHA-256
+          Policy compliance:  compliant (classical, accepted for now; PKCS1-v1.5: older padding)
+
+      PKCS1-v1.5 is an older way of preparing data for an RSA signature. The policy prefers RSA-PSS, but
+      PKCS1-v1.5 is still widely used, especially in certificates.
+
+      “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today for
+      the certificates that open encrypted disks, files, messages, backups and virtual TPMs, such as
+      those of recovery agents and of EFS users, as what they open can be copied now. For the others, it
+      is a future risk.
+
+  ENCRYPTION KEYS
+  ---------------
+    This section lists the keys that can open encrypted files, messages, backups and saved secrets: those
+    of GnuPG, age, SOPS, Windows and backup programs. Hordwise never shows or saves the secret part, and
+    leaves out the names and email addresses that the keys contain.
+
+    KEY            PROGRAM        BELONGS TO      POLICY COMPLIANCE
+    -------------  -------------  --------------  -----------------
+    RSA 2048 bits  Windows DPAPI  domain EXAMPLE  non-compliant (quantum-vulnerable)
+        Used for:           Saved secrets (domain key)
+        File:               C:\Users\ann\AppData\Roaming\Microsoft\Protect\S-1-5-21-1\BK-EXAMPLE
+
+    “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today, as
+    what was encrypted with the key can be copied now, and opened later.
+
+    A domain key can open the passwords and private keys that Windows has saved for any user of the
+    domain. Its private half is on the domain controllers.
 
   PACKAGE-SIGNING KEYS
   --------------------
@@ -235,13 +269,76 @@ PROBLEMS
           "text": "classical, accepted for now"
         }
       ]
+    },
+    {
+      "part": "certificate_file_key",
+      "item": "c600000000000000000000000000000000000000000000000000000000000000 (protects data)",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "certificate_file_key",
+      "item": "c700000000000000000000000000000000000000000000000000000000000000",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "classical, accepted for now"
+        }
+      ]
+    },
+    {
+      "part": "certificate_file_signature",
+      "item": "c700000000000000000000000000000000000000000000000000000000000000",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "classical, accepted for now"
+        },
+        {
+          "primitives": [
+            "PKCS1-v1.5"
+          ],
+          "text": "older padding"
+        }
+      ]
+    },
+    {
+      "part": "encryption_key",
+      "item": "C:\\Users\\ann\\AppData\\Roaming\\Microsoft\\Protect\\S-1-5-21-1\\BK-EXAMPLE",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
     }
   ],
   "compliant": null,
-  "non_compliant": [],
+  "non_compliant": [
+    "Certificate in Windows store Shielded VM Local Certificates (Shielded VM Encryption Certificate (UntrustedGuardian) (HOST)): key RSA 2048 bits (quantum-vulnerable)",
+    "Encryption key: RSA 2048 bits (C:\\Users\\ann\\AppData\\Roaming\\Microsoft\\Protect\\S-1-5-21-1\\BK-EXAMPLE) (quantum-vulnerable)"
+  ],
   "not_covered": [],
   "not_judged": [],
-  "notes": null
+  "notes": [
+    "quantum-vulnerable: a future quantum computer could break it. The post-quantum replacements are ML-KEM for key establishment, and ML-DSA or SLH-DSA for signatures and certificates."
+  ]
 }
 
 === CBOM ===
@@ -326,6 +423,14 @@ PROBLEMS
         {
           "name": "hordwise:store-certificate",
           "value": "certificate:c500000000000000000000000000000000000000000000000000000000000000 in Windows store LocalMachine\\CA (ab12); expired; private key: in the store"
+        },
+        {
+          "name": "hordwise:store-certificate",
+          "value": "certificate:c600000000000000000000000000000000000000000000000000000000000000 in Windows store Shielded VM Local Certificates (0a1b)"
+        },
+        {
+          "name": "hordwise:store-certificate",
+          "value": "certificate:c700000000000000000000000000000000000000000000000000000000000000 in Windows store Shielded VM Local Certificates (0a1b)"
         }
       ]
     }
@@ -897,6 +1002,176 @@ PROBLEMS
           {
             "location": "ab12",
             "additionalContext": "Windows store LocalMachine\\CA"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:RSA-2048",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.1",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 112
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "RSA, RSA-2048"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key:c600000000000000000000000000000000000000000000000000000000000000",
+      "name": "public key of certificate CN=Shielded VM Encryption Certificate (UntrustedGuardian) (HOST)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 2048,
+          "expirationDate": "2040-01-02T00:00:00Z",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA-2048"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "certificate:c600000000000000000000000000000000000000000000000000000000000000",
+      "name": "CN=Shielded VM Encryption Certificate (UntrustedGuardian) (HOST)",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c600000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=Shielded VM Encryption Certificate (UntrustedGuardian) (HOST)",
+          "issuerName": "CN=Issuer",
+          "notValidBefore": "2020-01-02T00:00:00Z",
+          "notValidAfter": "2040-01-02T00:00:00Z",
+          "certificateFormat": "X.509",
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "key:c600000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA with SHA-256"
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "0a1b",
+            "additionalContext": "Windows store Shielded VM Local Certificates"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key:c700000000000000000000000000000000000000000000000000000000000000",
+      "name": "public key of certificate CN=Shielded VM Signing Certificate (UntrustedGuardian) (HOST)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 2048,
+          "expirationDate": "2040-01-02T00:00:00Z",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA-2048"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "certificate:c700000000000000000000000000000000000000000000000000000000000000",
+      "name": "CN=Shielded VM Signing Certificate (UntrustedGuardian) (HOST)",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c700000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=Shielded VM Signing Certificate (UntrustedGuardian) (HOST)",
+          "issuerName": "CN=Issuer",
+          "notValidBefore": "2020-01-02T00:00:00Z",
+          "notValidAfter": "2040-01-02T00:00:00Z",
+          "certificateFormat": "X.509",
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "key:c700000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA with SHA-256"
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "0a1b",
+            "additionalContext": "Windows store Shielded VM Local Certificates"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "encryption-key:C:\\Users\\ann\\AppData\\Roaming\\Microsoft\\Protect\\S-1-5-21-1\\BK-EXAMPLE",
+      "name": "C:\\Users\\ann\\AppData\\Roaming\\Microsoft\\Protect\\S-1-5-21-1\\BK-EXAMPLE",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 2048,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA-2048"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:note",
+          "value": "Windows DPAPI domain key: used to encrypt the secrets that Windows saves for users"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "C:\\Users\\ann\\AppData\\Roaming\\Microsoft\\Protect\\S-1-5-21-1\\BK-EXAMPLE"
           }
         ]
       }

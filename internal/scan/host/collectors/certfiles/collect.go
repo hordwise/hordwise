@@ -571,7 +571,11 @@ func addStoreCertificates(report *machinereport.Report, found []certificates.Sto
 		}
 		// One that protects data is listed even if it is elsewhere in the report too, where it
 		// is judged for another use.
-		if why := known[certread.Fingerprint(s.Certificate)]; why != "" && len(certread.DataUses(s.Certificate)) == 0 && !certreport.StoreProtectsData(s.Name) {
+		uses := certread.DataUses(s.Certificate)
+		if opensVirtualTPMs(s) {
+			uses = append(uses, certreport.DataUseVirtualTPM)
+		}
+		if why := known[certread.Fingerprint(s.Certificate)]; why != "" && len(uses) == 0 && !certreport.StoreProtectsData(s.Name) {
 			left[why]++
 			continue
 		}
@@ -583,7 +587,7 @@ func addStoreCertificates(report *machinereport.Report, found []certificates.Sto
 			}
 		}
 		entry := certificateFileFrom(s.Store, "machine", "Windows certificate store", s.Certificate, keyText, now)
-		entry.Store, entry.From = s.Name, s.From
+		entry.Store, entry.From, entry.DataUses = s.Name, s.From, uses
 		entry.FriendlyName = s.FriendlyName
 		report.StoreCertificates = append(report.StoreCertificates, entry)
 	}
@@ -592,6 +596,24 @@ func addStoreCertificates(report *machinereport.Report, found []certificates.Sto
 			report.StoreCertificatesLeftOut = append(report.StoreCertificatesLeftOut, certreport.StoreLeftOut{Reason: reason, Certificates: left[reason]})
 		}
 	}
+}
+
+// opensVirtualTPMs says whether a certificate's key opens the virtual TPMs of Hyper-V's virtual
+// machines. Each has its TPM's state encrypted to a key of the host, and that state often unlocks
+// the virtual machine's BitLocker disk. Whoever copies its files and can break the key opens them.
+//
+// Windows makes two certificates that say nothing of their use, with these names (seen on Windows
+// Server 2028, 2027-01-01):
+//
+//	Shielded VM Encryption Certificate (UntrustedGuardian) (HOST)
+//	Shielded VM Signing Certificate (UntrustedGuardian) (HOST)
+//
+// Only the one that signs is left out, as an administrator can use certificates with other names.
+func opensVirtualTPMs(s certificates.StoreCertificate) bool {
+	const signs = x509.KeyUsageDigitalSignature | x509.KeyUsageContentCommitment
+	onlySigns := s.Certificate.KeyUsage != 0 && s.Certificate.KeyUsage&^signs == 0
+	return strings.EqualFold(s.Name, certreport.StoreShieldedVM) && !onlySigns && !s.Certificate.IsCA &&
+		!strings.HasPrefix(s.Certificate.Subject.CommonName, "Shielded VM Signing Certificate")
 }
 
 // knownCertificates gives the certificates the report lists elsewhere, by

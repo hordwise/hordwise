@@ -1,6 +1,6 @@
 // Package encryptionkeyreport is the part of a machine's report about the keys that people and
-// services encrypt files, messages and backups with: those of GnuPG, age and SOPS, of Windows' users,
-// and of backup programs.
+// services encrypt files, messages and backups with: those of GnuPG, age and SOPS, of Windows' users
+// and domains, and of backup programs.
 package encryptionkeyreport
 
 import (
@@ -17,14 +17,15 @@ type Key struct {
 	File string `json:"file"`
 	Line int    `json:"line"`
 
-	// Owner is whose the file is, by where it is: "user NAME" or "machine".
+	// Owner is whose the file is, by where it is: "user NAME" or "machine". The key
+	// of a Windows domain has "domain NAME", or "domain" if the name is not known.
 	Owner string `json:"owner"`
 
 	// Program is the one whose file it is: ProgramGnuPG, ProgramAge, ProgramSOPS, ProgramBacula and so on, or a name that
 	// starts with ProgramWindows.
 	Program string `json:"program"`
 
-	// Use is UseEncryption, UseBackups or UseBackupMaster, or UseNotKnown for a key that may only sign. A key that is known to
+	// Use is UseEncryption, UseBackups, UseBackupMaster or UseSavedSecrets, or UseNotKnown for a key that may only sign. A key that is known to
 	// do nothing but sign is not listed, as it protects no data.
 	Use string `json:"use,omitempty"`
 
@@ -60,6 +61,9 @@ const (
 	// ProgramWindows starts the name for a certificate in a Windows user's Personal store, which
 	// goes on with what it opens (certreport's DataUse... names): "Windows EFS".
 	ProgramWindows = "Windows"
+
+	// ProgramDPAPI is the part of Windows that encrypts the passwords and keys it saves for users.
+	ProgramDPAPI = ProgramWindows + " DPAPI"
 )
 
 // What a key is used for.
@@ -71,6 +75,10 @@ const (
 	// well, for when the first is lost.
 	UseBackups      = "backups"
 	UseBackupMaster = "backups (master key)"
+
+	// UseSavedSecrets is the key of a Windows domain, which opens the secrets that Windows has saved
+	// for every user of the domain.
+	UseSavedSecrets = "saved secrets (domain key)"
 )
 
 // PartKey is the name the policy's verdicts use for these keys (judgement.Item.Part), with Item

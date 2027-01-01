@@ -64,8 +64,9 @@ CERTIFICATES AND KEYS
                                     that the chain above is not known
 
       “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today for
-      the certificates that open encrypted disks, files, messages and backups, such as those of recovery
-      agents and of EFS users, as what they open can be copied now. For the others, it is a future risk.
+      the certificates that open encrypted disks, files, messages, backups and virtual TPMs, such as
+      those of recovery agents and of EFS users, as what they open can be copied now. For the others, it
+      is a future risk.
 
       An attacker can create two different documents with the same SHA-1 hash, which means that a
       signature on one is also valid for the other. SHA-1 is being phased out.
@@ -281,9 +282,9 @@ CERTIFICATES AND KEYS
 
   ENCRYPTION KEYS
   ---------------
-    This section lists the keys that can open encrypted files, messages and backups: those of GnuPG, age,
-    SOPS, Windows and backup programs. Hordwise never shows or saves the secret part, and leaves out the
-    names and email addresses that the keys contain.
+    This section lists the keys that can open encrypted files, messages, backups and saved secrets: those
+    of GnuPG, age, SOPS, Windows and backup programs. Hordwise never shows or saves the secret part, and
+    leaves out the names and email addresses that the keys contain.
 
     KEY                         PROGRAM  BELONGS TO  USED FOR              LINE  POLICY COMPLIANCE
     --------------------------  -------  ----------  --------------------  ----  -----------------
@@ -308,7 +309,7 @@ CERTIFICATES AND KEYS
         File: /etc/bacula/master.cert   Policy compliance: (quantum-vulnerable)
 
     “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today, as
-    files, messages and backups that were encrypted with the key can be copied now, and opened later.
+    what was encrypted with the key can be copied now, and opened later.
 
     “Not known” means that Hordwise could not tell whether the key encrypts or only signs. It is judged
     as if it encrypts.
