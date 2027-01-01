@@ -65,7 +65,10 @@ const (
 	MethodRecovery   = "recovery key"
 	MethodFIDO2      = "FIDO2 token"
 	MethodTPM        = "TPM"
-	MethodTang       = "network unlock (Clevis and Tang)"
+	// MethodTPMPublicKey is a volume that was set up without its TPM 2.0 (systemdtpm.go). It has a
+	// name of its own, as one volume can have both, and methods are judged by their names.
+	MethodTPMPublicKey = "TPM, set up with its public key"
+	MethodTang         = "network unlock (Clevis and Tang)"
 	// MethodTangKEM is Clevis's "tang-pqc". It has the name of its algorithm, as methods of
 	// one volume are judged by their names, and the two can be on one volume.
 	MethodTangKEM   = "network unlock (Clevis and Tang, %s)"
