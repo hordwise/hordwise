@@ -29,7 +29,7 @@ func (Collector) MarkStarted(report *machinereport.Report, started collecting.St
 	if started.System == "windows" {
 		return nil // no service's settings files are read there
 	}
-	named := serviceconf.NamedIn(started.Processes())
+	named, ofUsers := serviceconf.NamedIn(started.Processes()).ByOwner()
 	settings, _ := startedTraefiks("/", named)
 	addSettings(report, settings)
 	// What a running service was told to read is what it does, so it takes the place of
@@ -40,6 +40,11 @@ func (Collector) MarkStarted(report *machinereport.Report, started collecting.St
 	report.ServiceSettings = slices.DeleteFunc(report.ServiceSettings, func(usual servicereport.Setting) bool {
 		return overridden[usual.File] || slices.ContainsFunc(settings, func(s servicereport.Setting) bool { return servicerules.Key(s) == servicerules.Key(usual) })
 	})
+	addSettings(report, settings)
+	// Ordinary users' own are only added, after the machine's.
+	settings, _ = startedTraefiks("/", ofUsers)
+	addSettings(report, settings)
+	settings, _, _ = namedSettings("/", ofUsers)
 	addSettings(report, settings)
 	for _, container := range started.Containers {
 		addSettings(report, containerSettings(container))

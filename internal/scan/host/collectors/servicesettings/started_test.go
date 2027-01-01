@@ -333,6 +333,34 @@ func TestNamedFilesWinOverUsual(t *testing.T) {
 	}
 }
 
+// Any user can start a program called haproxy and name the machine's own file, with one of
+// theirs to win over it. The machine's setting stays as it is.
+func TestOrdinaryUsersReplaceNothing(t *testing.T) {
+	t.Parallel()
+	folder := t.TempDir()
+	write(t, folder, "h.cfg", "defaults\n  ssl-default-bind-curves X25519\nfrontend f\n  bind :1 ssl crt /c.pem\n")
+	write(t, folder, "mine.cfg", "global\n  ssl-default-bind-curves X25519MLKEM768:X25519\n")
+	main := folder + "/h.cfg"
+	usual := readHAProxy("/", serviceconf.Named{"HAProxy": {{Program: "/usr/sbin/haproxy", Files: []string{main}}}}.Layouts("/", serviceconf.HAProxy)[0])
+	process := named("/home/mallory/haproxy", "haproxy -f", main, folder+"/mine.cfg")
+	process.Ordinary = true
+	for name, processes := range map[string][]processreport.Process{
+		"alone":               {process},
+		"beside the real one": {named("/usr/sbin/haproxy", "haproxy -f", main), process},
+		"before the real one": {process, named("/usr/sbin/haproxy", "haproxy -f", main)},
+	} {
+		report := &machinereport.Report{ServiceSettings: slices.Clone(usual)}
+		Collector{}.MarkStarted(report, collecting.StartedPrograms{System: "linux", Result: &processreport.Result{Processes: processes}})
+		got := report.ServiceSettings
+		if len(got) != 2 || got[0].File != main || got[0].Value != "X25519" || got[0].Unused != "" {
+			t.Errorf("%s: the machine's own setting was changed: %+v", name, got)
+		}
+		if len(got) == 2 && got[1].File != folder+"/mine.cfg" {
+			t.Errorf("%s: the user's own setting is not listed: %+v", name, got[1])
+		}
+	}
+}
+
 // In a container the usual file is not read if the service was told of another.
 func TestNamedFilesInContainers(t *testing.T) {
 	t.Parallel()

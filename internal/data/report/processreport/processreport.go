@@ -14,6 +14,12 @@ type Process struct {
 	Program string   // the program file's full path
 	Files   []string // the files it has loaded (not always the program itself)
 
+	// Ordinary means that it runs as an ordinary user, a person's account, and not as root
+	// or an account made for a service. Anyone with an account can start a program of any
+	// name with any settings, so it says nothing of the machine's own services. Linux and
+	// FreeBSD only, and not told for a program in a container.
+	Ordinary bool
+
 	// ProgramGone means the program file was deleted, or replaced by another,
 	// after the program started, so that Program is only where it was. It is told
 	// on FreeBSD alone: Linux still lets the running copy be read.

@@ -3,7 +3,7 @@
 package running
 
 // FreeBSD has no /proc by default, so the system's own tools are asked:
-// "procstat -ab" (each process's program), "procstat -av" (what it has
+// "procstat -ab" (each process's program), "ps" (its user), "procstat -av" (what it has
 // mapped), "procstat -ac" (arguments, kept only for Java servers) and
 // "sockstat" (listening TCP sockets and bound UDP ones). They are run from
 // fixed paths, never through a shell. Reading their output is in
@@ -50,7 +50,12 @@ func Read(settings []StartSetting) (Result, error) {
 	// Command lines are read only for Java programs that listen; without
 	// them the programs are still listed.
 	arguments, _ := run("/usr/bin/procstat", "-ac")
+	// Whose each one is. One that is not in the list has just started or ended.
+	owners, _ := run("/bin/ps", "-axo", "pid=,ruid=")
+	users := freebsdUsers(owners)
 	describe := func(pid int, process *Process, arguments []string) {
+		uid, known := users[pid]
+		process.Ordinary = !known || isOrdinary(uid)
 		describeFreeBSD(pid, process, arguments, settings)
 	}
 	return parseFreeBSDWithArguments(programs, mappings, after, sockets, datagrams, arguments, readJarClasses, describe, os.Getpid()), nil

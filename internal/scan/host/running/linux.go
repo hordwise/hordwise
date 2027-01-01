@@ -63,7 +63,12 @@ func readAll(proc, own string, self int, settings []StartSetting) (Result, error
 			}
 			continue
 		}
+		before := len(result.Processes)
+		ordinary := startedByOrdinary(folder)
 		readProcess(folder, listening, receiving, settings, &result)
+		if len(result.Processes) > before {
+			result.Processes[before].Ordinary = ordinary
+		}
 	}
 	result.Unread = unclaimed(listening, receiving, result.Processes)
 	return result, nil
