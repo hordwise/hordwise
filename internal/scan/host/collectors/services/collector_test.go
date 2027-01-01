@@ -26,9 +26,6 @@ func TestTargets(t *testing.T) {
 	for _, s := range (Collector{}).Targets(processes) {
 		line := strings.Join(s.Programs, "+") + " " + s.Address + " " + s.Protocol + s.NotChecked
 		got = append(got, line)
-		if s.Port == 443 && line != "nginx 192.0.2.1 tls" {
-			t.Errorf("port 443: %q", line)
-		}
 	}
 	want := []string{
 		"master 127.0.0.1 smtp",
@@ -42,6 +39,36 @@ func TestTargets(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %q\nwant %q", got, want)
+	}
+}
+
+// A program at another address of a service's port must not take its place, or hide it:
+// any user can start one.
+func TestTargetsSamePort(t *testing.T) {
+	at := func(program, address string, ordinary bool) processreport.Process {
+		return processreport.Process{Program: program, Ports: []int{8443}, Addresses: map[int]string{8443: address}, Ordinary: ordinary}
+	}
+	for name, c := range map[string]struct {
+		others []processreport.Process
+		want   []string
+	}{
+		"alone":                      {nil, []string{"nginx 192.0.2.5"}},
+		"a copy at a lower address":  {[]processreport.Process{at("/home/m/nginx", "127.0.0.1", true)}, []string{"nginx 127.0.0.1", "nginx 192.0.2.5"}},
+		"called sshd":                {[]processreport.Process{at("/home/m/sshd", "127.0.0.1", true)}, []string{"nginx 192.0.2.5"}},
+		"its own second process":     {[]processreport.Process{at("/usr/sbin/nginx", "192.0.2.5", false)}, []string{"nginx 192.0.2.5"}},
+		"IPv4 and IPv6 of one":       {[]processreport.Process{at("/usr/bin/caddy", "::1", false), at("/usr/bin/caddy", "127.0.0.1", false)}, []string{"caddy 127.0.0.1", "nginx 192.0.2.5"}},
+		"IPv4 and IPv6 of two users": {[]processreport.Process{at("/usr/bin/caddy", "::1", false), at("/usr/bin/caddy", "127.0.0.1", true)}, []string{"caddy 127.0.0.1", "nginx 192.0.2.5", "caddy ::1"}},
+	} {
+		got := []string{}
+		for _, s := range (Collector{}).Targets(processreport.Result{Processes: append(c.others, at("/usr/sbin/nginx", "192.0.2.5", false))}) {
+			got = append(got, strings.Join(s.Programs, "+")+" "+s.Address)
+			if s.NotChecked != "" {
+				t.Errorf("%s: %+v not checked", name, s)
+			}
+		}
+		if !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: got %q, want %q", name, got, c.want)
+		}
 	}
 }
 
