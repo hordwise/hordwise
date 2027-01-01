@@ -191,6 +191,8 @@ For a server the values are `yes` or `no`, and for a client `offered` or
 | `trusted-root` | An authority in such a list. |
 | `refused-cas` | How many authorities a list refuses on purpose. |
 | `software-signing-key` | A key trusted to sign packages. |
+| `image-signing-key` | A key trusted to sign container images: what it signs, its file and the registries it is for. |
+| `image-signing-policy` | A `policy.json` in force, and what it does with images that need no signature. |
 | `kernel-key` | A key the Linux kernel trusts. |
 | `kernel-module-signing` | Whether the kernel insists on signed modules. |
 | `secure-boot`, `secure-boot-key` | Whether Secure Boot is on, and what it trusts. |

@@ -154,6 +154,28 @@ func linuxKeys() *machinereport.Report {
 		noRepository, partlyRead,
 		{Manager: "pkg", Fingerprint: strings.ToLower(fingerprint("fedcba9876543210")), NotRead: "pkg keeps only its fingerprint", TrustedBy: one}}
 
+	// Podman's keys: of each use, one that is too small, one past its end date, and one not read.
+	// The user's settings could not be read.
+	const podman = "/etc/containers/policy.json"
+	imageKey := func(use, name, id string, public certinfo.PublicKeyReport, file string, registries ...string) signingreport.ImageKey {
+		return signingreport.ImageKey{Use: use, Name: name, Fingerprint: id, Algorithm: public.Algorithm, Bits: public.Bits, Curve: public.Curve,
+			TrustedBy: []signingreport.ImageKeySource{{File: file, Policy: podman, Registries: registries}}}
+	}
+	authority := imageKey(signingreport.UseAuthority, "CN=Old image root", fingerprint("a7"), keyP256, "/keys/roots.pem", "pki.example")
+	authority.Expires, authority.Expired = keysUntil.AddDate(-20, 0, 0), true
+	authority.Certificate = &signingreport.ImageAuthority{Issuer: "CN=Old image root", SignatureAlgorithm: "ECDSA-SHA256"}
+	r.ImageSigning = &signingreport.ImageSigning{
+		Policies: []signingreport.ImagePolicy{
+			{File: podman, OtherRegistries: signingreport.ImagesRefused, UnsignedRegistries: []string{"open.example"}, RefusedRegistries: []string{"never.example"}},
+			{File: "/home/ann/.config/containers/policy.json", User: "ann", NotRead: "unexpected end of JSON input", UnsignedRegistries: []string{}, RefusedRegistries: []string{}}},
+		Keys: []signingreport.ImageKey{
+			imageKey(signingreport.UseImages, "", fingerprint("a1"), keyRSA4096, "/keys/images.pub", "registry.example", "other.example"),
+			imageKey(signingreport.UseLog, "", fingerprint("a2"), keyP256, "/keys/log.pub", "registry.example"),
+			imageKey(signingreport.UseImages, "Small OpenPGP key", "3123456789ABCDEF01234567FEDCBA9876543210", keyRSA1024, "/keys/small.gpg", "gpg.example"),
+			authority,
+			{Use: signingreport.UseImages, NotRead: "images that need it are refused, as the file is missing",
+				TrustedBy: []signingreport.ImageKeySource{{File: "/keys/missing.pub", Policy: podman, Registries: []string{"missing.example"}}}}}}
+
 	r.SecureBoot = &signingreport.SecureBoot{State: "on", Missing2023Certificates: true, RefusedCertificates: 2, Keys: []signingreport.SecureBootKey{
 		{Variable: "KEK", Kind: "RSA-2048", SHA256Fingerprint: fingerprint("e1"), PublicKey: &certinfo.PublicKeyReport{Algorithm: "RSA", Bits: 2048}},
 		{Variable: "db", Kind: "X.509 certificate", Subject: "O=Maker", SHA256Fingerprint: fingerprint("e2"), NotAfter: keysUntil, PublicKey: &keyRSA4096, SignatureAlgorithm: "SHA256-RSA"},

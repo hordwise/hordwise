@@ -19,6 +19,8 @@ import (
 	"encoding/pem"
 	"testing"
 	"time"
+
+	"github.com/hordwise/hordwise/internal/data/report/signingreport"
 )
 
 // FuzzOpenPGP checks the reading of OpenPGP keys, binary and armored
@@ -65,5 +67,37 @@ func FuzzKernelText(f *testing.F) {
 	f.Fuzz(func(t *testing.T, text string) {
 		parseProcKeys(text)
 		parseKernelConfig(text, &KernelKeys{})
+	})
+}
+
+// FuzzImagePolicy checks the reading of Podman's policy.json, and of the keys written in it.
+// Paths are not followed: the folder that stands for the machine is empty.
+func FuzzImagePolicy(f *testing.F) {
+	f.Add([]byte(`{"default":[{"type":"insecureAcceptAnything"}],"transports":{"docker":{"a.example":[{"type":"sigstoreSigned","keyPath":"/a","rekorPublicKeyData":"LS0t"}]},"oci":{"":[{"type":"reject"}]}}}`))
+	f.Add([]byte(`{"default":[{"type":"signedBy","keyData":"mDMEAAAAABYJKwYBBAHaRw8BAQdA"},{"type":"sigstoreSigned","pki":{"caRootsData":"LS0t"},"fulcio":{"caData":"LS0t"}}]}`))
+	root := f.TempDir()
+	f.Fuzz(func(t *testing.T, data []byte) {
+		scopes, err := parseImagePolicy(data)
+		if err != nil {
+			return
+		}
+		keys := imageKeys{root: root, now: time.Unix(1800000000, 0), read: map[imageKeyPlace][]signingreport.ImageKey{}, at: map[string]int{}}
+		for _, scope := range scopes {
+			scope.outcome()
+			for _, requirement := range scope.requirements {
+				keys.add(requirement, imagePolicyFile{path: "/policy.json"}, scope.name)
+			}
+		}
+	})
+}
+
+// FuzzImageKeys checks the reading of a Sigstore key and of an authority's certificates.
+func FuzzImageKeys(f *testing.F) {
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	f.Add([]byte(publicPEM(f, &key.PublicKey)))
+	f.Add(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: testCertificate(f, "Fuzz Authority", time.Now().Add(time.Hour))}))
+	f.Fuzz(func(t *testing.T, data []byte) {
+		sigstoreKey(data, signingreport.UseImages)
+		authorityKeys(data, signingreport.UseAuthority, time.Unix(1800000000, 0))
 	})
 }

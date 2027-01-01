@@ -1,6 +1,7 @@
 // Package signingkeys is the software-signing keys subject (see package
 // subject): the keys the machine trusts to sign the software it installs or
-// starts. They are the package managers' keys (apt, rpm, FreeBSD's pkg),
+// starts. They are the package managers' keys (apt, rpm, FreeBSD's pkg), those
+// that container images are signed with (Podman's),
 // Secure Boot's (the firmware's PK, KEK, db and Machine Owner Keys) and the
 // Linux kernel's (the keys that sign modules). Whoever holds one can have
 // software of their choosing installed or started, and they last for years,
@@ -8,7 +9,7 @@
 // publishers can replace them with post-quantum keys.
 //
 // Reading them is package collectors/signingkeys. This package judges them, draws
-// the three sections and adds the CBOM components.
+// the sections and adds the CBOM components.
 package signingkeys
 
 import (
@@ -56,8 +57,8 @@ func (Subject) Name() string { return Name }
 // subject.Showing).
 func (Subject) Shown() subject.Shown {
 	return subject.Shown{
-		Starts:   []string{"Package signing key (", "Secure Boot ", "Kernel key in ", "Kernel module signatures"},
-		Contains: []string{" package-signing keys ("}, // the one that counts them (noteHeldKeys)
+		Starts:   []string{"Package signing key (", "Image signing key (", "Secure Boot ", "Kernel key in ", "Kernel module signatures"},
+		Contains: []string{" package-signing keys (", " image-signing keys"}, // those that count them (noteHeldKeys)
 	}
 }
 
@@ -66,7 +67,7 @@ func (Subject) ReadinessAnswer() subject.MachineAnswer { return subject.MachineA
 
 func (Subject) Present(report *machinereport.Report) bool {
 	return len(report.SigningKeys) > 0 || len(report.UnsignedRepositories) > 0 ||
-		report.SecureBoot != nil || report.KernelKeys != nil
+		report.ImageSigning != nil || report.SecureBoot != nil || report.KernelKeys != nil
 }
 
 // Readiness gives no parts.
@@ -92,8 +93,9 @@ func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subje
 		}
 	}
 	for _, manager := range managers {
-		noteHeldKeys(manager, held[manager], f)
+		noteHeldKeys("package-signing keys ("+manager+")", held[manager], f)
 	}
+	judgeImageKeys(report.ImageSigning, c, f)
 	if report.SecureBoot != nil {
 		for i := range report.SecureBoot.Keys {
 			judgeSecureBootKey(&report.SecureBoot.Keys[i], c, f)
@@ -160,16 +162,17 @@ type heldKey struct {
 	verdict                             judgement.Verdict
 }
 
-// noteHeldKeys makes the finding for a package manager's held keys: one that
-// counts them (by fingerprint, as a key can be in several keyrings), or the
-// key's own if there is only one.
-func noteHeldKeys(manager string, keys []heldKey, f subject.HostFindings) {
+// noteHeldKeys makes the finding for held keys of one kind, such as a package
+// manager's ("package-signing keys (apt)"): one that counts them (by
+// fingerprint, as a key can be in several keyrings), or the key's own if there
+// is only one.
+func noteHeldKeys(kind string, keys []heldKey, f subject.HostFindings) {
 	distinct := map[string]bool{}
 	for _, key := range keys {
 		distinct[key.fingerprint+key.item] = true
 	}
 	if len(distinct) > 1 {
-		f.NoteItem(fmt.Sprintf("%d package-signing keys (%s)", len(distinct), manager),
+		f.NoteItem(fmt.Sprintf("%d %s", len(distinct), kind),
 			judgement.Because(judgement.NonCompliant, judgement.PublisherKeyReason))
 		return
 	}
@@ -218,7 +221,7 @@ func secureBootKeyItem(k signingreport.SecureBootKey) string {
 	return "Secure Boot " + k.Variable + " key (" + name + ")"
 }
 
-// Draw writes the three sections: the package-signing keys, Secure Boot and
+// Draw writes the sections: the package-signing and image-signing keys, Secure Boot and
 // the kernel's module signing.
 func (s Subject) Draw(report *machinereport.Report, v *judgement.Report, r *machinereport.PQReadiness, d subject.Drawing) {
 	for _, section := range s.Sections() {
@@ -236,6 +239,7 @@ func (Subject) Sections() []subject.Section {
 func (Subject) DrawIn(section subject.Section, report *machinereport.Report, v *judgement.Report, _ *machinereport.PQReadiness, d subject.Drawing) {
 	if section == subject.SectionCertificates {
 		drawSigningKeys(report, v, d)
+		drawImageKeys(report.ImageSigning, v, d)
 		return
 	}
 	drawSecureBoot(report.SecureBoot, v, d)
@@ -566,11 +570,13 @@ func shortFingerprint(fingerprint string) string {
 }
 
 // AddToCBOM adds each key as a public key, and says on the machine where
-// each was found (hordwise:software-signing-key, hordwise:secure-boot,
+// each was found (hordwise:software-signing-key, hordwise:image-signing-key,
+// hordwise:image-signing-policy, hordwise:secure-boot,
 // hordwise:secure-boot-key, hordwise:kernel-module-signing and
 // hordwise:kernel-key).
 func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 	addSigningKeys(report.SigningKeys, b)
+	addImageKeys(report.ImageSigning, b)
 	addSecureBoot(report.SecureBoot, b)
 	addKernelKeys(report.KernelKeys, b)
 }
@@ -631,7 +637,7 @@ var _ subject.Referring = Subject{}
 // MachineRefs says that a machine depends on the keys it trusts, which many
 // machines share (subject.Referring).
 func (Subject) MachineRefs() []subject.MachineRef {
-	return []subject.MachineRef{{Prefix: "signing-key:"}, {Prefix: "secure-boot-key:"}, {Prefix: "kernel-key:"}}
+	return []subject.MachineRef{{Prefix: "signing-key:"}, {Prefix: "image-signing-key:"}, {Prefix: "secure-boot-key:"}, {Prefix: "kernel-key:"}}
 }
 
 // addSecureBoot adds Secure Boot's state and its certificates and bare keys,

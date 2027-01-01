@@ -16,6 +16,7 @@ func TestPresent(t *testing.T) {
 	for name, report := range map[string]*machinereport.Report{
 		"signing keys":          {SigningKeys: []signingreport.Key{{}}},
 		"unsigned repositories": {UnsignedRepositories: []string{"local"}},
+		"image signing":         {ImageSigning: &signingreport.ImageSigning{}},
 		"Secure Boot":           {SecureBoot: &signingreport.SecureBoot{}},
 		"kernel keys":           {KernelKeys: &signingreport.KernelKeys{}},
 	} {
