@@ -172,6 +172,7 @@ type token struct {
 	JWE      struct {
 		Protected string `json:"protected"`
 	} `json:"jwe"` // Clevis
+	TPMBlobs tpmBlobs `json:"tpm2-blob"` // systemd
 }
 
 func readLUKS2(contents []byte) (Volume, error) {
@@ -236,7 +237,7 @@ func sorted[V any](m map[string]V) []string {
 func tokenMethods(t token) []Method {
 	switch t.Type {
 	case "systemd-tpm2":
-		return []Method{{Type: MethodTPM}}
+		return []Method{systemdTPMMethod(t.TPMBlobs)}
 	case "systemd-fido2":
 		return []Method{{Type: MethodFIDO2}}
 	case "systemd-recovery":

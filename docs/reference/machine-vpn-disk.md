@@ -111,6 +111,7 @@ could someone with a copy of the disk open it one day with a quantum computer?
 | Random key, made anew each time (GELI, for swap space) | No |
 | FIDO2 token | No |
 | TPM 2.0 | No |
+| TPM 2.0, set up with its public key | **Yes** |
 | TPM 1.2 (BitLocker) | **Yes**: RSA 2048 |
 | TPM 1.2 with a PIN or startup key | Not known |
 | Smart card | **Yes** |
@@ -124,6 +125,21 @@ method that must be combined with another does not count. A BitLocker volume wit
 
 Clevis's `tang-pqc` method uses an elliptic curve and ML-KEM together, and both must be broken
 to open the volume. If the older `tang` method is left on the same volume, the volume is still exposed.
+
+A TPM 2.0 normally locks the volume with a key that never leaves the chip. But `systemd-cryptenroll --tpm2-device-key` sets
+up a volume for a TPM that is not there, such as on a disk prepared for another computer. It locks the volume with the TPM's public
+key, and keeps both on the disk. A PIN does not help, as only the TPM checks it.
+
+To reduce this risk, set the volume up again on its own computer. Make sure that you have its passphrase or recovery key first,
+then remove the old TPM slot and add a new one:
+
+```sh
+sudo systemd-cryptenroll --wipe-slot=tpm2 /dev/sda3
+sudo systemd-cryptenroll --tpm2-device=auto /dev/sda3
+```
+
+Run them separately: in one command, `systemd` can find the volume *already enrolled* and change nothing. If the old slot was tied
+to a PIN or to PCRs (measurements of how the computer started), add the same options again. A copy of the disk from before the change can still be opened.
 
 A TPM 1.2 is at less risk than network unlock, as it never stores its public
 key on the disk. It still relies on RSA.
