@@ -1,6 +1,7 @@
 // Package encryptionkeyreport is the part of a machine's report about the keys that people and
 // services encrypt files, messages and backups with: those of GnuPG, age and SOPS, of Windows' users
-// and domains, of FreeBSD's crash dumps, and of backup programs.
+// and domains, of FreeBSD's crash dumps, of
+// the disks of Macs, and of backup programs.
 package encryptionkeyreport
 
 import (
@@ -25,7 +26,7 @@ type Key struct {
 	// starts with ProgramWindows.
 	Program string `json:"program"`
 
-	// Use is UseEncryption, UseBackups, UseBackupMaster, UseCrashDumps or UseSavedSecrets, or UseNotKnown for a key that may only sign. A key that is known to
+	// Use is UseEncryption, UseBackups, UseBackupMaster, UseCrashDumps, UseSavedSecrets, UseDiskRecovery or UseDiskRecoveryOrganisation, or UseNotKnown for a key that may only sign. A key that is known to
 	// do nothing but sign is not listed, as it protects no data.
 	Use string `json:"use,omitempty"`
 
@@ -67,6 +68,9 @@ const (
 
 	// ProgramDumpon is the part of FreeBSD that sets up crash dumps.
 	ProgramDumpon = "FreeBSD dumpon"
+
+	// ProgramFileVault is the part of macOS that encrypts disks.
+	ProgramFileVault = "macOS FileVault"
 )
 
 // What a key is used for.
@@ -85,6 +89,11 @@ const (
 	// UseSavedSecrets is the key of a Windows domain, which opens the secrets that Windows has saved
 	// for every user of the domain.
 	UseSavedSecrets = "saved secrets (domain key)"
+
+	// UseDiskRecovery is the key that a Mac's own recovery key is encrypted to, and
+	// UseDiskRecoveryOrganisation one that opens the disks of every Mac set up with it.
+	UseDiskRecovery             = "disk recovery"
+	UseDiskRecoveryOrganisation = "disk recovery (organisation key)"
 )
 
 // PartKey is the name the policy's verdicts use for these keys (judgement.Item.Part), with Item

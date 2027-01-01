@@ -1,7 +1,7 @@
 # Encryption keys on a machine
 
 How `hordwise host` finds and judges the keys that open encrypted files, messages, backups, crash dumps and saved
-secrets: those of GnuPG, age, SOPS, Windows, FreeBSD and some backup programs. They are in the report under
+secrets, or recover encrypted disks: those of GnuPG, age, SOPS, Windows, FreeBSD, macOS and some backup programs. They are in the report under
 **Certificates and keys**, as **Encryption keys**.
 
 **A classical key here is a risk today.** Somebody could copy an encrypted file or backup now, and open it with a
@@ -56,7 +56,7 @@ The [disk search](machine-scans.md) finds the keys, in any folder that it covers
 - **No names or email addresses.** Hordwise leaves out those in keys and certificates. The report shows the user's folder and the file. To see which
   GnuPG key a file is, its owner can run `gpg --list-secret-keys --with-keygrip`: the file is named after the
   *keygrip*.
-- **Only private keys,** apart from those of backups, crash dumps and a Windows domain. The public keys and certificates of other people are
+- **Only private keys,** apart from those of backups, crash dumps, a Windows domain and FileVault. The public keys and certificates of other people are
   not listed, and nor are keys that can only sign.
 
 ### Backup programs
@@ -133,6 +133,23 @@ Hordwise reads the key that the start-up settings name, such as those in `/etc/r
 - **A key that somebody set by hand** with `dumpon`, and did not put in the settings, is not found.
 - **Crash dumps are not looked for.** An old one could have been encrypted with an earlier key.
 
+### FileVault's recovery keys on a Mac
+
+An organisation can keep a way to open the encrypted disks of its Macs. There are two, and each depends on a key
+of the organisation:
+
+| USED FOR | File | What the key opens |
+| --- | --- | --- |
+| *Disk recovery* | `/var/db/FileVaultPRK.dat` | The Mac's own recovery key. macOS encrypts it with the organisation's certificate, and keeps the result for the management server to collect. |
+| *Disk recovery (organisation key)* | `/Library/Keychains/FileVaultMaster.keychain` | The disk of every Mac that was set up with this one key. Apple no longer recommends it, and Macs with Apple silicon do not support it. |
+
+- **What is at risk is a copy of the first file,** on the Mac or on the management server. Whoever can break the
+  organisation's key then has the recovery key of that disk.
+- **Hordwise does not read the encrypted recovery key.** It reads only the kind and size of the key that it is encrypted
+  with, and keeps no name from the organisation's certificate.
+- **The second file shows that the key was made or installed,** and not that this Mac's disk was set up with it.
+- **Whether FileVault is on** is not in the report.
+
 ### Certificates elsewhere
 
 Certificates with these purposes are judged as a risk today wherever Hordwise lists them: in other
@@ -167,6 +184,9 @@ service that encrypts them with AES as well.
 
 FreeBSD's crash dumps have no post-quantum choice yet. Limit who can copy them, and delete those in `/var/crash` that
 you no longer need.
+
+For Macs, remove an organisation key that you no longer need with `fdesetup removerecovery -institutional`. Ask the maker of your
+management software when it will support post-quantum certificates, and limit who can read the recovery keys that it has collected.
 
 The key of a Windows domain cannot simply be replaced: [Microsoft has no supported
 way](https://learn.microsoft.com/en-us/windows/win32/seccng/cng-dpapi-backup-keys-on-ad-domain-controllers) to change it.

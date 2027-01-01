@@ -1,6 +1,6 @@
 // Package encryptionkeys is the subject for the keys that people and services open encrypted files,
 // messages and backups with: those of GnuPG, age and SOPS, the certificates of Windows' users, the
-// keys of Windows' domains and FreeBSD's crash dumps, and those of backup programs (see package subject).
+// keys of Windows' domains, FreeBSD's crash dumps and Macs' disks, and those of backup programs (see package subject).
 //
 // This package works only from the report. Reading the keys is in
 // scan/host/collectors/encryptionkeys. They have no part in the machine's "data at rest" answer
@@ -69,9 +69,9 @@ func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subje
 // Draw lists the keys.
 func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machinereport.PQReadiness, d subject.Drawing) {
 	d.Heading("ENCRYPTION KEYS")
-	d.Explain("This section lists the keys that can open encrypted files, messages, backups, crash dumps and saved secrets: those of GnuPG, age, SOPS, Windows, FreeBSD and backup programs. " +
+	d.Explain("This section lists the keys that can open encrypted files, messages, backups, crash dumps and saved secrets, or recover encrypted disks: those of GnuPG, age, SOPS, Windows, FreeBSD, macOS and backup programs. " +
 		"Hordwise never shows or saves the secret part, and leaves out the names and email addresses that the keys contain.")
-	rows, notKnown, master, domain := [][]string{{"KEY", "PROGRAM", "BELONGS TO", "USED FOR", "FILE", "LINE", d.VerdictColumn()}}, false, false, false
+	rows, notKnown, master, domain, organisation := [][]string{{"KEY", "PROGRAM", "BELONGS TO", "USED FOR", "FILE", "LINE", d.VerdictColumn()}}, false, false, false, false
 	for _, k := range report.EncryptionKeys {
 		line := ""
 		if k.Line > 0 {
@@ -86,6 +86,7 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 		notKnown = notKnown || k.Use == encryptionkeyreport.UseNotKnown
 		master = master || k.Use == encryptionkeyreport.UseBackupMaster
 		domain = domain || k.Use == encryptionkeyreport.UseSavedSecrets
+		organisation = organisation || k.Use == encryptionkeyreport.UseDiskRecoveryOrganisation
 		rows = append(rows, []string{key, k.Program, k.Owner, wording.UpperFirst(k.Use), k.File, line, verdict})
 	}
 	d.HeadedTable(2, layout.WithoutEmptyColumns(rows)) // GnuPG's and Windows' keys have no line
@@ -97,6 +98,9 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 	}
 	if domain {
 		d.Note("A domain key can open the passwords and private keys that Windows has saved for any user of the domain. Its private half is on the domain controllers.")
+	}
+	if organisation {
+		d.Note("An organisation key can open the disk of every Mac that was set up with it. Hordwise cannot tell whether this Mac's disk was.")
 	}
 }
 
@@ -122,6 +126,10 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 			text = k.Program + " master key: used to encrypt backups"
 		case encryptionkeyreport.UseCrashDumps:
 			text = k.Program + " key: used to encrypt crash dumps"
+		case encryptionkeyreport.UseDiskRecovery:
+			text = k.Program + " key: used to encrypt the recovery key of the disk"
+		case encryptionkeyreport.UseDiskRecoveryOrganisation:
+			text = k.Program + " organisation key: used to recover the disks of Macs"
 		case encryptionkeyreport.UseSavedSecrets:
 			text = k.Program + " domain key: used to encrypt the secrets that Windows saves for users"
 		}

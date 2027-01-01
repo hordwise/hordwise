@@ -498,7 +498,7 @@ container_folders: Which folders in this report's paths belong to a container or
 tpm: The TPM; null if Hordwise saw none.
 disk_encryption: The encrypted volumes; null where Hordwise does not look for them.
 tang_server: The Tang server, which unlocks the disks of other machines; null where there is none.
-encryption_keys: Keys that can open encrypted files, messages, backups, crash dumps and saved secrets: those of GnuPG, age, SOPS, Windows' users and domains, FreeBSD and backup programs.
+encryption_keys: Keys that can open encrypted files, messages, backups, crash dumps and saved secrets, or recover encrypted disks: those of GnuPG, age, SOPS, Windows' users and domains, FreeBSD, macOS and backup programs.
 vpn: IPsec and WireGuard settings; null where there are none.
 vpn_software: The IPsec software found, whether or not connections are set up.
 libraries: The cryptography libraries found.
@@ -692,8 +692,8 @@ replaced: Whether the key is no longer given to new disks. It still unlocks the 
 file: The file the key is in.
 line: The key's line in the file, for age's files, which can hold several; 0 for the others.
 owner: Whose the file is, by where it is: a user ("user NAME") or the machine ("machine"); for the key of a Windows domain, the domain ("domain NAME").
-program: The program whose key it is: GnuPG, age, SOPS, Bacula, Bareos, Proxmox Backup or Amanda; or Windows, with what the certificate is for (Windows EFS), or Windows DPAPI for the key of a domain; or FreeBSD dumpon.
-use: What the key is for: encryption, backups, backups (master key), crash dumps, saved secrets (domain key), or not known for one that may only sign; absent if the key was not read.
+program: The program whose key it is: GnuPG, age, SOPS, Bacula, Bareos, Proxmox Backup or Amanda; or Windows, with what the certificate is for (Windows EFS), or Windows DPAPI for the key of a domain; or FreeBSD dumpon or macOS FileVault.
+use: What the key is for: encryption, backups, backups (master key), crash dumps, saved secrets (domain key), disk recovery, disk recovery (organisation key), or not known for one that may only sign; absent if the key was not read.
 public_only: Whether the file has only the public half of the key.
 not_read: Why the kind of key is not known; absent if it is.
 algorithm: RSA, Elgamal, ECDH, X25519, X448 or an ML-KEM algorithm, which can have a classical one beside it (ML-KEM-768+X25519).

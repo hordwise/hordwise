@@ -131,8 +131,9 @@ CERTIFICATES AND KEYS
   ENCRYPTION KEYS
   ---------------
     This section lists the keys that can open encrypted files, messages, backups, crash dumps and saved
-    secrets: those of GnuPG, age, SOPS, Windows, FreeBSD and backup programs. Hordwise never shows or
-    saves the secret part, and leaves out the names and email addresses that the keys contain.
+    secrets, or recover encrypted disks: those of GnuPG, age, SOPS, Windows, FreeBSD, macOS and backup
+    programs. Hordwise never shows or saves the secret part, and leaves out the names and email addresses
+    that the keys contain.
 
     KEY            PROGRAM        BELONGS TO      POLICY COMPLIANCE
     -------------  -------------  --------------  -----------------

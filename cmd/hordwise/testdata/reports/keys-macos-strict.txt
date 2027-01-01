@@ -1,0 +1,138 @@
+Share with care. This report describes weaknesses in the systems it covers. Think before you share or
+save it.
+
+=========================================================================================================
+HORDWISE MACHINE REPORT
+=========================================================================================================
+
+Machine:        box.example
+System:
+Architecture:
+Addresses:      (none)
+Run as root:    unknown
+FIPS mode:      none (macOS has no system-wide FIPS mode)
+Packages from:  (none)
+Scanned:        0001-01-01 00:00:00 UTC, took 0.0 seconds
+Policy:         Hordwise strict policy, version (date) (built-in)
+
+Key establishment:  Unknown (TLS unknown, no SSH found, VPN not checked)
+Authentication:     None found
+PQ readiness:       Unknown
+
+
+TLS
+=========================================================================================================
+
+  This section covers everything on this machine that makes or sets up TLS connections (the encryption
+  behind HTTPS). That includes the software, its settings and, if the system has one, the crypto policy
+  that limits which algorithms the software may use.
+
+  SOFTWARE
+  --------
+    These tables show whether each item can use post-quantum key establishment, and whether it meets the
+    policy. Certificates, which prove a party's identity, are judged separately in CERTIFICATES AND KEYS.
+
+    Libraries (0 of 2 ready)
+    ------------------------
+
+      NAME                                       FOR  POST-QUANTUM  POLICY COMPLIANCE  PATH
+      -----------------------------------------  ---  ------------  -----------------  ----
+      Apple TLS (URLSession, Network framework)  TLS  unknown       not assessed
+          Reason:             Hordwise could not read the version of macOS. Mac apps offer X25519MLKEM768
+                              from macOS 26
+      macOS LibreSSL (curl, openssl)             TLS  unknown       not assessed
+          Reason:             Hordwise does not know which LibreSSL this macOS has: ML-KEM needs 4.3
+
+
+PLATFORMS
+=========================================================================================================
+
+  This section covers the cryptography settings of the operating system, and of runtimes such as Java and
+  the .NET Framework. A runtime is software that other programs run on. Other software is listed in the
+  TLS, SSH and VPN sections.
+
+  JAVA
+  ----
+    Java has its own TLS code and its own list of trusted root certificate authorities, which is why
+    Hordwise assesses each installation separately. A Java program uses the cryptography of the
+    installation it runs on.
+
+    None were found.
+
+
+CERTIFICATES AND KEYS
+=========================================================================================================
+
+  This section covers the certificates, keys and signing keys on this machine, and the trust stores that
+  decide which certificates it trusts. A key that only one program uses is shown with that program. For
+  example, OpenSSH's host keys are under SSH.
+
+  ENCRYPTION KEYS
+  ---------------
+    This section lists the keys that can open encrypted files, messages, backups, crash dumps and saved
+    secrets, or recover encrypted disks: those of GnuPG, age, SOPS, Windows, FreeBSD, macOS and backup
+    programs. Hordwise never shows or saves the secret part, and leaves out the names and email addresses
+    that the keys contain.
+
+    KEY            PROGRAM          BELONGS TO  POLICY COMPLIANCE
+    -------------  ---------------  ----------  -----------------
+    RSA 2048 bits  macOS FileVault  machine     non-compliant (quantum-vulnerable)
+        Used for: Disk recovery   File: /var/db/FileVaultPRK.dat
+    RSA 2048 bits  macOS FileVault  machine     non-compliant (quantum-vulnerable)
+        Used for: Disk recovery (organisation key)   File: /Library/Keychains/FileVaultMaster.keychain
+
+    “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today, as
+    what was encrypted with the key can be copied now, and opened later.
+
+    An organisation key can open the disk of every Mac that was set up with it. Hordwise cannot tell
+    whether this Mac's disk was.
+
+
+PROBLEMS
+=========================================================================================================
+
+  This section lists anything the scan could not do, which may leave the report incomplete.
+
+  None were found.
+
+=== VERDICTS ===
+{
+  "items": [
+    {
+      "part": "encryption_key",
+      "item": "/var/db/FileVaultPRK.dat",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "encryption_key",
+      "item": "/Library/Keychains/FileVaultMaster.keychain",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    }
+  ],
+  "compliant": null,
+  "non_compliant": [
+    "Encryption key: RSA 2048 bits (/var/db/FileVaultPRK.dat) (quantum-vulnerable)",
+    "Encryption key: RSA 2048 bits (/Library/Keychains/FileVaultMaster.keychain) (quantum-vulnerable)"
+  ],
+  "not_covered": [],
+  "not_judged": [],
+  "notes": [
+    "quantum-vulnerable: a future quantum computer could break it. The post-quantum replacements are ML-KEM for key establishment, and ML-DSA or SLH-DSA for signatures and certificates."
+  ]
+}
