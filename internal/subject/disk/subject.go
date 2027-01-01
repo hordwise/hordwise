@@ -61,7 +61,7 @@ func (Subject) Present(report *machinereport.Report) bool { return report.DiskEn
 // Readiness gives a part for each volume, and one for what could not be
 // looked at.
 func (Subject) Readiness(report *machinereport.Report) []machinereport.PQPart {
-	return diskParts(report.DiskEncryption)
+	return diskParts(report.DiskEncryption, report.Trust)
 }
 
 // Judge classifies each volume's data cipher, and the public-key algorithm

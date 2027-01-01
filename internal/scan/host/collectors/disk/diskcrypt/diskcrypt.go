@@ -54,6 +54,9 @@ type Method struct {
 	// Primitive is the public-key algorithm, where known: a curve such as
 	// "P-521", or "RSA-2048".
 	Primitive string
+	// KEM is the post-quantum algorithm that is used together with Primitive
+	// ("ML-KEM-768"), if there is one: both must then be broken to open the volume.
+	KEM string
 }
 
 // The kinds of unlock method.
@@ -63,9 +66,12 @@ const (
 	MethodFIDO2      = "FIDO2 token"
 	MethodTPM        = "TPM"
 	MethodTang       = "network unlock (Clevis and Tang)"
-	MethodSmartCard  = "smart card (PKCS #11)"
-	MethodRandom     = "random key, new each time"
-	MethodOther      = "other"
+	// MethodTangKEM is Clevis's "tang-pqc". It has the name of its algorithm, as methods of
+	// one volume are judged by their names, and the two can be on one volume.
+	MethodTangKEM   = "network unlock (Clevis and Tang, %s)"
+	MethodSmartCard = "smart card (PKCS #11)"
+	MethodRandom    = "random key, new each time"
+	MethodOther     = "other"
 )
 
 // Result is what was found.

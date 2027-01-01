@@ -114,11 +114,15 @@ could someone with a copy of the disk open it one day with a quantum computer?
 | TPM 1.2 with a PIN or startup key | Not known |
 | Smart card | **Yes** |
 | Network unlock (Clevis with Tang, or BitLocker) | **Yes** |
+| Network unlock with ML-KEM (`tang-pqc`, Clevis 26 or later) | Yes, but it is post-quantum |
 | BitLocker certificate or recovery agent | **Yes** |
 | BitLocker Active Directory account or group | Not known |
 
-**One method marked Yes exposes a volume**, even if it also has a passphrase. A
+**One method marked with a bold Yes exposes a volume**, even if it also has a passphrase. A
 method that must be combined with another does not count. A BitLocker volume with protection suspended is not ready: its key is on the disk.
+
+Clevis's `tang-pqc` method uses an elliptic curve and ML-KEM together, and both must be broken
+to open the volume. If the older `tang` method is left on the same volume, the volume is still exposed.
 
 A TPM 1.2 is at less risk than network unlock, as it never stores its public
 key on the disk. It still relies on RSA.

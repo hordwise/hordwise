@@ -9,6 +9,7 @@ package diskcrypt
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
@@ -265,6 +266,9 @@ func clevisMethods(protected string, depth int) []Method {
 				Threshold int      `json:"t"` // how many shares are needed
 				JWE       []string `json:"jwe"`
 			} `json:"sss"`
+			TangPQC struct {
+				Algorithm string `json:"alg"`
+			} `json:"tang-pqc"`
 		} `json:"clevis"`
 	}{}
 	decoded, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(protected, "="))
@@ -279,17 +283,28 @@ func clevisMethods(protected string, depth int) []Method {
 	case "tang":
 		curve := description.EPK.Curve
 		return []Method{{Type: MethodTang, Detail: strings.TrimSpace("elliptic curve " + curve), PublicKey: true, Primitive: curve}}
+	case "tang-pqc":
+		// Clevis 26: the key comes from an elliptic curve exchange and ML-KEM together. Its
+		// manual says that one with no algorithm named, from before there was a choice, is
+		// ML-KEM-768.
+		algorithm := cmp.Or(description.Clevis.TangPQC.Algorithm, "ML-KEM-768")
+		switch algorithm {
+		case "ML-KEM-512", "ML-KEM-768", "ML-KEM-1024":
+			curve := description.EPK.Curve
+			return []Method{{Type: fmt.Sprintf(MethodTangKEM, algorithm), Detail: strings.TrimSpace("with elliptic curve " + curve),
+				PublicKey: true, Primitive: curve, KEM: algorithm}}
+		}
 	case "tpm2":
 		return []Method{{Type: MethodTPM, Detail: "through Clevis"}}
 	case "sss":
 		methods := []Method{}
-		breakable := 0 // the shares that can be got by breaking public keys
+		breakable := 0 // the shares that a quantum computer could get by breaking public keys
 		for _, part := range description.Clevis.SSS.JWE {
 			first, _, _ := strings.Cut(part, ".")
 			share := clevisMethods(first, depth+1)
 			// A share that is a combination itself has several methods, but
 			// is still one share.
-			if slices.ContainsFunc(share, func(m Method) bool { return m.PublicKey }) {
+			if slices.ContainsFunc(share, func(m Method) bool { return m.PublicKey && m.KEM == "" }) {
 				breakable++
 			}
 			for _, method := range share {
@@ -303,7 +318,7 @@ func clevisMethods(protected string, depth int) []Method {
 		// keys, breaking them does not open the volume.
 		if t := description.Clevis.SSS.Threshold; breakable < t {
 			for i := range methods {
-				if methods[i].PublicKey {
+				if methods[i].PublicKey && methods[i].KEM == "" {
 					methods[i].PublicKey = false
 					methods[i].Detail += fmt.Sprintf(": breaking public keys is not enough, as %d shares are needed", t)
 				}
