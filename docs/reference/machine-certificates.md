@@ -51,7 +51,7 @@ directly), are judged too.
 
 A root's signature on itself does not count. If an issuer cannot be found, the
 chain is marked incomplete and the answer is at best *partly*. An expired
-certificate is listed and not judged.
+certificate is listed and not judged, unless it [encrypts](machine-encryption-keys.md#certificates-elsewhere).
 
 This answer does not change the TLS, SSH or disk answers. It is part of **Authentication** in the summary, where
 *Classical* is [normal today](../start/results.md#authentication).
@@ -145,7 +145,7 @@ A certificate that could not be read is listed once, with the number of identica
 On Windows, the report also covers every other machine store, such as
 Intermediate Certification Authorities and Trusted Publishers. It includes
 stores set by group policy or published in Active Directory, and each
-service's own. A certificate for encrypting files is a risk today.
+service's own.
 
 ## Trusted certificate authorities
 

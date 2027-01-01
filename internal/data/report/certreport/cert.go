@@ -23,10 +23,13 @@ type MachineCertificate struct {
 	// the container.
 	Container string `json:"container,omitempty"`
 
-	Subject           string    `json:"subject"`
-	Issuer            string    `json:"issuer"`
-	FriendlyName      string    `json:"friendly_name,omitempty"`
-	Uses              []string  `json:"uses"`
+	Subject      string   `json:"subject"`
+	Issuer       string   `json:"issuer"`
+	FriendlyName string   `json:"friendly_name,omitempty"`
+	Uses         []string `json:"uses"`
+	// DataUses lists the data that the certificate says its key opens (the DataUse... names).
+	// Uses has the same purposes in words, and the others.
+	DataUses          []string  `json:"data_uses,omitempty"`
 	NotBefore         time.Time `json:"not_before"`
 	NotAfter          time.Time `json:"not_after"`
 	Expired           bool      `json:"expired"`
@@ -171,8 +174,8 @@ type CertificateFile struct {
 	SHA256Fingerprint string    `json:"sha256_fingerprint,omitempty"`
 	SerialNumber      string    `json:"serial_number,omitempty"`
 
-	// DataUses lists the data that the certificate in a Windows store says its key opens
-	// (the DataUse... names): "EFS". Somebody who encrypts a file with EFS has a copy of their
+	// DataUses lists the data that the certificate says its key opens (the DataUse... names):
+	// "EFS". Somebody who encrypts a file with EFS has a copy of their
 	// certificate in the machine's Trusted People store.
 	DataUses []string `json:"data_uses,omitempty"`
 
@@ -276,6 +279,15 @@ const (
 // the Windows store that it is in does.
 func (c CertificateFile) ProtectsData() bool {
 	return StoreProtectsData(c.Store) || len(c.DataUses) > 0
+}
+
+// ProtectsData says whether the certificate says that its key opens disks, files or messages.
+func (c MachineCertificate) ProtectsData() bool { return len(c.DataUses) > 0 }
+
+// OnlyProtectsData says whether that is all it is for. It then proves nothing about the machine,
+// and has no part in the machine's answer about certificates.
+func (c MachineCertificate) OnlyProtectsData() bool {
+	return c.ProtectsData() && len(c.DataUses) == len(c.Uses)
 }
 
 // CertificateFileKeyItem is the key of such a certificate, as judged: its fingerprint, and

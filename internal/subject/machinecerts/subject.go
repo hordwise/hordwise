@@ -53,7 +53,8 @@ func (Subject) ReadinessAnswer() subject.MachineAnswer {
 
 // Judge classifies the key and signature of each of the machine's own
 // certificates that has not expired, and of the issuers above it, as the
-// network scan does for a server's chain: the certificate itself as an
+// network scan does for a server's chain, or as key establishment for one
+// whose key opens encrypted data: the certificate itself as an
 // end-entity, the others by their role. A self-signed certificate's
 // signature is not classified. A root's key is already a finding under its
 // trust store, so only the other issuers get findings of their own; every
@@ -61,16 +62,24 @@ func (Subject) ReadinessAnswer() subject.MachineAnswer {
 func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subject.HostFindings) {
 	for i := range report.Certificates {
 		certificate := &report.Certificates[i]
-		if certificate.Expired {
+		// An expired one that protects data still opens what was encrypted for it.
+		if certificate.Expired && !certificate.ProtectsData() {
 			continue
 		}
 		where := "certificate " + certinfo.CertificateName(certificate.Subject, certificate.DNSNames, certificate.SHA256Fingerprint) + " (" + certificate.Store + ")"
 
 		key := &certificate.PublicKey
-		verdict := c.ClassifyAs(subject.ProtocolTLS, subject.UseEndEntity, key.Text()+" in "+where,
+		protocol, use := subject.ProtocolTLS, subject.UseEndEntity
+		if certificate.ProtectsData() { // judged as what unlocks a disk is (subject/disk)
+			protocol, use = subject.ProtocolMachine, subject.UseKeyEstablishment
+		}
+		verdict := c.ClassifyAs(protocol, use, key.Text()+" in "+where,
 			certinfo.KeyPrimitives(key.Algorithm, int(key.Bits), key.Curve))
 		f.Judge(certreport.PartMachineKey, certificate.SHA256Fingerprint, verdict)
 		f.NoteItem("Machine "+where+": key "+key.Text(), verdict)
+		if certificate.Expired || certificate.OnlyProtectsData() { // who signed it does not protect the data
+			continue
+		}
 
 		if !certificate.SelfSigned {
 			verdict = c.ClassifyAs(subject.ProtocolTLS, subject.UseEndEntity, certinfo.SignatureText(certificate.SignatureAlgorithm, certificate.IssuerKey)+" on "+where,
@@ -106,6 +115,9 @@ func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subje
 func (Subject) AnswerEntries(report *machinereport.Report) {
 	for i := range report.Certificates {
 		c := &report.Certificates[i]
+		if c.OnlyProtectsData() {
+			continue // it is no proof of identity
+		}
 		c.PostQuantum, c.Why = postQuantumAnswer(report.Trust, *c)
 	}
 }
@@ -122,6 +134,9 @@ func (Subject) Readiness(report *machinereport.Report) []machinereport.PQPart {
 func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machinereport.PQReadiness, d subject.Drawing) {
 	d.Heading("MACHINE CERTIFICATES")
 	d.Explain("This section lists the certificates that prove this machine's identity to others, such as those of its web, mail or remote desktop services.")
+	if slices.ContainsFunc(report.Certificates, certreport.MachineCertificate.ProtectsData) {
+		d.Explain("It also lists those whose keys open encrypted data. They are judged as a risk today, because that data can be copied now.")
+	}
 	for _, c := range report.Certificates {
 		title := certinfo.CertificateName(c.Subject, c.DNSNames, c.SHA256Fingerprint)
 		if c.FriendlyName != "" {
@@ -131,17 +146,18 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 		// An expired certificate is not judged, nor are its issuers, though
 		// another certificate may share one of them.
 		judged := v
-		if c.Expired {
+		if c.Expired || c.OnlyProtectsData() {
 			judged = nil
 		}
-		d.Table(4, facts(c, judged, d))
+		d.Table(4, facts(c, v, judged, d))
 		drawServices(c.UsedBy, d)
 		drawChain(c, judged, d)
 	}
 }
 
-// facts are the label and value rows of one certificate.
-func facts(c certreport.MachineCertificate, v *judgement.Report, d subject.Drawing) [][]string {
+// facts are the label and value rows of one certificate. judged has the verdicts on what proves
+// its identity, and is nil if that is not assessed.
+func facts(c certreport.MachineCertificate, v, judged *judgement.Report, d subject.Drawing) [][]string {
 	place := "File:"
 	if strings.HasPrefix(c.Store, "HK") {
 		place = "Store:" // Windows' certificate stores are in its registry
@@ -154,7 +170,10 @@ func facts(c certreport.MachineCertificate, v *judgement.Report, d subject.Drawi
 		rows = append(rows, []string{"Container:", c.Container})
 	}
 	valid := formatDate(c.NotBefore) + " to " + formatDate(c.NotAfter)
-	if c.Expired {
+	switch {
+	case c.Expired && c.ProtectsData():
+		valid += " (expired, but its key still opens the data)"
+	case c.Expired:
 		valid += " (expired, which means that it is not assessed)"
 	}
 	rows = append(rows, []string{"Issuer:", c.Issuer}, []string{"Valid:", valid})
@@ -163,19 +182,29 @@ func facts(c certreport.MachineCertificate, v *judgement.Report, d subject.Drawi
 	}
 
 	signature := certinfo.SignatureName(c.SignatureAlgorithm)
-	if c.SelfSigned {
+	switch {
+	case c.SelfSigned:
 		signature += d.NotAssessedSuffix(layout.SelfSignedReason)
-	} else {
-		signature += d.VerdictSuffix(v.Of(certreport.PartMachineSignature, c.SHA256Fingerprint))
+	case c.OnlyProtectsData():
+		signature += d.NotAssessedSuffix("it does not protect the data")
+	default:
+		signature += d.VerdictSuffix(judged.Of(certreport.PartMachineSignature, c.SHA256Fingerprint))
+	}
+	keyVerdict := judged
+	if c.ProtectsData() {
+		keyVerdict = v
 	}
 	rows = append(rows,
-		[]string{"Public key:", certinfo.KeyText(c.PublicKey.Algorithm, int(c.PublicKey.Bits), c.PublicKey.Curve) + d.VerdictSuffix(v.Of(certreport.PartMachineKey, c.SHA256Fingerprint))},
+		[]string{"Public key:", certinfo.KeyText(c.PublicKey.Algorithm, int(c.PublicKey.Bits), c.PublicKey.Curve) + d.VerdictSuffix(keyVerdict.Of(certreport.PartMachineKey, c.SHA256Fingerprint))},
 		[]string{"Signed with:", signature})
 	if !c.ChainComplete && !c.SelfSigned {
 		rows = append(rows, []string{"Chain:", "incomplete, as the next issuer is not in this machine's stores"})
 	}
+	rows = append(rows, []string{"Private key:", keyText(c)})
+	if c.OnlyProtectsData() {
+		return rows
+	}
 	return append(rows,
-		[]string{"Private key:", keyText(c)},
 		[]string{"Post-quantum authentication:", d.AnswerText(c.PostQuantum)},
 		[]string{"Reason:", c.Why})
 }

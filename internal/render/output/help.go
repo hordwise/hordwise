@@ -69,7 +69,7 @@ var (
 	authenticationSections   = []string{"SIGNATURE SCHEMES", "CERTIFICATES", "CERTIFICATES AND KEYS", "HOST KEYS", "HOST KEY ALGORITHMS", "AUTHENTICATION"}
 	// dataCertificateSections are sections of a host report with certificates of two kinds: some
 	// prove who somebody is, and some protect data (certreport.StoreProtectsData).
-	dataCertificateSections = []string{"WINDOWS CERTIFICATE STORES"}
+	dataCertificateSections = []string{"MACHINE CERTIFICATES", "CERTIFICATE FILES", "WINDOWS CERTIFICATE STORES"}
 	// dataKeySections are those with keys that only protect data.
 	dataKeySections = []string{"ENCRYPTION KEYS OF USERS"}
 )

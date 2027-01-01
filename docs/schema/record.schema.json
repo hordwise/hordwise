@@ -229,7 +229,7 @@
           "type": "array"
         },
         "data_uses": {
-          "description": "The data that a certificate in a Windows store says its key opens, such as EFS; absent if it says none.",
+          "description": "The data that the certificate says its key opens, such as EFS; absent if it says none.",
           "items": {
             "type": "string"
           },
@@ -517,6 +517,13 @@
         "container": {
           "description": "The running container it is in; empty for the machine's own.",
           "type": "string"
+        },
+        "data_uses": {
+          "description": "The data that the certificate says its key opens, such as EFS; absent if it says none.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "details": {
           "$ref": "#/$defs/certinfo.CertificateDetails",

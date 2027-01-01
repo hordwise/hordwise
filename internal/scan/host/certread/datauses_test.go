@@ -21,6 +21,7 @@ func TestDataUses(t *testing.T) {
 		"email, signing only":      {x509.Certificate{ExtKeyUsage: email, KeyUsage: x509.KeyUsageDigitalSignature}, ""},
 		"an authority that may":    {x509.Certificate{ExtKeyUsage: email, IsCA: true}, ""},
 		"a server":                 {x509.Certificate{ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, KeyUsage: x509.KeyUsageKeyEncipherment}, ""},
+		"a server, and email":      {x509.Certificate{ExtKeyUsage: append([]x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, email...), KeyUsage: x509.KeyUsageKeyEncipherment}, ""},
 		"no purpose":               {x509.Certificate{KeyUsage: x509.KeyUsageKeyEncipherment}, ""},
 	} {
 		if got := strings.Join(DataUses(&c.certificate), ", "); got != c.want {
