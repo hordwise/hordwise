@@ -231,11 +231,34 @@ CERTIFICATES AND KEYS
   decide which certificates it trusts. A key that only one program uses is shown with that program. For
   example, OpenSSH's host keys are under SSH.
 
+  MACHINE CERTIFICATES
+  --------------------
+    This section lists the certificates that prove this machine's identity to others, such as those of
+    its web, mail or remote desktop services.
+
+    It also lists those whose keys open encrypted data. They are judged as a risk today, because that
+    data can be copied now.
+
+    CN=log encryption
+    -----------------
+      Store:        HKLM\SOFTWARE\Microsoft\SystemCertificates\MY
+      Issuer:       CN=log encryption
+      Valid:        0001-01-01 to 0001-01-01 (expired, but its key still opens the data)
+      Uses:         document encryption
+      Public key:   RSA 2048 bits [non-compliant] (quantum-vulnerable)
+      Signed with:  RSA with SHA-256 [not assessed against the policy] (self-signed, which does not show
+                    who issued the certificate)
+      Private key:  software key store
+
+      “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today for
+      the certificates that open encrypted disks, files and messages, such as those of recovery agents
+      and of EFS users, as what they open can be copied now. For the others, it is a future risk.
+
   WINDOWS CERTIFICATE STORES
   --------------------------
     This section lists the certificates in the machine's other certificate stores. They may not be in
-    use, which is why they do not change the Authentication answer. Hordwise does not read the stores of
-    each user.
+    use, which is why they do not change the Authentication answer. From the stores of each user,
+    Hordwise lists only the keys that open encrypted files and messages, under ENCRYPTION KEYS OF USERS.
 
     Certificates left out
     ---------------------
@@ -274,10 +297,6 @@ CERTIFICATES AND KEYS
 
       PKCS1-v1.5 is an older way of preparing data for an RSA signature. The policy prefers RSA-PSS, but
       PKCS1-v1.5 is still widely used, especially in certificates.
-
-      “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today for
-      the certificates that open encrypted disks, files and messages, such as those of recovery agents
-      and of EFS users, as what they open can be copied now. For the others, it is a future risk.
 
   ENCRYPTION KEYS OF USERS
   ------------------------

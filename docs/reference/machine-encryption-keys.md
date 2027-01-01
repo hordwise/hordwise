@@ -63,6 +63,18 @@ Windows also copies the certificate of each user of EFS to the machine's **Trust
 report shows that copy, with the name on it, under
 [Windows certificate stores](machine-certificates.md#other-windows-stores). It is judged in the same way.
 
+### Certificates elsewhere
+
+Certificates with these purposes are judged as a risk today wherever Hordwise lists them: in other
+Windows stores, in [certificate files](machine-certificates.md#certificate-and-key-files), and among the
+[machine's own certificates](machine-certificates.md#machine-certificates). The machine's own can hold one
+for PowerShell's encrypted event logs, for example.
+
+- **An expired one counts too**, as its key still opens what was encrypted.
+- **A server's certificate that also lists email** is judged as proof of identity, because nobody encrypts
+  messages to a server.
+- **One that only encrypts** does not count in the **Authentication** answer.
+
 ### Permissions
 
 To read the keys of every user, run Hordwise as root or administrator.

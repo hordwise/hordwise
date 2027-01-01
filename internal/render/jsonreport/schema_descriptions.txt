@@ -1184,6 +1184,7 @@ owner: Whether it belongs to the machine or to a user.
 container: The running container it is in; empty for the machine's own.
 friendly_name: The name Windows gives it.
 uses: The certificate's intended uses.
+data_uses: The data that the certificate says its key opens, such as EFS; absent if it says none.
 dns_names: The DNS names it is for.
 sha1_thumbprint: The SHA-1 thumbprint that Windows shows.
 issuer_key: The key of the authority that signed it, where known.
@@ -1216,7 +1217,7 @@ not_read: A sentence saying why Hordwise could not read the file.
 copies: The other files with exactly the same contents, for a file that could not be read.
 ca: Whether it is an authority's certificate.
 private_key: Where its private key is, in words, if known.
-data_uses: The data that a certificate in a Windows store says its key opens, such as EFS; absent if it says none.
+data_uses: The data that the certificate says its key opens, such as EFS; absent if it says none.
 
 == certreport.KeyFile: A private key found in a file.
 path: The file.

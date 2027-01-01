@@ -227,7 +227,7 @@ func drawStoreCertificates(report *machinereport.Report, v *judgement.Report, d 
 	}
 	d.Heading("WINDOWS CERTIFICATE STORES")
 	d.Explain("This section lists the certificates in the machine's other certificate stores. They may not be in use, " +
-		"which is why they do not change the Authentication answer. Hordwise does not read the stores of each user.")
+		"which is why they do not change the Authentication answer. From the stores of each user, Hordwise lists only the keys that open encrypted files and messages, under ENCRYPTION KEYS OF USERS.")
 
 	left := [][]string{}
 	for _, l := range report.StoreCertificatesLeftOut {

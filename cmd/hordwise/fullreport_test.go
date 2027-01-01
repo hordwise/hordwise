@@ -287,6 +287,9 @@ func windowsMachine() *machinereport.Report {
 			Unlock: []diskreport.UnlockMethod{{Type: "clear key", PublicKey: scalar.No}}}}},
 		TPM:        &diskreport.TPM{Version: "1.2", Note: "too old for Secure Boot measurements"},
 		RefusedCAs: []trustreport.RefusedCAs{},
+		Certificates: []certreport.MachineCertificate{{Store: `HKLM\SOFTWARE\Microsoft\SystemCertificates\MY`, Owner: "machine", Subject: "CN=log encryption", Issuer: "CN=log encryption",
+			Uses: []string{"document encryption"}, DataUses: []string{certreport.DataUseDocuments}, Expired: true, SelfSigned: true, SHA256Fingerprint: fingerprint("d0"),
+			PublicKey: certinfo.PublicKeyReport{Algorithm: "RSA", Bits: 2048}, SignatureAlgorithm: "SHA256-RSA", KeyLocation: certreport.KeyInSoftware}},
 		EncryptionKeys: []encryptionkeyreport.Key{{File: `C:\Users\ann\AppData\Roaming\Microsoft\SystemCertificates\My\Certificates\8C58`, Owner: "user ann",
 			Program: "Windows EFS, email (S/MIME)", Use: encryptionkeyreport.UseEncryption, Algorithm: "RSA", Bits: 2048}},
 		StoreCertificates: []certreport.CertificateFile{

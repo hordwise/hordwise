@@ -390,7 +390,7 @@ func certificateFileFrom(path, owner, format string, c *x509.Certificate, keyTex
 		SelfSigned: machinecerts.IsSelfSigned(c), CA: c.IsCA,
 		SHA256Fingerprint: certread.Fingerprint(c), SerialNumber: c.SerialNumber.Text(16),
 		PublicKey: &key, SignatureAlgorithm: certinfo.SignatureAlgorithmName(c),
-		PrivateKey: keyText,
+		PrivateKey: keyText, DataUses: certread.DataUses(c),
 	}
 }
 
@@ -527,8 +527,7 @@ func addStoreCertificates(report *machinereport.Report, found []certificates.Sto
 		}
 		// One that protects data is listed even if it is elsewhere in the report too, where it
 		// is judged for another use.
-		uses := certread.DataUses(s.Certificate)
-		if why := known[certread.Fingerprint(s.Certificate)]; why != "" && len(uses) == 0 && !certreport.StoreProtectsData(s.Name) {
+		if why := known[certread.Fingerprint(s.Certificate)]; why != "" && len(certread.DataUses(s.Certificate)) == 0 && !certreport.StoreProtectsData(s.Name) {
 			left[why]++
 			continue
 		}
@@ -540,7 +539,7 @@ func addStoreCertificates(report *machinereport.Report, found []certificates.Sto
 			}
 		}
 		entry := certificateFileFrom(s.Store, "machine", "Windows certificate store", s.Certificate, keyText, now)
-		entry.Store, entry.From, entry.DataUses = s.Name, s.From, uses
+		entry.Store, entry.From = s.Name, s.From
 		entry.FriendlyName = s.FriendlyName
 		report.StoreCertificates = append(report.StoreCertificates, entry)
 	}

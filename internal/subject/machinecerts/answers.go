@@ -152,11 +152,11 @@ func postQuantumAnswer(trust judgement.Trust, c certreport.MachineCertificate) (
 }
 
 // certificateParts are the certificates' entries in the readiness summary.
-// Expired ones are not counted.
+// Expired ones are not counted, nor are those that only protect data.
 func certificateParts(certificates []certreport.MachineCertificate) []machinereport.PQPart {
 	parts := []machinereport.PQPart{}
 	for _, c := range certificates {
-		if c.Expired {
+		if c.Expired || c.OnlyProtectsData() {
 			continue
 		}
 		part := machinereport.PQPart{Protocol: machinereport.AnswerCertificate, Item: c.SHA256Fingerprint, What: certinfo.ShortCertificateName(c.Subject, c.DNSNames, c.SHA256Fingerprint),

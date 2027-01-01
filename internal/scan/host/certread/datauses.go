@@ -2,6 +2,7 @@ package certread
 
 import (
 	"crypto/x509"
+	"slices"
 
 	"github.com/hordwise/hordwise/internal/data/report/certreport"
 )
@@ -23,7 +24,8 @@ const encryptingUsages = x509.KeyUsageKeyEncipherment | x509.KeyUsageDataEnciphe
 // certificate can be for signing alone, which its key usage says. A certificate without a key
 // usage, such as the one Windows makes for EFS, may be used for all its purposes.
 //
-// One that gives no purpose, or "any", is not counted, as nothing shows that it protects data.
+// A server's certificate does not count for email, whatever else it lists: nobody encrypts a
+// message to it. One that gives no purpose, or "any", is not counted, as nothing shows that it protects data.
 func DataUses(c *x509.Certificate) []string {
 	if c.IsCA || c.KeyUsage != 0 && c.KeyUsage&encryptingUsages == 0 {
 		return nil
@@ -35,7 +37,7 @@ func DataUses(c *x509.Certificate) []string {
 		}
 	}
 	for _, usage := range c.ExtKeyUsage {
-		if usage == x509.ExtKeyUsageEmailProtection {
+		if usage == x509.ExtKeyUsageEmailProtection && !slices.Contains(c.ExtKeyUsage, x509.ExtKeyUsageServerAuth) {
 			uses = append(uses, certreport.DataUseEmail)
 		}
 	}

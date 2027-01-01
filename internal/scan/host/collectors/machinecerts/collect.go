@@ -156,7 +156,7 @@ func DescribeIn(read *certificates.Result, now time.Time, container string) (des
 		entry := certreport.MachineCertificate{
 			Store: own.Store, Owner: own.Owner, Container: container,
 			Subject: certinfo.DistinguishedName(c.Subject), Issuer: certinfo.DistinguishedName(c.Issuer), FriendlyName: own.FriendlyName,
-			Uses: certificateUses(c), NotBefore: c.NotBefore, NotAfter: c.NotAfter, Expired: now.After(c.NotAfter),
+			Uses: certificateUses(c), DataUses: certread.DataUses(c), NotBefore: c.NotBefore, NotAfter: c.NotAfter, Expired: now.After(c.NotAfter),
 			SelfSigned:        IsSelfSigned(c),
 			SHA256Fingerprint: certread.Fingerprint(c), SHA1Thumbprint: own.Thumbprint,
 			PublicKey: certinfo.DescribePublicKey(c), SignatureAlgorithm: certinfo.SignatureAlgorithmName(c),
@@ -296,13 +296,16 @@ var useNames = map[x509.ExtKeyUsage]string{
 // useNamesByOID are others that machines' own certificates have, which Go
 // gives only as numbers.
 var useNamesByOID = map[string]string{
-	"1.3.6.1.4.1.311.67.1.1": "BitLocker drive encryption",
-	"1.3.6.1.4.1.311.67.1.2": "BitLocker data recovery agent",
-	"1.3.6.1.4.1.311.54.1.2": "remote desktop",
-	"1.3.6.1.4.1.311.20.2.2": "smart card logon",
-	"1.3.6.1.5.2.3.4":        "Kerberos client authentication",
-	"1.3.6.1.5.2.3.5":        "Kerberos domain controller",
-	"1.3.6.1.5.5.7.3.17":     "IPsec IKE",
+	"1.3.6.1.4.1.311.67.1.1":   "BitLocker drive encryption",
+	"1.3.6.1.4.1.311.67.1.2":   "BitLocker data recovery agent",
+	"1.3.6.1.4.1.311.10.3.4":   "encrypting file system",
+	"1.3.6.1.4.1.311.10.3.4.1": "encrypting file system recovery",
+	"1.3.6.1.4.1.311.80.1":     "document encryption",
+	"1.3.6.1.4.1.311.54.1.2":   "remote desktop",
+	"1.3.6.1.4.1.311.20.2.2":   "smart card logon",
+	"1.3.6.1.5.2.3.4":          "Kerberos client authentication",
+	"1.3.6.1.5.2.3.5":          "Kerberos domain controller",
+	"1.3.6.1.5.5.7.3.17":       "IPsec IKE",
 }
 
 // certificateUses names a certificate's extended key usages. One without a

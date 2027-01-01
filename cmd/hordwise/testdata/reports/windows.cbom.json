@@ -58,6 +58,10 @@
           "value": "off"
         },
         {
+          "name": "hordwise:machine-certificate",
+          "value": "certificate:d000000000000000000000000000000000000000000000000000000000000000 in HKLM\\SOFTWARE\\Microsoft\\SystemCertificates\\MY (machine); private key: software key store; expired"
+        },
+        {
           "name": "hordwise:store-certificate",
           "value": "certificate:ef00000000000000000000000000000000000000000000000000000000000000 in Windows store Trusted People (HKLM\\SOFTWARE\\Microsoft\\SystemCertificates\\TrustedPeople)"
         },
@@ -600,6 +604,119 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "key:d000000000000000000000000000000000000000000000000000000000000000",
+      "name": "public key of certificate CN=log encryption",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 2048,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA-2048"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:RSA with SHA-256",
+      "name": "RSA with SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.11",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "padding": "pkcs1v15",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "RSA, PKCS1-v1.5, SHA-256"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "certificate:d000000000000000000000000000000000000000000000000000000000000000",
+      "name": "CN=log encryption",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=log encryption",
+          "issuerName": "CN=log encryption",
+          "certificateFormat": "X.509",
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "key:d000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA with SHA-256"
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "HKLM\\SOFTWARE\\Microsoft\\SystemCertificates\\MY"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "private-key:d000000000000000000000000000000000000000000000000000000000000000@software key store",
+      "name": "private key of certificate CN=log encryption",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 2048,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA-2048"
+            },
+            {
+              "type": "certificate",
+              "ref": "certificate:d000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "type": "publicKey",
+              "ref": "key:d000000000000000000000000000000000000000000000000000000000000000"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:private-key-held-in",
+          "value": "software key store"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "key:ef00000000000000000000000000000000000000000000000000000000000000",
       "name": "public key of certificate CN=ann",
       "cryptoProperties": {
@@ -697,31 +814,6 @@
           ]
         }
       }
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "algorithm:RSA with SHA-256",
-      "name": "RSA with SHA-256",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "oid": "1.2.840.113549.1.1.11",
-        "algorithmProperties": {
-          "primitive": "signature",
-          "algorithmFamily": "RSASSA-PKCS1",
-          "padding": "pkcs1v15",
-          "cryptoFunctions": [
-            "sign",
-            "verify"
-          ],
-          "nistQuantumSecurityLevel": 0
-        }
-      },
-      "properties": [
-        {
-          "name": "hordwise:primitives",
-          "value": "RSA, PKCS1-v1.5, SHA-256"
-        }
-      ]
     },
     {
       "type": "cryptographic-asset",

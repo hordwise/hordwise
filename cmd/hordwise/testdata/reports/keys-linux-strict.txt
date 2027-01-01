@@ -63,8 +63,9 @@ CERTIFICATES AND KEYS
                                     are classical; the issuer is not in the machine's stores, which means
                                     that the chain above is not known
 
-      “Quantum-vulnerable” means that a future quantum computer could break it, and forge proof of
-      identity. This is a future risk: it does not put traffic recorded today at risk.
+      “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today for
+      the certificates that open encrypted disks, files and messages, such as those of recovery agents
+      and of EFS users, as what they open can be copied now. For the others, it is a future risk.
 
       An attacker can create two different documents with the same SHA-1 hash, which means that a
       signature on one is also valid for the other. SHA-1 is being phased out.
@@ -274,6 +275,9 @@ CERTIFICATES AND KEYS
         Policy compliance:  (quantum-vulnerable)
     /home/ann/.ssh/id_rsa  user ann    RSA 4096 bits  OpenSSH  yes                 non-compliant
         Policy compliance:  (quantum-vulnerable)
+
+    “Quantum-vulnerable” means that a future quantum computer could break it, and forge proof of
+    identity. This is a future risk: it does not put traffic recorded today at risk.
 
   ENCRYPTION KEYS OF USERS
   ------------------------
