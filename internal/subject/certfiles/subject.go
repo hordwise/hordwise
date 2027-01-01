@@ -243,7 +243,7 @@ func drawStoreCertificates(report *machinereport.Report, v *judgement.Report, d 
 			continue
 		}
 		friendly := c.FriendlyName
-		if friendly == commonNameOf(c.Subject) {
+		if friendly == certinfo.SubjectName(c.Subject) {
 			friendly = "" // it would only repeat the subject
 		}
 		read = append(read, append([]string{c.Store, c.From, friendly}, certificateCells(c, v, d)...))
@@ -304,7 +304,7 @@ func certificateCells(c certreport.CertificateFile, v *judgement.Report, d subje
 	if c.Expired {
 		validTo += " (expired)"
 	}
-	return []string{commonNameOf(c.Subject), kind, key, signature, validTo, c.PrivateKey, verdictCell(c, v, d)}
+	return []string{certinfo.SubjectName(c.Subject), kind, key, signature, validTo, c.PrivateKey, verdictCell(c, v, d)}
 }
 
 // verdictCell is a certificate's COMPLIANCE cell: its key's and its
@@ -371,20 +371,6 @@ func keyFileCells(k certreport.KeyFile, v *judgement.Report, d subject.Drawing) 
 
 // formatDate shows a date the way every report does.
 func formatDate(t time.Time) string { return t.UTC().Format("2006-01-02") }
-
-// commonNameOf is a distinguished name's common name if it has one, or the
-// whole name.
-func commonNameOf(name string) string {
-	for _, part := range strings.Split(name, ",") {
-		if value, ok := strings.CutPrefix(part, "CN="); ok {
-			return value
-		}
-	}
-	if name == "" {
-		return "(no subject)"
-	}
-	return name
-}
 
 // AddToCBOM adds the certificates found in files or in the machine's other
 // Windows stores, each saying on the machine where it is

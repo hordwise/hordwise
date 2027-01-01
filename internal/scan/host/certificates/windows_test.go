@@ -9,6 +9,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"math/big"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -124,6 +125,38 @@ func TestRead(t *testing.T) {
 	}
 	if keys[KeySoftware] != 1 || keys[KeyNone] != 2 {
 		t.Errorf("keys: %v", keys)
+	}
+}
+
+// TestPool: issuers are looked for in the stores that a domain fills too, and not in those of
+// certificates that are distrusted or are no authority's.
+func TestPool(t *testing.T) {
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	registry := fakeRegistry{}
+	for place, name := range map[string]string{
+		systemCertificates + `\CA`:                             "intermediate",
+		systemCertificates + `\AuthRoot`:                       "public root",
+		`SOFTWARE\Microsoft\EnterpriseCertificates\CA`:         "domain intermediate",
+		`SOFTWARE\Microsoft\EnterpriseCertificates\ROOT`:       "domain root",
+		`SOFTWARE\Policies\Microsoft\SystemCertificates\ROOT`:  "policy root",
+		`SOFTWARE\Policies\Microsoft\SystemCertificates\EFS`:   "recovery agent",
+		`SOFTWARE\Microsoft\EnterpriseCertificates\Disallowed`: "distrusted",
+		systemCertificates + `\TrustedPeople`:                  "person",
+	} {
+		template := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: name}, NotAfter: time.Now().Add(time.Hour)}
+		der, err := x509.CreateCertificate(rand.Reader, template, template, &key.PublicKey, key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		registry[place+`\Certificates\AAAA`] = property(32, der)
+	}
+	names := []string{}
+	for _, c := range Read(registry, "HKLM", "machine").Pool {
+		names = append(names, c.Subject.CommonName)
+	}
+	slices.Sort(names)
+	if got := strings.Join(names, ", "); got != "domain intermediate, domain root, intermediate, policy root, public root" {
+		t.Errorf("got %s", got)
 	}
 }
 

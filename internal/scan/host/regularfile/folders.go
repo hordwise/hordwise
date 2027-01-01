@@ -11,14 +11,15 @@ import (
 	"path/filepath"
 )
 
-// Stat is os.Stat.
+// Stat is os.Stat. On Windows, a file on a drive with no disc in it does not exist.
 func Stat(path string) (os.FileInfo, error) {
 	if err := notOnNetwork(path); err != nil {
 		return nil, err
 	}
 	parts := runningContainer.FindStringSubmatch(path)
 	if parts == nil {
-		return os.Stat(path)
+		info, err := os.Stat(path)
+		return info, emptyDrive(path, err)
 	}
 	root, err := os.OpenRoot(parts[1])
 	if err != nil {

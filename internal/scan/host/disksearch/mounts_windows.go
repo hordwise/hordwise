@@ -29,6 +29,8 @@ func skipFolders(root string) map[string]string {
 	skips := map[string]string{}
 	for _, drive := range defaultStarts() {
 		skips[drive+`Windows\WinSxS`] = "Windows' store of its own component copies"
+		// The files of an update that is waiting, or was installed. Windows installs its own copies.
+		skips[drive+`Windows\SoftwareDistribution\Download`] = "downloaded Windows updates"
 		skips[drive+`$Recycle.Bin`] = "deleted files"
 		skips[drive+`System Volume Information`] = "Windows' own restore points"
 		// After an in-place upgrade Windows keeps the old system here for

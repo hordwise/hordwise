@@ -29,6 +29,14 @@ func ShortCertificateName(subject string, dnsNames []string, fingerprint string)
 	return ShortName(CertificateName(subject, dnsNames, fingerprint))
 }
 
+// SubjectName is ShortName for a certificate that may have no name at all.
+func SubjectName(name string) string {
+	if name == "" {
+		return "(no subject)"
+	}
+	return ShortName(name)
+}
+
 // ShortName is a distinguished name's common name if it has one, or the
 // whole name.
 //

@@ -2,11 +2,13 @@ package disksearch
 
 import "testing"
 
-// Windows.old (the previous system kept after an upgrade) is left out of
+// Windows.old (the previous system kept after an upgrade) and downloaded updates are left out of
 // the search, with a reason that appears in the report.
-func TestWindowsOldIsSkipped(t *testing.T) {
+func TestFoldersOfWindowsAreSkipped(t *testing.T) {
 	skips := skipFolders(`C:\`)
-	if reason := skips[`C:\Windows.old`]; reason == "" {
-		t.Errorf(`C:\Windows.old is not skipped; skips = %v`, skips)
+	for _, folder := range []string{`C:\Windows.old`, `C:\Windows\SoftwareDistribution\Download`} {
+		if skips[folder] == "" {
+			t.Errorf("%s is not skipped; skips = %v", folder, skips)
+		}
 	}
 }

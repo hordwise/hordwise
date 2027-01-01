@@ -25,3 +25,12 @@ func TestShortName(t *testing.T) {
 		}
 	}
 }
+
+// TestSubjectName: as a Red Hat certificate has it, and one without a name.
+func TestSubjectName(t *testing.T) {
+	for name, want := range map[string]string{`CN=Red Hat\, Inc.,O=Red Hat\, Inc.,C=US`: "Red Hat, Inc.", "": "(no subject)"} {
+		if got := SubjectName(name); got != want {
+			t.Errorf("SubjectName(%q) = %q, want %q", name, got, want)
+		}
+	}
+}
