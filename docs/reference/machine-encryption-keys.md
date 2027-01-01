@@ -86,14 +86,17 @@ A certificate says what it is for. Hordwise lists those that open something:
 | Windows EFS | Files that the user encrypted with the Encrypting File System, as with **Encrypt contents to secure data** in a file's properties. |
 | Windows email (S/MIME) | Encrypted email. A certificate that can only sign email is left out. |
 | Windows document (CMS) | What was encrypted with PowerShell's `Protect-CmsMessage`. |
+| Windows key recovery (Always Encrypted) | Encrypted columns of an SQL Server database. |
+| Windows key recovery agent | The copies of users' private keys that a Windows certificate authority keeps. |
 | Windows EFS recovery, BitLocker, BitLocker recovery | The files or disks that the certificate was set up for. |
 
 Windows also copies the certificate of each user of EFS to the machine's **Trusted People** store. The
 report shows that copy, with the name on it, under
 [Windows certificate stores](machine-certificates.md#other-windows-stores). It is judged in the same way.
 
-PowerShell's type of certificate for documents is also the one that Microsoft's examples use for the
-**Always Encrypted** columns of SQL Server.
+**Always Encrypted** keeps chosen columns of an SQL Server database encrypted. Its certificates are of two kinds.
+Older ones have the purpose *key recovery*, and Microsoft's current examples make the same type as PowerShell
+uses for documents. Hordwise finds both, but cannot tell which databases use them.
 
 ### Secrets that Windows saves
 
@@ -187,6 +190,9 @@ you no longer need.
 
 For Macs, remove an organisation key that you no longer need with `fdesetup removerecovery -institutional`. Ask the maker of your
 management software when it will support post-quantum certificates, and limit who can read the recovery keys that it has collected.
+
+Always Encrypted has no post-quantum choice yet, and nor has a certificate authority that keeps users' keys. Limit who can
+copy the database or the authority's backups, and do not let the authority keep keys that you would never need to recover.
 
 The key of a Windows domain cannot simply be replaced: [Microsoft has no supported
 way](https://learn.microsoft.com/en-us/windows/win32/seccng/cng-dpapi-backup-keys-on-ad-domain-controllers) to change it.

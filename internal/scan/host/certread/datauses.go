@@ -7,13 +7,15 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/certreport"
 )
 
-// dataUsesByOID are the purposes (extended key usages) whose certificates open files or disks.
+// dataUsesByOID are the purposes (extended key usages) whose certificates open files, disks or other keys.
 var dataUsesByOID = map[string]string{
 	"1.3.6.1.4.1.311.10.3.4":   certreport.DataUseEFS,
 	"1.3.6.1.4.1.311.10.3.4.1": certreport.DataUseEFSRecovery,
 	"1.3.6.1.4.1.311.67.1.1":   certreport.DataUseBitLocker,
 	"1.3.6.1.4.1.311.67.1.2":   certreport.DataUseBitLockerRecovery,
 	"1.3.6.1.4.1.311.80.1":     certreport.DataUseDocuments,
+	"1.3.6.1.4.1.311.10.3.11":  certreport.DataUseKeyRecovery,
+	"1.3.6.1.4.1.311.21.6":     certreport.DataUseRecoveryAgent,
 }
 
 // encryptingUsages are the key usages that let a key open what was encrypted for it.

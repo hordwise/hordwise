@@ -5,6 +5,7 @@
 package certreport
 
 import (
+	"slices"
 	"time"
 
 	"github.com/hordwise/hordwise/internal/data/certinfo"
@@ -279,12 +280,24 @@ const (
 	DataUseEmail             = "email (S/MIME)"
 	DataUseDocuments         = "document (CMS)"
 
+	// DataUseKeyRecovery is the purpose that Windows calls "Key Recovery". Certificates for the
+	// Always Encrypted columns of SQL Server are made with it, and little else is.
+	DataUseKeyRecovery = "key recovery (Always Encrypted)"
+
+	// DataUseRecoveryAgent is that of a key recovery agent: a Windows certificate authority
+	// encrypts its copies of users' private keys to the agents' certificates.
+	DataUseRecoveryAgent = "key recovery agent"
+
 	// DataUseBackups is said by a backup program's settings, and not by the certificate.
 	DataUseBackups = "backups"
 
 	// DataUseVirtualTPM is said by the store that the certificate is in, and its name.
 	DataUseVirtualTPM = "Hyper-V virtual TPM"
 )
+
+// UseIKEIntermediate is a purpose, as named in MachineCertificate.Uses. Certificates for Always
+// Encrypted have it beside "key recovery", and it then says nothing about IPsec.
+const UseIKEIntermediate = "IPsec IKE intermediate"
 
 // ProtectsData says whether the key opens disks, files or messages: the certificate says so, or
 // a backup program's settings, or the Windows store that it is in.
@@ -298,7 +311,11 @@ func (c MachineCertificate) ProtectsData() bool { return len(c.DataUses) > 0 }
 // OnlyProtectsData says whether that is all it is for. It then proves nothing about the machine,
 // and has no part in the machine's answer about certificates.
 func (c MachineCertificate) OnlyProtectsData() bool {
-	return c.ProtectsData() && len(c.DataUses) == len(c.Uses)
+	others := len(c.Uses) - len(c.DataUses)
+	if slices.Contains(c.DataUses, DataUseKeyRecovery) && slices.Contains(c.Uses, UseIKEIntermediate) {
+		others--
+	}
+	return c.ProtectsData() && others == 0
 }
 
 // CertificateFileKeyItem is the key of such a certificate, as judged: its fingerprint, and
