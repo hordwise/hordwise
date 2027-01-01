@@ -419,7 +419,7 @@ func secureBootCells(k signingreport.SecureBootKey, v *judgement.Report, d subje
 	if k.NotRead != "" {
 		return []string{k.Variable, addedBy(k.Owner), "not known", "", "", d.NotAssessed(k.NotRead)}
 	}
-	subjectName, key, validTo := commonNameOf(k.Subject), "", ""
+	subjectName, key, validTo := certinfo.SubjectName(k.Subject), "", ""
 	if k.Kind == "RSA-2048" {
 		subjectName = "a bare RSA key, no certificate"
 	}
@@ -538,20 +538,6 @@ func signingVerdict(d subject.Drawing, v judgement.Verdict) string {
 // formatDate writes a date as the reports do: 2026-12-13.
 func formatDate(t time.Time) string {
 	return t.UTC().Format("2006-01-02")
-}
-
-// commonNameOf is the CN of a distinguished name, or the whole name if it
-// has none.
-func commonNameOf(name string) string {
-	for _, part := range strings.Split(name, ",") {
-		if value, ok := strings.CutPrefix(part, "CN="); ok {
-			return value
-		}
-	}
-	if name == "" {
-		return "(no subject)"
-	}
-	return name
 }
 
 // shortFingerprint is the last 16 hexadecimal digits of an OpenPGP

@@ -97,6 +97,8 @@ These are left out without being asked:
   folders shared into a virtual machine, and removable drives.
 - **Older copies of the system**: snapshots (`.snapshots`, `.zfs`, Timeshift's)
   and `C:\Windows.old`. Name one with `--search-path` to search it.
+- **Windows updates that were downloaded**, in `C:\Windows\SoftwareDistribution\Download`. What is installed
+  from them is searched.
 - **Symbolic links**, which are not followed.
 
 On Windows, a settings file can name a file on another computer. Hordwise does not open it, as Windows

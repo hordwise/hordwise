@@ -77,7 +77,8 @@ var ownStores = []string{"MY", "WebHosting", "Remote Desktop"}
 const systemCertificates = `SOFTWARE\Microsoft\SystemCertificates`
 
 // poolStores are the stores whose certificates are not listed but used to
-// find the issuers of those that are: intermediate and root CAs.
+// find the issuers of those that are: intermediate and root CAs. They are read wherever the machine
+// has stores (storePlaces): a domain gives its authorities through Active Directory or group policy.
 var poolStores = []string{"CA", "ROOT", "AuthRoot"}
 
 // Result is what was read.
@@ -125,19 +126,28 @@ func Read(registry Registry, hive, owner string) *Result {
 			result.Certificates = append(result.Certificates, own)
 		}
 	}
-	for _, store := range poolStores {
-		key := systemCertificates + `\` + store + `\Certificates`
-		for _, thumbprint := range registry.SubKeys(key) {
-			blob, ok := registry.Binary(key+`\`+thumbprint, "Blob")
-			if !ok {
-				continue
-			}
-			if certificate, err := x509.ParseCertificate(certread.BlobProperties(blob)[certread.PropCertificate]); err == nil {
-				result.Pool = append(result.Pool, certificate)
-			}
+	for _, place := range storePlaces {
+		for _, store := range poolStores {
+			result.Pool = append(result.Pool, readPool(registry, place.key+`\`+store+`\Certificates`)...)
 		}
 	}
 	return result
+}
+
+// readPool reads the certificates of one store. Those that cannot be read are passed over, as other
+// parts of the report list them.
+func readPool(registry Registry, key string) []*x509.Certificate {
+	found := []*x509.Certificate{}
+	for _, thumbprint := range registry.SubKeys(key) {
+		blob, ok := registry.Binary(key+`\`+thumbprint, "Blob")
+		if !ok {
+			continue
+		}
+		if certificate, err := x509.ParseCertificate(certread.BlobProperties(blob)[certread.PropCertificate]); err == nil {
+			found = append(found, certificate)
+		}
+	}
+	return found
 }
 
 // keyLocation reads the key provider property: a CRYPT_KEY_PROV_INFO, with
