@@ -139,12 +139,25 @@ func TestHints(t *testing.T) {
 	}
 	// Characters that mean something to a shell are quoted.
 	for word, want := range map[string]string{
-		"web01": "web01", "10.0.0.1:443": "10.0.0.1:443", `C:\x\a.jsonl`: `C:\x\a.jsonl`, "~/x": "~/x",
+		"web01": "web01", "10.0.0.1:443": "10.0.0.1:443", "~/x": "~/x",
 		"R&D": `"R&D"`, "[::1]:443": `"[::1]:443"`, "a b": `"a b"`, "": `""`, "it's": `"it's"`,
 		"a$b": `'a$b'`, `say "x"`: `'say "x"'`, "`id`": "'`id`'",
 	} {
-		if got := quoted(word); got != want {
-			t.Errorf("quoted(%q) = %s, want %s", word, got, want)
+		for _, windows := range []bool{false, true} {
+			if got := quotedFor(word, windows); got != want {
+				t.Errorf("quotedFor(%q, %v) = %s, want %s", word, windows, got, want)
+			}
+		}
+	}
+	for word, want := range map[string][2]string{ // on Unix, on Windows
+		`C:\x\a.jsonl`:    {`'C:\x\a.jsonl'`, `C:\x\a.jsonl`},
+		"it's $(id)":      {`'it'\''s $(id)'`, `'it''s $(id)'`},
+		"a!b":             {"'a!b'", `"a!b"`},
+		"a\u201d$x\u2019": {"'a\u201d$x\u2019'", "'a\u201d$x\u2019\u2019'"},
+		"a\u2019b":        {"\"a\u2019b\"", "\"a\u2019b\""},
+	} {
+		if unix, windows := quotedFor(word, false), quotedFor(word, true); unix != want[0] || windows != want[1] {
+			t.Errorf("quotedFor(%q) = %s and %s, want %s", word, unix, windows, want)
 		}
 	}
 	for system, want := range map[string]string{"linux": "as root.", "freebsd": "as root.", "darwin": "as root.", "windows": "as administrator."} {
