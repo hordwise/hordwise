@@ -292,14 +292,15 @@ its settings were not checked.
 
 ## Disk encryption and the TPM
 
-- **Disk encryption** (LUKS, BitLocker, GELI, ZFS): the question is
-  whether a volume can be unlocked with public-key cryptography, which a
-  quantum computer could break. Tang servers, PKCS #11 tokens, certificates
+- **Disk encryption** (LUKS, BitLocker, GELI, ZFS): can a volume
+  be unlocked with public-key cryptography, which a quantum computer
+  could break? Tang servers, PKCS #11 tokens, certificates
   and a TPM 1.2 do use it. Passphrases, recovery keys, FIDO2 and TPM 2.0
-  sealing do not. The data itself is encrypted with a symmetric cipher.
+  sealing do not. The data itself uses a symmetric cipher.
+- **A Tang server's keys** are judged, but change no answer.
 - **The TPM** (security chip) is named, with its version and maker, by one
-  fixed read-only question to the chip. This is for information only, as
-  no current chip has post-quantum algorithms.
+  read-only question. This is only for information: no current
+  chip has post-quantum algorithms.
 
 ---
 

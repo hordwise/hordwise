@@ -25,11 +25,17 @@ func UnitCommand(root, group string) (command []string, folder string) {
 	if match == nil {
 		return nil, ""
 	}
-	text, err := unitText(root, match[1]+".service")
+	_, instance, _ := strings.Cut(match[1], "@")
+	return unitCommand(root, match[1]+".service", instance)
+}
+
+// unitCommand is UnitCommand for a unit that is known by its name. instance is what stands
+// after the "@" in the name of one made from a template.
+func unitCommand(root, unit, instance string) (command []string, folder string) {
+	text, err := unitText(root, unit)
 	if err != nil {
 		return nil, ""
 	}
-	_, instance, _ := strings.Cut(match[1], "@")
 	folder = "/"
 	line := ""
 	for one := range strings.Lines(strings.ReplaceAll(text, "\\\n", " ")) {

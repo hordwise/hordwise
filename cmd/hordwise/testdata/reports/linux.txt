@@ -851,6 +851,28 @@ DISK AND BOOT
     -----------------
       Not read:  its header is damaged
 
+  TANG SERVER KEYS
+  ----------------
+    This section lists the keys of the Tang server on this machine, which lets other machines unlock
+    their encrypted disks over the network. A future quantum computer could work out the key of a disk
+    from a copy of that disk, if the disk can be unlocked with a classical exchange key.
+
+    Server:  listening on port 80
+    Folder:  /var/db/tang
+
+    KEY          USED FOR          STATE                     POLICY COMPLIANCE
+    -----------  ----------------  ------------------------  -----------------------------------------
+    ECDH P-521   Unlocking disks   current                   non-compliant (P-521: quantum-vulnerable)
+    ECDSA P-521  Signing the keys  current                   compliant (classical, accepted for now)
+    ML-KEM-768   Unlocking disks   current                   compliant
+    ECDH P-521   Unlocking disks   replaced, still accepted  non-compliant (P-521: quantum-vulnerable)
+    not known                      current                   not assessed (not a JSON Web Key)
+
+    “Classical, accepted for now” means that a future quantum computer could break the key. The policy
+    accepts it for now, because post-quantum certificates and keys are not yet widely available.
+
+    The machines that use this server should be assessed.
+
   SECURE BOOT
   -----------
     Secure Boot lets the firmware start only software that is signed by a key it trusts. A future quantum

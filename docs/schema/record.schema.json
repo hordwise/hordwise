@@ -3922,6 +3922,17 @@
           },
           "type": "array"
         },
+        "tang_server": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/tangreport.Server"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The Tang server, which unlocks the disks of other machines; null where there is none."
+        },
         "tpm": {
           "anyOf": [
             {
@@ -4036,6 +4047,7 @@
         "ssh_servers",
         "store_certificates",
         "store_certificates_left_out",
+        "tang_server",
         "tpm",
         "trust_stores",
         "unsigned_repositories",
@@ -7218,6 +7230,93 @@
         "notes",
         "problems",
         "server_banner"
+      ],
+      "type": "object"
+    },
+    "tangreport.Key": {
+      "description": "A key of the Tang server, described from its public part.",
+      "properties": {
+        "algorithm": {
+          "description": "ECDH, ECDSA or an ML-KEM algorithm.",
+          "type": "string"
+        },
+        "bits": {
+          "description": "The size of the key; null where the algorithm's name gives it.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "curve": {
+          "description": "The elliptic curve of an ECDH or ECDSA key.",
+          "type": "string"
+        },
+        "file": {
+          "description": "The file the key is in.",
+          "type": "string"
+        },
+        "not_read": {
+          "description": "Why the key could not be read; absent if it was.",
+          "type": "string"
+        },
+        "purpose": {
+          "description": "What the key is for: exchange (unlocking disks) or signing (signing the server's other keys).",
+          "type": "string"
+        },
+        "replaced": {
+          "description": "Whether the key is no longer given to new disks. It still unlocks the disks that use it.",
+          "type": "boolean"
+        },
+        "thumbprint": {
+          "description": "The SHA-256 of the public key, as RFC 7638 has it, in base64url. Tang names the file after it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "bits",
+        "file",
+        "replaced"
+      ],
+      "type": "object"
+    },
+    "tangreport.Server": {
+      "description": "The machine's Tang server, which lets other machines unlock their encrypted disks.",
+      "properties": {
+        "folder": {
+          "description": "The folder its keys are in.",
+          "type": "string"
+        },
+        "keys": {
+          "description": "Its keys.",
+          "items": {
+            "$ref": "#/$defs/tangreport.Key"
+          },
+          "type": "array"
+        },
+        "not_read": {
+          "description": "Why the folder could not be read; absent if it was.",
+          "type": "string"
+        },
+        "ports": {
+          "description": "The TCP ports it listens on.",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "program": {
+          "description": "The server's program; absent if only its keys were found.",
+          "type": "string"
+        },
+        "use": {
+          "description": "Whether the server was in use during the scan, and if not, whether the machine starts it by itself; absent if not known.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "folder",
+        "keys",
+        "ports"
       ],
       "type": "object"
     },

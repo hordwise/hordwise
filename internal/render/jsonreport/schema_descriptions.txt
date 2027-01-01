@@ -497,6 +497,7 @@ running: The visibility of running programs; null if Hordwise did not look.
 container_folders: Which folders in this report's paths belong to a container or image.
 tpm: The TPM; null if Hordwise saw none.
 disk_encryption: The encrypted volumes; null where Hordwise does not look for them.
+tang_server: The Tang server, which unlocks the disks of other machines; null where there is none.
 vpn: IPsec and WireGuard settings; null where there are none.
 vpn_software: The IPsec software found, whether or not connections are set up.
 libraries: The cryptography libraries found.
@@ -667,6 +668,24 @@ header_file: The file or disk that holds the volume's LUKS header, if the volume
 type: The kind of method, in words.
 detail: More about it, in words.
 public_key: Whether it relies on public-key cryptography; null if not known.
+
+== tangreport.Server: The machine's Tang server, which lets other machines unlock their encrypted disks.
+program: The server's program; absent if only its keys were found.
+folder: The folder its keys are in.
+not_read: Why the folder could not be read; absent if it was.
+use: Whether the server was in use during the scan, and if not, whether the machine starts it by itself; absent if not known.
+ports: The TCP ports it listens on.
+keys: Its keys.
+
+== tangreport.Key: A key of the Tang server, described from its public part.
+file: The file the key is in.
+purpose: What the key is for: exchange (unlocking disks) or signing (signing the server's other keys).
+not_read: Why the key could not be read; absent if it was.
+algorithm: ECDH, ECDSA or an ML-KEM algorithm.
+bits: The size of the key; null where the algorithm's name gives it.
+curve: The elliptic curve of an ECDH or ECDSA key.
+thumbprint: The SHA-256 of the public key, as RFC 7638 has it, in base64url. Tang names the file after it.
+replaced: Whether the key is no longer given to new disks. It still unlocks the disks that use it.
 
 == vpnreport.Settings: VPN settings.
 ipsec: The IPsec connections.

@@ -16,6 +16,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"flag"
+	"github.com/hordwise/hordwise/internal/data/report/tangreport"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -93,6 +94,13 @@ func linuxMachine() *machinereport.Report {
 		{Device: "/dev/sda3", MappedAs: "root", Format: "LUKS2", Cipher: "aes-xts-plain64", KeyBits: 512, Algorithm: aes, Primitives: aesPrimitives, Unlock: []diskreport.UnlockMethod{
 			{Type: "passphrase", PublicKey: scalar.No}, {Type: "tpm2", Detail: "bound to PCR 7", PublicKey: scalar.Yes, Primitives: []string{"P-256"}}, {Type: "token", PublicKey: scalar.Unknown}}},
 		{Device: "/dev/sdb1", Format: "LUKS1", Unread: "its header is damaged"},
+	}}
+	r.TangServer = &tangreport.Server{Program: "/usr/libexec/tangd", Folder: "/var/db/tang", Use: machinereport.UseListening, Ports: []int{80}, Keys: []tangreport.Key{
+		{File: "/var/db/tang/a.jwk", Purpose: tangreport.PurposeExchange, Algorithm: "ECDH", Curve: "P-521", Bits: 521, Thumbprint: "a"},
+		{File: "/var/db/tang/b.jwk", Purpose: tangreport.PurposeSigning, Algorithm: "ECDSA", Curve: "P-521", Bits: 521, Thumbprint: "b"},
+		{File: "/var/db/tang/c.jwk", Purpose: tangreport.PurposeExchange, Algorithm: "ML-KEM-768", Thumbprint: "c"},
+		{File: "/var/db/tang/.d.jwk", Purpose: tangreport.PurposeExchange, Algorithm: "ECDH", Curve: "P-521", Bits: 521, Thumbprint: "d", Replaced: true},
+		{File: "/var/db/tang/e.jwk", NotRead: "not a JSON Web Key"},
 	}}
 	r.TPM = &diskreport.TPM{Version: "2.0", Manufacturer: "EXMP", Model: "Model 1", Firmware: "7.2"}
 

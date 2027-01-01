@@ -35,6 +35,7 @@ import (
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/services"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/servicesettings"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/signingkeys"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/tang"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/truststore"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/vpn"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/wincrypto"
@@ -59,6 +60,7 @@ var parts = []collecting.Reader{
 	{Name: "signing_keys", Collector: signingkeys.Collector{}},
 	{Name: collecting.TrustStores, Collector: truststore.Collector{}},
 	{Name: "disk", Collector: disk.Collector{}},
+	{Name: "tang_server", Collector: tang.Collector{}},
 	{Name: "crypto_policy", Collector: cryptopolicy.Collector{}},
 	{Name: "openssh_server", Collector: openssh.Server{}},
 	{Name: "openssh_client", Collector: openssh.Client{}},
