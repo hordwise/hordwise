@@ -843,6 +843,33 @@ PROBLEMS
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "key:SHA256:one",
+      "name": "SSH host key (ssh-rsa)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "SHA256:one",
+          "size": 1024,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA-1024"
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/etc/ssh/rsa"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "algorithm:ECDSA-P-256",
       "name": "ECDSA-P-256",
       "cryptoProperties": {
@@ -866,6 +893,33 @@ PROBLEMS
           "value": "ECDSA, P-256, SHA-256"
         }
       ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key:SHA256:two",
+      "name": "SSH host key (ecdsa-sha2-nistp256)",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.10045.2.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "id": "SHA256:two",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ECDSA-P-256"
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/etc/ssh/ecdsa"
+          }
+        ]
+      }
     },
     {
       "type": "cryptographic-asset",
@@ -924,8 +978,16 @@ PROBLEMS
               "ref": "algorithm:RSA-1024"
             },
             {
+              "type": "publicKey",
+              "ref": "key:SHA256:one"
+            },
+            {
               "type": "algorithm",
               "ref": "algorithm:ECDSA-P-256"
+            },
+            {
+              "type": "publicKey",
+              "ref": "key:SHA256:two"
             },
             {
               "type": "algorithm",

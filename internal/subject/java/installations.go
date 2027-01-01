@@ -244,6 +244,7 @@ func (InstallationFinder) AddToCBOM(report *machinereport.Report, b subject.CBOM
 		b.AddApplication(subject.ApplicationComponent{
 			Ref: componentRef(j), Name: strings.TrimSpace("Java " + j.ImageType), Version: j.Version,
 			PURL: purl, Description: j.Vendor, Framework: true, Properties: properties,
+			Locations: subject.LocationsOf(j.Path),
 		})
 	}
 }

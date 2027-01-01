@@ -94,6 +94,7 @@ func (b *builder) addPart(part *BOM, ref string, label string, record results.Re
 	parts := []Component{}
 	uses := []string{} // what the server or machine depends on
 	for _, component := range part.Components {
+		component.Evidence = onMachine(component.Evidence, label)
 		partRef := component.BOMRef
 		kind, depends := refKind(refs, partRef)
 		switch {
@@ -214,6 +215,7 @@ func (b *builder) sameThing(component Component) bool {
 	}
 	thing := func(c Component) Component {
 		c.Properties = slices.DeleteFunc(slices.Clone(c.Properties), func(p Property) bool { return aboutTheMachine[p.Name] })
+		c.Evidence = nil // where it is says nothing of what it is
 		return c
 	}
 	return reflect.DeepEqual(thing(b.bom.Components[position]), thing(component))
@@ -221,7 +223,8 @@ func (b *builder) sameThing(component Component) bool {
 
 // addShared adds a component. If one with its reference is there already, that
 // is the same thing seen elsewhere, and it is given what only this scan knows:
-// a certificate's details or issuer, or what needs a library on this machine.
+// a certificate's details or issuer, where it is, or what needs a library on
+// this machine.
 func (b *builder) addShared(component Component) {
 	position, found := b.index[component.BOMRef]
 	if !found {
@@ -236,6 +239,9 @@ func (b *builder) addShared(component Component) {
 		if property.Name != certificateSource {
 			b.addProperty(component.BOMRef, property)
 		}
+	}
+	if component.Evidence != nil {
+		b.addOccurrences(component.BOMRef, component.Evidence.Occurrences...)
 	}
 }
 

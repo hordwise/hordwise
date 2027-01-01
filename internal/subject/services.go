@@ -243,6 +243,25 @@ type CBOM interface {
 	AddMachineProperty(p Property)
 }
 
+// Location is a place on the machine where a component was found.
+type Location struct {
+	// Path is the file (or folder, or Windows registry key). For something
+	// inside an archive, it is the archive's path, "!" and the path inside.
+	Path string
+	// Context says more where the path alone could mislead, such as the
+	// container that the path is in. It is usually empty.
+	Context string
+}
+
+// LocationsOf gives paths that need no more said about them as locations.
+func LocationsOf(paths ...string) []Location {
+	locations := []Location{}
+	for _, path := range paths {
+		locations = append(locations, Location{Path: path})
+	}
+	return locations
+}
+
 // KeyComponent describes a key for the CBOM.
 type KeyComponent struct {
 	// Ref is the component's unique name ("signing-key:apt:<fingerprint>"),
@@ -259,6 +278,8 @@ type KeyComponent struct {
 	// Private says that it is a private key file, whose public part is what
 	// is described.
 	Private bool
+	// Locations are the files the key is in, if it was found in any.
+	Locations []Location
 }
 
 // CertificateComponent describes an X.509 certificate for the CBOM.
@@ -289,6 +310,9 @@ type CertificateComponent struct {
 	FromTrustStore    bool
 	IssuerFingerprint string
 	IssuerMatch       string
+	// Locations are the files or stores it was found in, if any. A
+	// certificate added twice has the locations of both.
+	Locations []Location
 }
 
 // ApplicationComponent describes a program that was found, for the CBOM.
@@ -305,6 +329,8 @@ type ApplicationComponent struct {
 	Description, Publisher string
 	// Properties are the facts about it the CBOM has no field for.
 	Properties []Property
+	// Locations are where it is on the machine.
+	Locations []Location
 }
 
 // TLSMode says which way of starting TLS a TLS report is for, so that two
@@ -418,6 +444,9 @@ type Key struct {
 
 	// Certificate is set if the key has one.
 	Certificate *Certificate
+
+	// Locations are the files the key is in, if it was found in any.
+	Locations []Location
 }
 
 // Certificate vouches for a Key. Times are RFC 3339; one that is not

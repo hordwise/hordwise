@@ -314,6 +314,7 @@ func (Finder) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		b.AddApplication(subject.ApplicationComponent{
 			Ref: ref(l), Name: l.Name, Version: l.UpstreamVersion, PURL: purl, Library: true,
 			Description: l.Description, Properties: properties,
+			Locations: subject.LocationsOf(append([]string{l.Path}, l.OtherPaths...)...),
 		})
 	}
 }

@@ -1221,6 +1221,16 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/keys/base"
+          },
+          {
+            "location": "/keys/copy"
+          }
+        ]
       }
     },
     {
@@ -1263,6 +1273,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/keys/all"
+          }
+        ]
       }
     },
     {
@@ -1303,6 +1320,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/keys/one"
+          }
+        ]
       }
     },
     {
@@ -1323,6 +1347,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/keys/one"
+          }
+        ]
       }
     },
     {
@@ -1342,6 +1373,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/keys/one"
+          }
+        ]
       }
     },
     {
@@ -1794,6 +1832,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/jdk/cacerts"
+          }
+        ]
       }
     },
     {
@@ -2018,6 +2063,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/etc/ssl/ca.pem"
+          }
+        ]
       }
     },
     {
@@ -2120,6 +2172,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "Docker container web"
+          }
+        ]
       }
     },
     {
@@ -2201,7 +2260,14 @@ PROBLEMS
           "name": "hordwise:issued-by",
           "value": "certificate:b200000000000000000000000000000000000000000000000000000000000000 (found in this machine's certificate stores)"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/etc/ssl/b7.pem"
+          }
+        ]
+      }
     },
     {
       "type": "cryptographic-asset",
@@ -2339,7 +2405,14 @@ PROBLEMS
           "name": "hordwise:issued-by",
           "value": "certificate:b200000000000000000000000000000000000000000000000000000000000000 (found in this machine's certificate stores)"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/etc/ssl/b1.pem"
+          }
+        ]
+      }
     },
     {
       "type": "cryptographic-asset",
@@ -2451,7 +2524,14 @@ PROBLEMS
           "name": "hordwise:issued-by",
           "value": "certificate:b200000000000000000000000000000000000000000000000000000000000000 (found in this machine's certificate stores)"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/etc/ssl/b4.pem"
+          }
+        ]
+      }
     },
     {
       "type": "cryptographic-asset",
@@ -2506,7 +2586,14 @@ PROBLEMS
           "name": "hordwise:issued-by",
           "value": "certificate:b200000000000000000000000000000000000000000000000000000000000000 (found in this machine's certificate stores)"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/etc/ssl/b5.pem"
+          }
+        ]
+      }
     },
     {
       "type": "cryptographic-asset",
@@ -2557,6 +2644,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/etc/ssl/b6.pem"
+          }
+        ]
       }
     },
     {
@@ -2608,6 +2702,16 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/srv/one.crt"
+          },
+          {
+            "location": "/srv/copy.crt"
+          }
+        ]
       }
     },
     {
@@ -2659,6 +2763,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/srv/two.crt"
+          }
+        ]
       }
     },
     {
@@ -2710,6 +2821,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/srv/weak.crt"
+          }
+        ]
       }
     },
     {
@@ -2761,6 +2879,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/srv/issuing.crt"
+          }
+        ]
       }
     },
     {
@@ -2811,6 +2936,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/srv/leaf.crt"
+          }
+        ]
       }
     },
     {
@@ -2887,6 +3019,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/srv/expired.crt"
+          }
+        ]
       }
     },
     {
@@ -2938,6 +3077,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/srv/self.crt"
+          }
+        ]
       }
     },
     {
@@ -2987,6 +3133,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/srv/nokey.crt"
+          }
+        ]
       }
     },
     {
@@ -3037,6 +3190,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/srv/pq.crt"
+          }
+        ]
       }
     },
     {
@@ -3056,6 +3216,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/srv/leaf.key"
+          }
+        ]
       }
     },
     {
@@ -3075,6 +3242,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/home/ann/.ssh/id_rsa"
+          }
+        ]
       }
     }
   ],

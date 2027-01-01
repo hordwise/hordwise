@@ -1146,7 +1146,14 @@ PROBLEMS
           "name": "hordwise:check",
           "value": "EC certificate keys under 256 bits: allowed (only keys under 224 bits are refused)"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/jdk17"
+          }
+        ]
+      }
     },
     {
       "type": "framework",
@@ -1226,7 +1233,14 @@ PROBLEMS
           "name": "hordwise:check",
           "value": "EC certificate keys under 256 bits: allowed"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/jre8"
+          }
+        ]
+      }
     },
     {
       "type": "framework",
@@ -1245,7 +1259,14 @@ PROBLEMS
           "name": "hordwise:follows-crypto-policy",
           "value": "not applicable"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/unknown"
+          }
+        ]
+      }
     },
     {
       "type": "framework",
@@ -1273,7 +1294,14 @@ PROBLEMS
           "name": "hordwise:capability",
           "value": "EdDSA"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/jlinked"
+          }
+        ]
+      }
     },
     {
       "type": "framework",
@@ -1370,7 +1398,14 @@ PROBLEMS
           "name": "hordwise:check",
           "value": "EC certificate keys under 256 bits: allowed (only keys under 224 bits are refused)"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/jdk17-new"
+          }
+        ]
+      }
     },
     {
       "type": "framework",
@@ -1487,7 +1522,14 @@ PROBLEMS
           "name": "hordwise:check",
           "value": "EC certificate keys under 256 bits: allowed (only keys under 224 bits are refused)"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/jdk27"
+          }
+        ]
+      }
     },
     {
       "type": "framework",
@@ -1591,7 +1633,14 @@ PROBLEMS
           "name": "hordwise:check",
           "value": "EC certificate keys under 256 bits: allowed (only keys under 224 bits are refused)"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/jdk28-off"
+          }
+        ]
+      }
     },
     {
       "type": "framework",
@@ -1705,7 +1754,14 @@ PROBLEMS
           "name": "hordwise:running-setting",
           "value": "shop is run with its own security file, /opt/shop.security, which could not be read"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/usr/lib/jvm/java-21"
+          }
+        ]
+      }
     },
     {
       "type": "framework",
@@ -1809,7 +1865,14 @@ PROBLEMS
           "name": "hordwise:check",
           "value": "EC certificate keys under 256 bits: allowed (only keys under 224 bits are refused)"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/jdk27-newer"
+          }
+        ]
+      }
     },
     {
       "type": "library",
@@ -1838,7 +1901,14 @@ PROBLEMS
           "name": "hordwise:capability",
           "value": "ML-KEM"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/shop.war!WEB-INF/lib/bcprov.jar"
+          }
+        ]
+      }
     },
     {
       "type": "library",
@@ -1866,7 +1936,14 @@ PROBLEMS
           "name": "hordwise:capability",
           "value": "X25519MLKEM768 in TLS (offered first)"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/first.jar"
+          }
+        ]
+      }
     },
     {
       "type": "library",
@@ -1894,7 +1971,14 @@ PROBLEMS
           "name": "hordwise:capability",
           "value": "X25519MLKEM768 in TLS (offered after the classical groups)"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/later.jar"
+          }
+        ]
+      }
     },
     {
       "type": "library",
@@ -1918,7 +2002,14 @@ PROBLEMS
           "name": "hordwise:capability",
           "value": "TLS"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/without.jar"
+          }
+        ]
+      }
     },
     {
       "type": "library",
@@ -1942,7 +2033,14 @@ PROBLEMS
           "name": "hordwise:capability",
           "value": "TLS"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/fips.jar"
+          }
+        ]
+      }
     },
     {
       "type": "library",
@@ -1957,7 +2055,14 @@ PROBLEMS
           "name": "hordwise:identified-by",
           "value": "class files (shaded)"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/packed.jar"
+          }
+        ]
+      }
     },
     {
       "type": "library",
@@ -1972,7 +2077,14 @@ PROBLEMS
           "name": "hordwise:identified-by",
           "value": "class files (shaded)"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/packed.jar"
+          }
+        ]
+      }
     },
     {
       "type": "library",
@@ -1992,7 +2104,14 @@ PROBLEMS
           "name": "hordwise:artifact",
           "value": "tink"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/opt/tink.jar"
+          }
+        ]
+      }
     },
     {
       "type": "cryptographic-asset",

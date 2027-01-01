@@ -644,6 +644,16 @@ func (Server) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 			// Named as every other key's algorithm is, so that it is the same
 			// component.
 			assets = append(assets, subject.Algorithm{Name: certinfo.KeyAlgorithmName(key.Kind, int(key.Bits), key.Curve), Role: subject.Signature, Primitives: key.Algorithm.Primitives})
+			if key.SHA256Fingerprint == "" {
+				continue
+			}
+			// The key itself, described as a network scan describes it, so that
+			// the key in the file and the one a service sends are one component.
+			assets = append(assets, subject.Key{
+				Ref: "key:" + key.SHA256Fingerprint, Name: "SSH host key (" + key.Type + ")", ID: key.SHA256Fingerprint,
+				Algorithm: key.Kind, Bits: int(key.Bits), Curve: key.Curve,
+				Locations: subject.LocationsOf(key.Path),
+			})
 		}
 		assets = append(assets, authorityAssets(server.UserCAKeys)...)
 		for _, cert := range server.HostCertificates {

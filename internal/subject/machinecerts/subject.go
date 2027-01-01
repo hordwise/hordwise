@@ -292,6 +292,7 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 			IssuerKey:          c.IssuerKey,
 			Fingerprint:        c.SHA256Fingerprint,
 			IssuerFingerprint:  issuer,
+			Locations:          []subject.Location{{Path: c.Store, Context: c.Container}},
 			IssuerMatch:        "found in this machine's certificate stores",
 		})
 		// The issuers above it, each pointing at the next.

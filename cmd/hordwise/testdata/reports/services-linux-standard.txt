@@ -544,7 +544,14 @@ PROBLEMS
           "name": "hordwise:capability",
           "value": "SLH-DSA"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/lib/OpenSSL-3.5.1"
+          }
+        ]
+      }
     },
     {
       "type": "library",
@@ -568,7 +575,14 @@ PROBLEMS
           "name": "hordwise:capability",
           "value": "providers"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/lib/OpenSSL-3.0.2"
+          }
+        ]
+      }
     },
     {
       "type": "library",
@@ -592,7 +606,14 @@ PROBLEMS
           "name": "hordwise:capability",
           "value": "ML-KEM"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/lib/GnuTLS-3.8.14"
+          }
+        ]
+      }
     },
     {
       "type": "library",
@@ -616,7 +637,14 @@ PROBLEMS
           "name": "hordwise:capability",
           "value": "ML-KEM"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/lib/Botan-3.7.1"
+          }
+        ]
+      }
     },
     {
       "type": "application",

@@ -477,6 +477,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LocalMachine\\Root"
+          }
+        ]
       }
     },
     {
@@ -577,6 +584,13 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LocalMachine\\Root"
+          }
+        ]
       }
     },
     {
@@ -653,6 +667,16 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "C:\\one.crt"
+          },
+          {
+            "location": "C:\\copy.crt"
+          }
+        ]
       }
     },
     {
@@ -704,6 +728,14 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cd34",
+            "additionalContext": "Windows store LocalMachine\\AuthRoot"
+          }
+        ]
       }
     },
     {
@@ -755,6 +787,14 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ef56",
+            "additionalContext": "Windows store LocalMachine\\AuthRoot"
+          }
+        ]
       }
     },
     {
@@ -851,6 +891,14 @@ PROBLEMS
             }
           ]
         }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "ab12",
+            "additionalContext": "Windows store LocalMachine\\CA"
+          }
+        ]
       }
     }
   ]

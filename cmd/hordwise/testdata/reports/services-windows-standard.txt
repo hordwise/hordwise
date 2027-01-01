@@ -290,7 +290,14 @@ PROBLEMS
           "name": "hordwise:capability",
           "value": "EdDSA"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "C:\\jdk"
+          }
+        ]
+      }
     },
     {
       "type": "cryptographic-asset",

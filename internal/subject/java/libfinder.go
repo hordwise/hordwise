@@ -221,7 +221,7 @@ func (LibraryFinder) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		// with the same one would be taken for one.
 		b.AddApplication(subject.ApplicationComponent{
 			Ref: "jar:" + where + "#" + l.Name + "@" + version, Name: l.Name, Version: l.Version, PURL: l.PURL,
-			Library: true, Properties: properties,
+			Library: true, Properties: properties, Locations: subject.LocationsOf(where),
 		})
 	}
 }

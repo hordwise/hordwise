@@ -239,7 +239,8 @@ func (ContainerFinder) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 			}
 		}
 		b.AddApplication(subject.ApplicationComponent{
-			Ref: refStart + program.Container + program.Path + "@" + program.Version, Name: name, Version: program.Version, Properties: properties})
+			Ref: refStart + program.Container + program.Path + "@" + program.Version, Name: name, Version: program.Version, Properties: properties,
+			Locations: []subject.Location{{Path: program.Path, Context: program.Container}}})
 	}
 }
 
