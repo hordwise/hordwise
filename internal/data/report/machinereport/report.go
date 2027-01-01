@@ -8,6 +8,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
 	"github.com/hordwise/hordwise/internal/data/report/diskreport"
 	"github.com/hordwise/hordwise/internal/data/report/dotnetreport"
+	"github.com/hordwise/hordwise/internal/data/report/encryptionkeyreport"
 	"github.com/hordwise/hordwise/internal/data/report/gnutlsreport"
 	"github.com/hordwise/hordwise/internal/data/report/goreport"
 	"github.com/hordwise/hordwise/internal/data/report/javareport"
@@ -70,6 +71,10 @@ type Report struct {
 	// TangServer is the machine's Tang server, which unlocks the disks of other machines; nil
 	// if there is none.
 	TangServer *tangreport.Server `json:"tang_server"`
+
+	// EncryptionKeys are the private keys of GnuPG, age and SOPS that can open encrypted files
+	// and messages.
+	EncryptionKeys []encryptionkeyreport.Key `json:"encryption_keys"`
 
 	// VPN is what the machine's VPN settings say: strongSwan,
 	// Libreswan and WireGuard. nil where none were found, and on Windows.

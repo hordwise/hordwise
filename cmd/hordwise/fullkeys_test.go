@@ -15,6 +15,7 @@ import (
 
 	"github.com/hordwise/hordwise/internal/data/certinfo"
 	"github.com/hordwise/hordwise/internal/data/report/certreport"
+	"github.com/hordwise/hordwise/internal/data/report/encryptionkeyreport"
 	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 	"github.com/hordwise/hordwise/internal/data/report/scalar"
 	"github.com/hordwise/hordwise/internal/data/report/signingreport"
@@ -175,6 +176,21 @@ func linuxKeys() *machinereport.Report {
 			authority,
 			{Use: signingreport.UseImages, NotRead: "images that need it are refused, as the file is missing",
 				TrustedBy: []signingreport.ImageKeySource{{File: "/keys/missing.pub", Policy: podman, Registries: []string{"missing.example"}}}}}}
+
+	// A user's encryption keys: of each program, one that may only sign, and one not read.
+	encryption := func(program, file string, line int, use, algorithm string, bits scalar.Bits, curve string) encryptionkeyreport.Key {
+		return encryptionkeyreport.Key{File: file, Line: line, Owner: "user ann", Program: program, Use: use, Algorithm: algorithm, Bits: bits, Curve: curve}
+	}
+	const gnupg, ageKeys = "/home/ann/.gnupg/private-keys-v1.d/", "/home/ann/.config/sops/age/keys.txt"
+	r.EncryptionKeys = []encryptionkeyreport.Key{
+		encryption(encryptionkeyreport.ProgramGnuPG, gnupg+"A1.key", 0, encryptionkeyreport.UseEncryption, "ML-KEM-768+brainpoolP384r1", 0, ""),
+		encryption(encryptionkeyreport.ProgramGnuPG, gnupg+"A2.key", 0, encryptionkeyreport.UseNotKnown, "RSA", 3072, ""),
+		encryption(encryptionkeyreport.ProgramGnuPG, gnupg+"A3.key", 0, encryptionkeyreport.UseEncryption, "Elgamal", 2048, ""),
+		encryption(encryptionkeyreport.ProgramGnuPG, gnupg+"A4.key", 0, encryptionkeyreport.UseEncryption, "ECDH", 0, "P-384"),
+		encryption(encryptionkeyreport.ProgramSOPS, ageKeys, 3, encryptionkeyreport.UseEncryption, "X25519", 0, ""),
+		encryption(encryptionkeyreport.ProgramSOPS, ageKeys, 6, encryptionkeyreport.UseEncryption, "ML-KEM-768+X25519", 0, ""),
+		{File: "/srv/key.txt", Line: 1, Owner: "machine", Program: encryptionkeyreport.ProgramAge, NotRead: "it belongs to the age plugin yubikey, which decides the kind of key"}}
+	r.EncryptionKeys[0].Keygrip = "A1"
 
 	r.SecureBoot = &signingreport.SecureBoot{State: "on", Missing2023Certificates: true, RefusedCertificates: 2, Keys: []signingreport.SecureBootKey{
 		{Variable: "KEK", Kind: "RSA-2048", SHA256Fingerprint: fingerprint("e1"), PublicKey: &certinfo.PublicKeyReport{Algorithm: "RSA", Bits: 2048}},

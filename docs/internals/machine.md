@@ -216,12 +216,15 @@ stops before the secret. It takes the kind of key from what comes first: the
 PEM label, the public modulus of an RSA or DSA key, the algorithm of a PKCS #8
 key, or the public key that OpenSSH and PuTTY files keep in clear. For an EC
 key in OpenSSL's own form, the curve follows from the key's length. An SSH key
-with its `.pub` file beside it is not opened. The operating system still reads
-whole disk blocks into its cache. In a file that holds certificates too, the
-key's lines are passed over, neither decoded nor kept.
+with its `.pub` file beside it is not opened. The operating system still caches
+whole disk blocks. In a file with certificates too, the
+key's lines are passed over, not decoded.
 
-OpenPGP package-signing keys are read by Hordwise itself. A composite key is
-judged by its ML-DSA half, and encryption subkeys are left out.
+Hordwise reads OpenPGP package-signing keys itself. It judges a composite one by
+its ML-DSA half.
+
+[GnuPG, age and SOPS keys](../reference/machine-encryption-keys.md) are read likewise, and
+judged as key establishment.
 
 ---
 

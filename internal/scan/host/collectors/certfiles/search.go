@@ -38,7 +38,7 @@ func (s *search) Inspect(path, _ string, entry fs.DirEntry) {
 	case containerpaths.Top(path) != "":
 		reason = leftContainers
 	default:
-		reason = leftOutByFolder(path)
+		reason = LeftOutByFolder(path)
 	}
 	if reason != "" {
 		s.found.Note(leftOutTopic+collecting.Topic(reason), path)

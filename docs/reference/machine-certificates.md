@@ -21,6 +21,7 @@ judges them, and what it does not look at.
 | --- | --- |
 | Machine certificates | Certificates this machine presents to others. |
 | Certificate files, private key files | Every other one on the disks. |
+| [Encryption keys of users](machine-encryption-keys.md) | GnuPG, age and SOPS keys. |
 | Windows certificate stores | The other Windows stores. |
 | Trust stores | The certificate authorities the machine trusts. |
 | Package-signing keys | Keys that can sign software you install. |
@@ -117,8 +118,8 @@ encrypted is listed as not read. The one exception is a password found in a
 [Java server's own settings](machine-services.md), used for that server's
 keystore.
 
-A damaged certificate or keystore is listed as not read too, with the reason. If
-only part of a file could be read, that part is listed as usual.
+A damaged certificate or keystore is listed as not read too, with the reason. What
+could be read is listed.
 
 For a key you see its kind, its size or curve, and whether a password protects
 it. For an encrypted PKCS #8 file, only that it is encrypted can be told. SSH
@@ -337,7 +338,7 @@ alone, as its size is not given.
 
 ## Limits
 
-- **Private key locations on Linux and FreeBSD are a guess by name.** A key
+- **Private keys on Linux and FreeBSD are matched by name.** A key
   stored elsewhere is not linked to its certificate.
 - **Issuers of certificate files are not looked for**, only those of machine
   certificates.

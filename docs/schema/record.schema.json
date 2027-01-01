@@ -1370,6 +1370,62 @@
       ],
       "type": "object"
     },
+    "encryptionkeyreport.Key": {
+      "description": "A private key that can open encrypted files and messages, described from its public part.",
+      "properties": {
+        "algorithm": {
+          "description": "RSA, Elgamal, ECDH, X25519, X448 or an ML-KEM algorithm, which can have a classical one beside it (ML-KEM-768+X25519).",
+          "type": "string"
+        },
+        "bits": {
+          "description": "The size of an RSA or Elgamal key; null where the algorithm's name or the curve gives it.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "curve": {
+          "description": "The elliptic curve of an ECDH key.",
+          "type": "string"
+        },
+        "file": {
+          "description": "The file the key is in.",
+          "type": "string"
+        },
+        "keygrip": {
+          "description": "GnuPG's identifier for the key, which the file is named after.",
+          "type": "string"
+        },
+        "line": {
+          "description": "The key's line in the file, for age's files, which can hold several; 0 for GnuPG's, which hold one.",
+          "type": "integer"
+        },
+        "not_read": {
+          "description": "Why the kind of key is not known; absent if it is.",
+          "type": "string"
+        },
+        "owner": {
+          "description": "Whose the file is, by where it is: a user (\"user NAME\") or the machine (\"machine\").",
+          "type": "string"
+        },
+        "program": {
+          "description": "The program whose file it is: GnuPG, age or SOPS.",
+          "type": "string"
+        },
+        "use": {
+          "description": "What the key is for: encryption, or not known for one that may only sign; absent if the key was not read.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "bits",
+        "file",
+        "line",
+        "owner",
+        "program"
+      ],
+      "type": "object"
+    },
     "estate.Item": {
       "description": "One line of the overview.",
       "properties": {
@@ -3656,6 +3712,13 @@
           },
           "type": "array"
         },
+        "encryption_keys": {
+          "description": "Private keys of GnuPG, age and SOPS that can open encrypted files and messages.",
+          "items": {
+            "$ref": "#/$defs/encryptionkeyreport.Key"
+          },
+          "type": "array"
+        },
         "fips_mode": {
           "description": "Whether the system runs in FIPS mode; null if not known.",
           "type": [
@@ -4012,6 +4075,7 @@
         "disk_search",
         "dotnet_framework",
         "dotnet_programs",
+        "encryption_keys",
         "fips_mode",
         "gnutls_config",
         "go_programs",

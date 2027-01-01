@@ -1,0 +1,111 @@
+// Package encryptionkeys is the subject for the private keys that people and services open
+// encrypted files and messages with: those of GnuPG, age and SOPS (see package subject).
+//
+// This package works only from the report. Reading the keys is in
+// scan/host/collectors/encryptionkeys. They have no part in the machine's "data at rest" answer
+// (subject/disk), which is about its disks.
+package encryptionkeys
+
+import (
+	"strconv"
+
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/encryptionkeyreport"
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
+	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/subject/layout"
+	"github.com/hordwise/hordwise/internal/util/wording"
+)
+
+// Subject is the encryption keys as a subject. It holds nothing.
+type Subject struct{}
+
+var (
+	_ subject.Host      = Subject{}
+	_ subject.Placed    = Subject{}
+	_ subject.Showing   = Subject{}
+	_ subject.Sectioned = Subject{}
+)
+
+// category starts the findings about these keys.
+const category = "Encryption key"
+
+func (Subject) Name() string { return "encryption_keys" }
+
+// Section puts the keys with the certificates and keys, and Place after the private key files.
+func (Subject) Section() subject.Section { return subject.SectionCertificates }
+func (Subject) Place() subject.Place     { return subject.PlaceAfterConfigs }
+
+// Shown says which findings the section shows with their verdicts.
+func (Subject) Shown() subject.Shown { return subject.Shown{Starts: []string{category + ": "}} }
+
+func (Subject) Present(report *machinereport.Report) bool { return len(report.EncryptionKeys) > 0 }
+
+// ReadinessAnswer is empty, and Readiness gives no parts (see the package comment).
+func (Subject) ReadinessAnswer() subject.MachineAnswer                 { return subject.MachineAnswer{} }
+func (Subject) Readiness(*machinereport.Report) []machinereport.PQPart { return nil }
+
+// keyText is a key in a few words: "RSA 3072 bits", "ML-KEM-768+X25519".
+func keyText(k encryptionkeyreport.Key) string {
+	return certinfo.KeyText(k.Algorithm, int(k.Bits), k.Curve)
+}
+
+// Judge classifies each key as key establishment: what it protects can be copied today and read
+// later. A key that may only sign is judged in the same way, as Hordwise cannot rule out that it
+// protects data.
+func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subject.HostFindings) {
+	for _, k := range report.EncryptionKeys {
+		if k.Algorithm == "" {
+			continue
+		}
+		verdict := c.ClassifyAs(subject.ProtocolMachine, subject.UseKeyEstablishment, keyText(k), certinfo.KeyPrimitives(k.Algorithm, int(k.Bits), k.Curve))
+		f.Judge(encryptionkeyreport.PartKey, k.Item(), verdict)
+		f.Note(category, keyText(k)+" ("+k.Item()+")", verdict)
+	}
+}
+
+// Draw lists the keys.
+func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machinereport.PQReadiness, d subject.Drawing) {
+	d.Heading("ENCRYPTION KEYS OF USERS")
+	d.Explain("This section lists the private keys of GnuPG, age and SOPS that can open encrypted files and messages. " +
+		"Hordwise never shows or saves the secret part, and does not read the names and email addresses on GnuPG keys.")
+	rows, notKnown := [][]string{{"KEY", "PROGRAM", "BELONGS TO", "USED FOR", "FILE", "LINE", d.VerdictColumn()}}, false
+	for _, k := range report.EncryptionKeys {
+		line := ""
+		if k.Line > 0 {
+			line = strconv.Itoa(k.Line)
+		}
+		key, verdict := keyText(k), ""
+		if k.Algorithm == "" {
+			key, verdict = "not known", d.NotAssessed(k.NotRead)
+		} else {
+			verdict = d.VerdictCell(v.Of(encryptionkeyreport.PartKey, k.Item()))
+		}
+		notKnown = notKnown || k.Use == encryptionkeyreport.UseNotKnown
+		rows = append(rows, []string{key, k.Program, k.Owner, wording.UpperFirst(k.Use), k.File, line, verdict})
+	}
+	d.HeadedTable(2, layout.WithoutEmptyColumns(rows)) // GnuPG's keys have no line
+	if notKnown {
+		d.Note("\u201cNot known\u201d means that Hordwise could not tell whether the key encrypts or only signs. It is judged as if it encrypts.")
+	}
+}
+
+// AddToCBOM adds each key as a private key, described from its public part.
+func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
+	for _, k := range report.EncryptionKeys {
+		if k.Algorithm == "" {
+			continue
+		}
+		text := k.Program + " key: used for encryption"
+		if k.Use == encryptionkeyreport.UseNotKnown {
+			text = k.Program + " key: not known whether it encrypts or only signs"
+		}
+		b.AddPublicKey(subject.KeyComponent{
+			Ref: subject.PrivateKeyRef(k.Item(), ""), Name: k.Item(), ID: k.Keygrip,
+			Algorithm: k.Algorithm, Bits: int(k.Bits), Curve: k.Curve, Private: true,
+			Locations:  subject.LocationsOf(k.File),
+			Properties: []subject.Property{{Name: "hordwise:note", Value: text}},
+		})
+	}
+}

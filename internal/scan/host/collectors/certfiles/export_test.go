@@ -4,7 +4,6 @@ package certfiles
 var (
 	CollectCertificateFiles = collectCertificateFiles
 	AddStoreCertificates    = addStoreCertificates
-	FileOwner               = fileOwner
 	StoresNotRead           = storesNotRead
 )
 

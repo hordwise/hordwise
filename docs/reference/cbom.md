@@ -167,6 +167,7 @@ properties. For software in an image or a container, read
 | Private key of a machine certificate | `private-key`, linked to the certificate and its public key | `hordwise:machine-certificate` says where it is |
 | Certificate file | Certificate | `hordwise:certificate-file` |
 | Private key file | `private-key` (kind and size) | `hordwise:key-file` |
+| Encryption key of GnuPG, age or SOPS | `private-key` (kind and size) | None: a `hordwise:note` on the key says whose program it is, and its use |
 | SSH host key | `public-key`, the same component as the key that a scan of the SSH service finds, and a `private-key` linked to it | None: the SSH server's protocol component points at the public key |
 | Windows store | Certificate | `hordwise:store-certificate` |
 | Trusted root | Certificate the machine depends on | `hordwise:trust-store`, `hordwise:trusted-root` |

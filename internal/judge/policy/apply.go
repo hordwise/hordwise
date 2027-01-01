@@ -410,6 +410,7 @@ func keyAndCertificatePrimitives() []string {
 	}
 	all = append(all, certinfo.KeyPrimitives("Ed25519", 0, "")...)
 	all = append(all, certinfo.KeyPrimitives("DSA", 0, "")...)
+	all = append(all, certinfo.KeyPrimitives("Elgamal", 2048, "")...)
 	for _, name := range []string{"Ed448", "X25519", "X448", "ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"} {
 		all = append(all, certinfo.KeyPrimitives(name, 0, "")...)
 	}

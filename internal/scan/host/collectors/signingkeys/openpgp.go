@@ -32,6 +32,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 )
@@ -69,6 +70,12 @@ type OpenPGPKey struct {
 	// vouches for its subkeys; a subkey that cannot sign (an encryption
 	// subkey) is of no interest here and is left out of Keys.
 	CanSign bool
+
+	// CanEncrypt says the same of encrypting, and Public is the number that the public key is
+	// known by: RSA's modulus, or the point of an elliptic curve key (nil for the others). They
+	// are for PublicKeys.
+	CanEncrypt bool
+	Public     []byte
 }
 
 // The OpenPGP packet types used here (RFC 9580, section 5).
@@ -168,7 +175,15 @@ func dearmor(data []byte) ([][]byte, error) {
 
 // readPackets reads a sequence of OpenPGP packets: each primary key is
 // followed by its user IDs, subkeys and the signatures on them.
+//
+// Subkeys that cannot sign are left out.
 func readPackets(data []byte) ([]OpenPGPKey, error) {
+	keys, err := readAllPackets(data)
+	return slices.DeleteFunc(keys, func(key OpenPGPKey) bool { return key.Subkey && !key.CanSign }), err
+}
+
+// readAllPackets is readPackets with every subkey.
+func readAllPackets(data []byte) ([]OpenPGPKey, error) {
 	keys := []OpenPGPKey{}
 	var primary *keyState // the primary key being read
 	var current *keyState // the key the next signatures are about (primary or subkey)
@@ -179,9 +194,7 @@ func readPackets(data []byte) ([]OpenPGPKey, error) {
 		keys = append(keys, primary.key)
 		for _, sub := range primary.subkeys {
 			sub.key.UserID = primary.key.UserID
-			if sub.key.CanSign {
-				keys = append(keys, sub.key)
-			}
+			keys = append(keys, sub.key)
 		}
 		primary, current = nil, nil
 	}
@@ -417,12 +430,16 @@ func describeKey(key *OpenPGPKey, algorithmID int, material []byte) {
 		return
 	}
 	key.Algorithm, key.CanSign = known.name, known.signs
+	key.CanEncrypt = !known.signs || algorithmID == 1 // RSA can do both
 	switch algorithmID {
 	case 1, 2, 3, 16, 17, 20:
 		// RSA's first number is the modulus n, DSA's and Elgamal's the
 		// prime p: an "MPI", whose first two bytes give its size in bits.
 		if len(material) >= 2 {
 			key.Bits = int(binary.BigEndian.Uint16(material))
+		}
+		if algorithmID <= 3 {
+			key.Public = firstNumber(material)
 		}
 	case 18, 19, 22:
 		// The curve's object identifier comes first, after its length.
@@ -433,6 +450,7 @@ func describeKey(key *OpenPGPKey, algorithmID int, material []byte) {
 			} else {
 				key.Curve = "curve " + oid
 			}
+			key.Public = firstNumber(material[1+int(material[0]):])
 		}
 		if algorithmID == 22 { // EdDSALegacy is Ed25519 (or, rarely, Ed448)
 			key.Algorithm, key.Curve = key.Curve, ""
@@ -442,6 +460,19 @@ func describeKey(key *OpenPGPKey, algorithmID int, material []byte) {
 	case 28:
 		key.Bits = 448
 	}
+}
+
+// firstNumber gives the number ("MPI") that key material starts with, which has its size in bits
+// before it; nil if it is cut short.
+func firstNumber(material []byte) []byte {
+	if len(material) < 2 {
+		return nil
+	}
+	length := (int(binary.BigEndian.Uint16(material)) + 7) / 8
+	if len(material) < 2+length {
+		return nil
+	}
+	return material[2 : 2+length]
 }
 
 // applySignature reads what a signature says about the key it follows:
@@ -476,6 +507,7 @@ func (primary *keyState) applySignature(about *keyState, body []byte) {
 		}
 		if signature.hasFlags {
 			about.key.CanSign = signature.flags&0x02 != 0
+			about.key.CanEncrypt = signature.flags&encryptFlags != 0
 		}
 	case signature.kind >= sigCertificationFirst && signature.kind <= sigCertificationLast && about == primary,
 		signature.kind == sigSubkeyBinding && about != primary:
@@ -493,9 +525,13 @@ func (primary *keyState) applySignature(about *keyState, body []byte) {
 			// 0x02: "may be used to sign data". A primary key with only
 			// 0x01 ("certify") signs its subkeys, not packages.
 			about.key.CanSign = signature.flags&0x02 != 0
+			about.key.CanEncrypt = signature.flags&encryptFlags != 0
 		}
 	}
 }
+
+// encryptFlags are the key flags "may be used to encrypt communications" and "... storage".
+const encryptFlags = 0x04 | 0x08
 
 // signature is what is read from a signature packet.
 type signature struct {

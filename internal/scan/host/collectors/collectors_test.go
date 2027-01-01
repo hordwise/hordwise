@@ -86,6 +86,7 @@ var offered = map[string][]string{
 	"winhttp":              {"Collecting"},
 	"machine_certificates": {"Collecting", "Needing", "AfterRunning", "Pathed"},
 	"certificate_files":    {"Collecting", "Needing", "Searcher"},
+	"encryption_keys":      {"Collecting", "Searcher"},
 	"service_settings":     {"Collecting", "Started"},
 	"openssl_settings":     {"Collecting", "Started", "Pathed", "Unused"},
 	"gnutls_settings":      {"Collecting", "Started"},
