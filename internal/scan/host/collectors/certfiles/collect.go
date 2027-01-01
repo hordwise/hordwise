@@ -527,7 +527,8 @@ func addStoreCertificates(report *machinereport.Report, found []certificates.Sto
 		}
 		// One that protects data is listed even if it is elsewhere in the report too, where it
 		// is judged for another use.
-		if why := known[certread.Fingerprint(s.Certificate)]; why != "" && !certreport.StoreProtectsData(s.Name) {
+		uses := certread.DataUses(s.Certificate)
+		if why := known[certread.Fingerprint(s.Certificate)]; why != "" && len(uses) == 0 && !certreport.StoreProtectsData(s.Name) {
 			left[why]++
 			continue
 		}
@@ -539,7 +540,7 @@ func addStoreCertificates(report *machinereport.Report, found []certificates.Sto
 			}
 		}
 		entry := certificateFileFrom(s.Store, "machine", "Windows certificate store", s.Certificate, keyText, now)
-		entry.Store, entry.From = s.Name, s.From
+		entry.Store, entry.From, entry.DataUses = s.Name, s.From, uses
 		entry.FriendlyName = s.FriendlyName
 		report.StoreCertificates = append(report.StoreCertificates, entry)
 	}

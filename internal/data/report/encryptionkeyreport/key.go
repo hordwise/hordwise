@@ -1,5 +1,6 @@
 // Package encryptionkeyreport is the part of a machine's report about the keys that people and
-// services encrypt files and messages with: those of GnuPG, age and SOPS.
+// services encrypt files and messages with: those of GnuPG, age and SOPS, and
+// of Windows' users.
 package encryptionkeyreport
 
 import (
@@ -12,14 +13,15 @@ import (
 // name or email address: a GnuPG key has those, and nothing here depends on them.
 type Key struct {
 	// File is the file the key is in. Line is its line, for age's files, which can hold several
-	// keys; 0 for GnuPG's, which hold one.
+	// keys; 0 for GnuPG's and Windows', which hold one.
 	File string `json:"file"`
 	Line int    `json:"line"`
 
 	// Owner is whose the file is, by where it is: "user NAME" or "machine".
 	Owner string `json:"owner"`
 
-	// Program is ProgramGnuPG, ProgramAge or ProgramSOPS: the one whose file it is.
+	// Program is the one whose file it is: ProgramGnuPG, ProgramAge, ProgramSOPS, or a name that
+	// starts with ProgramWindows.
 	Program string `json:"program"`
 
 	// Use is UseEncryption, or UseNotKnown for a key that may only sign. A key that is known to
@@ -44,6 +46,10 @@ const (
 	ProgramGnuPG = "GnuPG"
 	ProgramAge   = "age"
 	ProgramSOPS  = "SOPS"
+
+	// ProgramWindows starts the name for a certificate in a Windows user's Personal store, which
+	// goes on with what it opens (certreport's DataUse... names): "Windows EFS".
+	ProgramWindows = "Windows"
 )
 
 // What a key is used for.

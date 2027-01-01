@@ -166,6 +166,19 @@
     },
     {
       "part": "certificate_file_key",
+      "item": "ef00000000000000000000000000000000000000000000000000000000000000 (protects data)",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "certificate_file_key",
       "item": "c5",
       "classification": "compliant-not-preferred",
       "reasons": [
@@ -221,6 +234,19 @@
           "text": "quantum-vulnerable"
         }
       ]
+    },
+    {
+      "part": "encryption_key",
+      "item": "C:\\Users\\ann\\AppData\\Roaming\\Microsoft\\SystemCertificates\\My\\Certificates\\8C58",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
     }
   ],
   "compliant": null,
@@ -228,7 +254,9 @@
     "SChannel: allows TLS 1.0 (server) (only if an application asks for it) (TLS-1.0: deprecated by RFC 8996); allows TLS 1.1 (client) (Windows default (build 26100)) (TLS-1.1: deprecated by RFC 8996); accepts keys down to 1024 bits for Diffie-Hellman, as a client (Windows default (build 26100)) (FFDH-1024: Diffie-Hellman group too small)",
     "Kerberos setting `permitted_enctypes` in /usr/local/etc/krb5.conf: allows encryption type arcfour-hmac (RC4: broken, and deprecated by the standards for TLS, SSH and Kerberos; HMAC-MD5: broken)",
     "Kerberos setting `permitted_enctypes` in /etc/krb5kdc/kdc.conf in Docker container kdc: allows encryption type aes128-cts-hmac-sha1-96 (HMAC-SHA-1: being phased out)",
-    "Certificate in Windows store BitLocker Network Unlock (Unlock): key RSA 2048 bits (quantum-vulnerable)"
+    "Certificate in Windows store Trusted People (ann): key RSA 2048 bits (quantum-vulnerable)",
+    "Certificate in Windows store BitLocker Network Unlock (Unlock): key RSA 2048 bits (quantum-vulnerable)",
+    "Encryption key: RSA 2048 bits (C:\\Users\\ann\\AppData\\Roaming\\Microsoft\\SystemCertificates\\My\\Certificates\\8C58) (quantum-vulnerable)"
   ],
   "not_covered": [
     "SChannel: allows signature scheme rsa_pss_rsae_sha256 (Windows default (build 26100)) (not covered by the policy: PSS)"

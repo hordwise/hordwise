@@ -160,6 +160,9 @@ other [Windows certificate stores](machine-certificates.md#what-is-found):
 an encrypted disk or file now, and open it with a future quantum computer. A classical key here is
 therefore *non-compliant*, even if the certificate has expired.
 
+The certificates of people who encrypt files with EFS are judged in the same way. See
+[encryption keys](machine-encryption-keys.md#windows-certificates).
+
 A certificate listed as from *group policy* is the setting that a machine was given. It does not mean
 that a disk or file uses it. Like a Tang server's keys, these certificates do not change the data at
 rest answer.

@@ -21,7 +21,7 @@ judges them, and what it does not look at.
 | --- | --- |
 | Machine certificates | Certificates this machine presents to others. |
 | Certificate files, private key files | Every other one on the disks. |
-| [Encryption keys of users](machine-encryption-keys.md) | GnuPG, age and SOPS keys. |
+| [Encryption keys of users](machine-encryption-keys.md) | GnuPG, age, SOPS and Windows keys. |
 | Windows certificate stores | The other Windows stores. |
 | Trust stores | The certificate authorities the machine trusts. |
 | Package-signing keys | Keys that can sign software you install. |
@@ -73,7 +73,7 @@ certificate. Each shows:
 | System | Looked in |
 | --- | --- |
 | Linux, FreeBSD | The usual certificate folders, Let's Encrypt, and files named in services' settings |
-| Windows | The Personal, Web Hosting and Remote Desktop stores, for the machine and users whose profile is loaded |
+| Windows | The Personal, Web Hosting and Remote Desktop stores of the machine |
 
 Certificates of authorities are not listed here, as the trust stores cover
 them. One is listed if its private key is kept next to it, because many
@@ -145,7 +145,7 @@ A certificate that could not be read is listed once, with the number of identica
 On Windows, the report also covers every other machine store, such as
 Intermediate Certification Authorities and Trusted Publishers. It includes
 stores set by group policy or published in Active Directory, and each
-service's own. Users' own stores are not read.
+service's own. A certificate for encrypting files is a risk today.
 
 ## Trusted certificate authorities
 
@@ -342,7 +342,7 @@ alone, as its size is not given.
   stored elsewhere is not linked to its certificate.
 - **Issuers of certificate files are not looked for**, only those of machine
   certificates.
-- **Users' own Windows stores** are not read.
+- **Of users' Windows stores**, only [encryption keys](machine-encryption-keys.md) are read.
 - **A settings line with a variable in it**, such as `$host`, is skipped.
 - **Parts of Apache's and ProFTPD's settings that are switched off** (`<IfDefine TLS>`) are
   left out. Hordwise looks for the name in the settings, and in the options that the

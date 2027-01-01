@@ -86,8 +86,8 @@ func described(keys []encryptionkeyreport.Key) []string {
 	return texts
 }
 
-// homeOwner is who a file in /home/NAME belongs to. Windows keeps its users' folders in C:\Users,
-// so that /home is an ordinary folder there.
+// homeOwner is who a file in /home/NAME or /Users/NAME belongs to. Windows has its users' in C:\Users,
+// so that these, without a drive, are ordinary folders there.
 func homeOwner(name string) string {
 	if runtime.GOOS == "windows" {
 		return "machine"

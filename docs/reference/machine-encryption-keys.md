@@ -1,7 +1,7 @@
 # Encryption keys on a machine
 
-How `hordwise host` finds and judges the private keys of GnuPG, age and SOPS that open encrypted files
-and messages. They are in the report under **Certificates and keys**, as **Encryption keys of users**.
+How `hordwise host` finds and judges the private keys that open users' encrypted files and messages:
+those of GnuPG, age, SOPS and Windows. They are in the report under **Certificates and keys**, as **Encryption keys of users**.
 
 **A classical key here is a risk today.** Somebody could copy an encrypted file now, and open it with a
 future quantum computer. That is why it is *non-compliant*, unlike most keys that only sign.
@@ -31,21 +31,39 @@ These keys do not change the data at rest answer, which is about the machine's d
 
 ## What is read
 
-The [disk search](machine-scans.md) finds the keys on every system, in any folder.
+The [disk search](machine-scans.md) finds the keys, in any folder that it covers.
 
 | Program | Files |
 | --- | --- |
 | GnuPG | Each `.key` file in a folder called `private-keys-v1.d`, which is in `~/.gnupg` or, on Windows, `%APPDATA%\gnupg`. |
+| Windows | The certificates in each user's **Personal** store, which Windows keeps in files in `%APPDATA%\Microsoft\SystemCertificates\My`. |
 | SOPS | `sops/age/keys.txt`, in the user's folder of settings. |
 | Age | Files with a usual name: `key.txt`, `keys.txt`, `age.txt`, `age.key`, `age-key.txt`, `age-keys.txt`, `identity.txt`, `identities.txt`, `identities`, or one that ends in `.agekey`. |
 
 - **No secrets.** Hordwise keeps only the kind of key. It stops reading a GnuPG key before the
   secret part, and drops the secret part of an age key as it passes over it.
-- **No names or email addresses.** The report shows the user's folder and the file. To see which
+- **No names or email addresses.** Hordwise leaves out those in keys and certificates. The report shows the user's folder and the file. To see which
   GnuPG key a file is, its owner can run `gpg --list-secret-keys --with-keygrip`: the file is named after the
   *keygrip*.
-- **Only private keys.** The public keys of other people are not listed, and nor are keys that can
-  only sign.
+- **Only private keys.** The public keys and certificates of other people are not listed, and nor are
+  keys that can only sign.
+
+### Windows certificates
+
+A certificate says what it is for. Hordwise lists those that open something:
+
+| PROGRAM | What the key opens |
+| --- | --- |
+| Windows EFS | Files that the user encrypted with the Encrypting File System, as with **Encrypt contents to secure data** in a file's properties. |
+| Windows email (S/MIME) | Encrypted email. A certificate that can only sign email is left out. |
+| Windows document (CMS) | What was encrypted with PowerShell's `Protect-CmsMessage`. |
+| Windows EFS recovery, BitLocker, BitLocker recovery | The files or disks that the certificate was set up for. |
+
+Windows also copies the certificate of each user of EFS to the machine's **Trusted People** store. The
+report shows that copy, with the name on it, under
+[Windows certificate stores](machine-certificates.md#other-windows-stores). It is judged in the same way.
+
+### Permissions
 
 To read the keys of every user, run Hordwise as root or administrator.
 
@@ -60,6 +78,8 @@ secret?
 2. **Encrypt the files again** with the new key.
 3. **Keep the old key** for as long as you need the files that only it can open.
 
+For a file that Windows encrypted, `cipher /c FILE` lists the certificates that can open it.
+
 A new key does not protect copies that somebody already has. If such a file holds passwords or other
 secrets, change those too.
 
@@ -73,6 +93,8 @@ secrets, change those too.
   for SSH or for S/MIME is *not known* too.
 - **SSH keys**, which age and SOPS can also use, are under **Private key files** and judged as proof of
   identity.
+- **Windows certificates that give no purpose**, or any purpose, are not listed here. Nor are users'
+  certificates that only prove who they are.
 - **Keys of age plugins**, such as those on a security key, are listed and not assessed.
 - **Containers, and folders of tests and examples,** are left out.
 

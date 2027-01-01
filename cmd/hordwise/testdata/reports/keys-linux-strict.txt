@@ -277,9 +277,9 @@ CERTIFICATES AND KEYS
 
   ENCRYPTION KEYS OF USERS
   ------------------------
-    This section lists the private keys of GnuPG, age and SOPS that can open encrypted files and
-    messages. Hordwise never shows or saves the secret part, and does not read the names and email
-    addresses on GnuPG keys.
+    This section lists the private keys of users that can open encrypted files and messages: those of
+    GnuPG, age, SOPS and Windows. Hordwise never shows or saves the secret part, and leaves out the names
+    and email addresses that the keys contain.
 
     KEY                         PROGRAM  BELONGS TO  USED FOR    LINE  POLICY COMPLIANCE
     --------------------------  -------  ----------  ----------  ----  -----------------

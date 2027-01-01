@@ -35,3 +35,21 @@ func TestCertificatesThatProtectData(t *testing.T) {
 		}
 	}
 }
+
+// TestPurposeProtectsData: the certificate of somebody who uses EFS is in the Trusted People store,
+// beside others that only say who somebody is. What it is for decides.
+func TestPurposeProtectsData(t *testing.T) {
+	for uses, risk := range map[string]bool{"": false, certreport.DataUseEFS: true} {
+		c := certreport.CertificateFile{Path: "HKLM", Store: "Trusted People", Subject: "CN=ann", SHA256Fingerprint: "fp", SelfSigned: true,
+			PublicKey: &certinfo.PublicKeyReport{Algorithm: "RSA", Bits: 2048}, SignatureAlgorithm: "SHA1-RSA"}
+		if uses != "" {
+			c.DataUses = []string{uses}
+		}
+		report := &machinereport.Report{StoreCertificates: []certreport.CertificateFile{c}}
+		report.Verdicts = policy.Default(list.All()).JudgeHost(report)
+		got := class(report, certreport.PartCertificateFileKey, certreport.CertificateFileKeyItem(c))
+		if (got == policy.NonCompliant) != risk || got == "" {
+			t.Errorf("for %q: %q", uses, got)
+		}
+	}
+}

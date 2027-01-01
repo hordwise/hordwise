@@ -624,7 +624,7 @@ func TestQuantumVulnerableHelp(t *testing.T) {
 		}
 	}
 	// In a host report the topic decides, except for the section with certificates that protect data.
-	const today = "risk today for the certificates of recovery agents"
+	const today = "risk today for the certificates that open encrypted disks"
 	for part, want := range map[string]string{"WINDOWS CERTIFICATE STORES": today, "CERTIFICATE FILES": proof} {
 		text := &document{sectionTitle: "CERTIFICATES AND KEYS", partTitle: part}
 		page := &document{html: true, sectionTitle: text.sectionTitle, partTitle: part}
