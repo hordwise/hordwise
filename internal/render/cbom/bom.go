@@ -96,6 +96,21 @@ type Component struct {
 	Hashes           []Hash            `json:"hashes,omitempty"`
 	CryptoProperties *CryptoProperties `json:"cryptoProperties,omitempty"`
 	Properties       []Property        `json:"properties,omitempty"`
+	Evidence         *Evidence         `json:"evidence,omitempty"` // where it was found; nil if not in a file
+}
+
+// Evidence says how a component is known to be there. Of what CycloneDX can
+// hold in it, this program writes the places (see location.go).
+type Evidence struct {
+	Occurrences []Occurrence `json:"occurrences"`
+}
+
+// Occurrence is one place where a component was found.
+type Occurrence struct {
+	Location string `json:"location"` // a path, as the machine writes it
+	// AdditionalContext says what the path alone does not: the container it
+	// is in and, in a CBOM of several scans, the machine.
+	AdditionalContext string `json:"additionalContext,omitempty"`
 }
 
 // Hash is a fingerprint of a component, such as a certificate's SHA-256.

@@ -10,6 +10,7 @@ make your first one, start with [Make an inventory](../guides/make-an-inventory.
 - [Servers and clients](#servers-and-clients)
 - [Machines](#machines)
 - [Certificates and keys](#certificates-and-keys)
+- [Where each thing was found](#where-each-thing-was-found)
 - [Reading the results](#reading-the-results)
 - [Limits](#limits)
 - [Next](#next)
@@ -165,6 +166,7 @@ properties. For software in an image or a container, read
 | Machine certificate | Certificate, with its issuers | `hordwise:machine-certificate` |
 | Certificate file | Certificate | `hordwise:certificate-file` |
 | Private key file | `private-key` (kind and size) | `hordwise:key-file` |
+| SSH host key | `public-key`, the same component as the key that a scan of the SSH service finds | None: the SSH server's protocol component points at it |
 | Windows store | Certificate | `hordwise:store-certificate` |
 | Trusted root | Certificate the machine depends on | `hordwise:trust-store`, `hordwise:trusted-root` |
 | Package-signing and kernel keys | `public-key` | `hordwise:software-signing-key`, `hordwise:kernel-key` |
@@ -185,6 +187,36 @@ to a machine's CBOM; an environment CBOM lists each root once.
 | `certificateExtensions` | In the certificate's order, written as OpenSSL does, such as `CA:TRUE, pathlen:0`, with `critical;` first if critical. One CycloneDX does not name has its name and number only. |
 | `hordwise:certificate-der-base64` | The whole certificate, so that nothing is lost. |
 | `hordwise:issued-by` | The certificate that issued it, also in `dependencies`. |
+
+## Where each thing was found
+
+Certificates, keys and software found in a file say where, in CycloneDX's own
+field, `evidence.occurrences`. Other tools that read CBOMs can show it:
+
+```json
+"evidence": {
+  "occurrences": [
+    { "location": "/etc/pki/tls/certs/web.pem", "additionalContext": "web01" },
+    { "location": "/srv/backup/web.pem", "additionalContext": "web02" }
+  ]
+}
+```
+
+| Field | What it holds |
+| --- | --- |
+| `location` | The path, as the machine writes it. For a library inside a Java archive, it is the archive, `!` and the path inside. For a Windows certificate store, it is the registry key. |
+| `additionalContext` | The machine, in a CBOM made with `hordwise report`. It also names the container or the Windows store, if there is one. |
+
+Something found in several places has an entry for each. Copies that the
+[machine report](machine-certificates.md) only counts, such as those in test folders, are not listed.
+
+These have no `evidence`:
+
+- What was found only on the network, or in a package manager's list.
+- An authority from the system's own list of trusted roots. The machine's
+  `hordwise:trust-store` property has the path of the list.
+- A key file whose kind of key is not known. The machine's `hordwise:key-file`
+  property has its path.
 
 ## Reading the results
 

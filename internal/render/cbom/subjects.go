@@ -36,8 +36,10 @@ func (b *builder) AddApplication(a subject.ApplicationComponent) string {
 	case a.Framework:
 		kind = "framework"
 	}
-	return b.add(Component{Type: kind, BOMRef: a.Ref, Name: a.Name, Version: a.Version, Purl: a.PURL,
+	b.add(Component{Type: kind, BOMRef: a.Ref, Name: a.Name, Version: a.Version, Purl: a.PURL,
 		Description: a.Description, Publisher: a.Publisher, Properties: properties})
+	b.addOccurrences(a.Ref, occurrencesOf(a.Locations)...)
+	return a.Ref
 }
 
 // ProvidesPostQuantumTLS links a component to the post-quantum TLS key
@@ -98,6 +100,7 @@ func (b *builder) addAssets(assets []subject.Asset) []string {
 			refs = append(refs, b.addAlgorithm(algorithm{ref: a.Ref, name: a.Name, role: roleOf[a.Role], primitives: a.Primitives, ianaID: a.ID}))
 		case subject.Key:
 			keyRef := b.addPublicKey(publicKey{ref: a.Ref, name: a.Name, id: a.ID, algorithm: a.Algorithm, bits: a.Bits, curve: a.Curve})
+			b.addOccurrences(keyRef, occurrencesOf(a.Locations)...)
 			refs = append(refs, keyRef)
 			if c := a.Certificate; c != nil {
 				refs = append(refs, b.addSubjectCertificate(*c, keyRef))
@@ -153,8 +156,10 @@ func (b *builder) AddNotes(notes, problems []string) {
 
 // AddPublicKey adds a key and its algorithm (subject.CBOM).
 func (b *builder) AddPublicKey(k subject.KeyComponent) string {
-	return b.addPublicKey(publicKey{ref: k.Ref, name: k.Name, id: k.ID, algorithm: k.Algorithm, bits: k.Bits,
+	ref := b.addPublicKey(publicKey{ref: k.Ref, name: k.Name, id: k.ID, algorithm: k.Algorithm, bits: k.Bits,
 		curve: k.Curve, expires: k.Expires, private: k.Private})
+	b.addOccurrences(ref, occurrencesOf(k.Locations)...)
+	return ref
 }
 
 // AddCertificate adds a certificate, its key and its signature algorithm
@@ -164,12 +169,14 @@ func (b *builder) AddCertificate(c subject.CertificateComponent) string {
 	if name == "" {
 		name = certinfo.CertificateName(c.Subject, c.DNSNames, c.Fingerprint)
 	}
-	return b.addX509(x509Certificate{
+	ref := b.addX509(x509Certificate{
 		name: name, subject: c.Subject, issuer: c.Issuer, notBefore: c.NotBefore, notAfter: c.NotAfter,
 		serialNumber: c.SerialNumber, dnsNames: c.DNSNames, subjectKeyID: c.SubjectKeyID, authorityKeyID: c.AuthorityKeyID,
 		details: c.Details, key: c.Key, signatureAlgorithm: c.SignatureAlgorithm, issuerKey: c.IssuerKey,
 		fingerprint: c.Fingerprint, fromTrustStore: c.FromTrustStore, issuerFingerprint: c.IssuerFingerprint, issuerMatch: c.IssuerMatch,
 	})
+	b.addOccurrences(ref, occurrencesOf(c.Locations)...)
+	return ref
 }
 
 // AddMachineProperty adds a fact to the machine's own component

@@ -117,6 +117,7 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		b.AddApplication(subject.ApplicationComponent{
 			Ref: "library:" + f.Path + "@" + f.Version, Name: f.Name, Version: f.Version,
 			Library: true, Description: f.Description, Publisher: "Microsoft Corporation", Properties: properties,
+			Locations: subject.LocationsOf(f.Path),
 		})
 	}
 }

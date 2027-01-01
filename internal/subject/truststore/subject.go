@@ -421,8 +421,12 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		b.AddMachineProperty(subject.Property{Name: name, Value: text})
 
 		for _, root := range store.Roots {
-			ref := b.AddCertificate(subject.RootCertificate(root))
 			plain := root.Source == trustreport.SourceDistribution && len(root.TrustedFor) == 0 && len(root.Limits) == 0 && !root.NotACA
+			certificate := subject.RootCertificate(root)
+			if !plain { // the location of a plain root would be as needless as its property
+				certificate.Locations = subject.LocationsOf(store.Path)
+			}
+			ref := b.AddCertificate(certificate)
 			if plain {
 				continue
 			}

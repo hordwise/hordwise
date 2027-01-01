@@ -207,7 +207,14 @@ PROBLEMS
           "name": "hordwise:ssh-kex-algorithms",
           "value": "mlkem768x25519-sha256,curve25519-sha256 (set in /etc/crypto-policies/back-ends/opensshserver.config)"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/var/lib/docker/overlay2/base/diff/usr/sbin/sshd"
+          }
+        ]
+      }
     },
     {
       "type": "application",
@@ -223,7 +230,14 @@ PROBLEMS
           "name": "hordwise:ssh-kex-algorithms",
           "value": "not set (ssh's default)"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/var/lib/docker/overlay2/base/diff/usr/bin/ssh"
+          }
+        ]
+      }
     },
     {
       "type": "application",
@@ -239,7 +253,14 @@ PROBLEMS
           "name": "hordwise:ssh-kex-algorithms",
           "value": "not known: it is in a container's own files"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/var/lib/docker/overlay2/other/diff/usr/sbin/sshd"
+          }
+        ]
+      }
     },
     {
       "type": "application",
@@ -259,7 +280,15 @@ PROBLEMS
           "name": "hordwise:ssh-kex-algorithms",
           "value": "curve25519-sha256 (set in /etc/crypto-policies/back-ends/opensshserver.config)"
         }
-      ]
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/usr/sbin/sshd",
+            "additionalContext": "Docker container web"
+          }
+        ]
+      }
     }
   ]
 }

@@ -108,7 +108,7 @@ func (Finder) findingsShown(report *machinereport.Report) []string {
 func (Finder) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 	for _, d := range report.DotNetPrograms {
 		b.AddApplication(subject.ApplicationComponent{
-			Ref: "dotnet:" + d.Path, Name: baseName(d.Path),
+			Ref: "dotnet:" + d.Path, Name: baseName(d.Path), Locations: subject.LocationsOf(d.Path),
 			Properties: []subject.Property{
 				{Name: "hordwise:path", Value: d.Path},
 				{Name: "hordwise:built-for", Value: ".NET Framework " + d.Target},

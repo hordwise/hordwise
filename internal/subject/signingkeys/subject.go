@@ -580,8 +580,11 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 // kept, is a property only.
 func addSigningKeys(keys []signingreport.Key, b subject.CBOM) {
 	for _, k := range keys {
-		places := []string{}
+		places, locations := []string{}, []subject.Location{}
 		for _, source := range k.TrustedBy {
+			if strings.HasPrefix(source.File, "/") { // the rpm database is named in words
+				locations = append(locations, subject.Location{Path: source.File})
+			}
 			place := source.File
 			if len(source.Repositories) > 0 {
 				place += " (for " + strings.Join(source.Repositories, ", ") + ")"
@@ -605,6 +608,7 @@ func addSigningKeys(keys []signingreport.Key, b subject.CBOM) {
 				Ref:  "signing-key:" + k.Manager + ":" + id,
 				Name: name, ID: k.Fingerprint,
 				Algorithm: k.Algorithm, Bits: int(k.Bits), Curve: k.Curve, Expires: k.Expires,
+				Locations: locations,
 			})
 			text = ref + ": " + text
 		} else if k.Fingerprint != "" {

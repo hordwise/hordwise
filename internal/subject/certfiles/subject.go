@@ -391,6 +391,7 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 			ref := b.AddPublicKey(subject.KeyComponent{
 				Ref: "private-key:" + k.Path, Name: k.Path, ID: k.SHA256Fingerprint,
 				Algorithm: k.Algorithm, Bits: int(k.Bits), Curve: k.Curve, Private: true,
+				Locations: subject.LocationsOf(k.Path),
 			})
 			text = ref + " in " + text
 		} else {
@@ -432,6 +433,7 @@ func addCertificateFiles(files []certreport.CertificateFile, b subject.CBOM) {
 				Key:                key,
 				SignatureAlgorithm: c.SignatureAlgorithm,
 				Fingerprint:        c.SHA256Fingerprint,
+				Locations:          []subject.Location{{Path: c.Path, Context: storeContext(c)}},
 			})
 			text = ref + " in " + c.Path + " (" + c.Owner + ", " + c.Format + ")"
 			if c.Store != "" {
@@ -453,6 +455,15 @@ func addCertificateFiles(files []certreport.CertificateFile, b subject.CBOM) {
 		}
 		b.AddMachineProperty(subject.Property{Name: name, Value: text})
 	}
+}
+
+// storeContext names the Windows store a certificate is in, whose path is only
+// a registry key; "" for a certificate in a file.
+func storeContext(c certreport.CertificateFile) string {
+	if c.Store == "" {
+		return ""
+	}
+	return "Windows store " + c.Store
 }
 
 // Section says where in the host report the part is drawn (see subject.Sectioned).
