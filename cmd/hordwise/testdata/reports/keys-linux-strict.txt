@@ -64,8 +64,8 @@ CERTIFICATES AND KEYS
                                     that the chain above is not known
 
       “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today for
-      the certificates that open encrypted disks, files and messages, such as those of recovery agents
-      and of EFS users, as what they open can be copied now. For the others, it is a future risk.
+      the certificates that open encrypted disks, files, messages and backups, such as those of recovery
+      agents and of EFS users, as what they open can be copied now. For the others, it is a future risk.
 
       An attacker can create two different documents with the same SHA-1 hash, which means that a
       signature on one is also valid for the other. SHA-1 is being phased out.
@@ -279,35 +279,42 @@ CERTIFICATES AND KEYS
     “Quantum-vulnerable” means that a future quantum computer could break it, and forge proof of
     identity. This is a future risk: it does not put traffic recorded today at risk.
 
-  ENCRYPTION KEYS OF USERS
-  ------------------------
-    This section lists the private keys of users that can open encrypted files and messages: those of
-    GnuPG, age, SOPS and Windows. Hordwise never shows or saves the secret part, and leaves out the names
-    and email addresses that the keys contain.
+  ENCRYPTION KEYS
+  ---------------
+    This section lists the keys that can open encrypted files, messages and backups: those of GnuPG, age,
+    SOPS, Windows and backup programs. Hordwise never shows or saves the secret part, and leaves out the
+    names and email addresses that the keys contain.
 
-    KEY                         PROGRAM  BELONGS TO  USED FOR    LINE  POLICY COMPLIANCE
-    --------------------------  -------  ----------  ----------  ----  -----------------
-    ML-KEM-768+brainpoolP384r1  GnuPG    user ann    Encryption        compliant
+    KEY                         PROGRAM  BELONGS TO  USED FOR              LINE  POLICY COMPLIANCE
+    --------------------------  -------  ----------  --------------------  ----  -----------------
+    ML-KEM-768+brainpoolP384r1  GnuPG    user ann    Encryption                  compliant
         File:               /home/ann/.gnupg/private-keys-v1.d/A1.key
-    RSA 3072 bits               GnuPG    user ann    Not known         non-compliant (quantum-vulnerable)
-        File:               /home/ann/.gnupg/private-keys-v1.d/A2.key
-    Elgamal 2048 bits           GnuPG    user ann    Encryption        non-compliant
+    RSA 3072 bits               GnuPG    user ann    Not known                   non-compliant
+        File: /home/ann/.gnupg/private-keys-v1.d/A2.key   Policy compliance: (quantum-vulnerable)
+    Elgamal 2048 bits           GnuPG    user ann    Encryption                  non-compliant
         File:               /home/ann/.gnupg/private-keys-v1.d/A3.key
         Policy compliance:  (Elgamal, FFDH-2048: quantum-vulnerable)
-    ECDH P-384                  GnuPG    user ann    Encryption        non-compliant
+    ECDH P-384                  GnuPG    user ann    Encryption                  non-compliant
         File: /home/ann/.gnupg/private-keys-v1.d/A4.key   Policy compliance: (P-384: quantum-vulnerable)
-    X25519                      SOPS     user ann    Encryption  3     non-compliant
+    X25519                      SOPS     user ann    Encryption            3     non-compliant
         File: /home/ann/.config/sops/age/keys.txt   Policy compliance: (X25519: quantum-vulnerable)
-    ML-KEM-768+X25519           SOPS     user ann    Encryption  6     compliant
+    ML-KEM-768+X25519           SOPS     user ann    Encryption            6     compliant
         File:               /home/ann/.config/sops/age/keys.txt
-    not known                   age      machine                 1     not assessed
+    not known                   age      machine                           1     not assessed
         File: /srv/key.txt   Reason: It belongs to the age plugin yubikey, which decides the kind of key
+    RSA 2048 bits               Bacula   machine     Backups                     non-compliant
+        File: /etc/bacula/fd.pem   Policy compliance: (quantum-vulnerable)
+    RSA 4096 bits               Bacula   machine     Backups (master key)        non-compliant
+        File: /etc/bacula/master.cert   Policy compliance: (quantum-vulnerable)
 
     “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today, as
-    files and messages that were encrypted with the key can be copied now, and opened later.
+    files, messages and backups that were encrypted with the key can be copied now, and opened later.
 
     “Not known” means that Hordwise could not tell whether the key encrypts or only signs. It is judged
     as if it encrypts.
+
+    A master key can open the backups as well as the machine's own key. Its private half may be kept
+    elsewhere.
 
   PACKAGE-SIGNING KEYS
   --------------------
@@ -1199,6 +1206,32 @@ PROBLEMS
       "item": "/home/ann/.config/sops/age/keys.txt:6",
       "classification": "compliant",
       "reasons": null
+    },
+    {
+      "part": "encryption_key",
+      "item": "/etc/bacula/fd.pem",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "encryption_key",
+      "item": "/etc/bacula/master.cert",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
     }
   ],
   "compliant": null,
@@ -1246,7 +1279,9 @@ PROBLEMS
     "Encryption key: RSA 3072 bits (/home/ann/.gnupg/private-keys-v1.d/A2.key) (quantum-vulnerable)",
     "Encryption key: Elgamal 2048 bits (/home/ann/.gnupg/private-keys-v1.d/A3.key) (Elgamal, FFDH-2048: quantum-vulnerable)",
     "Encryption key: ECDH P-384 (/home/ann/.gnupg/private-keys-v1.d/A4.key) (P-384: quantum-vulnerable)",
-    "Encryption key: X25519 (/home/ann/.config/sops/age/keys.txt:3) (X25519: quantum-vulnerable)"
+    "Encryption key: X25519 (/home/ann/.config/sops/age/keys.txt:3) (X25519: quantum-vulnerable)",
+    "Encryption key: RSA 2048 bits (/etc/bacula/fd.pem) (quantum-vulnerable)",
+    "Encryption key: RSA 4096 bits (/etc/bacula/master.cert) (quantum-vulnerable)"
   ],
   "not_covered": [],
   "not_judged": [],

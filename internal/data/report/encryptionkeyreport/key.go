@@ -1,6 +1,6 @@
 // Package encryptionkeyreport is the part of a machine's report about the keys that people and
-// services encrypt files and messages with: those of GnuPG, age and SOPS, and
-// of Windows' users.
+// services encrypt files, messages and backups with: those of GnuPG, age and SOPS, of Windows' users,
+// and of backup programs.
 package encryptionkeyreport
 
 import (
@@ -9,7 +9,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/scalar"
 )
 
-// Key is a private key that opens files and messages. Its secret part is never kept, nor is any
+// Key is a key that opens files, messages or backups. Its secret part is never kept, nor is any
 // name or email address: a GnuPG key has those, and nothing here depends on them.
 type Key struct {
 	// File is the file the key is in. Line is its line, for age's files, which can hold several
@@ -20,13 +20,17 @@ type Key struct {
 	// Owner is whose the file is, by where it is: "user NAME" or "machine".
 	Owner string `json:"owner"`
 
-	// Program is the one whose file it is: ProgramGnuPG, ProgramAge, ProgramSOPS, or a name that
+	// Program is the one whose file it is: ProgramGnuPG, ProgramAge, ProgramSOPS, ProgramBacula and so on, or a name that
 	// starts with ProgramWindows.
 	Program string `json:"program"`
 
-	// Use is UseEncryption, or UseNotKnown for a key that may only sign. A key that is known to
+	// Use is UseEncryption, UseBackups or UseBackupMaster, or UseNotKnown for a key that may only sign. A key that is known to
 	// do nothing but sign is not listed, as it protects no data.
 	Use string `json:"use,omitempty"`
+
+	// PublicOnly is true if the file has only the public half, as with the master key of backups,
+	// whose private half is usually kept elsewhere.
+	PublicOnly bool `json:"public_only"`
 
 	// NotRead says why the kind of key is not known. Use and Algorithm are then empty.
 	NotRead string `json:"not_read,omitempty"`
@@ -47,6 +51,12 @@ const (
 	ProgramAge   = "age"
 	ProgramSOPS  = "SOPS"
 
+	// Those that encrypt backups.
+	ProgramBacula  = "Bacula"
+	ProgramBareos  = "Bareos"
+	ProgramProxmox = "Proxmox Backup"
+	ProgramAmanda  = "Amanda"
+
 	// ProgramWindows starts the name for a certificate in a Windows user's Personal store, which
 	// goes on with what it opens (certreport's DataUse... names): "Windows EFS".
 	ProgramWindows = "Windows"
@@ -56,6 +66,11 @@ const (
 const (
 	UseEncryption = "encryption"
 	UseNotKnown   = "not known"
+
+	// UseBackups is a machine's own key for its backups, and UseBackupMaster one that opens them as
+	// well, for when the first is lost.
+	UseBackups      = "backups"
+	UseBackupMaster = "backups (master key)"
 )
 
 // PartKey is the name the policy's verdicts use for these keys (judgement.Item.Part), with Item

@@ -73,7 +73,7 @@ var parts = []collecting.Reader{
 	{Name: "winhttp", Collector: winhttp.Collector{}},
 	{Name: collecting.MachineCertificates, Collector: machinecerts.Collector{}},
 	{Name: "certificate_files", Collector: certfiles.Collector{}},
-	{Name: "encryption_keys", Collector: encryptionkeys.Collector{}},
+	{Name: collecting.EncryptionKeys, Collector: encryptionkeys.Collector{}},
 	{Name: "service_settings", Collector: servicesettings.Collector{}},
 	{Name: "openssl_settings", Collector: opensslsettings.Collector{}},
 	{Name: "gnutls_settings", Collector: gnutlssettings.Collector{}},

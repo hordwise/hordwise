@@ -1,6 +1,6 @@
-// Package encryptionkeys is the subject for the private keys that people and services open
-// encrypted files and messages with: those of GnuPG, age and SOPS, and the
-// certificates of Windows' users (see package subject).
+// Package encryptionkeys is the subject for the keys that people and services open encrypted files,
+// messages and backups with: those of GnuPG, age and SOPS, the certificates of Windows' users, and
+// the keys of backup programs (see package subject).
 //
 // This package works only from the report. Reading the keys is in
 // scan/host/collectors/encryptionkeys. They have no part in the machine's "data at rest" answer
@@ -68,10 +68,10 @@ func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subje
 
 // Draw lists the keys.
 func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machinereport.PQReadiness, d subject.Drawing) {
-	d.Heading("ENCRYPTION KEYS OF USERS")
-	d.Explain("This section lists the private keys of users that can open encrypted files and messages: those of GnuPG, age, SOPS and Windows. " +
+	d.Heading("ENCRYPTION KEYS")
+	d.Explain("This section lists the keys that can open encrypted files, messages and backups: those of GnuPG, age, SOPS, Windows and backup programs. " +
 		"Hordwise never shows or saves the secret part, and leaves out the names and email addresses that the keys contain.")
-	rows, notKnown := [][]string{{"KEY", "PROGRAM", "BELONGS TO", "USED FOR", "FILE", "LINE", d.VerdictColumn()}}, false
+	rows, notKnown, master := [][]string{{"KEY", "PROGRAM", "BELONGS TO", "USED FOR", "FILE", "LINE", d.VerdictColumn()}}, false, false
 	for _, k := range report.EncryptionKeys {
 		line := ""
 		if k.Line > 0 {
@@ -84,15 +84,20 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 			verdict = d.VerdictCell(v.Of(encryptionkeyreport.PartKey, k.Item()))
 		}
 		notKnown = notKnown || k.Use == encryptionkeyreport.UseNotKnown
+		master = master || k.Use == encryptionkeyreport.UseBackupMaster
 		rows = append(rows, []string{key, k.Program, k.Owner, wording.UpperFirst(k.Use), k.File, line, verdict})
 	}
 	d.HeadedTable(2, layout.WithoutEmptyColumns(rows)) // GnuPG's and Windows' keys have no line
 	if notKnown {
 		d.Note("\u201cNot known\u201d means that Hordwise could not tell whether the key encrypts or only signs. It is judged as if it encrypts.")
 	}
+	if master {
+		d.Note("A master key can open the backups as well as the machine's own key. Its private half may be kept elsewhere.")
+	}
 }
 
-// AddToCBOM adds each key as a private key, described from its public part.
+// AddToCBOM adds each key, described from its public part: as a private key, unless the file has
+// only the public half.
 func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 	for _, k := range report.EncryptionKeys {
 		if k.Algorithm == "" {
@@ -102,9 +107,19 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		if k.Use == encryptionkeyreport.UseNotKnown {
 			text = k.Program + " key: not known whether it encrypts or only signs"
 		}
+		ref := subject.PrivateKeyRef(k.Item(), "")
+		if k.PublicOnly {
+			ref = "encryption-key:" + k.Item()
+		}
+		switch k.Use {
+		case encryptionkeyreport.UseBackups:
+			text = k.Program + " key: used to encrypt backups"
+		case encryptionkeyreport.UseBackupMaster:
+			text = k.Program + " master key: used to encrypt backups"
+		}
 		b.AddPublicKey(subject.KeyComponent{
-			Ref: subject.PrivateKeyRef(k.Item(), ""), Name: k.Item(), ID: k.Keygrip,
-			Algorithm: k.Algorithm, Bits: int(k.Bits), Curve: k.Curve, Private: true,
+			Ref: ref, Name: k.Item(), ID: k.Keygrip,
+			Algorithm: k.Algorithm, Bits: int(k.Bits), Curve: k.Curve, Private: !k.PublicOnly,
 			Locations:  subject.LocationsOf(k.File),
 			Properties: []subject.Property{{Name: "hordwise:note", Value: text}},
 		})

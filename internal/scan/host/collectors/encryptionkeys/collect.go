@@ -1,14 +1,15 @@
 // Package encryptionkeys finds the private keys that people and services open encrypted files and
-// messages with: those of GnuPG, age and SOPS, and the certificates of Windows' users. What was encrypted for a classical key can be
-// copied today, and opened later with a quantum computer.
+// messages with: those of GnuPG, age and SOPS, and the certificates of Windows' users. It also finds
+// the keys that programs encrypt backups with (backup.go). What was encrypted for a classical key
+// can be copied today, and opened later with a quantum computer.
 //
 // The disk search finds the files: GnuPG's by the folder it keeps them in, and age's by the names
-// they usually have, as age has no folder of its own. Windows' are in a folder too. They are judged from the report, by
+// they usually have, as age has no folder of its own. Bacula and Bareos name theirs in their settings. Windows' are in a folder too. They are judged from the report, by
 // subject/encryptionkeys.
 //
 // The secret part of a key is never kept, and names and email addresses are not read. Files are
 // read one byte at a time, which lets the reading stop before the secret (GnuPG) or drop each
-// byte of it (age).
+// byte of it (age). So are settings files, which can have passwords in them (bacula.go).
 package encryptionkeys
 
 import (
@@ -42,6 +43,8 @@ const (
 	gnupgTopic   collecting.Topic = "encryption-keys-gnupg"
 	ageTopic     collecting.Topic = "encryption-keys-age"
 	windowsTopic collecting.Topic = "encryption-keys-windows"
+	baculaTopic  collecting.Topic = "encryption-keys-bacula" // settings
+	backupTopic  collecting.Topic = "encryption-keys-backup"
 )
 
 // maxKeyFile is far more than a key file needs: the largest GnuPG key is about 10 KB.
@@ -70,6 +73,10 @@ func (s search) Inspect(path, _ string, entry fs.DirEntry) {
 		topic = gnupgTopic
 	case isWindowsCertificate(path):
 		topic = windowsTopic
+	case isBaculaSettings(path):
+		topic = baculaTopic
+	case isBackupKey(path):
+		topic = backupTopic
 	case !mayBeAgeKeys(path):
 		return
 	}
@@ -118,6 +125,16 @@ func (Collector) Collect(report *machinereport.Report, root string, work *collec
 			report.EncryptionKeys = append(report.EncryptionKeys, keys...)
 		})
 	}
+	found := &backups{root: root, work: work, listed: map[string]bool{}}
+	for _, file := range slices.Sorted(slices.Values(work.Notes(baculaTopic))) {
+		guarded(file, func() {
+			if err := found.readSettings(file); err != nil {
+				report.Problems = append(report.Problems, problem.CouldNot("read the backup settings in "+file, err))
+			}
+		})
+	}
+	guarded("the keys of backups", func() { found.readNamed(slices.Sorted(slices.Values(work.Notes(backupTopic)))) })
+	report.EncryptionKeys = append(report.EncryptionKeys, found.keys...)
 }
 
 // keyIn starts the entry of a key in a file.

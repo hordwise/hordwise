@@ -13,6 +13,7 @@ import (
 const (
 	TrustStores         = "trust_stores"
 	MachineCertificates = "machine_certificates"
+	EncryptionKeys      = "encryption_keys"
 	DotNetFramework     = "dotnet_framework"
 )
 
