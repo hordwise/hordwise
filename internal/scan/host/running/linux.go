@@ -17,6 +17,7 @@ import (
 	"errors"
 	"io"
 	"io/fs"
+	"maps"
 	"net"
 	"os"
 	"path/filepath"
@@ -104,6 +105,10 @@ func inContainer(folder string, ownUsr os.FileInfo) bool {
 // that no process read has open. Only root can see the open files of other
 // users' processes, and the kernel's own listeners (NFS) belong to no
 // process.
+//
+// Two programs can have one port at different addresses, as two containers can. Nothing says
+// whether that is so here, so each IPv4 address of a port is given as a program of its own. An IPv6
+// address is given only for a port without one of those: it is nearly always the same program's.
 func unclaimed(listening, receiving map[string]socket, processes []Process) []Process {
 	claimed, claimedUDP := map[int]bool{}, map[int]bool{}
 	for _, process := range processes {
@@ -115,6 +120,7 @@ func unclaimed(listening, receiving map[string]socket, processes []Process) []Pr
 		}
 	}
 	unknown := Process{Program: processreport.UnknownProgram}
+	perAddress := map[int]map[string]bool{} // the IPv4 addresses of each port
 	for _, found := range listening {
 		if claimed[found.port] {
 			continue
@@ -123,6 +129,12 @@ func unclaimed(listening, receiving map[string]socket, processes []Process) []Pr
 			unknown.Ports = append(unknown.Ports, found.port)
 		}
 		unknown.Addresses = noteAddress(unknown.Addresses, found.port, found.address)
+		if found.address.To4() != nil {
+			if perAddress[found.port] == nil {
+				perAddress[found.port] = map[string]bool{}
+			}
+			perAddress[found.port][noteAddress(nil, found.port, found.address)[found.port]] = true
+		}
 	}
 	for _, found := range receiving {
 		if !claimedUDP[found.port] && !slices.Contains(unknown.UDPPorts, found.port) {
@@ -134,7 +146,15 @@ func unclaimed(listening, receiving map[string]socket, processes []Process) []Pr
 	}
 	slices.Sort(unknown.Ports)
 	slices.Sort(unknown.UDPPorts)
-	return []Process{unknown}
+	all := []Process{unknown}
+	for _, port := range unknown.Ports {
+		for _, address := range slices.Sorted(maps.Keys(perAddress[port])) {
+			if address != unknown.Addresses[port] {
+				all = append(all, Process{Program: processreport.UnknownProgram, Ports: []int{port}, Addresses: map[int]string{port: address}})
+			}
+		}
+	}
+	return all
 }
 
 // ReadContainer lists the programs running in one container: those that

@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -48,6 +49,23 @@ func TestUnclaimedPorts(t *testing.T) {
 	}
 	if got := unclaimed(listening, nil, []Process{{Ports: []int{25, 443, 8080}}}); got != nil {
 		t.Errorf("all claimed: got %+v", got)
+	}
+}
+
+// Each IPv4 address of a port can be another program's, as with two containers.
+func TestUnclaimedPortAtTwoAddresses(t *testing.T) {
+	listening := map[string]socket{
+		"1": {443, net.ParseIP("192.0.2.2")}, "2": {443, net.ParseIP("192.0.2.1")}, "3": {443, net.ParseIP("2001:db8::1")},
+		"4": {80, net.ParseIP("0.0.0.0")}, "5": {80, net.ParseIP("::")}, "6": {25, net.ParseIP("2001:db8::1")}, "7": {25, net.ParseIP("2001:db8::2")},
+	}
+	got := []string{}
+	for _, process := range unclaimed(listening, nil, nil) {
+		for _, port := range process.Ports {
+			got = append(got, strconv.Itoa(port)+" "+process.Addresses[port])
+		}
+	}
+	if want := []string{"25 2001:db8::1", "80 127.0.0.1", "443 192.0.2.1", "443 192.0.2.2"}; !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
