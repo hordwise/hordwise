@@ -44,12 +44,13 @@ type keyPair struct{ program, use, private, public string }
 var keyPairs = []keyPair{
 	{encryptionkeyreport.ProgramProxmox, encryptionkeyreport.UseBackupMaster, "master-private.pem", "master-public.pem"},
 	{encryptionkeyreport.ProgramAmanda, encryptionkeyreport.UseBackups, "backup-privkey.pem", "backup-pubkey.pem"},
+	eyamlPair,
 }
 
-// isBackupKey says whether a file is a backup program's key, by its name.
+// isBackupKey says whether a file is a backup program's key, or hiera-eyaml's, by its name.
 func isBackupKey(path string) bool {
-	return isProxmoxStorageKey(path) || slices.ContainsFunc(keyPairs, func(p keyPair) bool {
-		return hasName(path, p.private) || hasName(path, p.public)
+	return isProxmoxStorageKey(path) || slices.ContainsFunc(keyPairs, func(pair keyPair) bool {
+		return hasName(path, pair.private) || hasName(path, pair.public)
 	})
 }
 
@@ -60,9 +61,9 @@ func isProxmoxStorageKey(path string) bool {
 	return strings.HasSuffix(folder, "/priv/storage/") && strings.HasSuffix(name, ".master.pem")
 }
 
-// backups lists the keys of backup programs, each file once. It notes what it lists for
+// programKeys lists the keys of backup programs and of hiera-eyaml (eyaml.go), each file once. It notes what it lists for
 // certfiles, which would otherwise take them for proof of identity.
-type backups struct {
+type programKeys struct {
 	root   string
 	work   *collecting.Workspace
 	listed map[string]bool
@@ -70,10 +71,10 @@ type backups struct {
 }
 
 // readSettings lists the keys that a Bacula or Bareos client encrypts with.
-func (b *backups) readSettings(file string) error {
+func (p *programKeys) readSettings(file string) error {
 	var failed error // in a file that the settings name
 	open := func(path string) (io.ByteReader, io.Closer, error) {
-		data, closer, err := openSlowly(inRoot(b.root, path))
+		data, closer, err := openSlowly(inRoot(p.root, path))
 		failed = errors.Join(failed, err)
 		return data, closer, err
 	}
@@ -91,20 +92,20 @@ func (b *backups) readSettings(file string) error {
 			continue // the keys only sign
 		}
 		if client.keypair != "" {
-			b.add(client.keypair, program, encryptionkeyreport.UseBackups)
+			p.add(client.keypair, program, encryptionkeyreport.UseBackups)
 		}
 		for _, master := range client.masters {
-			b.add(master, program, encryptionkeyreport.UseBackupMaster)
+			p.add(master, program, encryptionkeyreport.UseBackupMaster)
 		}
 	}
 	return failed
 }
 
 // readNamed lists the keys that are known by the names of their files. files are all of them.
-func (b *backups) readNamed(files []string) {
+func (p *programKeys) readNamed(files []string) {
 	for _, file := range files {
 		if isProxmoxStorageKey(file) {
-			b.add(file, encryptionkeyreport.ProgramProxmox, encryptionkeyreport.UseBackupMaster)
+			p.add(file, encryptionkeyreport.ProgramProxmox, encryptionkeyreport.UseBackupMaster)
 			continue
 		}
 		for _, pair := range keyPairs {
@@ -112,39 +113,44 @@ func (b *backups) readNamed(files []string) {
 			private := folder + pair.private
 			switch {
 			case hasName(file, pair.private):
-				b.addPair(file, folder+pair.public, pair)
+				p.addPair(file, folder+pair.public, pair)
 			case hasName(file, pair.public) && !slices.Contains(files, private):
-				b.add(file, pair.program, pair.use)
+				p.add(file, pair.program, pair.use)
 			}
 		}
 	}
 }
 
-// addPair lists a private key whose public half may be beside it. A password hides even the kind
-// of the private one, and the public one then tells.
-func (b *backups) addPair(private, public string, pair keyPair) {
-	before := len(b.keys)
-	b.add(private, pair.program, pair.use)
-	if len(b.keys) == before || b.keys[before].Algorithm != "" {
+// addPair lists a private key whose public half may be in another file. If the private one cannot
+// be read, or a password hides even its kind, the public one tells.
+func (p *programKeys) addPair(private, public string, pair keyPair) {
+	before := len(p.keys)
+	p.add(private, pair.program, pair.use)
+	if len(p.keys) == before {
 		return
 	}
-	if described, err := describeBackupKey(inRoot(b.root, public)); err == nil {
-		b.keys[before].NotRead = ""
-		setPublicKey(&b.keys[before], described.public)
-		b.keys[before].Use = pair.use
+	described, err := describeBackupKey(inRoot(p.root, public))
+	if err != nil {
+		return
+	}
+	p.noteListed(public, pair.program, described)
+	if p.keys[before].Algorithm == "" {
+		p.keys[before].NotRead = ""
+		setPublicKey(&p.keys[before], described.public)
+		p.keys[before].Use = pair.use
 	}
 }
 
 // add lists the key in a file, unless it is listed already or the file has no key.
-func (b *backups) add(file, program, use string) {
-	if b.listed[file] {
+func (p *programKeys) add(file, program, use string) {
+	if p.listed[file] {
 		return
 	}
 	key := keyIn(file, program)
 	if !isFullPath(file) {
 		key.NotRead = "the settings do not give its full path"
 	} else {
-		described, err := describeBackupKey(inRoot(b.root, file))
+		described, err := describeBackupKey(inRoot(p.root, file))
 		switch {
 		case errors.Is(err, errNoKey):
 			return
@@ -158,16 +164,30 @@ func (b *backups) add(file, program, use string) {
 			setPublicKey(&key, described.public)
 		}
 		key.PublicOnly = described.publicOnly
-		if described.identity != "" {
-			b.work.Note(certfiles.BackupKeyTopic, described.identity)
-		}
+		p.noteListed(file, program, described)
 	}
 	if key.Algorithm != "" {
 		key.Use = use
 	}
-	b.listed[file] = true
-	b.work.Note(certfiles.ListedKeyTopic, file)
-	b.keys = append(b.keys, key)
+	p.noteListed(file, program, backupKey{})
+	p.keys = append(p.keys, key)
+}
+
+// noteListed keeps a file from being listed again, here or by certfiles, which is also told of the
+// key if there is a certificate for it: others can have copies of that.
+func (p *programKeys) noteListed(file, program string, described backupKey) {
+	if !p.listed[file] {
+		p.listed[file] = true
+		p.work.Note(certfiles.ListedKeyTopic, file)
+	}
+	if described.identity == "" {
+		return
+	}
+	topic := certfiles.BackupKeyTopic
+	if program == encryptionkeyreport.ProgramEyaml {
+		topic = certfiles.EyamlKeyTopic
+	}
+	p.work.Note(topic, described.identity)
 }
 
 // backupKey is what a key's file says of it.

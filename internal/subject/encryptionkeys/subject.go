@@ -1,5 +1,5 @@
 // Package encryptionkeys is the subject for the keys that people and services open encrypted files,
-// messages and backups with: those of GnuPG, age and SOPS, the certificates of Windows' users, the
+// messages and backups with: those of GnuPG, age, SOPS and hiera-eyaml, the certificates of Windows' users, the
 // keys of Windows' domains, FreeBSD's crash dumps and Macs' disks, and those of backup programs (see package subject).
 //
 // This package works only from the report. Reading the keys is in
@@ -69,7 +69,7 @@ func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subje
 // Draw lists the keys.
 func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machinereport.PQReadiness, d subject.Drawing) {
 	d.Heading("ENCRYPTION KEYS")
-	d.Explain("This section lists the keys that can open encrypted files, messages, backups, crash dumps and saved secrets, or recover encrypted disks: those of GnuPG, age, SOPS, Windows, FreeBSD, macOS and backup programs. " +
+	d.Explain("This section lists the keys that can open encrypted files, messages, backups, crash dumps and saved secrets, or recover encrypted disks: those of GnuPG, age, SOPS, hiera-eyaml, Windows, FreeBSD, macOS and backup programs. " +
 		"Hordwise never shows or saves the secret part, and leaves out the names and email addresses that the keys contain.")
 	rows, notKnown, master, domain, organisation := [][]string{{"KEY", "PROGRAM", "BELONGS TO", "USED FOR", "FILE", "LINE", d.VerdictColumn()}}, false, false, false, false
 	for _, k := range report.EncryptionKeys {

@@ -21,7 +21,7 @@ judges them, and what it does not look at.
 | --- | --- |
 | Machine certificates | Certificates this machine presents to others. |
 | Certificate files, private key files | Every other one on the disks. |
-| [Encryption keys](machine-encryption-keys.md) | GnuPG, age, SOPS, Windows and backup keys. |
+| [Encryption keys](machine-encryption-keys.md) | GnuPG, age, SOPS, hiera-eyaml, Windows and backup keys. |
 | Windows certificate stores | The other Windows stores. |
 | Trust stores | The certificate authorities the machine trusts. |
 | Package-signing keys | Keys that can sign software you install. |

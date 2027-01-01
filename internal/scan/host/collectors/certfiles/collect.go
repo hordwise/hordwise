@@ -77,16 +77,17 @@ const (
 	leftOutTopic collecting.Topic = "inventory-left-out: "
 )
 
-// The topics that collectors/encryptionkeys notes the keys of backups under. It uses this
+// The topics that collectors/encryptionkeys notes the keys of backups and hiera-eyaml under. It uses this
 // package, which is why they are here.
 const (
 	// ListedKeyTopic has the files that it lists.
 	ListedKeyTopic collecting.Topic = "encryption-keys-listed"
 	// BackupKeyTopic has the keys themselves (PublicKeyIdentity), as a certificate can have copies.
 	BackupKeyTopic collecting.Topic = "encryption-keys-of-backups"
+	EyamlKeyTopic  collecting.Topic = "encryption-keys-of-eyaml"
 )
 
-// PublicKeyIdentity tells a certificate's public key from others, for BackupKeyTopic.
+// PublicKeyIdentity tells a certificate's public key from others, for BackupKeyTopic and EyamlKeyTopic.
 func PublicKeyIdentity(c *x509.Certificate) string {
 	sum := sha256.Sum256(c.RawSubjectPublicKeyInfo)
 	return hex.EncodeToString(sum[:])
@@ -249,13 +250,13 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 	sort.Strings(paths)
 	pairs := keyPairs(paths)
 	copies := unreadCopies{}
-	listedKeys, backupKeys := work.Notes(ListedKeyTopic), work.Notes(BackupKeyTopic)
+	listedKeys, backupKeys, eyamlKeys := work.Notes(ListedKeyTopic), work.Notes(BackupKeyTopic), work.Notes(EyamlKeyTopic)
 
 	readEach(report, paths, func(path string) {
 		full := inRoot(root, path)
 		owner := FileOwner(path)
 
-		// The key of a backup program is shown there. It is shown here too if it is the only one
+		// The key of a backup program or hiera-eyaml is shown there. It is shown here too if it is the only one
 		// that a private key file beside it is listed with.
 		if slices.Contains(listedKeys, path) && !pairs.onlyOneWithKey(path, listedKeys) {
 			left.add(leftEncryption)
@@ -356,6 +357,9 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 			entry := certificateFileFrom(path, owner, file.Format, c, keyText, now)
 			if slices.Contains(backupKeys, PublicKeyIdentity(c)) {
 				entry.DataUses = append(entry.DataUses, certreport.DataUseBackups)
+			}
+			if slices.Contains(eyamlKeys, PublicKeyIdentity(c)) {
+				entry.DataUses = append(entry.DataUses, certreport.DataUseEyaml)
 			}
 			if protectsNobodysData(path) {
 				entry.DataUses = nil // still listed, and judged as any other certificate

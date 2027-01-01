@@ -291,6 +291,9 @@ const (
 	// DataUseBackups is said by a backup program's settings, and not by the certificate.
 	DataUseBackups = "backups"
 
+	// DataUseEyaml is said by the name of a copy of the certificate, or by hiera-eyaml's settings.
+	DataUseEyaml = "Puppet's secrets (hiera-eyaml)"
+
 	// DataUseVirtualTPM is said by the store that the certificate is in, and its name.
 	DataUseVirtualTPM = "Hyper-V virtual TPM"
 )
