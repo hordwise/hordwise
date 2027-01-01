@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -85,6 +86,15 @@ func described(keys []encryptionkeyreport.Key) []string {
 	return texts
 }
 
+// homeOwner is who a file in /home/NAME belongs to. Windows keeps its users' folders in C:\Users,
+// so that /home is an ordinary folder there.
+func homeOwner(name string) string {
+	if runtime.GOOS == "windows" {
+		return "machine"
+	}
+	return "user " + name
+}
+
 // gnupgHome copies one of the folders in testdata to a user's home folder.
 func gnupgHome(t *testing.T, name string) (root, home string) {
 	t.Helper()
@@ -119,7 +129,7 @@ func TestGnuPG(t *testing.T) {
 			t.Errorf("%s: got %q", c.folder, got)
 		}
 		for _, k := range keys {
-			if k.Owner != "user alice" || k.Program != encryptionkeyreport.ProgramGnuPG || k.Line != 0 || len(k.Keygrip) != 40 ||
+			if k.Owner != homeOwner("alice") || k.Program != encryptionkeyreport.ProgramGnuPG || k.Line != 0 || len(k.Keygrip) != 40 ||
 				k.File != "/home/alice/.gnupg/private-keys-v1.d/"+k.Keygrip+".key" {
 				t.Errorf("%s: %+v", c.folder, k)
 			}
@@ -177,11 +187,12 @@ func TestAge(t *testing.T) {
 	for _, k := range scanned(t, root) {
 		got = append(got, strings.Join([]string{k.Item(), k.Owner, k.Program, k.Algorithm, k.Use, k.NotRead}, "|"))
 	}
+	bob := homeOwner("bob")
 	want := []string{
-		"/home/bob/.config/sops/age/keys.txt:3|user bob|SOPS|X25519|encryption|",
-		"/home/bob/.config/sops/age/keys.txt:5|user bob|SOPS|ML-KEM-768+X25519|encryption|",
-		"/home/bob/key.txt:1|user bob|age|||it belongs to the age plugin yubikey, which decides the kind of key",
-		"/home/bob/key.txt:2|user bob|age|||it is a kind of age key that Hordwise does not know",
+		"/home/bob/.config/sops/age/keys.txt:3|" + bob + "|SOPS|X25519|encryption|",
+		"/home/bob/.config/sops/age/keys.txt:5|" + bob + "|SOPS|ML-KEM-768+X25519|encryption|",
+		"/home/bob/key.txt:1|" + bob + "|age|||it belongs to the age plugin yubikey, which decides the kind of key",
+		"/home/bob/key.txt:2|" + bob + "|age|||it is a kind of age key that Hordwise does not know",
 		"/srv/flux/cluster.agekey:1|machine|age|X25519|encryption|",
 	}
 	if !slices.Equal(got, want) {
