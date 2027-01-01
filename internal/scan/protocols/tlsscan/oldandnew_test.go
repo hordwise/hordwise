@@ -216,3 +216,18 @@ func TestCurvesHiddenBehindTheCertificate(t *testing.T) {
 		}
 	}
 }
+
+// A server that names curve 0, which it was not offered, is no reason to stop.
+func TestCurveThatWasNotOffered(t *testing.T) {
+	t.Parallel()
+	server := oldServer(t)
+	server.alter = func(r *helloReply) {
+		r.chain = nil // no certificate, so that no curve is known to be needed
+		if key := r.keyEstablishment; len(key) > 3 && key[0] == 3 { // a named curve
+			key[1], key[2] = 0, 0
+		}
+	}
+	if report := server.scan(t); slices.Contains(report.Notes, curvesHiddenNote) || len(report.KeyEstablishment.TLS12ECDHECurves) != 0 {
+		t.Errorf("got %q and %v", report.Notes, report.KeyEstablishment.TLS12ECDHECurves)
+	}
+}

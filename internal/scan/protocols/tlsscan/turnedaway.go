@@ -102,6 +102,11 @@ func (s *Scanner) askAgain(options clientHelloOptions) (*serverResponse, error) 
 // A timeout is not waited after. It has been a wait already, in which the system
 // asked for the connection several times.
 func (s *Scanner) redial(dial func() (net.Conn, error), err error) (net.Conn, error) {
+	if errors.As(err, new(connect.OutOfTime)) {
+		s.blocked = err
+		s.addProblem(coverage.StoppedEarly + err.Error())
+		return nil, err
+	}
 	if s.Datagram {
 		return nil, err
 	}

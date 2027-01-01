@@ -24,6 +24,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/hex"
+	"fmt"
 	"sort"
 
 	"github.com/hordwise/hordwise/internal/data/certinfo"
@@ -51,12 +52,16 @@ func newCertificateCollection() *certificateCollection {
 	}
 }
 
+// maxChain is how many certificates of one chain are read. Servers send a handful; what a
+// server sends to waste time is not worth more.
+const maxChain = 50
+
 // addRaw adds a chain of raw (DER) certificates, leaf first. "when" is a
 // short description of where it came from, for the report. If one cannot be
 // read, those before it are still added: the first is the server's own.
 func (c *certificateCollection) addRaw(rawChain [][]byte, when string) error {
 	chain := []*x509.Certificate{}
-	for _, raw := range rawChain {
+	for _, raw := range rawChain[:min(len(rawChain), maxChain)] {
 		certificate, err := x509.ParseCertificate(raw)
 		if err != nil {
 			c.add(chain, when)
@@ -176,6 +181,11 @@ var trustStore *x509.CertPool
 // does not match.
 func verifyChain(chain []*x509.Certificate, hostName string) (root *x509.Certificate, err error) {
 	intermediates := x509.NewCertPool()
+	for _, certificate := range chain {
+		if !certinfo.CanCheck(certificate) {
+			return nil, fmt.Errorf("the chain has an RSA key of more than %d bits, which Hordwise does not check signatures with", certinfo.MaxRSABits)
+		}
+	}
 	for _, certificate := range chain[1:] {
 		intermediates.AddCert(certificate)
 	}
@@ -227,7 +237,9 @@ func findIssuer(certificate *x509.Certificate, candidates []*x509.Certificate) i
 		return issuer{}
 	}
 	for _, candidate := range candidates {
-		if candidate.Equal(certificate) {
+		// The names are compared first, as path-building software does, and as
+		// checking a signature takes far longer.
+		if candidate.Equal(certificate) || !bytes.Equal(certificate.RawIssuer, candidate.RawSubject) || !certinfo.CanCheck(candidate) {
 			continue
 		}
 		if certificate.CheckSignatureFrom(candidate) == nil {

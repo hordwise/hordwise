@@ -248,7 +248,7 @@ func findIssuer(c *x509.Certificate, pool []*x509.Certificate) *x509.Certificate
 		if len(c.AuthorityKeyId) > 0 && len(candidate.SubjectKeyId) > 0 && !bytes.Equal(c.AuthorityKeyId, candidate.SubjectKeyId) {
 			continue
 		}
-		if c.CheckSignatureFrom(candidate) == nil {
+		if certinfo.CanCheck(candidate) && c.CheckSignatureFrom(candidate) == nil {
 			if IsSelfSigned(candidate) {
 				return candidate
 			}

@@ -134,3 +134,18 @@ func TestGatheringHasLimits(t *testing.T) {
 		}
 	}
 }
+
+// The pieces may be as small as the sender likes.
+func TestGatheringHasALimitOfParts(t *testing.T) {
+	g := gathering{gatherer: halves{}, timeout: time.Minute, held: map[string]*held{}}
+	socket, client := udpSocket(t), udpSocket(t)
+	for i := 1; i <= maxHeldParts; i++ {
+		if _, err := client.WriteTo([]byte("x"), socket.LocalAddr()); err != nil {
+			t.Fatal(err)
+		}
+		message, _, err := g.next(socket, make([]byte, 100))
+		if err != nil || (message != nil) != (i == maxHeldParts) {
+			t.Fatalf("after %d: %q, %v", i, message, err)
+		}
+	}
+}

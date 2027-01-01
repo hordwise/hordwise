@@ -89,6 +89,10 @@ const (
 	// message would make us set aside gigabytes. A real server's first
 	// messages, even with a long certificate chain, fit easily.
 	maxGathering = 2 * maxMessage
+
+	// maxPieces is how many messages may be put together at one time. A server's whole
+	// answer has fewer than ten, and each may be empty.
+	maxPieces = 64
 )
 
 var (
@@ -481,7 +485,7 @@ func (c *conn) handleHandshake(payload []byte) error {
 		c.got = true
 		m := c.pieces[seq]
 		if m == nil {
-			if c.gathering()+length > maxGathering {
+			if len(c.pieces) >= maxPieces || c.gathering()+length > maxGathering {
 				return nil // too much at once: not a real server; ignore the rest
 			}
 			m = &message{kind: kind, length: length, body: make([]byte, length), have: make([]bool, length)}

@@ -105,3 +105,17 @@ func TestManyLongMessagesAreNotGathered(t *testing.T) {
 		t.Errorf("%d messages, %d bytes set aside; the limit is %d", len(c.pieces), c.gathering(), maxGathering)
 	}
 }
+
+// Nor does one that sends messages that are empty, each with a number of its own.
+func TestManyEmptyMessagesAreNotGathered(t *testing.T) {
+	c := newConn(discardConn{}, &atomic.Bool{}, &atomic.Int64{})
+	if _, err := c.Write(tlsClientHello()); err != nil {
+		t.Fatal(err)
+	}
+	for seq := range uint16(1000) {
+		c.handlePacket(whole(11, seq+2, nil))
+	}
+	if len(c.pieces) > maxPieces {
+		t.Errorf("%d messages; the limit is %d", len(c.pieces), maxPieces)
+	}
+}

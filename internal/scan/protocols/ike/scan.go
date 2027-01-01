@@ -764,6 +764,12 @@ func (s *Scanner) send(proposals []proposal, key keyEstablishmentChoice) (*ikeRe
 		s.answered = true
 		return response, nil
 	}
+	if errors.As(err, new(connect.OutOfTime)) {
+		s.cutOff = true
+		s.incomplete = coverage.Add(s.incomplete, coverage.Blocked)
+		s.addProblem(coverage.StoppedEarly + err.Error())
+		return nil, errCutOff
+	}
 	if s.answered && unheard(err) {
 		if _, err := s.ask(allProposals(allGroupIDs(), nil), groupForKey(nil)); unheard(err) {
 			s.cutOff = true
