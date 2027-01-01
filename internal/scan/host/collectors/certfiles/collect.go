@@ -189,6 +189,20 @@ func inSystemFolders(path string) bool {
 	return slices.ContainsFunc(systemFolders, func(folder string) bool { return strings.HasPrefix(filepath.ToSlash(path), folder) })
 }
 
+// macOSLibrary is macOS's own folder. macOS protects it from changes, by administrators too, which
+// means that what is in it came with the system.
+const macOSLibrary = "/System/Library/"
+
+// protectsNobodysData says whether a certificate came with the system, whatever it says that it is
+// for. Nobody encrypts their own messages, files or backups to such a certificate. An example is
+// client.pem of XOTcl in macOS 26: an expired one for e-mail, from 2001. Without this it would be
+// a risk today on every Mac.
+//
+// Linux has no such folder: an administrator can put files in any of them.
+func protectsNobodysData(path string) bool {
+	return strings.HasPrefix(filepath.ToSlash(path), macOSLibrary)
+}
+
 // FileOwner says whose a file is by where it is: "user NAME" in a home
 // folder (/home/NAME, /usr/home/NAME on FreeBSD, /Users/NAME on macOS,
 // C:\Users\NAME on Windows, /root), otherwise "machine".
@@ -342,6 +356,9 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 			entry := certificateFileFrom(path, owner, file.Format, c, keyText, now)
 			if slices.Contains(backupKeys, PublicKeyIdentity(c)) {
 				entry.DataUses = append(entry.DataUses, certreport.DataUseBackups)
+			}
+			if protectsNobodysData(path) {
+				entry.DataUses = nil // still listed, and judged as any other certificate
 			}
 			report.CertificateFiles = append(report.CertificateFiles, entry)
 			listed++

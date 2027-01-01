@@ -164,6 +164,8 @@ for PowerShell's encrypted event logs, for example.
 - **A server's certificate that also lists email** is judged as proof of identity, because nobody encrypts
   messages to a server.
 - **One that only encrypts** does not count in the **Authentication** answer.
+- **One that comes with macOS,** in `/System/Library`, is judged as proof of identity. macOS includes an old
+  example for email, which nobody encrypts messages to.
 
 ### Permissions
 
