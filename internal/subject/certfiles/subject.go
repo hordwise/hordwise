@@ -124,7 +124,9 @@ func noteQuantumRoots(roots []quantumRoot, where string, f subject.HostFindings)
 // quantum-vulnerable key, it does not note the finding but returns it, with
 // true, for the caller to count.
 func judgeCertificateFile(c *certreport.CertificateFile, classify subject.Classifier, f subject.HostFindings) (quantumRoot, bool) {
-	if c.PublicKey == nil || c.Expired {
+	protectsData := certreport.StoreProtectsData(c.Store)
+	// An expired one that protects data still opens what was encrypted for it.
+	if c.PublicKey == nil || c.Expired && !protectsData {
 		return quantumRoot{}, false
 	}
 	use, role := subject.UseEndEntity, "certificate "
@@ -136,9 +138,16 @@ func judgeCertificateFile(c *certreport.CertificateFile, classify subject.Classi
 	}
 	item := certreport.CertificateFileItem(*c)
 	key := c.PublicKey
+	if protectsData { // judged as what unlocks a disk is (subject/disk), whoever signed it
+		verdict := classify.ClassifyAs(subject.ProtocolMachine, subject.UseKeyEstablishment, key.Text()+" in "+role+c.Subject,
+			certinfo.KeyPrimitives(key.Algorithm, int(key.Bits), key.Curve))
+		f.Judge(certreport.PartCertificateFileKey, certreport.CertificateFileKeyItem(*c), verdict)
+		f.NoteAbout(item, "key "+key.Text(), verdict)
+		return quantumRoot{}, false
+	}
 	verdict := classify.ClassifyAs(subject.ProtocolTLS, use, key.Text()+" in "+role+c.Subject,
 		certinfo.KeyPrimitives(key.Algorithm, int(key.Bits), key.Curve))
-	f.Judge(certreport.PartCertificateFileKey, c.SHA256Fingerprint, verdict)
+	f.Judge(certreport.PartCertificateFileKey, certreport.CertificateFileKeyItem(*c), verdict)
 	if use == subject.UseCertificateAuthorityRoot && verdict.FailsOnlyFor(judgement.RootKeyReason) {
 		return quantumRoot{item, "key " + key.Text(), c.SHA256Fingerprint, verdict}, true
 	}
@@ -219,6 +228,7 @@ func drawStoreCertificates(report *machinereport.Report, v *judgement.Report, d 
 	d.Heading("WINDOWS CERTIFICATE STORES")
 	d.Explain("This section lists the certificates in the machine's other certificate stores. They may not be in use, " +
 		"which is why they do not change the Authentication answer. Hordwise does not read the stores of each user.")
+
 	left := [][]string{}
 	for _, l := range report.StoreCertificatesLeftOut {
 		left = append(left, []string{strconv.Itoa(l.Certificates), l.Reason})
@@ -300,13 +310,17 @@ func certificateCells(c certreport.CertificateFile, v *judgement.Report, d subje
 // verdictCell is a certificate's COMPLIANCE cell: its key's and its
 // signature's verdicts, as one when they agree.
 func verdictCell(c certreport.CertificateFile, v *judgement.Report, d subject.Drawing) string {
-	if c.Expired {
+	protectsData := certreport.StoreProtectsData(c.Store)
+	if c.Expired && !protectsData {
 		return d.NotAssessed("expired")
 	}
 	if c.PublicKey == nil {
 		return ""
 	}
-	key := v.Of(certreport.PartCertificateFileKey, c.SHA256Fingerprint)
+	key := v.Of(certreport.PartCertificateFileKey, certreport.CertificateFileKeyItem(c))
+	if protectsData { // its signature is not what protects the data, and is not judged
+		return d.VerdictCell(key)
+	}
 	signature := v.Of(certreport.PartCertificateFileSig, c.SHA256Fingerprint)
 	if c.SelfSigned {
 		signature = judgement.Verdict{}

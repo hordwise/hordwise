@@ -623,6 +623,19 @@ func TestQuantumVulnerableHelp(t *testing.T) {
 			}
 		}
 	}
+	// In a host report the topic decides, except for the section with certificates that protect data.
+	const today = "risk today for the certificates of recovery agents"
+	for part, want := range map[string]string{"WINDOWS CERTIFICATE STORES": today, "CERTIFICATE FILES": proof} {
+		text := &document{sectionTitle: "CERTIFICATES AND KEYS", partTitle: part}
+		page := &document{html: true, sectionTitle: text.sectionTitle, partTitle: part}
+		explainBelow(text, 2, rows)
+		htmlTable(page, rows, true)
+		for _, got := range []string{text.String(), page.String()} {
+			if !strings.Contains(got, want) || strings.Contains(got, today) != (want == today) {
+				t.Errorf("%s: %s", part, got)
+			}
+		}
+	}
 	// A longer reason has an explanation of its own, and other words have none.
 	for value, want := range map[string]int{"(" + judgement.RootKeyReason + ")": 1, "(" + judgement.PublisherKeyReason + "; RSA key too small)": 1, "have quantum-vulnerable keys": 0} {
 		page := &document{html: true, sectionTitle: "CERTIFICATES AND KEYS"}
