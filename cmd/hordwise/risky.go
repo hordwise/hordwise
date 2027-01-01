@@ -18,7 +18,11 @@ package main
 // To add a port or service, add a line to the lists below. The documentation
 // of "nmap-to-list" (docs/reference/service-scans.md) lists them too.
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/hordwise/hordwise/internal/util/showtext"
+)
 
 // A kind of equipment, with what can go wrong if it is probed.
 const (
@@ -97,12 +101,13 @@ func quote(text string) string {
 }
 
 // plain replaces control characters (including line breaks) with spaces,
-// so text from nmap's output cannot start a line of its own in the list.
+// so text from nmap's output cannot start a line of its own in the list. Those that
+// change the direction of the text are shown, as they could make a line read as another.
 func plain(text string) string {
-	return strings.Map(func(r rune) rune {
+	return showtext.Direction(strings.Map(func(r rune) rune {
 		if r < ' ' || (r >= 0x7f && r < 0xa0) {
 			return ' '
 		}
 		return r
-	}, text)
+	}, text))
 }

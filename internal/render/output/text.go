@@ -17,7 +17,6 @@ import (
 	"slices"
 	"strings"
 	"text/tabwriter"
-	"unicode"
 
 	"github.com/hordwise/hordwise/internal/data/catalogue"
 	"github.com/hordwise/hordwise/internal/data/report/httpreport"
@@ -28,6 +27,7 @@ import (
 	"github.com/hordwise/hordwise/internal/judge/policy"
 	"github.com/hordwise/hordwise/internal/render/mdtext"
 	"github.com/hordwise/hordwise/internal/subject"
+	"github.com/hordwise/hordwise/internal/util/showtext"
 	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
@@ -836,9 +836,9 @@ func compliantLevel(finding judgement.Finding) string {
 // could make the terminal change its title, clear the screen or write
 // over lines of the report. It also removes any verdict marks left over
 // (verdict.go), and names the characters that would reorder the text
-// (showDirection).
+// (package showtext).
 func printable(text string) string {
-	return showDirection(strings.Map(func(r rune) rune {
+	return showtext.Direction(strings.Map(func(r rune) rune {
 		if r >= 0xE000 && r <= 0xE00C {
 			return -1 // a verdict mark (verdictStart, reasonSplit, ...) or a popup mark (popup.go)
 		}
@@ -847,30 +847,6 @@ func printable(text string) string {
 		}
 		return r
 	}, text))
-}
-
-// showDirection writes the invisible characters that change the direction of
-// the text after them as their number: "{U+202E}". Left in, one in a
-// certificate's name makes it read as another name on the screen. A name in
-// a right-to-left script needs none of them to be shown properly.
-//
-// The curly brackets are safe in every format: a web page or a Markdown file
-// can be cleaned after its text was escaped, when "<U+202E>" would be a tag
-// and "[U+202E]" could start a link.
-func showDirection(text string) string {
-	changes := func(r rune) bool { return unicode.Is(unicode.Bidi_Control, r) }
-	if !strings.ContainsFunc(text, changes) {
-		return text
-	}
-	var out strings.Builder
-	for _, r := range text {
-		if changes(r) {
-			fmt.Fprintf(&out, "{U+%04X}", r)
-		} else {
-			out.WriteRune(r)
-		}
-	}
-	return out.String()
 }
 
 // oneLine is printable for one value in a table or list: line breaks are
