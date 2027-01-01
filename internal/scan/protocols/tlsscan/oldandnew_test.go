@@ -222,7 +222,7 @@ func TestCurveThatWasNotOffered(t *testing.T) {
 	t.Parallel()
 	server := oldServer(t)
 	server.alter = func(r *helloReply) {
-		r.chain = nil // no certificate, so that no curve is known to be needed
+		r.chain = nil                                               // no certificate, so that no curve is known to be needed
 		if key := r.keyEstablishment; len(key) > 3 && key[0] == 3 { // a named curve
 			key[1], key[2] = 0, 0
 		}
