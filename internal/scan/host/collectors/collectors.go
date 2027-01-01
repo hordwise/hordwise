@@ -22,6 +22,7 @@ import (
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/disk"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/dotnet"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/dotnetprog"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/encryptionkeys"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/gnutlssettings"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/goprog"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/java"
@@ -72,6 +73,7 @@ var parts = []collecting.Reader{
 	{Name: "winhttp", Collector: winhttp.Collector{}},
 	{Name: collecting.MachineCertificates, Collector: machinecerts.Collector{}},
 	{Name: "certificate_files", Collector: certfiles.Collector{}},
+	{Name: "encryption_keys", Collector: encryptionkeys.Collector{}},
 	{Name: "service_settings", Collector: servicesettings.Collector{}},
 	{Name: "openssl_settings", Collector: opensslsettings.Collector{}},
 	{Name: "gnutls_settings", Collector: gnutlssettings.Collector{}},

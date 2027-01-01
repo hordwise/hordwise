@@ -11,6 +11,7 @@ import (
 	"github.com/hordwise/hordwise/internal/subject/disk"
 	"github.com/hordwise/hordwise/internal/subject/dotnet"
 	"github.com/hordwise/hordwise/internal/subject/dotnetprog"
+	"github.com/hordwise/hordwise/internal/subject/encryptionkeys"
 	"github.com/hordwise/hordwise/internal/subject/gnutlssettings"
 	"github.com/hordwise/hordwise/internal/subject/goprog"
 	"github.com/hordwise/hordwise/internal/subject/ike"
@@ -99,6 +100,7 @@ var hosts = []subject.Host{
 	// followed every other subject's.
 	machinecerts.Subject{},
 	certfiles.Subject{},
+	encryptionkeys.Subject{},
 	servicesettings.Subject{},
 	opensslsettings.Subject{},
 	gnutlssettings.Subject{},

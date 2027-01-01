@@ -288,6 +288,10 @@ func (b *builder) addPublicKey(k publicKey) string {
 	switch k.algorithm {
 	case "ECDH", "X25519", "X448", "ML-KEM-512", "ML-KEM-768", "ML-KEM-1024":
 		role = roleKeyEstablishment // such a key cannot sign, which roleKey would say of it
+	default:
+		if strings.HasPrefix(k.algorithm, "ML-KEM-") { // with a classical key: "ML-KEM-768+X25519"
+			role = roleKeyEstablishment
+		}
 	}
 	algorithmRef := b.addAlgorithm(algorithm{
 		name:       keyAlgorithmName(k.algorithm, k.bits, k.curve),

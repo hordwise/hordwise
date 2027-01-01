@@ -275,6 +275,36 @@ CERTIFICATES AND KEYS
     /home/ann/.ssh/id_rsa  user ann    RSA 4096 bits  OpenSSH  yes                 non-compliant
         Policy compliance:  (quantum-vulnerable)
 
+  ENCRYPTION KEYS OF USERS
+  ------------------------
+    This section lists the private keys of GnuPG, age and SOPS that can open encrypted files and
+    messages. Hordwise never shows or saves the secret part, and does not read the names and email
+    addresses on GnuPG keys.
+
+    KEY                         PROGRAM  BELONGS TO  USED FOR    LINE  POLICY COMPLIANCE
+    --------------------------  -------  ----------  ----------  ----  -----------------
+    ML-KEM-768+brainpoolP384r1  GnuPG    user ann    Encryption        compliant
+        File:               /home/ann/.gnupg/private-keys-v1.d/A1.key
+    RSA 3072 bits               GnuPG    user ann    Not known         non-compliant (quantum-vulnerable)
+        File:               /home/ann/.gnupg/private-keys-v1.d/A2.key
+    Elgamal 2048 bits           GnuPG    user ann    Encryption        non-compliant
+        File:               /home/ann/.gnupg/private-keys-v1.d/A3.key
+        Policy compliance:  (Elgamal, FFDH-2048: quantum-vulnerable)
+    ECDH P-384                  GnuPG    user ann    Encryption        non-compliant
+        File: /home/ann/.gnupg/private-keys-v1.d/A4.key   Policy compliance: (P-384: quantum-vulnerable)
+    X25519                      SOPS     user ann    Encryption  3     non-compliant
+        File: /home/ann/.config/sops/age/keys.txt   Policy compliance: (X25519: quantum-vulnerable)
+    ML-KEM-768+X25519           SOPS     user ann    Encryption  6     compliant
+        File:               /home/ann/.config/sops/age/keys.txt
+    not known                   age      machine                 1     not assessed
+        File: /srv/key.txt   Reason: It belongs to the age plugin yubikey, which decides the kind of key
+
+    “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today, as
+    files and messages that were encrypted with the key can be copied now, and opened later.
+
+    “Not known” means that Hordwise could not tell whether the key encrypts or only signs. It is judged
+    as if it encrypts.
+
   PACKAGE-SIGNING KEYS
   --------------------
     This section lists the keys that the package manager trusts to sign packages. A future quantum
@@ -1100,6 +1130,71 @@ PROBLEMS
           "text": "quantum-vulnerable"
         }
       ]
+    },
+    {
+      "part": "encryption_key",
+      "item": "/home/ann/.gnupg/private-keys-v1.d/A1.key",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "encryption_key",
+      "item": "/home/ann/.gnupg/private-keys-v1.d/A2.key",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "encryption_key",
+      "item": "/home/ann/.gnupg/private-keys-v1.d/A3.key",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "Elgamal",
+            "FFDH-2048"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "encryption_key",
+      "item": "/home/ann/.gnupg/private-keys-v1.d/A4.key",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "P-384"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "encryption_key",
+      "item": "/home/ann/.config/sops/age/keys.txt:3",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "X25519"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "encryption_key",
+      "item": "/home/ann/.config/sops/age/keys.txt:6",
+      "classification": "compliant",
+      "reasons": null
     }
   ],
   "compliant": null,
@@ -1143,7 +1238,11 @@ PROBLEMS
     "Certificate file /srv/leaf.crt (SHA-256 c600000000000000...): key ECDSA P-256, signature RSA with SHA-256 (quantum-vulnerable)",
     "2 root CA certificates in files (quantum-vulnerable root key)",
     "Private key file /srv/leaf.key: key ECDSA P-256 (quantum-vulnerable)",
-    "Private key file /home/ann/.ssh/id_rsa: key RSA 4096 bits (quantum-vulnerable)"
+    "Private key file /home/ann/.ssh/id_rsa: key RSA 4096 bits (quantum-vulnerable)",
+    "Encryption key: RSA 3072 bits (/home/ann/.gnupg/private-keys-v1.d/A2.key) (quantum-vulnerable)",
+    "Encryption key: Elgamal 2048 bits (/home/ann/.gnupg/private-keys-v1.d/A3.key) (Elgamal, FFDH-2048: quantum-vulnerable)",
+    "Encryption key: ECDH P-384 (/home/ann/.gnupg/private-keys-v1.d/A4.key) (P-384: quantum-vulnerable)",
+    "Encryption key: X25519 (/home/ann/.config/sops/age/keys.txt:3) (X25519: quantum-vulnerable)"
   ],
   "not_covered": [],
   "not_judged": [],

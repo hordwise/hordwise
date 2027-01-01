@@ -90,8 +90,8 @@ func describeAlgorithm(role string, primitives []string, parameterSet string) *A
 		p.Primitive = "signature"
 		p.CryptoFunctions = []string{"sign", "verify"}
 	case roleKey:
-		// RSA keys can both sign and encrypt; the others only sign.
-		if contains(primitives, "RSA") {
+		// RSA keys can both sign and encrypt, and Elgamal's encrypt; the others only sign.
+		if contains(primitives, "RSA") || contains(primitives, "Elgamal") {
 			p.Primitive = "pke"
 		} else {
 			p.Primitive = "signature"

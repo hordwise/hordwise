@@ -126,6 +126,7 @@ var offered = map[string]map[string][]string{
 		"windows_crypto":       {"Sectioned", "Able"},
 		"machine_certificates": {"Sectioned", "Showing", "Answering"},
 		"certificate_files":    {"Sectioned", "Placed", "Showing", "Referring"},
+		"encryption_keys":      {"Sectioned", "Placed", "Showing"},
 	},
 	"finders": {
 		"library":               {"Sectioned", "Placed", "Described", "Stacked", "Drawn", "Tabled", "Providing", "Referring", "Replacing", "Answering", "Able"},

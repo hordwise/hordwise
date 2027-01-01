@@ -70,12 +70,14 @@ var (
 	// dataCertificateSections are sections of a host report with certificates of two kinds: some
 	// prove who somebody is, and some protect data (certreport.StoreProtectsData).
 	dataCertificateSections = []string{"WINDOWS CERTIFICATE STORES"}
+	// dataKeySections are those with keys that only protect data.
+	dataKeySections = []string{"ENCRYPTION KEYS OF USERS"}
 )
 
 // helpTitle is the title that says which explanations fit what is being written: the topic's
 // in a host report, except for a section that has an explanation of its own.
 func (text *document) helpTitle() string {
-	if slices.Contains(dataCertificateSections, text.partTitle) {
+	if slices.Contains(dataCertificateSections, text.partTitle) || slices.Contains(dataKeySections, text.partTitle) {
 		return text.partTitle
 	}
 	return text.sectionTitle
@@ -141,7 +143,14 @@ var helpEntries = []helpEntry{
 	{
 		shown:      policy.QuantumReason,
 		endsReason: true,
-		notIn:      slices.Concat(keyEstablishmentSections, authenticationSections, dataCertificateSections),
+		sections:   dataKeySections,
+		help:       "A future quantum computer could break this. " + dataKeyHelp,
+		inText:     "\u201cQuantum-vulnerable\u201d means that a future quantum computer could break it. " + dataKeyHelp,
+	},
+	{
+		shown:      policy.QuantumReason,
+		endsReason: true,
+		notIn:      slices.Concat(keyEstablishmentSections, authenticationSections, dataCertificateSections, dataKeySections),
 		help:       "A future quantum computer could break this. " + bothRisksHelp,
 		inText:     "\u201cQuantum-vulnerable\u201d means that a future quantum computer could break it. " + bothRisksHelp,
 	},
@@ -412,6 +421,8 @@ const (
 
 	dataCertificateHelp = "This is a risk today for the certificates of recovery agents and of Network Unlock, " +
 		"as the disks and files that they open can be copied now. For the others, it is a future risk."
+
+	dataKeyHelp = "This is a risk today, as files and messages that were encrypted with the key can be copied now, and opened later."
 
 	sha1ExchangeHelp = "SHA-1 is no longer safe for signatures, and is being phased out for every use. The policy prefers a method with SHA-256 or SHA-512."
 

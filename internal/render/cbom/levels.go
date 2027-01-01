@@ -177,6 +177,8 @@ func familyOf(role string, primitives []string) string {
 			return "RSASSA-PSS"
 		case contains(primitives, "PKCS1-v1.5"):
 			return "RSASSA-PKCS1"
+		case contains(primitives, "Elgamal"):
+			return "ElGamal"
 		case contains(primitives, "ECDSA"):
 			return "ECDSA"
 		case contains(primitives, "DSA"):

@@ -139,9 +139,9 @@ var (
 		"vendor": true, "gems": true}
 )
 
-// leftOutByFolder says why a file is left out by the folders it is in, or
+// LeftOutByFolder says why a file is left out by the folders it is in, or
 // "" if it is not.
-func leftOutByFolder(path string) string {
+func LeftOutByFolder(path string) string {
 	slashed := strings.ToLower(filepath.ToSlash(path))
 	if strings.Contains(slashed, "/share/doc/") {
 		return leftDocs
@@ -172,10 +172,10 @@ func inSystemFolders(path string) bool {
 	return slices.ContainsFunc(systemFolders, func(folder string) bool { return strings.HasPrefix(filepath.ToSlash(path), folder) })
 }
 
-// fileOwner says whose a file is by where it is: "user NAME" in a home
+// FileOwner says whose a file is by where it is: "user NAME" in a home
 // folder (/home/NAME, /usr/home/NAME on FreeBSD, /Users/NAME on macOS,
 // C:\Users\NAME on Windows, /root), otherwise "machine".
-func fileOwner(path string) string {
+func FileOwner(path string) string {
 	parts := strings.Split(strings.TrimPrefix(filepath.ToSlash(path), "/"), "/")
 	user := ""
 	switch {
@@ -221,7 +221,7 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 
 	readEach(report, paths, func(path string) {
 		full := inRoot(root, path)
-		owner := fileOwner(path)
+		owner := FileOwner(path)
 
 		// A key: by its name, or a .pem or .der that turns out to be one.
 		var key *keyfiles.Key

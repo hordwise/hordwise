@@ -6,7 +6,7 @@
 - **Protocol:** TLS
 - **Detection:** TLS, chosen with `--protocol`
 - **Scanned:** 2026-12-19 19:32:06 UTC, took 0.1 seconds
-- **Policy:** Hordwise standard policy, version 2026-12-30 (built-in)
+- **Policy:** Hordwise standard policy, version 2027-01-01 (built-in)
 
 - **Server name sent:** server.example.com
 

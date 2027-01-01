@@ -32,7 +32,7 @@ func KeyPrimitives(algorithm string, bits int, curve string) []string {
 		// Go names curves "P-256", "P-384" and so on, which are also
 		// the primitive names.
 		return []string{"ECDSA", curve}
-	case "ECDH": // a Tang server's exchange key
+	case "ECDH": // a Tang server's exchange key, or a GnuPG encryption key
 		return []string{"ECDH", curve}
 	case "Ed25519":
 		return []string{"Ed25519"}
@@ -47,11 +47,23 @@ func KeyPrimitives(algorithm string, bits int, curve string) []string {
 		// on its own, as in a hybrid key exchange.
 		before, _, _ := strings.Cut(algorithm, "+")
 		return []string{before}
+	case "Elgamal": // GnuPG's, over the same groups as Diffie-Hellman
+		for _, size := range []int{8192, 6144, 4096, 3072, 2048, 1536, 1024, 768} {
+			if bits >= size {
+				return []string{"Elgamal", fmt.Sprintf("FFDH-%d", size)}
+			}
+		}
+		return []string{"Elgamal", "FFDH-below-768"}
 	case "Ed448", "X25519", "X448", "ML-KEM-512", "ML-KEM-768", "ML-KEM-1024":
 		// Found as private key files on disk (the host scan's inventory), and
 		// Ed448 in certificates;
 		// also the key exchange and signature scheme primitives.
 		return []string{algorithm}
+	}
+	if mlkem, classical, isHybrid := strings.Cut(algorithm, "+"); isHybrid && strings.HasPrefix(mlkem, "ML-KEM-") {
+		// GnuPG's and age's keys of two parts: what is encrypted needs both, as in a hybrid
+		// key exchange, and the policy judges them as it does those.
+		return []string{classical, mlkem}
 	}
 	if isSLHDSA(algorithm) {
 		return []string{algorithm} // post-quantum; the parameter set is the primitive
@@ -175,7 +187,7 @@ func KeyText(algorithm string, bits int, curve string) string {
 	switch {
 	case curve != "":
 		return algorithm + " " + curve
-	case bits > 0 && (algorithm == "RSA" || algorithm == "DSA"):
+	case bits > 0 && (algorithm == "RSA" || algorithm == "DSA" || algorithm == "Elgamal"):
 		return fmt.Sprintf("%s %d bits", algorithm, bits)
 	}
 	return algorithm
@@ -185,8 +197,8 @@ func KeyText(algorithm string, bits int, curve string) string {
 // "ECDSA-P-256".
 func KeyAlgorithmName(algorithm string, bits int, curve string) string {
 	switch {
-	case algorithm == "RSA" && bits > 0:
-		return fmt.Sprintf("RSA-%d", bits)
+	case (algorithm == "RSA" || algorithm == "Elgamal") && bits > 0:
+		return fmt.Sprintf("%s-%d", algorithm, bits)
 	case (algorithm == "ECDSA" || algorithm == "ECDH") && curve != "":
 		return algorithm + "-" + curve
 	}
