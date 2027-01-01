@@ -1,10 +1,19 @@
 # Encryption keys on a machine
 
-How `hordwise host` finds and judges the private keys that open users' encrypted files and messages:
-those of GnuPG, age, SOPS and Windows. They are in the report under **Certificates and keys**, as **Encryption keys of users**.
+How `hordwise host` finds and judges the keys that open encrypted files, messages and backups:
+those of GnuPG, age, SOPS, Windows and some backup programs. They are in the report under
+**Certificates and keys**, as **Encryption keys**.
 
-**A classical key here is a risk today.** Somebody could copy an encrypted file now, and open it with a
+**A classical key here is a risk today.** Somebody could copy an encrypted file or backup now, and open it with a
 future quantum computer. That is why it is *non-compliant*, unlike most keys that only sign.
+
+## Contents
+
+- [Reading the results](#reading-the-results)
+- [What is read](#what-is-read)
+- [Reducing the risk](#reducing-the-risk)
+- [Limits](#limits)
+- [Next](#next)
 
 ## Reading the results
 
@@ -17,6 +26,7 @@ X25519                      GnuPG    user alice  Encryption  non-compliant (X255
 ML-KEM-768+brainpoolP384r1  GnuPG    user alice  Encryption  compliant
 RSA 3072 bits               GnuPG    user bob    Not known   non-compliant (quantum-vulnerable)
 ML-KEM-768+X25519           SOPS     user bob    Encryption  compliant
+RSA 2048 bits               Bacula   machine     Backups     non-compliant (quantum-vulnerable)
 ```
 
 | Key | What it means |
@@ -25,7 +35,7 @@ ML-KEM-768+X25519           SOPS     user bob    Encryption  compliant
 | ML-KEM with a classical key | Post-quantum. Opening a file needs both parts. |
 
 *Not known* under **USED FOR** means that Hordwise could not tell whether the key encrypts or only
-signs. It is judged as if it encrypts.
+signs. It is judged as if it encrypts. *Backups (master key)* means a second key that opens the backups too.
 
 These keys do not change the data at rest answer, which is about the machine's disks.
 
@@ -45,8 +55,26 @@ The [disk search](machine-scans.md) finds the keys, in any folder that it covers
 - **No names or email addresses.** Hordwise leaves out those in keys and certificates. The report shows the user's folder and the file. To see which
   GnuPG key a file is, its owner can run `gpg --list-secret-keys --with-keygrip`: the file is named after the
   *keygrip*.
-- **Only private keys.** The public keys and certificates of other people are not listed, and nor are
-  keys that can only sign.
+- **Only private keys,** apart from those of backups. The public keys and certificates of other people are
+  not listed, and nor are keys that can only sign.
+
+### Backup programs
+
+These programs can encrypt backups with an RSA key. None of them accepts a post-quantum key yet.
+
+| Program | Where Hordwise looks |
+| --- | --- |
+| Bacula and Bareos | The client's settings, `bacula-fd.conf` or `bareos-fd.conf`, and the files in `bareos-fd.d`. They name the key (`PKI Keypair`) and any master keys (`PKI Master Key`). |
+| Proxmox Backup | The optional master key: `master-public.pem` and `master-private.pem`, and Proxmox VE's `/etc/pve/priv/storage/NAME.master.pem`. |
+| Amanda | `backup-privkey.pem` and `backup-pubkey.pem`, which the script `amcrypt-ossl-asym` uses. |
+
+- **A master key is listed even if only its public half is here,** because the backups can be opened with
+  the private half, wherever that is.
+- **Bacula's and Bareos's keys are left out if `PKI Encryption` is off,** as they then only sign.
+- **Passwords are not read.** Bacula's and Bareos's settings contain some. Hordwise keeps only the settings about
+  encryption, and drops everything else as it passes over it.
+- **A copy of such a certificate** in another file is judged in the same way, under
+  [certificate files](machine-certificates.md#certificate-and-key-files).
 
 ### Windows certificates
 
@@ -92,13 +120,18 @@ secret?
 
 For a file that Windows encrypted, `cipher /c FILE` lists the certificates that can open it.
 
+For backups, no key is post-quantum yet. Limit who can copy the backups, and consider storing them on a disk or
+service that encrypts them with AES as well.
+
 A new key does not protect copies that somebody already has. If such a file holds passwords or other
 secrets, change those too.
 
 ## Limits
 
 - **Encrypted files are not looked for**, only the keys that open them.
-- **An age key in a file of another name** is not found.
+- **An age key in a file of another name** is not found, and nor are the keys of Proxmox Backup or Amanda.
+- **Backup programs that use GnuPG,** such as Duplicity, have their keys under GnuPG. Those that use only a
+  password, such as Restic and BorgBackup, have no such key.
 - **RSA keys and NIST or Brainpool curves** can be *not known*. Hordwise reads what they are for from
   GnuPG's file of public keys, `pubring.kbx` or `pubring.gpg`. Newer versions of GnuPG can keep
   public keys in a database instead, which Hordwise does not read. A key that GnuPG holds

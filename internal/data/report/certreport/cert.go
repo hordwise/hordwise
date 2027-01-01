@@ -174,7 +174,8 @@ type CertificateFile struct {
 	SHA256Fingerprint string    `json:"sha256_fingerprint,omitempty"`
 	SerialNumber      string    `json:"serial_number,omitempty"`
 
-	// DataUses lists the data that the certificate says its key opens (the DataUse... names):
+	// DataUses lists the data that the certificate, or a backup program that uses it, says its key
+	// opens (the DataUse... names):
 	// "EFS". Somebody who encrypts a file with EFS has a copy of their
 	// certificate in the machine's Trusted People store.
 	DataUses []string `json:"data_uses,omitempty"`
@@ -273,10 +274,13 @@ const (
 	DataUseBitLockerRecovery = "BitLocker recovery"
 	DataUseEmail             = "email (S/MIME)"
 	DataUseDocuments         = "document (CMS)"
+
+	// DataUseBackups is said by a backup program's settings, and not by the certificate.
+	DataUseBackups = "backups"
 )
 
 // ProtectsData says whether the key opens disks, files or messages: the certificate says so, or
-// the Windows store that it is in does.
+// a backup program's settings, or the Windows store that it is in.
 func (c CertificateFile) ProtectsData() bool {
 	return StoreProtectsData(c.Store) || len(c.DataUses) > 0
 }

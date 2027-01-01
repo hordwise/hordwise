@@ -82,15 +82,20 @@ func parseWindowsCertificate(data []byte) (*encryptionkeyreport.Key, error) {
 	}
 	key := &encryptionkeyreport.Key{Program: encryptionkeyreport.ProgramWindows + " " + strings.Join(uses, ", ")}
 	public := certinfo.DescribePublicKey(certificate)
-	switch {
-	case strings.HasPrefix(public.Algorithm, "unknown"):
+	if strings.HasPrefix(public.Algorithm, "unknown") {
 		key.NotRead = "it is a kind of key that Hordwise does not know"
 		return key, nil
-	case public.Algorithm == "ECDSA": // Go's name for a key on such a curve, whatever its use
-		key.Algorithm, key.Curve = "ECDH", public.Curve
-	default:
-		key.Algorithm, key.Bits, key.Curve = public.Algorithm, public.Bits, public.Curve
 	}
+	setPublicKey(key, public)
 	key.Use = encryptionkeyreport.UseEncryption
 	return key, nil
+}
+
+// setPublicKey sets what kind of key it is, from its public half.
+func setPublicKey(key *encryptionkeyreport.Key, public certinfo.PublicKeyReport) {
+	if public.Algorithm == "ECDSA" { // Go's name for a key on such a curve, whatever its use
+		key.Algorithm, key.Curve = "ECDH", public.Curve
+		return
+	}
+	key.Algorithm, key.Bits, key.Curve = public.Algorithm, public.Bits, public.Curve
 }

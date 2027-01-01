@@ -498,7 +498,7 @@ container_folders: Which folders in this report's paths belong to a container or
 tpm: The TPM; null if Hordwise saw none.
 disk_encryption: The encrypted volumes; null where Hordwise does not look for them.
 tang_server: The Tang server, which unlocks the disks of other machines; null where there is none.
-encryption_keys: Private keys of GnuPG, age, SOPS and Windows' users that can open encrypted files and messages.
+encryption_keys: Keys that can open encrypted files, messages and backups: those of GnuPG, age, SOPS, Windows' users and backup programs.
 vpn: IPsec and WireGuard settings; null where there are none.
 vpn_software: The IPsec software found, whether or not connections are set up.
 libraries: The cryptography libraries found.
@@ -688,12 +688,13 @@ curve: The elliptic curve of an ECDH or ECDSA key.
 thumbprint: The SHA-256 of the public key, as RFC 7638 has it, in base64url. Tang names the file after it.
 replaced: Whether the key is no longer given to new disks. It still unlocks the disks that use it.
 
-== encryptionkeyreport.Key: A private key that can open encrypted files and messages, described from its public part.
+== encryptionkeyreport.Key: A key that can open encrypted files, messages or backups, described from its public part.
 file: The file the key is in.
-line: The key's line in the file, for age's files, which can hold several; 0 for GnuPG's and Windows', which hold one.
+line: The key's line in the file, for age's files, which can hold several; 0 for the others.
 owner: Whose the file is, by where it is: a user ("user NAME") or the machine ("machine").
-program: The program whose file it is: GnuPG, age or SOPS; or Windows, with what the certificate is for (Windows EFS).
-use: What the key is for: encryption, or not known for one that may only sign; absent if the key was not read.
+program: The program whose key it is: GnuPG, age, SOPS, Bacula, Bareos, Proxmox Backup or Amanda; or Windows, with what the certificate is for (Windows EFS).
+use: What the key is for: encryption, backups, backups (master key), or not known for one that may only sign; absent if the key was not read.
+public_only: Whether the file has only the public half of the key.
 not_read: Why the kind of key is not known; absent if it is.
 algorithm: RSA, Elgamal, ECDH, X25519, X448 or an ML-KEM algorithm, which can have a classical one beside it (ML-KEM-768+X25519).
 bits: The size of an RSA or Elgamal key; null where the algorithm's name or the curve gives it.
@@ -1184,7 +1185,7 @@ owner: Whether it belongs to the machine or to a user.
 container: The running container it is in; empty for the machine's own.
 friendly_name: The name Windows gives it.
 uses: The certificate's intended uses.
-data_uses: The data that the certificate says its key opens, such as EFS; absent if it says none.
+data_uses: The data that the certificate, or a backup program that uses it, says its key opens, such as EFS; absent if it says none.
 dns_names: The DNS names it is for.
 sha1_thumbprint: The SHA-1 thumbprint that Windows shows.
 issuer_key: The key of the authority that signed it, where known.

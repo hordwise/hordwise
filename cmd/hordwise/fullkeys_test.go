@@ -189,7 +189,9 @@ func linuxKeys() *machinereport.Report {
 		encryption(encryptionkeyreport.ProgramGnuPG, gnupg+"A4.key", 0, encryptionkeyreport.UseEncryption, "ECDH", 0, "P-384"),
 		encryption(encryptionkeyreport.ProgramSOPS, ageKeys, 3, encryptionkeyreport.UseEncryption, "X25519", 0, ""),
 		encryption(encryptionkeyreport.ProgramSOPS, ageKeys, 6, encryptionkeyreport.UseEncryption, "ML-KEM-768+X25519", 0, ""),
-		{File: "/srv/key.txt", Line: 1, Owner: "machine", Program: encryptionkeyreport.ProgramAge, NotRead: "it belongs to the age plugin yubikey, which decides the kind of key"}}
+		{File: "/srv/key.txt", Line: 1, Owner: "machine", Program: encryptionkeyreport.ProgramAge, NotRead: "it belongs to the age plugin yubikey, which decides the kind of key"},
+		{File: "/etc/bacula/fd.pem", Owner: "machine", Program: encryptionkeyreport.ProgramBacula, Use: encryptionkeyreport.UseBackups, Algorithm: "RSA", Bits: 2048},
+		{File: "/etc/bacula/master.cert", Owner: "machine", Program: encryptionkeyreport.ProgramBacula, Use: encryptionkeyreport.UseBackupMaster, PublicOnly: true, Algorithm: "RSA", Bits: 4096}}
 	r.EncryptionKeys[0].Keygrip = "A1"
 
 	r.SecureBoot = &signingreport.SecureBoot{State: "on", Missing2023Certificates: true, RefusedCertificates: 2, Keys: []signingreport.SecureBootKey{

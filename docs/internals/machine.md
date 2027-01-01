@@ -223,7 +223,7 @@ key's lines are passed over, not decoded.
 Hordwise reads OpenPGP package-signing keys itself. It judges a composite one by
 its ML-DSA half.
 
-[Users' encryption keys](../reference/machine-encryption-keys.md) are read likewise, and
+[Encryption keys](../reference/machine-encryption-keys.md) are read likewise, and
 judged as key establishment.
 
 ---

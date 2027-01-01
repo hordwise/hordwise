@@ -32,6 +32,7 @@ package certfiles
 import (
 	"crypto/sha256"
 	"crypto/x509"
+	"encoding/hex"
 	"errors"
 	"os"
 	"path/filepath"
@@ -76,6 +77,21 @@ const (
 	leftOutTopic collecting.Topic = "inventory-left-out: "
 )
 
+// The topics that collectors/encryptionkeys notes the keys of backups under. It uses this
+// package, which is why they are here.
+const (
+	// ListedKeyTopic has the files that it lists.
+	ListedKeyTopic collecting.Topic = "encryption-keys-listed"
+	// BackupKeyTopic has the keys themselves (PublicKeyIdentity), as a certificate can have copies.
+	BackupKeyTopic collecting.Topic = "encryption-keys-of-backups"
+)
+
+// PublicKeyIdentity tells a certificate's public key from others, for BackupKeyTopic.
+func PublicKeyIdentity(c *x509.Certificate) string {
+	sum := sha256.Sum256(c.RawSubjectPublicKeyInfo)
+	return hex.EncodeToString(sum[:])
+}
+
 // Collect reads what the disk search noted, now that the trust stores
 // (their pool is in the workspace) and the machine's certificates are known,
 // then the machine's other Windows stores.
@@ -117,6 +133,7 @@ const (
 	leftTrusted    = "Copies of certificates in the trust stores"
 	leftOtherUses  = "Certificates that came with the system for other uses than TLS, such as e-mail"
 	leftMachine    = "Listed under Machine certificates"
+	leftEncryption = "Listed under Encryption keys"
 	leftRefused    = "Certificates of authorities refused on purpose, which are counted under Trust stores"
 	leftDocs       = "In documentation folders"
 	leftTests      = "In test and example folders"
@@ -125,7 +142,7 @@ const (
 	leftUnreadable = "Could not be read (run as root or administrator)"
 )
 
-var leftOutOrder = []string{leftTrustLists, leftBundles, leftTrusted, leftOtherUses, leftMachine, leftRefused, leftDocs, leftTests,
+var leftOutOrder = []string{leftTrustLists, leftBundles, leftTrusted, leftOtherUses, leftMachine, leftEncryption, leftRefused, leftDocs, leftTests,
 	leftPackages, leftContainers, leftUnreadable}
 
 // testFolders and packageFolders are folder names whose certificates and
@@ -218,10 +235,18 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 	sort.Strings(paths)
 	pairs := keyPairs(paths)
 	copies := unreadCopies{}
+	listedKeys, backupKeys := work.Notes(ListedKeyTopic), work.Notes(BackupKeyTopic)
 
 	readEach(report, paths, func(path string) {
 		full := inRoot(root, path)
 		owner := FileOwner(path)
+
+		// The key of a backup program is shown there. It is shown here too if it is the only one
+		// that a private key file beside it is listed with.
+		if slices.Contains(listedKeys, path) && !pairs.onlyOneWithKey(path, listedKeys) {
+			left.add(leftEncryption)
+			return
+		}
 
 		// A key: by its name, or a .pem or .der that turns out to be one.
 		var key *keyfiles.Key
@@ -314,7 +339,11 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 				reasons[leftOtherUses] = true
 				continue
 			}
-			report.CertificateFiles = append(report.CertificateFiles, certificateFileFrom(path, owner, file.Format, c, keyText, now))
+			entry := certificateFileFrom(path, owner, file.Format, c, keyText, now)
+			if slices.Contains(backupKeys, PublicKeyIdentity(c)) {
+				entry.DataUses = append(entry.DataUses, certreport.DataUseBackups)
+			}
+			report.CertificateFiles = append(report.CertificateFiles, entry)
 			listed++
 		}
 		if listed == 0 { // every one is listed elsewhere
@@ -414,6 +443,21 @@ func keyFileFrom(path, owner string, key keyfiles.Key) certreport.KeyFile {
 type filePairs struct {
 	keyHasCertificate map[string]bool
 	certificateKey    map[string]string
+}
+
+// onlyOneWithKey says whether a certificate file has a key file beside it that no other
+// certificate file has, but for those in except.
+func (p filePairs) onlyOneWithKey(path string, except []string) bool {
+	key := p.certificateKey[path]
+	if key == "" {
+		return false
+	}
+	for certificate, itsKey := range p.certificateKey {
+		if certificate != path && itsKey == key && !slices.Contains(except, certificate) {
+			return false
+		}
+	}
+	return true
 }
 
 // keyPairs pairs key files with certificate files in the same folder by
@@ -573,7 +617,7 @@ func knownCertificates(report *machinereport.Report, trusted *truststore.Result)
 }
 
 // Needs (collecting.Needing): the certificates already listed as trusted roots
-// or as the machine's own are left out here.
+// or as the machine's own are left out here, and so are the keys of backups.
 func (Collector) Needs() []string {
-	return []string{collecting.TrustStores, collecting.MachineCertificates}
+	return []string{collecting.TrustStores, collecting.MachineCertificates, collecting.EncryptionKeys}
 }
