@@ -73,6 +73,10 @@ type Scanner struct {
 	// needs a wrapper (see protocols/starttls/mssql.go).
 	Prepare func(conn net.Conn) (net.Conn, error)
 
+	// ServerSpeaksFirst is set if Prepare begins by waiting for the server's greeting,
+	// which is given longer than other replies (see greeting.go).
+	ServerSpeaksFirst bool
+
 	// Via is how the TCP connections are opened (package connect): nil for
 	// the ordinary way, from this machine's own network.
 	Via connect.Way
@@ -122,6 +126,10 @@ type Scanner struct {
 
 	// plainStart is what the server's text answer began with.
 	plainStart []byte
+
+	// neverGreeted is set once a greeting did not come in all the time it is given: later
+	// ones are not waited for longer than any other reply.
+	neverGreeted bool
 
 	// slowNote is a note for the report when a slow server was waited for.
 	slowNote string
@@ -637,6 +645,11 @@ func (s *Scanner) notePlainText(err error) {
 	}
 }
 
+// slowTimeout is how long a server that may be slow is given to answer.
+func (s *Scanner) slowTimeout() time.Duration {
+	return max(s.Timeout, min(6*s.Timeout, maxSlowTimeout))
+}
+
 // trySlow is called when the first probe got no reply in time. Some servers
 // are only slow to answer (a mail server looking this address up before it
 // speaks, say). It makes one probe with a longer timeout. If that is answered
@@ -645,11 +658,12 @@ func (s *Scanner) notePlainText(err error) {
 // returned so that the probe that failed is made again. A server that
 // answers at once is not slow (it just ignored that offer), and one that
 // stays silent costs only this one wait. A server that answers with plain
-// text is not slow TLS: plainText is set, and the scan stops.
+// text is not slow TLS: plainText is set, and the scan stops. A server whose greeting
+// did not come has been given this long already.
 func (s *Scanner) trySlow() bool {
 	usual := s.Timeout
-	slow := min(6*usual, maxSlowTimeout)
-	if slow <= usual {
+	slow := s.slowTimeout()
+	if slow <= usual || s.neverGreeted {
 		return false
 	}
 	problemsBefore := len(s.problems)
@@ -1549,6 +1563,9 @@ func (s *Scanner) connect() (net.Conn, error) {
 		}
 		if s.Prepare == nil {
 			return conn, nil
+		}
+		if s.ServerSpeaksFirst {
+			conn = s.awaitGreeting(conn)
 		}
 
 		ready, err := s.Prepare(conn)

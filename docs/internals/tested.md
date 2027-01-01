@@ -35,7 +35,7 @@ These are TLS servers on other stacks, and servers set up to behave oddly. On 20
 - nginx 1.18 (OpenSSL 1.1.1) and the current Alpine build, Caddy 2 (Go), HAProxy, Redis 8, Mosquitto 2, PostgreSQL 17, Node, Python and Java 11, 21, 25 and 27 (JSSE): all agreed.
 - Set up oddly, all agreed: TLS 1.3 only; TLS 1.2 with one curve; groups limited to X25519 and P-384; TLS 1.0 and 1.1 switched on (nginx 1.18 with `@SECLEVEL=0`); a client certificate required; an HTTP/2-only ALPN list.
 - A server that refuses clients sending no name (`ssl_reject_handshake`): scanned by IP address it was wrongly called plain HTTP (fixed: the report now says it needs a name), and with `--sni NAME` it agreed.
-- Exim 4.100 on AlmaLinux and FreeBSD, greeting 10 to 17 seconds late: found no TLS before the fix, agreed after it (scans of 20 to 50 seconds).
+- Exim 4.100 on AlmaLinux and FreeBSD, greeting 10 to 17 seconds late: found no TLS before the fix, agreed after it (scans of 20 to 50 seconds). On 2027-01-01, one that greeted late only now and then, as its look-ups were remembered for a while, was scanned in full with the usual timeout.
 - NATS (plain-text `INFO` first, then TLS) is not a protocol Hordwise knows: the scan stops with an error naming the greeting.
 
 ### Servers that insist on a site name

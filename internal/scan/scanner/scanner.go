@@ -395,6 +395,7 @@ func runScan(report *netreport.Service, options Options, address string) error {
 			s.Prepare = func(conn net.Conn) (net.Conn, error) {
 				return starttls.Negotiate(conn, protocol, domain)
 			}
+			s.ServerSpeaksFirst = starttls.ServerSpeaksFirst(protocol)
 		}
 		report.TLS = s.Scan()
 		// A plain TLS server may be a web server that sends visitors

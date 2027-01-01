@@ -43,7 +43,7 @@ what they say. Some do not, and a result can then be missing or *Unknown*.
 | Cause | What to do |
 | --- | --- |
 | The server wants a particular name, as many web servers do when scanned by address. | Add `--sni NAME`, as the report suggests. |
-| It is very slow (Hordwise waits up to 30 seconds for a slow reply). | Add `--timeout 30s`. |
+| It is very slow. Hordwise waits up to 30 seconds for a mail server's greeting, and for a reply if the first one is slow. | Add `--timeout 30s`. |
 | It wants a login first, as some VPN servers do on UDP. | Scan its TCP port. |
 | It serves one client at a time, as `openssl s_server` does. | Check it another way. |
 | The network loses packets (UDP scans). | Scan again. |
