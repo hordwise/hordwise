@@ -1,6 +1,10 @@
 package mdtext
 
-import "testing"
+import (
+	"strings"
+	"testing"
+	"time"
+)
 
 func TestEscape(t *testing.T) {
 	for text, want := range map[string]string{
@@ -119,5 +123,14 @@ func TestEscapeEdges(t *testing.T) {
 		if got := EscapeWithCode(text); got != want {
 			t.Errorf("EscapeWithCode(%q) = %q, want %q", text, got, want)
 		}
+	}
+}
+
+// Putting 200,000 spans back one at a time, from the start, took minutes.
+func TestManySpans(t *testing.T) {
+	text := strings.Repeat("`a` ", 200_000)
+	start := time.Now()
+	if got := EscapeWithCode(text); got != text || time.Since(start) > 5*time.Second {
+		t.Errorf("%d bytes became %d in %s", len(text), len(got), time.Since(start))
 	}
 }

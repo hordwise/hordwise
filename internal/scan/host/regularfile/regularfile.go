@@ -57,10 +57,10 @@ func mustBeRegular(path string, info os.FileInfo) error {
 }
 
 // runningContainer splits the path of a file in a running container, whose
-// whole file system Linux shows as /proc/<pid>/root. (?s) lets "." match a line
+// whole file system Linux shows as /proc/<pid>/root, and the folder a program works in as cwd. (?s) lets "." match a line
 // break, which a file's name may hold: without it such a path would be taken for
 // one of this machine's, and its links followed out of the container.
-var runningContainer = regexp.MustCompile(`(?s)^(/proc/[0-9]+/root)/+(.+)$`)
+var runningContainer = regexp.MustCompile(`(?s)^(/proc/[0-9]+/(?:root|cwd))/+(.+)$`)
 
 // Open opens a file for reading, if it is an ordinary one.
 func Open(path string) (*os.File, error) {
@@ -71,11 +71,7 @@ func Open(path string) (*os.File, error) {
 	if parts := runningContainer.FindStringSubmatch(path); parts != nil {
 		return OpenWithin(parts[1], parts[2])
 	}
-	file, err := os.OpenFile(path, os.O_RDONLY|nonBlocking, 0)
-	if err != nil {
-		return nil, err
-	}
-	return checkOpened(file)
+	return openRegular(path)
 }
 
 // OpenWithin opens an ordinary file inside the folder dir, and never one
@@ -89,6 +85,15 @@ func OpenWithin(dir, name string) (*os.File, error) {
 	}
 	defer root.Close()
 	file, err := root.OpenFile(name, os.O_RDONLY|nonBlocking, 0)
+	if err != nil {
+		return nil, err
+	}
+	return checkOpened(file)
+}
+
+// openSimply opens a file and then looks at what it is.
+func openSimply(path string) (*os.File, error) {
+	file, err := os.OpenFile(path, os.O_RDONLY|nonBlocking, 0)
 	if err != nil {
 		return nil, err
 	}

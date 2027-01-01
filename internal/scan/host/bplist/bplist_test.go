@@ -80,3 +80,14 @@ func FuzzDecode(f *testing.F) {
 		}
 	})
 }
+
+// One long text, named many times over, would fill the memory.
+func TestTextNamedManyTimes(t *testing.T) {
+	long := "\x5f\x11\x40\x00" + strings.Repeat("x", 0x4000)
+	for count, fits := range map[int]bool{100: true, 5000: false} {
+		list := "\xaf\x11" + string([]byte{byte(count >> 8), byte(count)}) + strings.Repeat("\x01", count)
+		if _, err := Decode(build(list, long)); (err == nil) != fits {
+			t.Errorf("%d times: %v", count, err)
+		}
+	}
+}

@@ -1,7 +1,6 @@
 package mdtext
 
 import (
-	"strconv"
 	"strings"
 	"unicode"
 )
@@ -47,18 +46,23 @@ func EscapeWithCode(text string) string {
 		}
 		rest.WriteString(text[:open])
 		rest.WriteRune(spanStart)
-		rest.WriteString(strconv.Itoa(len(spans)))
 		rest.WriteRune(spanEnd)
 		spans = append(spans, "`"+inner+"`")
 		text = text[open+close+2:]
 	}
 	rest.WriteString(text)
 
-	out := Escape(rest.String())
-	for i, span := range spans {
-		out = strings.Replace(out, string(spanStart)+strconv.Itoa(i)+string(spanEnd), span, 1)
+	// The spans go back in their order, in one pass.
+	var out strings.Builder
+	escaped := Escape(rest.String())
+	for _, span := range spans {
+		before, after, _ := strings.Cut(escaped, string(spanStart))
+		_, after, _ = strings.Cut(after, string(spanEnd))
+		out.WriteString(before)
+		out.WriteString(span)
+		escaped = after
 	}
-	return out
+	return out.String() + escaped
 }
 
 // tame says that text holds nothing Markdown acts on, inside a span or out of

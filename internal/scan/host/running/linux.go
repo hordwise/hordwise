@@ -461,7 +461,25 @@ func jarClasses(folder string, args []string) []string {
 	if strings.HasPrefix(jar, "/") {
 		file = folder + "/root" + filepath.Clean(jar)
 	} else {
-		file = folder + "/cwd" + filepath.Clean("/"+jar)
+		file = workingFolder(folder) + filepath.Clean("/"+jar)
 	}
 	return readJarClasses(file)
+}
+
+// workingFolder is where a process's working folder can be read. For a process of this
+// machine it is the folder's own name. For one in a container it is the link in /proc, which
+// package regularfile lets no link lead out of.
+func workingFolder(folder string) string {
+	link := folder + "/cwd"
+	own, err := os.Stat("/")
+	if err != nil {
+		return link
+	}
+	if its, err := os.Stat(folder + "/root"); err != nil || !os.SameFile(own, its) {
+		return link
+	}
+	if name, err := os.Readlink(link); err == nil {
+		return name
+	}
+	return link
 }

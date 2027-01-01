@@ -60,6 +60,7 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"syscall"
 	"time"
 	"uuid"
 
@@ -249,14 +250,15 @@ func CheckWritable(path string) error {
 	if err != nil {
 		return err
 	}
-	if err := file.Close(); err != nil {
-		return err
-	}
+	defer file.Close()
 	// Records added to a UTF-16 file could not be read back. The file is
 	// looked at only now, when it is known to be safe to open (open.go). One
 	// that may be added to but not read cannot be looked at, and is let past.
-	if utf16, err := textfile.IsUTF16(path); err == nil && utf16 {
-		return errUTF16
+	if reader := reopen(file, path); reader != nil {
+		defer reader.Close()
+		if utf16, err := textfile.StartsUTF16(reader); err == nil && utf16 {
+			return errUTF16
+		}
 	}
 	return nil
 }
@@ -290,6 +292,29 @@ func Append(path string, record Record) error {
 	return file.Close()
 }
 
+// reopen opens for reading the results file that is open for adding to. It gives nil if that
+// cannot be done, if it is no ordinary file, or if the name now leads to another file: someone
+// who can write to the folder could have changed it since, to a pipe that never answers, say.
+func reopen(file *os.File, path string) *os.File {
+	info, err := file.Stat()
+	if err != nil || !info.Mode().IsRegular() {
+		return nil
+	}
+	if now, err := os.Stat(path); err != nil || !os.SameFile(info, now) {
+		return nil
+	}
+	// O_NONBLOCK, so that a pipe put there this instant is no wait. Windows ignores it.
+	reader, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return nil
+	}
+	if opened, err := reader.Stat(); err != nil || !os.SameFile(info, opened) {
+		reader.Close()
+		return nil
+	}
+	return reader
+}
+
 // endsMidLine says whether the last line of the results file has no line break
 // at its end. file is open for adding to only, so the file is opened again to
 // read its last byte. If that cannot be done (a file that may be added to but
@@ -299,8 +324,8 @@ func endsMidLine(file *os.File, path string) bool {
 	if err != nil || !info.Mode().IsRegular() || info.Size() == 0 {
 		return false
 	}
-	reader, err := os.Open(path)
-	if err != nil {
+	reader := reopen(file, path)
+	if reader == nil {
 		return false
 	}
 	defer reader.Close()
