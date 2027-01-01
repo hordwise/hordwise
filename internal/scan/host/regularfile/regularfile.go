@@ -8,6 +8,8 @@
 //     to it, so the kind of file is checked before and after opening, and
 //     the opening never waits;
 //   - it could be enormous, so reading stops at a limit;
+//   - on Windows its name could lead to another computer, and looking there signs in to
+//     that one as whoever runs the scan, so such names are refused (network.go);
 //   - in a running container it could be swapped for a link to one of this
 //     machine's files, so those are opened without leaving the container.
 package regularfile
@@ -27,6 +29,10 @@ const MaxRead = 64 << 20
 
 // ErrTooLarge is the error for a file over the limit.
 var ErrTooLarge = errors.New("larger than the limit")
+
+// MaxSettings is the limit for one file of settings, where the scan may read many: a settings
+// file is some kilobytes.
+const MaxSettings = 1 << 20
 
 // MaxProgram is the limit for the few readers that search a whole program
 // for something built into it (with ReadLimit): a browser's main library is

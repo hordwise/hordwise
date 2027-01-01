@@ -15,6 +15,7 @@ import (
 	"github.com/hordwise/hordwise/internal/scan/host/collectors"
 	"github.com/hordwise/hordwise/internal/scan/host/containers"
 	"github.com/hordwise/hordwise/internal/scan/host/problem"
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 	"github.com/hordwise/hordwise/internal/scan/host/running"
 	"github.com/hordwise/hordwise/internal/scan/host/tpm"
 )
@@ -102,6 +103,7 @@ func Scan(options Options) *machinereport.Report {
 		}
 	}
 	collectAll(readers.Finders)
+	regularfile.AllowNetwork(options.SearchPaths)
 	// The parts whose settings the disk search reads. The order comes from
 	// what each says it needs (collecting.Needing). A mistake in that is found by
 	// a test of the list, not here.

@@ -13,6 +13,9 @@ import (
 
 // Stat is os.Stat.
 func Stat(path string) (os.FileInfo, error) {
+	if err := notOnNetwork(path); err != nil {
+		return nil, err
+	}
 	parts := runningContainer.FindStringSubmatch(path)
 	if parts == nil {
 		return os.Stat(path)
@@ -27,6 +30,9 @@ func Stat(path string) (os.FileInfo, error) {
 
 // ReadDir is os.ReadDir.
 func ReadDir(path string) ([]os.DirEntry, error) {
+	if err := notOnNetwork(path); err != nil {
+		return nil, err
+	}
 	parts := runningContainer.FindStringSubmatch(path)
 	if parts == nil {
 		return os.ReadDir(path)
@@ -39,9 +45,27 @@ func ReadDir(path string) ([]os.DirEntry, error) {
 	return fs.ReadDir(root.FS(), filepath.ToSlash(parts[2]))
 }
 
+// Names lists what is in one of this machine's folders, in the order that the file system has
+// it in, which ReadDir does not keep.
+func Names(folder string) ([]string, error) {
+	if err := notOnNetwork(folder); err != nil {
+		return nil, err
+	}
+	// Should it have become a named pipe since it was looked at, this does not wait.
+	file, err := os.OpenFile(folder, os.O_RDONLY|nonBlocking, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer file.Close()
+	return file.Readdirnames(-1)
+}
+
 // Glob is filepath.Glob: the files matching a pattern, none if it is not a
 // good one.
 func Glob(pattern string) []string {
+	if notOnNetwork(pattern) != nil {
+		return nil
+	}
 	parts := runningContainer.FindStringSubmatch(pattern)
 	if parts == nil {
 		matches, _ := filepath.Glob(pattern)
