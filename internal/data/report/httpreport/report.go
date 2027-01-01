@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"net"
 	"strings"
+
+	"github.com/hordwise/hordwise/internal/util/hostname"
 )
 
 // Report is the result of the check.
@@ -72,7 +74,8 @@ func HTTP3Target(advert string) (host string, port string, err error) {
 	value = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(value), "h3="))
 	value = strings.Trim(value, `"`)
 	host, port, err = net.SplitHostPort(value)
-	if err != nil || port == "" {
+	// Both end up in a command for the reader to copy.
+	if err != nil || !hostname.IsPort(port) || host != "" && !hostname.IsPlain(host) {
 		return "", "", fmt.Errorf("the advert %q could not be read", advert)
 	}
 	return strings.ToLower(host), port, nil

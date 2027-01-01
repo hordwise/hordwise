@@ -244,7 +244,7 @@ func (p serverPolicy) answer(request []byte) []byte {
 		}
 
 		// A full, successful reply.
-		picked := proposal{}
+		picked := proposal{Number: offered.Number}
 		for _, transformType := range []byte{transformEncryption, transformPRF, transformIntegrity, transformKeyExchange, transformAdditional1} {
 			if t, found := chosen[transformType]; found {
 				picked.Transforms = append(picked.Transforms, t)
@@ -509,6 +509,39 @@ func TestServerIgnoringPostQuantum(t *testing.T) {
 		t.Errorf("problems = %v, server choice = %+v", report.Problems, report.ServerChoice)
 	}
 	if !strings.Contains(strings.Join(report.Notes, "\n"), "accepted a made-up key establishment method") {
+		t.Errorf("notes %q", report.Notes)
+	}
+}
+
+// A server that leaves the post-quantum exchange out of its answers, and refuses one that it
+// does not know, looked as if it accepted ML-KEM. Only an offer with a real key shows it.
+func TestServerLeavingOutPostQuantum(t *testing.T) {
+	t.Parallel()
+	policy := plainPolicy()
+	policy.additional = []uint16{35, 36, 37}
+	leaveOut := func(request, answer []byte) []byte {
+		response, err := parseIKEv2Message(answer)
+		if err != nil || response.Chosen == nil {
+			return answer
+		}
+		kept := *response.Chosen
+		kept.Transforms = slices.DeleteFunc(slices.Clone(kept.Transforms), func(t transform) bool { return t.Type == transformAdditional1 })
+		return reply(request[:8], payload{payloadSA, buildSA([]proposal{kept})})
+	}
+	honest := (&Scanner{Address: startServer(t, policy), Timeout: answerWait}).Scan()
+	readiness := func(report *ikereport.Report) string {
+		return string((ikesubject.Subject{}).Readiness(&netreport.Service{IKE: report}).Answer)
+	}
+	if !honest.AcceptsMLKEM() || readiness(honest) != "yes" {
+		t.Fatalf("the same server with whole answers: %q, %+v", readiness(honest), honest)
+	}
+	policy.alter = leaveOut
+	report := (&Scanner{Address: startServer(t, policy), Timeout: answerWait}).Scan()
+	checkNames(t, "post-quantum", report.PostQuantumKeyEstablishment, []string{})
+	if answer := readiness(report); answer == "yes" || report.PostQuantumPreferred != nil {
+		t.Errorf("readiness %q, preferred %v", answer, report.PostQuantumPreferred)
+	}
+	if !strings.Contains(strings.Join(report.Notes, "\n"), "left it out of its answer") {
 		t.Errorf("notes %q", report.Notes)
 	}
 }

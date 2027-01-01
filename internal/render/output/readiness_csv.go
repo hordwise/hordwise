@@ -8,6 +8,7 @@ package output
 import (
 	"encoding/csv"
 	"io"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -97,13 +98,16 @@ func vpnCell(item estate.Item) string {
 
 // safeCell stops a spreadsheet treating a cell as a formula. Much of the
 // text comes from the machines scanned (banners, server names), and a cell
-// starting with = + - or @ would be run when the file is opened.
+// starting with = + - or @ would be run when the file is opened. The same goes for
+// what follows a semicolon or a tab: a spreadsheet may part the cells there, as Excel
+// does with a semicolon in much of Europe.
 func safeCell(text string) string {
-	if text != "" && strings.ContainsRune("=+-@\t\r", rune(text[0])) {
-		return "'" + text
-	}
-	return text
+	return formulaStart.ReplaceAllString(text, "$1'$2")
 }
+
+// formulaStart finds what a spreadsheet takes for the start of a formula, the wide forms
+// of the characters too, as Excel does in Japanese.
+var formulaStart = regexp.MustCompile("(^|[;\t\r\n] *)([=+\\-@\t\r＝＋－＠])")
 
 // onOneLine is a list of reasons or certificates in one cell.
 func onOneLine(lines []estate.Line) string {

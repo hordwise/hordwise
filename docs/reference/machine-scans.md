@@ -99,6 +99,9 @@ These are left out without being asked:
   and `C:\Windows.old`. Name one with `--search-path` to search it.
 - **Symbolic links**, which are not followed.
 
+On Windows, a settings file can name a file on another computer. Hordwise does not open it, as Windows
+could sign in to that computer as you. To search a network share, name it with `--search-path`.
+
 ## Containers
 
 Docker, Podman, containerd (used by Kubernetes) and Incus files are searched

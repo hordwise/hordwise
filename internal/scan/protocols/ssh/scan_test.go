@@ -269,3 +269,20 @@ func TestPenalisedScan(t *testing.T) {
 		}
 	}
 }
+
+// A server can name one algorithm any number of times, and is asked for its key once.
+func TestHostKeyNamedManyTimes(t *testing.T) {
+	_, private, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	signer, err := ssh.NewSignerFromKey(private)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Scanner{Address: startServerWith(t, signer), Timeout: 5 * time.Second}
+	keys := s.collectHostKeys([]string{"ssh-ed25519", "ssh-ed25519", "ssh-ed25519"})
+	if len(keys) != 1 || len(keys[0].UsedFor) != 1 {
+		t.Errorf("got %+v", keys)
+	}
+}

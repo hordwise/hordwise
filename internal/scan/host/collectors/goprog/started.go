@@ -13,7 +13,6 @@ package goprog
 // the variable set.
 
 import (
-	"debug/buildinfo"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -25,6 +24,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/processreport"
 	"github.com/hordwise/hordwise/internal/scan/host/collecting"
 	"github.com/hordwise/hordwise/internal/scan/host/containers"
+	"github.com/hordwise/hordwise/internal/scan/host/programfile"
 )
 
 // godebugVariable is the environment variable, and what its value is kept
@@ -97,20 +97,20 @@ func fipsEffect(value string, set bool) string {
 
 // isRedHatGoFile says whether a program file was built with Red Hat's Go.
 func isRedHatGoFile(path string) bool {
-	build, err := buildinfo.ReadFile(path)
+	build, err := programfile.GoBuild(path)
 	return err == nil && strings.Contains(build.GoVersion, redHat)
 }
 
 // isMicrosoftGoFile says whether Microsoft's Go built a program file to use OpenSSL.
 func isMicrosoftGoFile(path string) bool {
-	build, err := buildinfo.ReadFile(path)
+	build, err := programfile.GoBuild(path)
 	return err == nil && describe(path, build).Microsoft
 }
 
 // isGoFile says whether a program file was built with Go, as Go's build
 // information says, which is read without running it.
 func isGoFile(path string) bool {
-	_, err := buildinfo.ReadFile(path)
+	_, err := programfile.GoBuild(path)
 	return err == nil
 }
 

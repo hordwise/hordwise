@@ -210,3 +210,20 @@ func TestMarks(t *testing.T) {
 		}
 	}
 }
+
+// Of a file over the limit the first part is searched, and the rest is said not to be.
+func TestIdentifyBuiltInStops(t *testing.T) {
+	defer func(was int64) { maxSearched = was }(maxSearched)
+	path := filepath.Join(t.TempDir(), "program")
+	text := "\x7fELF" + "wolfSSL: TLS13-AES128-GCM-SHA256" + strings.Repeat("\x00", 10_000) + "TLS1-3-AES-128-GCM-SHA256"
+	if err := os.WriteFile(path, []byte(text), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for limit, want := range map[int64]int{5_000: 1, 1 << 20: 2} {
+		maxSearched = limit
+		found, err := IdentifyBuiltIn(path, true)
+		if len(found) != want || (err != nil) != (want == 1) {
+			t.Errorf("limit %d: %+v, %v", limit, found, err)
+		}
+	}
+}

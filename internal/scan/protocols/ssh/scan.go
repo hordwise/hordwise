@@ -136,7 +136,12 @@ func (s *Scanner) collectHostKeys(algorithms []string) []sshreport.HostKeyReport
 	silent := 0            // how many tries in a row ended with nothing coming back
 	notTried := []string{} // those left out once there were too many
 
+	asked := map[string]bool{}
 	for _, algorithm := range algorithms {
+		if asked[algorithm] { // a server can name one any number of times
+			continue
+		}
+		asked[algorithm] = true
 		if !contains(usable, algorithm) {
 			s.incomplete = coverage.Add(s.incomplete, coverage.HostKeyNotFetched)
 			s.addProblem(fmt.Sprintf("Hordwise could not read the host key for %q, as its SSH library does not support that algorithm", algorithm))

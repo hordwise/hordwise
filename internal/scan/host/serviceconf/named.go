@@ -312,8 +312,10 @@ type Named map[string][]NamedStart
 
 // NamedStart is one way in which a service was started.
 type NamedStart struct {
-	Program string   // the program's file
-	Files   []string // files and folders, in full
+	Program string // the program's file
+	// Ordinary is Process.Ordinary: a person started it, and not the machine.
+	Ordinary bool
+	Files    []string // files and folders, in full
 	// Folder is where it was started, for the services of folderOptions, "" if not known.
 	Folder string
 	// Given are the settings from the command line itself (given.go), in their order.
@@ -340,7 +342,7 @@ func NamedIn(processes []processreport.Process) Named {
 			if text == "" {
 				return
 			}
-			start := NamedStart{Program: process.Program}
+			start := NamedStart{Program: process.Program, Ordinary: process.Ordinary}
 			if have := started[service]; have != nil {
 				start = *have
 			}
@@ -360,7 +362,7 @@ func NamedIn(processes []processreport.Process) Named {
 			}
 		}
 		if start := traefikStart(process); start != nil {
-			started[Traefik.Name] = &NamedStart{Program: process.Program, traefik: start}
+			started[Traefik.Name] = &NamedStart{Program: process.Program, Ordinary: process.Ordinary, traefik: start}
 		}
 		for service, start := range started {
 			// A service often runs as several processes with one command line.
@@ -370,6 +372,23 @@ func NamedIn(processes []processreport.Process) Named {
 		}
 	}
 	return named
+}
+
+// ByOwner parts the starts of the machine's own services from those of ordinary users. Any
+// user can start a program with a service's name, so what theirs was told of may be added to a
+// report, but must not take the place of anything in it.
+func (n Named) ByOwner() (machine, ordinary Named) {
+	machine, ordinary = Named{}, Named{}
+	for service, starts := range n {
+		for _, start := range starts {
+			if start.Ordinary {
+				ordinary[service] = append(ordinary[service], start)
+			} else {
+				machine[service] = append(machine[service], start)
+			}
+		}
+	}
+	return machine, ordinary
 }
 
 // Layouts gives the service's layout once for each way it was started, to read the files

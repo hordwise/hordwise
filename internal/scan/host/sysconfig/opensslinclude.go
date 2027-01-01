@@ -58,12 +58,7 @@ func (noFiles) Names(string) ([]string, error) { return nil, os.ErrNotExist }
 
 // Names leaves the names in the order that OpenSSL gets them in too.
 func (machineFiles) Names(folder string) ([]string, error) {
-	file, err := os.Open(filepath.FromSlash(folder))
-	if err != nil {
-		return nil, err
-	}
-	defer file.Close()
-	return file.Readdirnames(-1)
+	return regularfile.Names(filepath.FromSlash(folder))
 }
 
 // IncludesFrom is what a program's start says of included files whose names are not full
@@ -91,6 +86,7 @@ type openSSLReader struct {
 	dollarInNames bool
 	includeDir    string // from ".pragma includedir:", where relative names start
 	included      int    // how many files so far
+	expanded      int    // how long the values with variables in them are together
 }
 
 // place is how the reader came to a file.
@@ -138,18 +134,18 @@ func (r *openSSLReader) read(file, text string, at place) {
 // openSSLLines splits a file into lines. One that ends with "\" goes on in the next.
 func openSSLLines(text string) []string {
 	lines := []string{}
-	unfinished := ""
+	var unfinished strings.Builder
 	for _, line := range strings.Split(strings.TrimPrefix(text, "\ufeff"), "\n") {
-		line = unfinished + strings.TrimSuffix(line, "\r")
-		unfinished = ""
+		line = strings.TrimSuffix(line, "\r")
 		if strings.HasSuffix(line, `\`) && !strings.HasSuffix(line, `\\`) {
-			unfinished = strings.TrimSuffix(line, `\`)
+			unfinished.WriteString(strings.TrimSuffix(line, `\`))
 			continue
 		}
-		lines = append(lines, line)
+		lines = append(lines, unfinished.String()+line)
+		unfinished.Reset()
 	}
-	if unfinished != "" {
-		lines = append(lines, unfinished)
+	if unfinished.Len() > 0 {
+		lines = append(lines, unfinished.String())
 	}
 	return lines
 }
@@ -260,7 +256,7 @@ func (r *openSSLReader) includeFile(name string, at place) {
 		}
 		return
 	}
-	data, err := regularfile.Read(r.files.Locate(name))
+	data, err := regularfile.ReadLimit(r.files.Locate(name), regularfile.MaxSettings)
 	if err != nil {
 		r.failed(name, at, err)
 		return

@@ -20,10 +20,10 @@ package sysconfig
 // (sshd_config.d/50-redhat.conf), and a file read before it overrides it.
 
 import (
+	"cmp"
 	"errors"
 	"io/fs"
 	"net"
-	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -103,11 +103,16 @@ type SSHDConfig struct {
 	Unreadable         string
 	HostKeysUnreadable string
 
-	folder string // where names that are not full start from
+	folder   string // where names that are not full start from
+	included int    // how many patterns and files so far (maxSSHFiles)
 }
 
 // maxIncludes stops files that include each other.
 const maxIncludes = 16
+
+// maxSSHFiles is how many files, and patterns that name them, are read for one
+// configuration: files that include each other more than once would take for ever.
+const maxSSHFiles = 1000
 
 // ReadSSHDConfig reads the sshd_config at path. It returns nil if there is
 // no such file.
@@ -129,6 +134,7 @@ func readSSHDConfig(files sshFiles, path, folder string, given []string) *SSHDCo
 	config := &SSHDConfig{Path: path, Files: []string{}, folder: folder}
 	config.readLines(files, given, SSHDCommandLine, maxIncludes) // it can include nothing
 	err := config.read(files, path, 0)
+	config.included = 0 // it has done its work
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}
@@ -153,7 +159,7 @@ func (c *SSHDConfig) addPort(text string) {
 // that is read. After a file that
 // could not be read, settings not yet found stay unknown.
 func (c *SSHDConfig) read(files sshFiles, path string, depth int) error {
-	data, err := regularfile.Read(files.locate(path))
+	data, err := regularfile.ReadLimit(files.locate(path), regularfile.MaxSettings)
 	if err != nil {
 		if !errors.Is(err, fs.ErrNotExist) && c.Unreadable == "" {
 			c.Unreadable = path
@@ -256,6 +262,10 @@ func (c *SSHDConfig) readLines(files sshFiles, lines []string, path string, dept
 
 // include reads the files an Include line names, in name order.
 func (c *SSHDConfig) include(files sshFiles, pattern string, depth int) {
+	if c.included++; c.included > maxSSHFiles {
+		c.Unreadable = cmp.Or(c.Unreadable, pattern)
+		return
+	}
 	// Windows' own sshd_config writes its folder this way.
 	folder := c.folder
 	pattern = strings.Replace(pattern, "__PROGRAMDATA__", filepath.Dir(folder), 1)
@@ -271,6 +281,10 @@ func (c *SSHDConfig) include(files sshFiles, pattern string, depth int) {
 		return
 	}
 	for _, path := range matches {
+		if c.included++; c.included > maxSSHFiles {
+			c.Unreadable = cmp.Or(c.Unreadable, path)
+			return
+		}
 		c.read(files, path, depth+1)
 	}
 }
@@ -331,7 +345,7 @@ func SSHDVersion(root, path string) (version string, windowsBuild, found bool) {
 
 // SSHDVersionAt is SSHDVersion for a file whose place on this machine is known.
 func SSHDVersionAt(file string) (version string, windowsBuild, found bool) {
-	info, err := os.Stat(file)
+	info, err := regularfile.Stat(file)
 	if err != nil || !info.Mode().IsRegular() {
 		return "", false, false
 	}

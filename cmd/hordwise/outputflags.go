@@ -11,7 +11,9 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
+	"unicode"
 
 	"github.com/hordwise/hordwise/internal/data/report/judgement"
 	"github.com/hordwise/hordwise/internal/data/results"
@@ -202,14 +204,33 @@ func command() string {
 
 // quoted puts quotation marks around a word of a command that a shell would
 // otherwise read as more than a word: one with a space or another character
-// that means something to it ("R&D", or "[::1]:443" to zsh). Double ones suit
-// every shell, but some characters keep their meaning inside them, and Unix
-// shells and PowerShell take single ones for those.
-func quoted(word string) string {
-	switch {
-	case strings.ContainsAny(word, "$`\"") && !strings.Contains(word, "'"):
-		return "'" + word + "'"
-	case word == "" || strings.ContainsAny(word, " \t&|;<>()[]{}*?!#',"):
+// that means something to it ("R&D", or "[::1]:443" to zsh).
+func quoted(word string) string { return quotedFor(word, runtime.GOOS == "windows") }
+
+// quotedFor is quoted for the shells of Windows, or of any other system.
+//
+// Double quotation marks suit every shell, but some characters keep their meaning
+// inside them: $ and ` everywhere, and \ and ! in Unix shells. Those words are put in
+// single ones, in which nothing has a meaning but the mark itself. Unix shells need it
+// outside ('it'\”s') and PowerShell twice ('it”s'). PowerShell also takes the curly
+// marks of a word processor for the straight ones.
+func quotedFor(word string, windows bool) string {
+	const curlySingle, curlyDouble = "\u2018\u2019\u201a\u201b", "\u201c\u201d\u201e"
+	if windows {
+		if strings.ContainsAny(word, "$`\""+curlyDouble) {
+			var out strings.Builder
+			for _, r := range word {
+				out.WriteRune(r)
+				if strings.ContainsRune("'"+curlySingle, r) {
+					out.WriteRune(r)
+				}
+			}
+			return "'" + out.String() + "'"
+		}
+	} else if strings.ContainsAny(word, "$`\"\\!") {
+		return "'" + strings.ReplaceAll(word, "'", `'\''`) + "'"
+	}
+	if word == "" || strings.ContainsAny(word, " &|;<>()[]{}*?!#'^,"+curlySingle) || strings.ContainsFunc(word, unicode.IsSpace) {
 		return `"` + word + `"`
 	}
 	return word

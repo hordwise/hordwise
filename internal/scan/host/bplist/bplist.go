@@ -24,6 +24,9 @@ const (
 	// name one large list many times over.
 	maxDepth   = 32
 	maxObjects = 1 << 20
+
+	// maxText is the limit for the texts together, as one may be named many times too.
+	maxText = 64 << 20
 )
 
 // ErrNotBinary means that the data is not a binary property list. It may be one in
@@ -41,6 +44,7 @@ type reader struct {
 	refSize int    // bytes in each object's number
 	count   uint64 // how many objects there are
 	read    int    // how many have been read, each time one is named
+	text    uint64 // how many bytes of text, in the same way
 }
 
 // Decode reads a list. It gives a map[string]any, []any, string, int64, []byte, bool
@@ -120,6 +124,9 @@ func (r *reader) object(index uint64, depth int) (any, error) {
 	case 0x4: // data
 		return r.take(at, size)
 	case 0x5: // ASCII text
+		if r.text += size; r.text > maxText {
+			return nil, errDamaged
+		}
 		text, err := r.take(at, size)
 		return string(text), err
 	case 0x6: // UTF-16 text: size counts units of two bytes
@@ -167,6 +174,9 @@ func (r *reader) size(at uint64, low byte) (size, contents uint64, err error) {
 }
 
 func (r *reader) utf16Text(at, size uint64) (any, error) {
+	if r.text += 2 * size; r.text > maxText {
+		return nil, errDamaged
+	}
 	data, err := r.take(at, 2*size)
 	if err != nil {
 		return nil, err

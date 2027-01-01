@@ -36,6 +36,8 @@ type sshdPlace struct {
 	programs []string
 	// named says that a running sshd was told of the settings file (-f).
 	named bool
+	// ordinary says that an ordinary user started that one (NamedStart.Ordinary).
+	ordinary bool
 	// vendor is the distribution's own settings file, read if config is not there; ""
 	// for none. The server's other files are beside config all the same.
 	vendor string
@@ -67,20 +69,33 @@ func sshFolder(program string) string {
 // Each gets what its server was given on the command line. Two servers can share a file and
 // differ in that. Then it is not counted for either, and notes say so.
 func withNamed(places []sshdPlace, root string, named []serviceconf.NamedStart) (all []sshdPlace, notes []string) {
+	// The machine's own first: a user can name the file of one of those as well.
+	named = slices.Clone(named)
+	slices.SortStableFunc(named, func(a, b serviceconf.NamedStart) int {
+		switch {
+		case a.Ordinary == b.Ordinary:
+			return 0
+		case b.Ordinary:
+			return -1
+		}
+		return 1
+	})
 	for _, start := range named {
 		for _, file := range start.Files {
 			if slices.ContainsFunc(places, func(p sshdPlace) bool { return p.config == file }) {
 				continue
 			}
 			if _, err := regularfile.Stat(filepath.Join(root, file)); err == nil {
-				places = append(places, sshdPlace{config: file, programs: []string{start.Program}, named: true})
+				places = append(places, sshdPlace{config: file, programs: []string{start.Program}, named: true, ordinary: start.Ordinary})
 			}
 		}
 	}
 	for i := range places {
 		place, seen := &places[i], false
 		for _, start := range named {
-			if !place.of(start) {
+			// A server that an ordinary user started says nothing of one of the
+			// machine's, whatever it was given.
+			if !place.of(start) || start.Ordinary && !place.ordinary {
 				continue
 			}
 			given := givenLines(start)

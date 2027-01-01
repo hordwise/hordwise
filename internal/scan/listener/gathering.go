@@ -17,6 +17,8 @@ import (
 const (
 	maxHeld      = 100
 	maxHeldBytes = 256 << 10
+	// maxHeldParts is how many datagrams: each new one means reading them all again.
+	maxHeldParts = 100
 )
 
 // held is what one address has sent so far.
@@ -81,7 +83,7 @@ func (g *gathering) next(conn net.PacketConn, buffer []byte) (message []byte, cl
 		delete(g.held, address)
 		return nil, nil, nil
 	case protocol.GatheredPart:
-		if h.size < maxHeldBytes {
+		if h.size < maxHeldBytes && len(h.datagrams) < maxHeldParts {
 			return nil, nil, nil
 		}
 	}

@@ -1,15 +1,22 @@
 package mdtext
 
-import "testing"
+import (
+	"strings"
+	"testing"
+	"time"
+)
 
 func TestEscape(t *testing.T) {
 	for text, want := range map[string]string{
-		"10.0.0.1:443 (www.example.org) a-b": "10.0.0.1:443 (www.example.org) a-b", // left readable
+		"10.0.0.1:443 (vpn.example.org) a-b": "10.0.0.1:443 (vpn.example.org) a-b", // left readable
 		"[a](b) ![c](d)":                     `\[a\](b) \!\[c\](d)`,
 		"<b>x</b> & `y`":                     "\\<b\\>x\\</b\\> \\& \\`y\\`",
 		"a|b *c* _d_ ~e~ #f":                 `a\|b \*c\* \_d\_ \~e\~ \#f`,
 		`back\slash`:                         `back\\slash`,
-		"two\nlines\x1b[2J":                  `two lines \[2J`,
+		// GitHub's link would take the backslash, and leave the tag alive.
+		"http://x/<img src=//y>": `http\://x/\<img src=//y\>`,
+		"WwW.x/<b> ftp://y":      `WwW\.x/\<b\> ftp\://y`,
+		"two\nlines\x1b[2J":      `two lines \[2J`,
 	} {
 		if got := Escape(text); got != want {
 			t.Errorf("Escape(%q) = %q, want %q", text, got, want)
@@ -116,5 +123,14 @@ func TestEscapeEdges(t *testing.T) {
 		if got := EscapeWithCode(text); got != want {
 			t.Errorf("EscapeWithCode(%q) = %q, want %q", text, got, want)
 		}
+	}
+}
+
+// Putting 200,000 spans back one at a time, from the start, took minutes.
+func TestManySpans(t *testing.T) {
+	text := strings.Repeat("`a` ", 200_000)
+	start := time.Now()
+	if got := EscapeWithCode(text); got != text || time.Since(start) > 5*time.Second {
+		t.Errorf("%d bytes became %d in %s", len(text), len(got), time.Since(start))
 	}
 }

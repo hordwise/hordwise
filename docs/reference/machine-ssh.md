@@ -56,6 +56,9 @@ A running `sshd` can have been given settings on its command line, with `-o`, `-
 key), `-c` (a host certificate) or `-p` (a port). They win over `sshd_config`, and the
 report says that they were set in *the command line*.
 
+An `sshd` that an ordinary user started is listed on its own. It changes nothing that the report says
+about the machine's SSH server.
+
 ### Does a key change the answer?
 
 Keys never change the key establishment answer. They have their own, in the summary's

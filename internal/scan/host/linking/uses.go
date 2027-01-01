@@ -6,10 +6,9 @@ package linking
 // TLS, and many programs load them for the cryptography alone.
 
 import (
-	"debug/elf"
 	"path/filepath"
-	"slices"
 
+	"github.com/hordwise/hordwise/internal/scan/host/programfile"
 	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
@@ -20,12 +19,12 @@ import (
 func (g *Graph) UsersImport(path string, wanted func(symbol string) bool) (imports, known bool) {
 	users := g.users[key(realPath(path))]
 	for _, user := range users {
-		symbols, read := importedSymbols(user)
+		found, read := importsSymbol(user, wanted)
+		if found {
+			return true, true
+		}
 		if !read {
 			return false, false
-		}
-		if slices.ContainsFunc(symbols, wanted) {
-			return true, true
 		}
 	}
 	return false, len(users) > 0
@@ -44,26 +43,21 @@ func (g *Graph) Needed(wanted func(name string) bool) bool {
 	return false
 }
 
-// importedSymbols gives the names an ELF file expects a library to supply.
-// read is false for a file whose table cannot be read.
-func importedSymbols(path string) (names []string, read bool) {
+// importsSymbol says whether an ELF file expects a library to supply a symbol that wanted
+// accepts. read is false for a file whose table cannot be read.
+func importsSymbol(path string, wanted func(symbol string) bool) (found, read bool) {
 	file, err := regularfile.Open(path)
 	if err != nil {
-		return nil, false
+		return false, false
 	}
 	defer file.Close()
-	f, err := elf.NewFile(file)
+	f, err := programfile.ELF(file)
 	if err != nil {
-		return nil, false
+		return false, false
 	}
-	symbols, err := f.DynamicSymbols()
-	if err != nil {
-		return nil, false
-	}
-	for _, symbol := range symbols {
-		if symbol.Section == elf.SHN_UNDEF {
-			names = append(names, symbol.Name)
-		}
-	}
-	return names, true
+	read = programfile.Imports(file, f, func(name string) bool {
+		found = wanted(name)
+		return found
+	})
+	return found, read
 }

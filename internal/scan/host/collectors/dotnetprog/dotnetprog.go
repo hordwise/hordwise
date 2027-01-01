@@ -25,6 +25,7 @@ import (
 
 	"github.com/hordwise/hordwise/internal/data/dotnetrules"
 	"github.com/hordwise/hordwise/internal/data/report/dotnetreport"
+	"github.com/hordwise/hordwise/internal/scan/host/programfile"
 	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 	"github.com/hordwise/hordwise/internal/util/xmltext"
 )
@@ -83,7 +84,7 @@ func isManaged(path string) bool {
 		return false
 	}
 	defer opened.Close()
-	file, err := pe.NewFile(opened)
+	file, err := programfile.PE(opened)
 	if err != nil {
 		return false
 	}

@@ -167,3 +167,14 @@ func rsaPSSKeyBits(raw []byte) (bits int, ok bool) {
 	}
 	return key.Modulus.BitLen(), true
 }
+
+// MaxRSABits is the longest RSA key that a signature is checked with. The check takes longer
+// with the square of the length, and a certificate can hold a key of a million bits. No one
+// uses keys over 16384 bits, and Go's own TLS stops at 8192.
+const MaxRSABits = 16384
+
+// CanCheck says whether a certificate's key is short enough to check a signature with.
+func CanCheck(certificate *x509.Certificate) bool {
+	key, isRSA := certificate.PublicKey.(*rsa.PublicKey)
+	return !isRSA || key.N.BitLen() <= MaxRSABits
+}

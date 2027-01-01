@@ -140,7 +140,7 @@ func ReadOpenSSLConfigIn(view *containers.View, path string, from IncludesFrom) 
 }
 
 func readOpenSSLConfig(files openSSLFiles, path string, from IncludesFrom) (*OpenSSLConfig, error) {
-	data, err := regularfile.Read(files.Locate(path))
+	data, err := regularfile.ReadLimit(files.Locate(path), regularfile.MaxSettings)
 	if os.IsNotExist(err) {
 		return nil, nil
 	}

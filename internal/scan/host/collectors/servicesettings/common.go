@@ -3,12 +3,12 @@ package servicesettings
 // What the reading of more than one program needs.
 
 import (
-	"debug/elf"
 	"net/netip"
 	"slices"
 	"strings"
 
 	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/scan/host/programfile"
 	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
 	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
@@ -65,12 +65,11 @@ func usesLibrary(root string, files []string, library string) bool {
 			return false
 		}
 		defer f.Close()
-		program, err := elf.NewFile(f)
+		program, err := programfile.ELF(f)
 		if err != nil {
 			return false
 		}
-		needed, err := program.ImportedLibraries()
-		return err == nil && slices.ContainsFunc(needed, func(l string) bool { return strings.HasPrefix(l, library) })
+		return slices.ContainsFunc(programfile.ReadDynamic(f, program).Needed, func(l string) bool { return strings.HasPrefix(l, library) })
 	})
 }
 

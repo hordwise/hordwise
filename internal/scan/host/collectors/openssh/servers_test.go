@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/opensshreport"
 	"github.com/hordwise/hordwise/internal/data/report/settingreport"
 	"github.com/hordwise/hordwise/internal/scan/host/serviceconf"
 )
@@ -167,6 +168,40 @@ func TestCollectServerWithOptions(t *testing.T) {
 		}
 		if got != test.want || len(report.Notes) != test.notes || !slices.Equal(s.Files, []string{etcConfig}) {
 			t.Errorf("%s: got  %s, notes %q, files %q\nwant %s", name, got, report.Notes, s.Files, test.want)
+		}
+	}
+}
+
+// Any user can start an sshd with settings of their own. They are not the machine's server's,
+// even where they name its file.
+func TestOrdinaryUsersServer(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the options are read on Linux and FreeBSD")
+	}
+	root := t.TempDir()
+	write(t, filepath.Join(root, "/usr/sbin/sshd"), "OpenSSH_10.0p1")
+	write(t, filepath.Join(root, etcConfig), "KexAlgorithms file-kex\n")
+	write(t, filepath.Join(root, "/home/m/sshd_config"), "KexAlgorithms user-kex\n")
+	given := []serviceconf.Given{{Name: "KexAlgorithms", Value: "given-kex"}}
+	collectServers := func(starts ...serviceconf.NamedStart) []opensshreport.Server {
+		report := &machinereport.Report{}
+		collectServers(report, root, starts)
+		return report.SSHServers
+	}
+	for _, start := range []serviceconf.NamedStart{
+		{Program: "/usr/sbin/sshd", Given: given, Ordinary: true},
+		{Program: "/usr/sbin/sshd", Files: []string{etcConfig}, Given: given, Ordinary: true},
+		{Program: "/usr/sbin/sshd", Files: []string{"/home/m/sshd_config"}, Ordinary: true},
+	} {
+		servers := collectServers(start)
+		if len(servers) == 0 || servers[0].KexSetting != "file-kex" {
+			t.Errorf("%+v changed the machine's server: %+v", start, servers)
+		}
+		start.Ordinary = false
+		if len(start.Given) > 0 {
+			if servers := collectServers(start); servers[0].KexSetting != "given-kex" {
+				t.Errorf("%+v: the machine's own start was not used: %+v", start, servers)
+			}
 		}
 	}
 }

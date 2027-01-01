@@ -3,12 +3,13 @@ package sysconfig
 import (
 	"errors"
 	"io/fs"
-	"os"
 	"path"
 	"path/filepath"
 	"strings"
 
 	"github.com/hordwise/hordwise/internal/scan/host/containers"
+
+	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
 // sshFiles is where the files of an SSH configuration are read from: a folder that
@@ -26,7 +27,7 @@ func filesUnder(root string) sshFiles {
 	return sshFiles{
 		locate: func(name string) string { return filepath.Join(root, name) },
 		match: func(pattern string) ([]string, error) {
-			if _, err := os.ReadDir(filepath.Join(root, filepath.Dir(pattern))); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			if _, err := regularfile.ReadDir(filepath.Join(root, filepath.Dir(pattern))); err != nil && !errors.Is(err, fs.ErrNotExist) {
 				return nil, err
 			}
 			matches, err := filepath.Glob(filepath.Join(root, pattern))

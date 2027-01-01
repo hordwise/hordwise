@@ -1096,7 +1096,7 @@ func (s *Scanner) scanLegacyCurves(version uint16) ([]tlsreport.GroupReport, str
 	}
 
 	// The last curve found is the certificate's own: were there others?
-	s.curvesHidden = !keepNeeded && picked[len(picked)-1] == needed && len(remaining) > 0
+	s.curvesHidden = !keepNeeded && len(picked) > 0 && picked[len(picked)-1] == needed && len(remaining) > 0
 
 	preference := ""
 	if len(picked) >= 2 {

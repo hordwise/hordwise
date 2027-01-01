@@ -121,6 +121,10 @@ type Options struct {
 	// pointer, where there is none.
 	OpenVPNKey any
 
+	// Limit is how long the whole scan may go on making connections: 0 for
+	// defaultLimit. What it has found by then is reported as incomplete.
+	Limit time.Duration
+
 	// Via is how every connection of the scan is opened (package connect):
 	// nil for the ordinary way, from this machine's own network. The host
 	// scan gives the way into a container's network, for a service there;
@@ -148,6 +152,10 @@ type Options struct {
 	advertisedQUIC bool
 }
 
+// defaultLimit is far more than any server needs: most scans take seconds, and those of slow
+// servers that limit connections a few minutes.
+const defaultLimit = 20 * time.Minute
+
 // Scan scans one server and reports what it saw. It passes no judgement on
 // it: that is package judge's work. It returns an error only if the scan could not
 // start at all (unknown host, nothing listening, and so on).
@@ -156,6 +164,12 @@ func Scan(options Options) (*netreport.Service, error) {
 	if options.Timeout == 0 {
 		options.Timeout = 5 * time.Second
 	}
+
+	if options.Limit == 0 {
+		options.Limit = defaultLimit
+	}
+	// A scan that this one leads to (a redirect, QUIC) is given this Way, and ends with it.
+	options.Via = connect.Within(options.Via, options.Limit)
 
 	// Look the host up once, so every connection goes to the same machine
 	// even if the name has several addresses. chooseProtocol settles which of

@@ -77,6 +77,11 @@ func IsUTF16(path string) (bool, error) {
 		return false, err
 	}
 	defer file.Close()
+	return StartsUTF16(file)
+}
+
+// StartsUTF16 is IsUTF16 for a file that is open, and at its start.
+func StartsUTF16(file io.Reader) (bool, error) {
 	start := make([]byte, len(markUTF16LE))
 	if _, err := io.ReadFull(file, start); err != nil {
 		if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {

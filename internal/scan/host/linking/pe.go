@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/hordwise/hordwise/internal/scan/host/programfile"
 	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
@@ -40,7 +41,7 @@ func readPE(path string) *object {
 	if _, err := io.ReadFull(file, magic); err != nil || !bytes.Equal(magic, []byte("MZ")) {
 		return nil
 	}
-	f, err := pe.NewFile(file)
+	f, err := programfile.PE(file)
 	if err != nil {
 		return nil
 	}

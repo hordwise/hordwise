@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/hordwise/hordwise/internal/util/wording"
@@ -58,7 +59,7 @@ func ReadKeystoreWithPassword(data []byte, password string) (Keystore, error) {
 		case err != nil:
 		case len(contents.trusted)+len(contents.others) == 0 && contents.encrypted:
 			err = ErrEncrypted
-		case len(contents.unreadable) > 0:
+		case contents.unreadable.count > 0:
 			err = &PartError{contents.unreadable}
 		}
 	default:
@@ -75,7 +76,7 @@ type keystoreContents struct {
 	trusted, others []*x509.Certificate
 	keys            int
 	encrypted       bool
-	unreadable      []string // certificates that could not be read (PKCS #12)
+	unreadable      unreadable // certificates that could not be read (PKCS #12)
 }
 
 // ParseKeystore reads the trusted certificates of a JKS or PKCS #12
@@ -161,7 +162,7 @@ func readJKS(data []byte) (keystoreContents, error) {
 		return j.take(int(j.uint32()))
 	}
 
-	unreadable := []string{}
+	var bad unreadable
 	count := j.uint32()
 	for i := uint32(0); i < count && j.err == nil; i++ {
 		tag := j.uint32()
@@ -178,7 +179,7 @@ func readJKS(data []byte) (keystoreContents, error) {
 				}
 				parsed, err := x509.ParseCertificate(der)
 				if err != nil {
-					unreadable = append(unreadable, fmt.Sprintf("%s (%v)", alias, err))
+					bad.add(alias, err)
 					continue
 				}
 				contents.others = append(contents.others, parsed)
@@ -190,7 +191,7 @@ func readJKS(data []byte) (keystoreContents, error) {
 			}
 			parsed, err := x509.ParseCertificate(der)
 			if err != nil { // one bad certificate does not spoil the rest
-				unreadable = append(unreadable, fmt.Sprintf("%s (%v)", alias, err))
+				bad.add(alias, err)
 				continue
 			}
 			contents.trusted = append(contents.trusted, parsed)
@@ -202,17 +203,44 @@ func readJKS(data []byte) (keystoreContents, error) {
 			return contents, fmt.Errorf("entry %d is %s, which cannot be passed over; the rest was not read", i+1, what)
 		}
 	}
-	if j.err == nil && len(unreadable) > 0 {
-		return contents, &PartError{unreadable}
+	if j.err == nil && bad.count > 0 {
+		return contents, &PartError{bad}
 	}
 	return contents, j.err
 }
 
 // PartError means some certificates could not be read; the others were.
-type PartError struct{ unreadable []string }
+type PartError struct{ unreadable unreadable }
 
 func (e *PartError) Error() string {
-	return wording.Count(len(e.unreadable), "certificate") + " could not be read: " + strings.Join(e.unreadable, "; ")
+	text := wording.Count(e.unreadable.count, "certificate") + " could not be read: " + strings.Join(e.unreadable.first, "; ")
+	if more := e.unreadable.count - len(e.unreadable.first); more > 0 {
+		text += "; and " + strconv.Itoa(more) + " more"
+	}
+	return text
+}
+
+// unreadable are the certificates that could not be read. Only the first few are named: one
+// entry of a keystore can have any number of certificates, under a name of 64 KB.
+type unreadable struct {
+	count int
+	first []string
+}
+
+// add notes one, by its name in the keystore if it has one.
+func (u *unreadable) add(alias string, err error) {
+	const named, longest = 10, 100
+	if u.count++; u.count > named {
+		return
+	}
+	text := err.Error()
+	if alias != "" {
+		if letters := []rune(alias); len(letters) > longest {
+			alias = string(letters[:longest]) + "..."
+		}
+		text = alias + " (" + text + ")"
+	}
+	u.first = append(u.first, text)
 }
 
 // PKCS #12 object identifiers.
@@ -245,7 +273,7 @@ func parsePKCS12(data []byte) ([]*x509.Certificate, error) {
 		return nil, err
 	}
 	var partly error
-	if len(contents.unreadable) > 0 {
+	if contents.unreadable.count > 0 {
 		partly = &PartError{contents.unreadable}
 	}
 	if len(contents.trusted) > 0 {
@@ -306,7 +334,7 @@ func readPKCS12(data []byte, password string) (keystoreContents, error) {
 			}
 			certificate, isTrusted, err := certificateBag(bag)
 			if err != nil { // one bad certificate does not spoil the rest
-				contents.unreadable = append(contents.unreadable, err.Error())
+				contents.unreadable.add("", err)
 				continue
 			}
 			if certificate == nil {

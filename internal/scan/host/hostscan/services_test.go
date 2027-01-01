@@ -5,11 +5,13 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"errors"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -634,5 +636,24 @@ func TestProbeServicesTomcatKeystore(t *testing.T) {
 	}
 	if text, _ := json.Marshal(report); strings.Contains(string(text), "changeit") {
 		t.Error("the keystore password is in the report")
+	}
+}
+
+// Programs that answer slowly on many ports cannot keep the scan for ever.
+func TestProbeServicesStopsInTime(t *testing.T) {
+	defer func(was time.Duration) { probesLimit = was }(probesLimit)
+	probesLimit = -1
+	report := &machinereport.Report{}
+	probeServices(report, t.TempDir(), &processreport.Result{Processes: []processreport.Process{{Program: "/usr/sbin/nginx", Ports: []int{1, 2}}}})
+	if report.ServiceCheck == nil || len(report.ServiceCheck.Services) != 2 {
+		t.Fatalf("got %+v", report.ServiceCheck)
+	}
+	for _, service := range report.ServiceCheck.Services {
+		if service.NotChecked != servicereport.NoTimeLeft {
+			t.Errorf("port %d: %q", service.Port, service.NotChecked)
+		}
+	}
+	if c := hostCoverage(report, Options{ProbeServices: true}); !slices.Contains(c.Incomplete, coverage.ServiceCheckIncomplete) {
+		t.Errorf("got %q", c.Incomplete)
 	}
 }

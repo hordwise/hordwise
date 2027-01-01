@@ -50,6 +50,7 @@ func (s *Scanner) prefersMLKEM(report *ikereport.Report, supportedGroups []uint1
 		if len(additional) > 0 {
 			offer = append(offer, acceptedProposals(report, classical, additional)...)
 		}
+		withAdditional := len(offer)
 		if len(mlkem) > 0 {
 			offer = append(offer, acceptedProposals(report, mlkem, nil)...)
 		}
@@ -62,6 +63,12 @@ func (s *Scanner) prefersMLKEM(report *ikereport.Report, supportedGroups []uint1
 		if response.Chosen != nil {
 			if choseMLKEM(response.Chosen.Transforms) {
 				return &yes
+			}
+			// The offers with an additional exchange come first. One of those
+			// chosen, but answered without it, is not a choice of classical key
+			// exchange: the server left out what it did not understand.
+			if int(response.Chosen.Number) <= withAdditional {
+				s.leftOut = true
 			}
 			return &no
 		}

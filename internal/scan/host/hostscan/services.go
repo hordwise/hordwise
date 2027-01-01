@@ -35,6 +35,13 @@ import (
 // are on this machine, so they answer at once or not at all.
 const probeTimeout = 3 * time.Second
 
+// Any user can have a program listen that answers nothing, or very slowly, on as many ports
+// as they like. probeLimit is how long one scan of a port may take, and probesLimit how long
+// they may take together: what is left then is listed as not checked. Most take under a second.
+const probeLimit = time.Minute
+
+var probesLimit = 20 * time.Minute // tests make it shorter
+
 // probeServices connects to the listening services and records what each
 // accepted. They are done one at a time, to be gentle with them.
 //
@@ -67,11 +74,16 @@ func probeServices(report *machinereport.Report, root string, processes *process
 	}
 	// The sites that containers' labels give to Traefik, wherever it runs itself.
 	fromLabels := serviceconf.TraefikLabelNames(containers.RunningLabels(root, serviceconf.IsTraefikLabel))
+	started := time.Now()
 	// Each folder's names are read once.
 	names := map[string]map[int]*serviceconf.WebPort{}
 	for i := range targets {
 		service := &targets[i]
 		if service.NotChecked != "" {
+			continue
+		}
+		if time.Since(started) > probesLimit {
+			service.NotChecked = servicereport.NoTimeLeft
 			continue
 		}
 		if names[roots[i]+"|"+service.Container] == nil {
@@ -324,8 +336,13 @@ func probeSites(service *collecting.ProbeTarget, names []string, already string,
 	}
 	original := service.NotChecked
 	unanswered := []string{} // said, not dropped: such a site is not one that answers like the default
+	started := time.Now()
 	for _, name := range names {
 		if name == already { // the default was asked with this name
+			continue
+		}
+		if time.Since(started) > 2*probeLimit {
+			unanswered = append(unanswered, noAnswerFor(name, servicereport.NoTimeLeft))
 			continue
 		}
 		if service.TLS == nil {
@@ -410,7 +427,7 @@ func attempt(service *collecting.ProbeTarget, name string) (done bool, failure s
 	}
 	result, err := scanner.Scan(scanner.Options{
 		Host: service.Address, Port: strconv.Itoa(service.Port), Protocol: protocol, ServerName: name, OnlyThisName: true, // (see probeService and probeSites)
-		Timeout: probeTimeout, Via: service.Via,
+		Timeout: probeTimeout, Limit: probeLimit, Via: service.Via,
 		// Only this port: no web request, and no QUIC.
 		RedirectCheck: scanner.RedirectOff, QUICCheck: scanner.QUICCheckOff,
 		// Anything that greets as MySQL is left alone, unless it is

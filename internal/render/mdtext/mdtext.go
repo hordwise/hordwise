@@ -7,7 +7,10 @@
 // in one place.
 package mdtext
 
-import "strings"
+import (
+	"regexp"
+	"strings"
+)
 
 // escaper puts a backslash before each character that Markdown could
 // otherwise act on: emphasis (* ~; _ is handled by escapeUnderscores), code (`), links and images ([ ] !),
@@ -15,11 +18,18 @@ import "strings"
 // The backslash itself is escaped first. Dots, dashes, colons and
 // parentheses that do nothing in the middle of a line are left alone, so
 // addresses such as 10.0.0.1:443 stay readable in the raw file.
+//
+// GitHub makes a link of a bare web address ("http://..." or "www...."), and takes
+// what follows it, backslashes too, as part of the address. That undoes the escaping of
+// the character after the backslash, so such an address is broken up (webAddress).
 var escaper = strings.NewReplacer(
 	`\`, `\\`, "`", "\\`", "*", `\*`, "~", `\~`,
 	"[", `\[`, "]", `\]`, "!", `\!`, "<", `\<`, ">", `\>`,
 	"|", `\|`, "#", `\#`, "&", `\&`,
 )
+
+// webAddress finds what makes GitHub start a link, at the character to escape.
+var webAddress = regexp.MustCompile(`(?i)www\.|://`)
 
 // Escape makes text safe to put on one line of a Markdown file. Control
 // characters, including line breaks, become spaces first: the text cannot
@@ -38,6 +48,12 @@ func Escape(text string) string {
 		return r
 	}, text)
 	flat = escapeUnderscores(escaper.Replace(strings.TrimLeft(flat, " ")))
+	flat = webAddress.ReplaceAllStringFunc(flat, func(found string) string {
+		if strings.HasPrefix(found, ":") {
+			return `\` + found
+		}
+		return found[:3] + `\.`
+	})
 
 	if flat != "" && strings.ContainsRune("-+=", rune(flat[0])) {
 		return `\` + flat

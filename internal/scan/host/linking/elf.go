@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strconv"
 
+	"github.com/hordwise/hordwise/internal/scan/host/programfile"
 	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
@@ -29,15 +30,13 @@ func readELF(path string) *object {
 	if _, err := io.ReadFull(file, magic); err != nil || !bytes.Equal(magic, []byte(elf.ELFMAG)) {
 		return nil
 	}
-	f, err := elf.NewFile(file)
+	f, err := programfile.ELF(file)
 	if err != nil || (f.Type != elf.ET_EXEC && f.Type != elf.ET_DYN) {
 		return nil
 	}
 	o := &object{format: "elf" + strconv.Itoa(classBits(f.Class)) + "/" + strconv.Itoa(int(f.Machine))}
-	o.needed, _ = f.DynString(elf.DT_NEEDED)
-	rpath, _ := f.DynString(elf.DT_RPATH)
-	runpath, _ := f.DynString(elf.DT_RUNPATH)
-	o.rpath, o.runpath = splitFolders(rpath), splitFolders(runpath)
+	dynamic := programfile.ReadDynamic(file, f)
+	o.needed, o.rpath, o.runpath = dynamic.Needed, splitFolders(dynamic.RPath), splitFolders(dynamic.RunPath)
 
 	// A program names the loader that starts it (its "interpreter"). Some
 	// libraries do too (glibc's libc.so.6 can be run to print its

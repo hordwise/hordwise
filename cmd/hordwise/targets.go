@@ -120,7 +120,7 @@ func readTargetsFrom(input io.Reader, name string) ([]target, error) {
 	if bytes.HasPrefix(start, []byte("<")) {
 		return nil, fmt.Errorf("%s looks like XML (nmap's output?), not a list of targets. Turn it into a list with the first of these commands, read the list, and then scan it with the second:\n"+
 			"  hordwise nmap-to-list %s > targets.txt\n"+
-			"  hordwise scan --targets targets.txt", name, name)
+			"  hordwise scan --targets targets.txt", name, quoted(name))
 	}
 	return parseTargets(reader, name)
 }

@@ -8,9 +8,16 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
+	"crypto/rsa"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/coverage"
+	"github.com/hordwise/hordwise/internal/util/connect"
 	"math/big"
+	"net"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -140,5 +147,47 @@ func TestChainRootNotTrusted(t *testing.T) {
 	}
 	if report.Chain[0].IssuerKey != nil {
 		t.Errorf("intermediate's issuer key = %+v, want unknown (root not found)", report.Chain[0].IssuerKey)
+	}
+}
+
+// Checking a signature with a key of this length takes seconds, and a server chooses both the
+// key and how many certificates have it.
+func TestEnormousKeysAreNotUsed(t *testing.T) {
+	root, leaf := newTestKey(t, elliptic.P256()), newTestKey(t, elliptic.P256())
+	issuer := issue(t, "issuer", root, true, nil, nil)
+	certificate := issue(t, "www.example.com", leaf, false, issuer, root)
+	if found := findIssuer(certificate, []*x509.Certificate{issuer}); found.match != tlsreport.IssuerMatchSignature {
+		t.Fatalf("got %+v", found)
+	}
+	enormous := *issuer
+	enormous.Raw = []byte("another")
+	enormous.PublicKeyAlgorithm = x509.RSA
+	enormous.PublicKey = &rsa.PublicKey{N: new(big.Int).Lsh(big.NewInt(1), certinfo.MaxRSABits), E: 65537}
+	if certinfo.CanCheck(&enormous) || !certinfo.CanCheck(issuer) {
+		t.Error("the wrong keys are refused")
+	}
+	if _, err := verifyChain([]*x509.Certificate{certificate, &enormous}, ""); err == nil || !strings.Contains(err.Error(), "16384 bits") {
+		t.Errorf("got %v", err)
+	}
+}
+
+func TestLongChains(t *testing.T) {
+	raw := issue(t, "www.example.com", newTestKey(t, elliptic.P256()), false, nil, nil).Raw
+	c := newCertificateCollection()
+	if err := c.addRaw(slices.Repeat([][]byte{raw}, 10*maxChain), "TLS 1.3"); err != nil || len(c.chains[c.order[0]]) != maxChain {
+		t.Errorf("%d certificates, %v", len(c.chains[c.order[0]]), err)
+	}
+}
+
+// A scan that has no time left says so, and makes no more connections.
+func TestOutOfTime(t *testing.T) {
+	dials := 0
+	s := &Scanner{Address: "127.0.0.1:1", Host: "127.0.0.1", Timeout: time.Second, Dial: func() (net.Conn, error) {
+		dials++
+		return connect.Dial(connect.Within(nil, 0), "tcp", "127.0.0.1:1", time.Second)
+	}}
+	report := s.Scan()
+	if dials != 1 || len(report.Incomplete) == 0 || len(report.Problems) != 1 || !coverage.SaysStoppedEarly(report.Problems[0]) {
+		t.Errorf("%d tries, %q, %q", dials, report.Incomplete, report.Problems)
 	}
 }

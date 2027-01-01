@@ -10,6 +10,7 @@
 package services
 
 import (
+	"cmp"
 	"net"
 	"path/filepath"
 	"slices"
@@ -68,25 +69,40 @@ type Collector struct{}
 
 var _ collecting.Probing = Collector{}
 
-// listener is one port and the programs listening on it.
+// listener is one address and port, and the programs listening there.
 type listener struct {
+	port              int
+	ordinary          bool   // started by an ordinary user (Process.Ordinary)
 	application, home string // the kind of Java server, if told
 	address           string
 	programs          []string // their file names, as the running programs report them
 	paths             []string
 }
 
+// isSameService says whether a program that has the same port at another address is the
+// listener's own: the same file, started by the same kind of user. It is one service then,
+// listed once. A program known only by its name, as another user's is, may be any other.
+func (l *listener) isSameService(path string, ordinary bool) bool {
+	return filepath.IsAbs(path) && l.ordinary == ordinary && slices.Contains(l.paths, path)
+}
+
 // Targets lists the listening ports, saying which to connect to and how.
 func (Collector) Targets(processes processreport.Result) []collecting.ProbeTarget {
-	ports := map[int]*listener{}
-	add := func(port int, address, program, path, application, home string) {
-		l := ports[port]
-		if l == nil {
-			l = &listener{address: address}
-			ports[port] = l
+	listeners := []*listener{}
+	add := func(port int, address, program, path, application, home string, ordinary bool) {
+		// Two programs can have the same port at different addresses, and are then two
+		// services. Any user can take a service's port at an address that it leaves free.
+		at := slices.IndexFunc(listeners, func(l *listener) bool { return l.port == port && l.address == address })
+		if at < 0 {
+			at = slices.IndexFunc(listeners, func(l *listener) bool { return l.port == port && l.isSameService(path, ordinary) })
 		}
-		// An IPv4 address is preferred, and then the lower one, so that
-		// the choice is the same whatever order the programs come in.
+		if at < 0 {
+			at = len(listeners)
+			listeners = append(listeners, &listener{port: port, address: address, ordinary: ordinary})
+		}
+		l := listeners[at]
+		// IPv4 is preferred, so that the choice is the same whatever order the
+		// programs come in.
 		if better(address, l.address) {
 			l.address = address
 		}
@@ -101,21 +117,19 @@ func (Collector) Targets(processes processreport.Result) []collecting.ProbeTarge
 	// A process that could not be read still has a name and ports.
 	for _, process := range slices.Concat(processes.Processes, processes.Unread) {
 		for _, port := range process.Ports {
-			add(port, process.Addresses[port], filepath.Base(process.Program), process.Program, process.Application, process.Home)
+			add(port, process.Addresses[port], filepath.Base(process.Program), process.Program, process.Application, process.Home, process.Ordinary)
 		}
 	}
 	for _, port := range processes.KernelPorts {
-		add(port, processes.KernelAddresses[port], windowsKernel, windowsKernel, "", "")
+		add(port, processes.KernelAddresses[port], windowsKernel, windowsKernel, "", "", false)
 	}
 
-	numbers := []int{}
-	for port := range ports {
-		numbers = append(numbers, port)
-	}
-	sort.Ints(numbers)
+	slices.SortFunc(listeners, func(a, b *listener) int {
+		return cmp.Or(cmp.Compare(a.port, b.port), cmp.Compare(a.address, b.address))
+	})
 	targets := []collecting.ProbeTarget{}
-	for _, port := range numbers {
-		l := ports[port]
+	for _, l := range listeners {
+		port := l.port
 		if port == 22 || slices.ContainsFunc(l.programs, isSSHServer) {
 			continue
 		}

@@ -32,6 +32,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/hordwise/hordwise/internal/scan/host/programfile"
 	"github.com/hordwise/hordwise/internal/scan/host/regularfile"
 )
 
@@ -88,12 +89,7 @@ func Read(path string) (program Program, isGo bool) {
 	if err != nil || !info.Mode().IsRegular() || info.Size() < minimumSize || info.Size() > maximumSize {
 		return Program{}, false
 	}
-	file, err := regularfile.Open(path)
-	if err != nil {
-		return Program{}, false
-	}
-	defer file.Close()
-	build, err := buildinfo.Read(file)
+	build, err := programfile.GoBuild(path)
 	if err != nil {
 		return Program{}, false
 	}

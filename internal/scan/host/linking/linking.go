@@ -154,7 +154,12 @@ func (g *Graph) read(real string) *object {
 		g.formats[key(real)] = ""
 		return nil
 	}
-	o := readELF(real) // elf.go
+	// On Windows only its own kind counts. The folders named in a file of the other could be
+	// another computer's (//name/share), and looking there would sign in to it.
+	var o *object
+	if runtime.GOOS != "windows" || g.rootOrEmpty() != "" { // the second: a test's folder
+		o = readELF(real) // elf.go
+	}
 	if o == nil {
 		o = readPE(real) // pe.go
 	}
@@ -325,12 +330,16 @@ func (g *Graph) matching(o *object, candidate string) string {
 	return real
 }
 
+// maxFolders is how many folders of its own a file may name. Each is looked in for each
+// library that it needs; real programs name a few.
+const maxFolders = 50
+
 // expand turns the folders of an RPATH or RUNPATH into real places:
 // $ORIGIN is the file's own folder; $LIB is "lib64" or "lib" (both are
 // tried); other variables are passed over.
 func (g *Graph) expand(o *object, folders []string) []string {
 	expanded := []string{}
-	for _, folder := range folders {
+	for _, folder := range folders[:min(len(folders), maxFolders)] {
 		folder = strings.ReplaceAll(folder, "${ORIGIN}", "$ORIGIN")
 		folder = strings.ReplaceAll(folder, "${LIB}", "$LIB")
 		choices := []string{folder}

@@ -13,6 +13,9 @@ func TestHTTP3Target(t *testing.T) {
 		{`h3="[2001:db8::1]:443"`, "2001:db8::1", "443", true},
 		{`h3="example.com"`, "", "", false},
 		{`h3=`, "", "", false},
+		// These would go into a command to copy.
+		{`h3="a$(id).example.com:443"`, "", "", false},
+		{`h3=":443|id"`, "", "", false},
 	}
 	for _, test := range tests {
 		host, port, err := HTTP3Target(test.advert)

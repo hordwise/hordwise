@@ -14,7 +14,8 @@ import (
 // that carry it on, without comments and empty lines.
 func propertyLines(text string) []string {
 	result := []string{}
-	carried := false // the line before is carried on by this one
+	carried, more := false, pieces{} // the line before is carried on by this one
+	defer func() { more.join(result, "") }()
 	for _, line := range strings.Split(text, "\n") {
 		line = strings.TrimSpace(line)
 		if !carried && (line == "" || line[0] == '#' || line[0] == '!') {
@@ -27,7 +28,7 @@ func propertyLines(text string) []string {
 			line = line[:len(line)-1]
 		}
 		if carried {
-			result[len(result)-1] += line
+			more[len(result)-1] = append(more[len(result)-1], line)
 		} else {
 			result = append(result, line)
 		}

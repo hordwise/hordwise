@@ -45,6 +45,7 @@ import (
 	"bytes"
 	"cmp"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -214,6 +215,10 @@ func besideChromium(path string) bool {
 	return false
 }
 
+// maxSearched is how much of one file is searched. A file can say that it is larger than any
+// disk, and hold next to nothing. (Tests make it smaller.)
+var maxSearched int64 = regularfile.MaxProgram
+
 // IdentifyBuiltIn reads a file that MayHaveBuiltIn picked.
 // openSSL is false for a file that is already reported as OpenSSL: the
 // library itself, a provider, or Node.js.
@@ -233,8 +238,9 @@ func IdentifyBuiltIn(path string, openSSL bool) ([]Found, error) {
 	// across the join is still seen.
 	buffer := make([]byte, overlap+blockSize)
 	kept := 0
+	limited := &io.LimitedReader{R: file, N: maxSearched}
 	for {
-		n, err := io.ReadFull(file, buffer[kept:])
+		n, err := io.ReadFull(limited, buffer[kept:])
 		total := kept + n
 		marks.look(buffer[:total])
 		if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
@@ -258,7 +264,12 @@ func IdentifyBuiltIn(path string, openSSL bool) ([]Found, error) {
 		// The file is a library that is already reported by its name.
 		marks.openSSLDir, marks.wolfSSLTLS, marks.mbedTLS, marks.awsLC = false, false, false, nil
 	}
-	return marks.found(path, marks.boringSSL && marks.tls && besideChromium(path)), nil
+	found := marks.found(path, marks.boringSSL && marks.tls && besideChromium(path))
+	if limited.N == 0 {
+		// What was found in the first part is there all the same.
+		return found, fmt.Errorf("only its first %d MB were searched for built-in TLS libraries", maxSearched>>20)
+	}
+	return found, nil
 }
 
 // isProgram recognises Linux, Windows and macOS program files.

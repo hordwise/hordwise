@@ -57,8 +57,9 @@ func hybridGroupIn(locate locator, home string) (inFiles, byDefault scalar.Tri) 
 		if byDefault.IsYes() {
 			return scalar.Yes, scalar.Yes // no need to read 140 MB as well
 		}
-		hybrid, classic := searchReader(file)
-		return groupFrom(hybrid, classic), byDefault
+		left := int64(regularfile.MaxProgram)
+		hybrid, classic := searchReader(file, &left)
+		return groupFrom(hybrid, classic && left > 0), byDefault // else not all of it was read
 	}
 	// Java 8.
 	for _, jar := range []string{filepath.Join(home, "jre", "lib", "jsse.jar"), filepath.Join(home, "lib", "jsse.jar"),
@@ -81,6 +82,10 @@ func groupFrom(hybrid, classic bool) scalar.Tri {
 	return scalar.Unknown
 }
 
+// maxTLSClasses is how much of the TLS classes in one jar is searched, which are some two
+// megabytes. A small jar can hold any number of zeros, compressed.
+const maxTLSClasses = 64 << 20
+
 // searchJar searches the TLS classes inside a Java 8 jar file; read is
 // false when the file is not there or not a jar, or holds no TLS classes,
 // so another file can be tried.
@@ -91,6 +96,7 @@ func searchJar(path string) (inFiles, byDefault scalar.Tri, read bool) {
 	}
 	defer file.Close()
 	hybrid, classic, seen := false, false, false
+	left := int64(maxTLSClasses)
 	for _, entry := range archive.File {
 		name, inPackage := strings.CutPrefix(entry.Name, tlsPackage+"/")
 		name, isClass := strings.CutSuffix(name, ".class")
@@ -107,7 +113,7 @@ func searchJar(path string) (inFiles, byDefault scalar.Tri, read bool) {
 				byDefault = hybridByDefault(class)
 			}
 		} else if !hybrid { // else there is nothing more to learn
-			h, c := searchReader(content)
+			h, c := searchReader(content, &left)
 			hybrid, classic = h, classic || c
 		}
 		content.Close()
@@ -115,19 +121,22 @@ func searchJar(path string) (inFiles, byDefault scalar.Tri, read bool) {
 	if !seen {
 		return scalar.Unknown, scalar.Unknown, false
 	}
-	return groupFrom(hybrid || byDefault.IsYes(), classic), byDefault, true
+	return groupFrom(hybrid || byDefault.IsYes(), classic && left > 0), byDefault, true
 }
 
 // searchReader reads a file through once, in blocks, looking for both
 // names. Each block starts with the end of the one before, so a name lying
-// across the join is still seen.
-func searchReader(r io.Reader) (hybrid, classic bool) {
+// across the join is still seen. left is how much more may be read, 0 once that
+// was not enough.
+func searchReader(r io.Reader, left *int64) (hybrid, classic bool) {
+	limited := &io.LimitedReader{R: r, N: *left}
+	defer func() { *left = limited.N }()
 	const blockSize = 1 << 20
 	overlap := len(hybridGroupName) - 1
 	buffer := make([]byte, overlap+blockSize)
 	kept := 0
 	for {
-		n, err := io.ReadFull(r, buffer[kept:])
+		n, err := io.ReadFull(limited, buffer[kept:])
 		total := kept + n
 		block := buffer[:total]
 		hybrid = hybrid || bytes.Contains(block, hybridGroupName)

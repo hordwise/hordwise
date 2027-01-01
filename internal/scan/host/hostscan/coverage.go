@@ -5,6 +5,7 @@ import (
 
 	"github.com/hordwise/hordwise/internal/data/report/coverage"
 	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/servicereport"
 )
 
 // hostCoverage gathers how much a host scan covered, once the report holds
@@ -46,7 +47,7 @@ func hostCoverage(report *machinereport.Report, options Options) *coverage.Host 
 	incomplete(options.ProbeServices && report.ServiceCheck == nil, coverage.ServiceCheckFailed)
 	if report.ServiceCheck != nil {
 		for _, service := range report.ServiceCheck.Services {
-			incomplete(service.TLS != nil && len(service.TLS.Incomplete) > 0, coverage.ServiceCheckIncomplete)
+			incomplete(service.TLS != nil && len(service.TLS.Incomplete) > 0 || service.NotChecked == servicereport.NoTimeLeft, coverage.ServiceCheckIncomplete)
 			for _, site := range service.Sites {
 				incomplete(site.TLS != nil && len(site.TLS.Incomplete) > 0, coverage.ServiceCheckIncomplete)
 			}

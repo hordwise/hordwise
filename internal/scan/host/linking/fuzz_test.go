@@ -22,6 +22,6 @@ func FuzzProgramFile(f *testing.F) {
 		}
 		readELF(file)
 		readPE(file)
-		importedSymbols(file)
+		importsSymbol(file, func(string) bool { return false })
 	})
 }

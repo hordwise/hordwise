@@ -10,6 +10,9 @@ const (
 	WouldBeBanned = "it is MySQL or MariaDB, and Hordwise connects to those only on loopback. " + mayBlock
 	MayBeBanned   = "it may lead to MySQL or MariaDB in a container or on another machine. " + mayBlock
 
+	// NoTimeLeft is for a port that was not reached in the time the check may take.
+	NoTimeLeft = "there was no time left for it, as other services answered slowly"
+
 	mayBlock = "Both can block this machine's address after unfinished connections"
 )
 
