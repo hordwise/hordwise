@@ -3681,6 +3681,17 @@
           },
           "type": "array"
         },
+        "image_signing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/signingreport.ImageSigning"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Which container images Podman and programs that share its settings accept, and the keys they check signatures with; null where no settings say."
+        },
         "java": {
           "description": "The Java installations found.",
           "items": {
@@ -3993,6 +4004,7 @@
         "fips_mode",
         "gnutls_config",
         "go_programs",
+        "image_signing",
         "java",
         "java_libraries",
         "kerberos",
@@ -6191,6 +6203,214 @@
         "primitives",
         "setting",
         "status"
+      ],
+      "type": "object"
+    },
+    "signingreport.ImageAuthority": {
+      "description": "A certificate authority for image signatures.",
+      "properties": {
+        "issuer": {
+          "description": "Who issued the certificate.",
+          "type": "string"
+        },
+        "not_before": {
+          "description": "When it starts to be valid.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "serial_number": {
+          "description": "Its serial number, in hexadecimal.",
+          "type": "string"
+        },
+        "signature_algorithm": {
+          "description": "How it was signed.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "issuer",
+        "not_before",
+        "serial_number",
+        "signature_algorithm"
+      ],
+      "type": "object"
+    },
+    "signingreport.ImageKey": {
+      "description": "A key trusted to sign container images.",
+      "properties": {
+        "algorithm": {
+          "description": "The key's algorithm; empty where not_read says why.",
+          "type": "string"
+        },
+        "bits": {
+          "description": "The size of the key in bits; null where there is none or it is not known.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "certificate": {
+          "$ref": "#/$defs/signingreport.ImageAuthority",
+          "description": "The rest of a certificate authority's certificate; absent for a key."
+        },
+        "curve": {
+          "description": "The elliptic curve, for an elliptic-curve key.",
+          "type": "string"
+        },
+        "expired": {
+          "description": "Whether it has expired, which means that no image is accepted because of it. Never set for a Fulcio authority, as what it signed in time still counts.",
+          "type": "boolean"
+        },
+        "expires": {
+          "description": "When the key or certificate expires.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "fingerprint": {
+          "description": "An OpenPGP key's fingerprint, or the SHA-256 of a Sigstore key or a certificate.",
+          "type": "string"
+        },
+        "name": {
+          "description": "An OpenPGP key's user ID or a certificate's subject.",
+          "type": "string"
+        },
+        "not_read": {
+          "description": "A sentence saying why Hordwise could not read the key.",
+          "type": "string"
+        },
+        "revoked": {
+          "description": "Whether it has been revoked.",
+          "type": "boolean"
+        },
+        "subkey": {
+          "description": "Whether it is a subkey.",
+          "type": "boolean"
+        },
+        "trusted_by": {
+          "description": "The files it was found in, with the registries they are for.",
+          "items": {
+            "$ref": "#/$defs/signingreport.ImageKeySource"
+          },
+          "type": "array"
+        },
+        "use": {
+          "description": "What the key signs.",
+          "examples": [
+            "image signatures",
+            "log of signatures",
+            "certificate authority, Fulcio",
+            "certificate authority"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "bits",
+        "expired",
+        "revoked",
+        "subkey",
+        "trusted_by",
+        "use"
+      ],
+      "type": "object"
+    },
+    "signingreport.ImageKeySource": {
+      "description": "Where an image-signing key was found.",
+      "properties": {
+        "file": {
+          "description": "The file, or the policy that the key is written in.",
+          "type": "string"
+        },
+        "policy": {
+          "description": "The policy that names it.",
+          "type": "string"
+        },
+        "registries": {
+          "description": "The registries, or parts of one, that it is for.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "user": {
+          "description": "The user whose policy it is; absent for the machine's.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "policy",
+        "registries"
+      ],
+      "type": "object"
+    },
+    "signingreport.ImagePolicy": {
+      "description": "One policy.json that is in force.",
+      "properties": {
+        "file": {
+          "description": "The file.",
+          "type": "string"
+        },
+        "not_read": {
+          "description": "A sentence saying why Hordwise could not read it.",
+          "type": "string"
+        },
+        "other_registries": {
+          "description": "What happens to images from registries that the policy does not name; absent where not_read says why.",
+          "examples": [
+            "accepted unsigned",
+            "refused",
+            "signature required"
+          ],
+          "type": "string"
+        },
+        "refused_registries": {
+          "description": "The registries it names and refuses.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unsigned_registries": {
+          "description": "The registries it names and asks no signature of.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "user": {
+          "description": "The user whose own it is; absent for the machine's.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "refused_registries",
+        "unsigned_registries"
+      ],
+      "type": "object"
+    },
+    "signingreport.ImageSigning": {
+      "description": "Which container images are accepted.",
+      "properties": {
+        "keys": {
+          "description": "The keys that signatures of images are checked with.",
+          "items": {
+            "$ref": "#/$defs/signingreport.ImageKey"
+          },
+          "type": "array"
+        },
+        "policies": {
+          "description": "The settings in force: the machine's, and those of users who have their own.",
+          "items": {
+            "$ref": "#/$defs/signingreport.ImagePolicy"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "keys",
+        "policies"
       ],
       "type": "object"
     },

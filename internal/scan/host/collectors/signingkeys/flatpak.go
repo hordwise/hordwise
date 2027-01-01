@@ -49,15 +49,20 @@ func flatpakFolders(root string) []string {
 			}
 		}
 	}
+	for _, home := range homeFolders(root) {
+		folders = append(folders, home+"/"+flatpakUserFolder)
+	}
+	return folders
+}
+
+// homeFolders are the home folders of root and of the users.
+func homeFolders(root string) []string {
 	homes := []string{"/root"}
 	entries, _ := os.ReadDir(filepath.Join(root, "home"))
 	for _, entry := range entries {
 		homes = append(homes, "/home/"+entry.Name())
 	}
-	for _, home := range homes {
-		folders = append(folders, home+"/"+flatpakUserFolder)
-	}
-	return folders
+	return homes
 }
 
 const (

@@ -35,8 +35,8 @@ type Collector struct{}
 
 var _ collecting.Collecting = Collector{}
 
-// Collect reads the package managers' signing keys, the kernel's and Secure
-// Boot's. It needs the package manager, which an earlier part of the scan
+// Collect reads the package managers' signing keys, those for container images, the
+// kernel's and Secure Boot's. It needs the package manager, which an earlier part of the scan
 // has put in the report. A key has expired if it had by the time the scan
 // started.
 func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
@@ -72,6 +72,9 @@ func (Collector) Collect(report *machinereport.Report, root string, _ *collectin
 		report.UnsignedRepositories = append(report.UnsignedRepositories, unsigned...)
 	}
 	report.SigningKeys = signingKeysFrom(root, keyrings, now)
+	if system := report.Machine.OS; system == "linux" || system == "freebsd" {
+		report.ImageSigning = ReadImageSigning(root, system, now)
+	}
 
 	if report.Machine.OS == "linux" {
 		report.KernelKeys = kernelKeysReport(ReadKernelKeys(root))

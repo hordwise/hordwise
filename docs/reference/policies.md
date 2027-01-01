@@ -260,7 +260,7 @@ A `uses` section judges a primitive differently for one way of using it:
 | `hybrid-classical` | The classical half of a hybrid with ML-KEM or sntrup761 |
 | `strong-mac` | SSH and IKE ciphers when every possible MAC passes |
 | `weak-mac` | SSH and IKE ciphers when a non-compliant MAC could be chosen |
-| `software-signing` | Keys a machine trusts to sign software: package keys and Secure Boot (host scan) |
+| `software-signing` | Keys a machine trusts to sign software: package keys, image keys and Secure Boot (host scan) |
 
 The most specific rule wins: a root rule, then a `certificate-authority` rule,
 then the general one. Libraries follow only general rules.

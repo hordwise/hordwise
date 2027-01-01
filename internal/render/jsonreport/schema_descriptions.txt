@@ -534,6 +534,7 @@ store_certificates: Certificates in other Windows certificate stores.
 store_certificates_left_out: Store certificates counted but not listed, by reason.
 software_signing_keys: The keys package managers trust to sign packages.
 unsigned_repositories: Package repositories whose packages are accepted without a signature (trusted=yes for apt, gpgcheck=0 for rpm, no signature_type for pkg, allow-untrusted for apk, SigLevel Never or Optional for pacman, gpg-verify=false for Flatpak).
+image_signing: Which container images Podman and programs that share its settings accept, and the keys they check signatures with; null where no settings say.
 secure_boot: Secure Boot's state and keys; null where Hordwise does not look.
 kernel_keys: How Linux checks kernel modules, and the keys it trusts; null elsewhere.
 java: The Java installations found.
@@ -1218,6 +1219,43 @@ trusted_by: The files it was found in, with the repositories that use them.
 file: The file, or the rpm database.
 repositories: The repositories that use it.
 all_repositories: Whether it applies to every repository that names no keys of its own.
+
+== signingreport.ImageSigning: Which container images are accepted.
+policies: The settings in force: the machine's, and those of users who have their own.
+keys: The keys that signatures of images are checked with.
+
+== signingreport.ImagePolicy: One policy.json that is in force.
+file: The file.
+user: The user whose own it is; absent for the machine's.
+not_read: A sentence saying why Hordwise could not read it.
+other_registries: What happens to images from registries that the policy does not name; absent where not_read says why. {accepted unsigned|refused|signature required}
+unsigned_registries: The registries it names and asks no signature of.
+refused_registries: The registries it names and refuses.
+
+== signingreport.ImageKey: A key trusted to sign container images.
+use: What the key signs. {image signatures|log of signatures|certificate authority, Fulcio|certificate authority}
+algorithm: The key's algorithm; empty where not_read says why.
+not_read: A sentence saying why Hordwise could not read the key.
+fingerprint: An OpenPGP key's fingerprint, or the SHA-256 of a Sigstore key or a certificate.
+name: An OpenPGP key's user ID or a certificate's subject.
+subkey: Whether it is a subkey.
+expires: When the key or certificate expires.
+expired: Whether it has expired, which means that no image is accepted because of it. Never set for a Fulcio authority, as what it signed in time still counts.
+revoked: Whether it has been revoked.
+certificate: The rest of a certificate authority's certificate; absent for a key.
+trusted_by: The files it was found in, with the registries they are for.
+
+== signingreport.ImageAuthority: A certificate authority for image signatures.
+issuer: Who issued the certificate.
+not_before: When it starts to be valid.
+serial_number: Its serial number, in hexadecimal.
+signature_algorithm: How it was signed.
+
+== signingreport.ImageKeySource: Where an image-signing key was found.
+file: The file, or the policy that the key is written in.
+policy: The policy that names it.
+user: The user whose policy it is; absent for the machine's.
+registries: The registries, or parts of one, that it is for.
 
 == signingreport.SecureBoot: Secure Boot.
 state: Whether Secure Boot is on. {on|off|setup mode|not UEFI|not read}

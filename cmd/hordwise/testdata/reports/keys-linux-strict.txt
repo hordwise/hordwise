@@ -308,6 +308,44 @@ CERTIFICATES AND KEYS
     “Quantum-vulnerable signing key” means that a future quantum computer could break the key. Only the
     publisher can replace it.
 
+  IMAGE-SIGNING KEYS
+  ------------------
+    This section lists the keys that Podman, and programs that share its settings, trust to sign
+    container images. A future quantum computer could forge the signature of a classical key, and have
+    this machine run an altered image. Only the publisher of the images can replace a key with a
+    post-quantum one. Expired and revoked keys are listed, but not assessed.
+
+    KEY            NAME               KEY ID             EXPIRES               FOUND IN
+    -------------  -----------------  -----------------  --------------------  -----------------
+    RSA 4096 bits                                                              /keys/images.pub
+        Used for:           image signatures
+        Registries:         registry.example, other.example
+        Policy compliance:  non-compliant (quantum-vulnerable signing key)
+    ECDSA P-256                                                                /keys/log.pub
+        Used for:           log of signatures
+        Registries:         registry.example
+        Policy compliance:  non-compliant (quantum-vulnerable signing key)
+    RSA 1024 bits  Small OpenPGP key  FEDCBA9876543210   never                 /keys/small.gpg
+        Used for:           image signatures
+        Registries:         gpg.example
+        Policy compliance:  non-compliant (quantum-vulnerable signing key; RSA key too small)
+    ECDSA P-256    CN=Old image root  a700000000000000…  2020-01-02 (expired)  /keys/roots.pem
+        Used for:           certificate authority
+        Registries:         pki.example
+        Policy compliance:  not assessed (expired)
+    not known                                                                  /keys/missing.pub
+        Used for:           image signatures
+        Registries:         missing.example
+        Policy compliance:  not assessed (images that need it are refused, as the file is missing)
+
+    The settings in /etc/containers/policy.json refuse images from every other registry.
+
+    The settings in /etc/containers/policy.json accept images from open.example without checking for a
+    signature.
+
+    The user ann's own settings, in /home/ann/.config/containers/policy.json, could not be read
+    (unexpected end of JSON input).
+
 
 DISK AND BOOT
 =========================================================================================================
@@ -491,6 +529,52 @@ PROBLEMS
             "RSA"
           ],
           "text": "quantum-vulnerable signing key"
+        }
+      ]
+    },
+    {
+      "part": "image_signing_key",
+      "item": "image signatures a100000000000000000000000000000000000000000000000000000000000000 (RSA 4096 bits)",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable signing key"
+        }
+      ]
+    },
+    {
+      "part": "image_signing_key",
+      "item": "log of signatures a200000000000000000000000000000000000000000000000000000000000000 (ECDSA P-256)",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "ECDSA",
+            "P-256"
+          ],
+          "text": "quantum-vulnerable signing key"
+        }
+      ]
+    },
+    {
+      "part": "image_signing_key",
+      "item": "image signatures 3123456789ABCDEF01234567FEDCBA9876543210 (RSA 1024 bits)",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable signing key"
+        },
+        {
+          "primitives": [
+            "RSA-1024"
+          ],
+          "text": "RSA key too small"
         }
       ]
     },
@@ -1022,6 +1106,7 @@ PROBLEMS
   "non_compliant": [
     "Package signing key (rpm) FEDCBA9876543210 (Weak): key RSA 1024 bits (quantum-vulnerable signing key; RSA-1024: RSA key too small)",
     "Package signing key (dpkg) /keys/one: key RSA 1024 bits (quantum-vulnerable signing key; RSA-1024: RSA key too small)",
+    "Image signing key (image signatures) Small OpenPGP key: key RSA 1024 bits (quantum-vulnerable signing key; RSA-1024: RSA key too small)",
     "Kernel module signatures: hash SHA-1 (SHA-1: no longer safe for signatures)",
     "Kernel key in .machine (Small): key RSA 1024 bits (quantum-vulnerable signing key; RSA-1024: RSA key too small)",
     "Trusted root CA CN=Weak Root (RSA 1024 bits key) in /etc/ssl/ca.pem (quantum-vulnerable root key; RSA-1024: RSA key too small)",
@@ -1040,6 +1125,7 @@ PROBLEMS
     "2 package-signing keys (rpm) (quantum-vulnerable signing key)",
     "Package signing key (apt) FEDCBA9876543210 (The only one): key RSA 4096 bits (quantum-vulnerable signing key)",
     "Package signing key (dpkg) ABCD (Partly read): key RSA 4096 bits (quantum-vulnerable signing key)",
+    "2 image-signing keys (quantum-vulnerable signing key)",
     "Secure Boot KEK key (RSA-2048 key e100000000000000): key RSA 2048 bits (quantum-vulnerable signing key)",
     "Secure Boot db key (O=Maker): key RSA 4096 bits (quantum-vulnerable signing key)",
     "Kernel key in .builtin_trusted_keys (Size not shown): key RSA (quantum-vulnerable signing key)",

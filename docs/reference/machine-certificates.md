@@ -24,6 +24,7 @@ judges them, and what it does not look at.
 | Windows certificate stores | The other Windows stores. |
 | Trust stores | The certificate authorities the machine trusts. |
 | Package-signing keys | Keys that can sign software you install. |
+| Image-signing keys | Keys that can sign container images you run. |
 | Secure Boot | Keys that decide what may start the machine. |
 | Kernel module signing | Keys that can sign Linux drivers. |
 
@@ -277,6 +278,36 @@ software:
 | Flatpak, OSTree | `gpg-verify=false` (added with `--no-gpg-verify`) |
 
 If a repository's address holds a user name, a password or a key, the report leaves it out.
+
+### Image-signing keys
+
+Podman, Skopeo and Buildah share a file, `policy.json`, that says which container
+images they accept and who must have signed them. They use the first of these that
+exists, and Hordwise does the same:
+
+| File | Whose it is |
+| --- | --- |
+| `~/.config/containers/policy.json` | The user's own |
+| `/etc/containers/policy.json` | The administrator's |
+| `/usr/share/containers/policy.json` | The distribution's |
+
+On FreeBSD, the last two are in `/usr/local/etc/containers` and
+`/usr/local/share/containers`. Users' own files are listed beside the machine's.
+
+| Used for | What the key does |
+| --- | --- |
+| Image signatures | Signs the images, with Sigstore or OpenPGP. |
+| Log of signatures | Signs Rekor, Sigstore's public record of signatures. |
+| Certificate authority | Issues the certificates that images are signed with. |
+| Certificate authority, Fulcio | The same for Sigstore: its certificates last minutes. |
+
+Expired keys are not assessed, except Fulcio's: what it signed in time is still accepted.
+
+The report also says what happens to images from **every other registry**.
+Accepting them unchecked is common, and not reported as a fault.
+
+Hordwise does not follow `CONTAINERS_POLICY_JSON`, `XDG_CONFIG_HOME`, a program's own
+option or CRI-O's settings, and does not read Docker's.
 
 ### Secure Boot
 

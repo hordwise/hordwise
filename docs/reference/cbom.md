@@ -171,6 +171,7 @@ properties. For software in an image or a container, read
 | Windows store | Certificate | `hordwise:store-certificate` |
 | Trusted root | Certificate the machine depends on | `hordwise:trust-store`, `hordwise:trusted-root` |
 | Package-signing and kernel keys | `public-key` | `hordwise:software-signing-key`, `hordwise:kernel-key` |
+| Image-signing keys | `public-key`, or a certificate for an authority | `hordwise:image-signing-key`, `hordwise:image-signing-policy` |
 | Secure Boot | Certificate | `hordwise:secure-boot-key` |
 
 Hordwise never reads the secret part of a private key. It describes the key from

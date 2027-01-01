@@ -204,6 +204,9 @@ type Report struct {
 	SigningKeys          []signingreport.Key       `json:"software_signing_keys"`
 	UnsignedRepositories []string                  `json:"unsigned_repositories"`
 	SecureBoot           *signingreport.SecureBoot `json:"secure_boot"`
+	// ImageSigning is which container images the machine accepts, and the keys their
+	// signatures are checked with; nil if no settings say (Podman's policy.json).
+	ImageSigning *signingreport.ImageSigning `json:"image_signing"`
 	// KernelKeys is how Linux checks the modules it loads, and the keys
 	// its keyrings trust.
 	KernelKeys *signingreport.KernelKeys `json:"kernel_keys"`
