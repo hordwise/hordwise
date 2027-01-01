@@ -1,0 +1,196 @@
+Share with care. This report describes weaknesses in the systems it covers. Think before you share or
+save it.
+
+=========================================================================================================
+HORDWISE MACHINE REPORT
+=========================================================================================================
+
+Machine:        box.example
+System:
+Architecture:
+Addresses:      (none)
+Run as root:    unknown
+FIPS mode:      none (FreeBSD has no system-wide FIPS mode)
+Packages from:  (none)
+Scanned:        0001-01-01 00:00:00 UTC, took 0.0 seconds
+Policy:         Hordwise standard policy, version (date) (built-in)
+
+Key establishment:  None found (no TLS, SSH or VPN software)
+Authentication:     None found
+PQ readiness:       None found
+
+
+PLATFORMS
+=========================================================================================================
+
+  This section covers the cryptography settings of the operating system, and of runtimes such as Java and
+  the .NET Framework. A runtime is software that other programs run on. Other software is listed in the
+  TLS, SSH and VPN sections.
+
+  JAVA
+  ----
+    Java has its own TLS code and its own list of trusted root certificate authorities, which is why
+    Hordwise assesses each installation separately. A Java program uses the cryptography of the
+    installation it runs on.
+
+    None were found.
+
+
+CERTIFICATES AND KEYS
+=========================================================================================================
+
+  This section covers the certificates, keys and signing keys on this machine, and the trust stores that
+  decide which certificates it trusts. A key that only one program uses is shown with that program. For
+  example, OpenSSH's host keys are under SSH.
+
+  ENCRYPTION KEYS
+  ---------------
+    This section lists the keys that can open encrypted files, messages, backups, crash dumps and saved
+    secrets: those of GnuPG, age, SOPS, Windows, FreeBSD and backup programs. Hordwise never shows or
+    saves the secret part, and leaves out the names and email addresses that the keys contain.
+
+    KEY            PROGRAM         BELONGS TO  USED FOR     POLICY COMPLIANCE
+    -------------  --------------  ----------  -----------  -----------------
+    RSA 4096 bits  FreeBSD dumpon  machine     Crash dumps  non-compliant (quantum-vulnerable)
+        File:               /etc/crash/public.pem
+
+    “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today, as
+    what was encrypted with the key can be copied now, and opened later.
+
+
+PROBLEMS
+=========================================================================================================
+
+  This section lists anything the scan could not do, which may leave the report incomplete.
+
+  None were found.
+
+=== VERDICTS ===
+{
+  "items": [
+    {
+      "part": "encryption_key",
+      "item": "/etc/crash/public.pem",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    }
+  ],
+  "compliant": null,
+  "non_compliant": [
+    "Encryption key: RSA 4096 bits (/etc/crash/public.pem) (quantum-vulnerable)"
+  ],
+  "not_covered": [],
+  "not_judged": [],
+  "notes": [
+    "quantum-vulnerable: a future quantum computer could break it. The post-quantum replacements are ML-KEM for key establishment, and ML-DSA or SLH-DSA for signatures and certificates."
+  ]
+}
+
+=== CBOM ===
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:(different every time)",
+  "version": 1,
+  "metadata": {
+    "timestamp": "0001-01-01T00:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "hordwise",
+          "version": "dev",
+          "description": "Reports the cryptography of services, clients and machines"
+        }
+      ]
+    },
+    "component": {
+      "type": "operating-system",
+      "bom-ref": "machine",
+      "name": "box.example",
+      "properties": [
+        {
+          "name": "hordwise:role",
+          "value": "machine"
+        },
+        {
+          "name": "hordwise:os",
+          "value": "freebsd"
+        },
+        {
+          "name": "hordwise:architecture",
+          "value": ""
+        },
+        {
+          "name": "hordwise:administrator",
+          "value": "unknown"
+        },
+        {
+          "name": "hordwise:fips-mode",
+          "value": "none"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:RSA-4096",
+      "name": "RSA-4096",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.1",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "RSA, RSA-4096"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "encryption-key:/etc/crash/public.pem",
+      "name": "/etc/crash/public.pem",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 4096,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA-4096"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:note",
+          "value": "FreeBSD dumpon key: used to encrypt crash dumps"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/etc/crash/public.pem"
+          }
+        ]
+      }
+    }
+  ]
+}

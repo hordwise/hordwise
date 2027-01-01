@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io/fs"
 	"net"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -68,8 +69,9 @@ func SocketPorts(root, unit string) (ports []int, local bool) {
 }
 
 // RCValues reads what FreeBSD's rc.conf and the files that go with it set for a service: the
-// variables that start with its name ("tangd_enable"), with their values. A later file wins.
-func RCValues(root, service string) (map[string]string, error) {
+// variables that start with its name ("tangd_enable"), and the others named, with their values. A
+// later file wins.
+func RCValues(root, service string, others ...string) (map[string]string, error) {
 	values := map[string]string{}
 	for _, file := range []string{"/etc/defaults/rc.conf", "/etc/rc.conf", "/etc/rc.conf.local", "/etc/rc.conf.d/" + service, "/usr/local/etc/rc.conf.d/" + service} {
 		data, err := rootfs.ReadFile(root, file, maxStartFile)
@@ -81,7 +83,7 @@ func RCValues(root, service string) (map[string]string, error) {
 		}
 		for _, line := range strings.Split(string(data), "\n") {
 			name, value, found := strings.Cut(strings.TrimSpace(line), "=")
-			if !found || !strings.HasPrefix(name, service+"_") {
+			if !found || !strings.HasPrefix(name, service+"_") && !slices.Contains(others, name) {
 				continue
 			}
 			value, _, _ = strings.Cut(value, "#")

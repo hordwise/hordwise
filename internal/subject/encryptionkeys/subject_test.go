@@ -28,12 +28,13 @@ func TestJudge(t *testing.T) {
 		{File: "/g", Use: encryptionkeyreport.UseEncryption, Algorithm: "ML-KEM-1024"},
 		{File: "/h", NotRead: "a reason"},
 		{File: "/i", Use: encryptionkeyreport.UseBackupMaster, PublicOnly: true, Algorithm: "RSA", Bits: 4096},
+		{File: "/j", Use: encryptionkeyreport.UseCrashDumps, PublicOnly: true, Algorithm: "RSA", Bits: 4096},
 	}}
 	for _, p := range []*policy.Policy{policy.BuiltIn(policy.Standard, list.All()), policy.BuiltIn(policy.Strict, list.All())} {
 		verdicts := p.JudgeHost(report)
 		for item, want := range map[string]string{
 			"/a": judgement.NonCompliant, "/b": judgement.NonCompliant, "/c": judgement.NonCompliant, "/d": judgement.NonCompliant,
-			"/e": "compliant", "/f:2": "compliant", "/f:3": judgement.NonCompliant, "/g": "compliant", "/h": "", "/i": judgement.NonCompliant,
+			"/e": "compliant", "/f:2": "compliant", "/f:3": judgement.NonCompliant, "/g": "compliant", "/h": "", "/i": judgement.NonCompliant, "/j": judgement.NonCompliant,
 		} {
 			if got := verdicts.Of(encryptionkeyreport.PartKey, item); got.Classification != want {
 				t.Errorf("%s: %s: got %q (%s), want %q", p.Name, item, got.Classification, got.Reason(), want)

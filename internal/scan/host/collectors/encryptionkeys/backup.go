@@ -198,14 +198,24 @@ func describeBackupKey(path string) (backupKey, error) {
 	if !errors.Is(err, keyfiles.ErrNotKey) {
 		return backupKey{}, err
 	}
-	data, closer, err := openSlowly(path)
+	_, public, err := readPublicKey(path)
 	if err != nil {
 		return backupKey{}, err
+	}
+	return backupKey{public, true, ""}, nil
+}
+
+// readPublicKey reads a file that has an RSA public key and nothing else, and gives the name of its
+// PEM block. errNoKey means that it has something else: the programs here refuse any other kind.
+func readPublicKey(path string) (string, certinfo.PublicKeyReport, error) {
+	data, closer, err := openSlowly(path)
+	if err != nil {
+		return "", certinfo.PublicKeyReport{}, err
 	}
 	defer closer.Close()
 	block := publicBlock(data)
 	if block == nil {
-		return backupKey{}, errNoKey
+		return "", certinfo.PublicKeyReport{}, errNoKey
 	}
 	var key any
 	if block.Type == "PUBLIC KEY" {
@@ -215,9 +225,9 @@ func describeBackupKey(path string) (backupKey, error) {
 	}
 	public, isRSA := key.(*rsa.PublicKey)
 	if err != nil || !isRSA {
-		return backupKey{}, errNoKey // the programs refuse any other
+		return "", certinfo.PublicKeyReport{}, errNoKey
 	}
-	return backupKey{certinfo.DescribePublicKey(&x509.Certificate{PublicKey: public}), true, ""}, nil
+	return block.Type, certinfo.DescribePublicKey(&x509.Certificate{PublicKey: public}), nil
 }
 
 // maxPEMLine is more than a line of PEM text has.

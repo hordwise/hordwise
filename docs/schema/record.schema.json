@@ -1423,7 +1423,7 @@
           "type": "string"
         },
         "program": {
-          "description": "The program whose key it is: GnuPG, age, SOPS, Bacula, Bareos, Proxmox Backup or Amanda; or Windows, with what the certificate is for (Windows EFS), or Windows DPAPI for the key of a domain.",
+          "description": "The program whose key it is: GnuPG, age, SOPS, Bacula, Bareos, Proxmox Backup or Amanda; or Windows, with what the certificate is for (Windows EFS), or Windows DPAPI for the key of a domain; or FreeBSD dumpon.",
           "type": "string"
         },
         "public_only": {
@@ -1431,7 +1431,7 @@
           "type": "boolean"
         },
         "use": {
-          "description": "What the key is for: encryption, backups, backups (master key), saved secrets (domain key), or not known for one that may only sign; absent if the key was not read.",
+          "description": "What the key is for: encryption, backups, backups (master key), crash dumps, saved secrets (domain key), or not known for one that may only sign; absent if the key was not read.",
           "type": "string"
         }
       },
@@ -3732,7 +3732,7 @@
           "type": "array"
         },
         "encryption_keys": {
-          "description": "Keys that can open encrypted files, messages, backups and saved secrets: those of GnuPG, age, SOPS, Windows' users and domains, and backup programs.",
+          "description": "Keys that can open encrypted files, messages, backups, crash dumps and saved secrets: those of GnuPG, age, SOPS, Windows' users and domains, FreeBSD and backup programs.",
           "items": {
             "$ref": "#/$defs/encryptionkeyreport.Key"
           },
