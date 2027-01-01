@@ -64,6 +64,10 @@ var tlsPrograms = map[string]string{
 	"mysqld": protocolAuto, "mariadbd": protocolAuto, "postgres": starttls.Postgres,
 }
 
+// forwarders are the programs that pass connections on to containers. Each container has its own
+// running copy, and two containers can have the same port at different addresses.
+var forwarders = map[string]bool{"docker-proxy": true, "rootlessport": true, "pasta": true, "pasta.avx2": true}
+
 // Collector chooses the ports. It holds nothing.
 type Collector struct{}
 
@@ -82,8 +86,20 @@ type listener struct {
 // isSameService says whether a program that has the same port at another address is the
 // listener's own: the same file, started by the same kind of user. It is one service then,
 // listed once. A program known only by its name, as another user's is, may be any other.
-func (l *listener) isSameService(path string, ordinary bool) bool {
-	return path != filepath.Base(path) && l.ordinary == ordinary && slices.Contains(l.paths, path)
+//
+// What listens for a container (forwarders) is the same only for IPv4 and IPv6 of one container
+// that is open on every address. Those are recorded as the two loopback addresses.
+func (l *listener) isSameService(path, address string, ordinary bool) bool {
+	if path == filepath.Base(path) || l.ordinary != ordinary || !slices.Contains(l.paths, path) {
+		return false
+	}
+	return !forwarders[programName(path)] || bothLoopbacks(address, l.address)
+}
+
+// bothLoopbacks says whether one address is 127.0.0.1 and the other ::1.
+func bothLoopbacks(a, b string) bool {
+	four, six := net.IPv4(127, 0, 0, 1).String(), net.IPv6loopback.String()
+	return a == four && b == six || a == six && b == four
 }
 
 // Targets lists the listening ports, saying which to connect to and how.
@@ -94,7 +110,7 @@ func (Collector) Targets(processes processreport.Result) []collecting.ProbeTarge
 		// services. Any user can take a service's port at an address that it leaves free.
 		at := slices.IndexFunc(listeners, func(l *listener) bool { return l.port == port && l.address == address })
 		if at < 0 {
-			at = slices.IndexFunc(listeners, func(l *listener) bool { return l.port == port && l.isSameService(path, ordinary) })
+			at = slices.IndexFunc(listeners, func(l *listener) bool { return l.port == port && l.isSameService(path, address, ordinary) })
 		}
 		if at < 0 {
 			at = len(listeners)
