@@ -83,7 +83,7 @@ type listener struct {
 // listener's own: the same file, started by the same kind of user. It is one service then,
 // listed once. A program known only by its name, as another user's is, may be any other.
 func (l *listener) isSameService(path string, ordinary bool) bool {
-	return filepath.IsAbs(path) && l.ordinary == ordinary && slices.Contains(l.paths, path)
+	return path != filepath.Base(path) && l.ordinary == ordinary && slices.Contains(l.paths, path)
 }
 
 // Targets lists the listening ports, saying which to connect to and how.
