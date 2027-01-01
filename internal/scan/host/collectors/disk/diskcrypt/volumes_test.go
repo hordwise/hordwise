@@ -187,6 +187,7 @@ func combined(needed int, shares ...string) string {
 
 // What each kind of token unlocks with.
 func TestTokenMethods(t *testing.T) {
+	pqc := jweOf(`{"epk":{"crv":"P-521"},"clevis":{"pin":"tang-pqc","tang-pqc":{"alg":"ML-KEM-1024"}}}`)
 	tang, chip := jweOf(`{"epk":{"crv":"P-521"},"clevis":{"pin":"tang"}}`), jweOf(`{"clevis":{"pin":"tpm2"}}`)
 	deep := tang
 	for range 4 {
@@ -212,6 +213,15 @@ func TestTokenMethods(t *testing.T) {
 		"Tang":             {clevis(tang), "network unlock (Clevis and Tang)/elliptic curve P-521/public"},
 		"Tang, padded":     {clevis(tang + "=="), "network unlock (Clevis and Tang)/elliptic curve P-521/public"},
 		"Clevis, TPM":      {clevis(chip), "TPM/through Clevis"},
+		"Tang with ML-KEM": {clevis(pqc), "network unlock (Clevis and Tang, ML-KEM-1024)/with elliptic curve P-521/public, with ML-KEM-1024"},
+		"Tang with ML-KEM, not said which": {clevis(jweOf(`{"clevis":{"pin":"tang-pqc"}}`)),
+			"network unlock (Clevis and Tang, ML-KEM-768)/with elliptic curve/public, with ML-KEM-768"},
+		"Tang with a KEM not known": {clevis(jweOf(`{"clevis":{"pin":"tang-pqc","tang-pqc":{"alg":"X"}}}`)), unread},
+		// Breaking the elliptic curve of each gives one share only.
+		"two of Tang and Tang with ML-KEM": {clevis(combined(2, tang, pqc)),
+			tangShare + tooFew + ", network unlock (Clevis and Tang, ML-KEM-1024)/with elliptic curve P-521" + share + "/public, with ML-KEM-1024"},
+		"one of Tang and Tang with ML-KEM": {clevis(combined(1, tang, pqc)),
+			tangShare + "/public, network unlock (Clevis and Tang, ML-KEM-1024)/with elliptic curve P-521" + share + "/public, with ML-KEM-1024"},
 		"not Base64":       {clevis("***"), unread},
 		"not JSON":         {clevis(jweOf("{")), unread},
 		"a pin not known":  {clevis(jweOf(`{"clevis":{"pin":"x"}}`)), unread},
@@ -229,6 +239,9 @@ func TestTokenMethods(t *testing.T) {
 			line := m.Type + "/" + m.Detail
 			if m.PublicKey {
 				line += "/public"
+			}
+			if m.KEM != "" {
+				line += ", with " + m.KEM
 			}
 			if m.Unknown {
 				line += "/unknown"
@@ -253,10 +266,10 @@ func TestKeySlots(t *testing.T) {
 	}
 }
 
-// A real LUKS1 volume with a passphrase, Tang, and an "sss" of one Tang server (luksmeta 11,
-// Clevis 25, Fedora 45), its key material replaced by zeros.
-func TestLUKS1WithClevis(t *testing.T) {
-	file, err := os.Open("testdata/luks1-clevis.gz")
+// realDisk reads the start of a real disk from testdata.
+func realDisk(t *testing.T, name string) (volume Volume, found bool, err error) {
+	t.Helper()
+	file, err := os.Open(filepath.Join("testdata", name))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -269,7 +282,13 @@ func TestLUKS1WithClevis(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	volume, found, err := readHeader(diskFile(t, t.TempDir(), "disk", image))
+	return readHeader(diskFile(t, t.TempDir(), "disk", image))
+}
+
+// A real LUKS1 volume with a passphrase, Tang, and an "sss" of one Tang server (luksmeta 11,
+// Clevis 25, Fedora 45), its key material replaced by zeros.
+func TestLUKS1WithClevis(t *testing.T) {
+	volume, found, err := realDisk(t, "luks1-clevis.gz")
 	if !found || err != nil || len(volume.Unlock) != 3 {
 		t.Fatalf("%v %v %+v", found, err, volume)
 	}
@@ -280,5 +299,22 @@ func TestLUKS1WithClevis(t *testing.T) {
 		if m.Type != MethodTang || !m.PublicKey || m.Unknown || m.Primitive != "P-521" {
 			t.Errorf("network unlock: %+v", m)
 		}
+	}
+}
+
+// A real LUKS2 volume with a passphrase, Clevis's "tang-pqc" and "tang" (Clevis 26, Tang 17,
+// Fedora 46), without its key slots.
+func TestLUKS2WithPostQuantumClevis(t *testing.T) {
+	volume, found, err := realDisk(t, "luks2-clevis-pqc.gz")
+	if !found || err != nil || len(volume.Unlock) != 3 {
+		t.Fatalf("%v %v %+v", found, err, volume)
+	}
+	want := map[string]string{MethodPassphrase: "", MethodTang: "", "network unlock (Clevis and Tang, ML-KEM-768)": "ML-KEM-768"}
+	for _, m := range volume.Unlock {
+		kem, known := want[m.Type]
+		if !known || m.KEM != kem || m.Unknown || (m.Primitive == "P-521") != m.PublicKey {
+			t.Errorf("got %+v", m)
+		}
+		delete(want, m.Type)
 	}
 }

@@ -93,6 +93,10 @@ func record(report *machinereport.Report, result diskcrypt.Result, err error) {
 			case "P-256", "P-384", "P-521", "RSA-2048":
 				method.Primitives = []string{m.Primitive}
 			}
+			switch m.KEM {
+			case "ML-KEM-512", "ML-KEM-768", "ML-KEM-1024":
+				method.Primitives = append(method.Primitives, m.KEM)
+			}
 			volume.Unlock = append(volume.Unlock, method)
 		}
 		report.DiskEncryption.Volumes = append(report.DiskEncryption.Volumes, volume)
