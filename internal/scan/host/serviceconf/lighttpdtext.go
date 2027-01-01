@@ -2,6 +2,9 @@ package serviceconf
 
 import "strings"
 
+// maxLighttpdJoined is the longest text that is put together from several.
+const maxLighttpdJoined = 4096
+
 // lighttpdSettings splits lighttpd's configuration into settings. It has its
 // own reader because a value can be a list over several lines, and because
 // names of files are put together from variables:
@@ -34,7 +37,10 @@ func lighttpdSettings(text string, vars map[string]string) []setting {
 		switch {
 		case current == nil:
 		case join && len(current.values) > 0:
-			current.values[len(current.values)-1] += value
+			// A variable can be made of itself twice, and so on. No name is this long.
+			if last := &current.values[len(current.values)-1]; len(*last)+len(value) <= maxLighttpdJoined {
+				*last += value
+			}
 		default:
 			current.values = append(current.values, value)
 		}

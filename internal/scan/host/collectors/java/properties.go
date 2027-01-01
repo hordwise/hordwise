@@ -39,26 +39,26 @@ func readProperties(text string) []property {
 // blank lines removed, and lines ending in "\" joined to the next.
 func propertyLines(text string) []string {
 	lines := []string{}
-	current := ""
+	var current strings.Builder
 	text = strings.ReplaceAll(strings.ReplaceAll(text, "\r\n", "\n"), "\r", "\n")
 	for _, raw := range strings.Split(text, "\n") {
 		line := strings.TrimLeft(raw, propertySpace)
 		// Only a line of its own can be a comment, not the rest of another.
-		if current == "" && (line == "" || line[0] == '#' || line[0] == '!') {
+		if current.Len() == 0 && (line == "" || line[0] == '#' || line[0] == '!') {
 			continue
 		}
 		// An odd number of "\" at the end means "continued on the next
 		// line" ("\\" is an escaped backslash).
 		trailing := len(line) - len(strings.TrimRight(line, `\`))
 		if trailing%2 == 1 {
-			current += line[:len(line)-1]
+			current.WriteString(line[:len(line)-1])
 			continue
 		}
-		lines = append(lines, current+line)
-		current = ""
+		lines = append(lines, current.String()+line)
+		current.Reset()
 	}
-	if current != "" {
-		lines = append(lines, current)
+	if current.Len() > 0 {
+		lines = append(lines, current.String())
 	}
 	return lines
 }

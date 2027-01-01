@@ -40,15 +40,19 @@ func (r *openSSLReader) expand(value string) string {
 		known = known && set
 		return text
 	})
-	if !known || len(expanded) > maxOpenSSLValue {
+	if !known || len(expanded) > maxOpenSSLValue || r.expanded+len(expanded) > maxOpenSSLValues {
 		return value
 	}
+	r.expanded += len(expanded)
 	return expanded
 }
 
 // maxOpenSSLValue stops values that double in length with every line. OpenSSL's own limit
 // is of the same size.
 const maxOpenSSLValue = 1 << 16
+
+// maxOpenSSLValues is the limit for all of them together.
+const maxOpenSSLValues = 16 << 20
 
 // variable gives what a variable is set to so far. section is "" for the line's own.
 func (r *openSSLReader) variable(section, name string) (value string, set bool) {

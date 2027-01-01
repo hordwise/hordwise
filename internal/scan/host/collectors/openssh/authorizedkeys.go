@@ -166,6 +166,10 @@ func passwdUsers(root string) []userHome {
 	return users
 }
 
+// maxAuthorizedKeys is the limit for one file of keys, which then has about 100,000. Any user
+// can write one, and each line takes more memory when it is read than it has on the disk.
+const maxAuthorizedKeys = 8 << 20
+
 // readAuthorizedKeysFile reads one file's keys. A line can start with
 // options ("command=...", "cert-authority"); Go's ssh package reads
 // those. The comment is not kept.
@@ -174,7 +178,7 @@ func readAuthorizedKeysFile(root, user, path string) ([]authorizedKey, error) {
 	if root != "" && root != "/" {
 		full = filepath.Join(root, path)
 	}
-	data, err := regularfile.Read(full)
+	data, err := regularfile.ReadLimit(full, maxAuthorizedKeys)
 	if err != nil {
 		return nil, err
 	}

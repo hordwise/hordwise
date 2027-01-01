@@ -32,6 +32,7 @@ package sysconfig
 // would mean running a command, which a scan never does.
 
 import (
+	"cmp"
 	"errors"
 	"io/fs"
 	"path/filepath"
@@ -93,6 +94,8 @@ type SSHClientConfig struct {
 	// are for some connections.
 	final      finalSettings
 	finalHosts []SSHClientHostSetting
+
+	included int // how many patterns and files so far (maxSSHFiles)
 }
 
 // finalSettings are the values of "Match final" blocks that apply to every
@@ -140,6 +143,7 @@ func ReadSSHClientConfig(root, path string) *SSHClientConfig {
 func readSSHClientConfig(files sshFiles, path string) *SSHClientConfig {
 	config := &SSHClientConfig{Path: path, Files: []string{}}
 	err := config.read(files, path, sshBlock{everyone: true}, 0)
+	config.included = 0 // it has done its work
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil
 	}
@@ -170,7 +174,7 @@ func readSSHClientConfig(files sshFiles, path string) *SSHClientConfig {
 // read reads one file. outer is the block in force where the file is
 // included. A block started in the file ends with it.
 func (c *SSHClientConfig) read(files sshFiles, path string, outer sshBlock, depth int) error {
-	data, err := regularfile.Read(files.locate(path))
+	data, err := regularfile.ReadLimit(files.locate(path), regularfile.MaxSettings)
 	if err != nil {
 		if !errors.Is(err, fs.ErrNotExist) && c.Unreadable == "" {
 			c.Unreadable = path
@@ -321,6 +325,10 @@ func namesEveryConnection(line string) (everyone, final bool) {
 // is not complete is under the main ssh_config's folder, whichever file holds
 // the line.
 func (c *SSHClientConfig) include(files sshFiles, pattern string, block sshBlock, depth int) {
+	if c.included++; c.included > maxSSHFiles {
+		c.Unreadable = cmp.Or(c.Unreadable, pattern)
+		return
+	}
 	// Windows' own ssh_config writes its folder this way.
 	pattern = strings.Replace(pattern, "__PROGRAMDATA__", filepath.Dir(filepath.Dir(c.Path)), 1)
 	if !filepath.IsAbs(pattern) && !strings.HasPrefix(pattern, "/") {
@@ -334,6 +342,10 @@ func (c *SSHClientConfig) include(files sshFiles, pattern string, block sshBlock
 		return
 	}
 	for _, path := range matches {
+		if c.included++; c.included > maxSSHFiles {
+			c.Unreadable = cmp.Or(c.Unreadable, path)
+			return
+		}
 		c.read(files, path, block, depth+1)
 	}
 }

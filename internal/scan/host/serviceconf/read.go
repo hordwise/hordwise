@@ -604,17 +604,28 @@ func (c *Config) Expand(value string) []string {
 	return files
 }
 
+// pieces are what carries a line on, by the line's place. They are put together in the end:
+// adding each to the line as it is found would copy a long one over and over.
+type pieces map[int][]string
+
+func (p pieces) join(lines []string, between string) {
+	for at, more := range p {
+		lines[at] += between + strings.Join(more, between)
+	}
+}
+
 // joinContinued puts each line that carries another on onto the end of that
 // one, and leaves it empty, so that line numbers stay as they were. Comments
 // and empty lines in between do not end a setting.
 func joinContinued(lines []string) {
-	last := -1
+	last, more := -1, pieces{}
+	defer more.join(lines, " ")
 	for i, line := range lines {
 		text := strings.TrimSpace(line)
 		switch {
 		case text == "" || strings.HasPrefix(text, "#"):
 		case last >= 0 && (line[0] == ' ' || line[0] == '\t'):
-			lines[last] += " " + text
+			more[last] = append(more[last], text)
 			lines[i] = ""
 		default:
 			last = i
@@ -626,12 +637,13 @@ func joinContinued(lines []string) {
 // on together, and leaves those empty, so that line numbers stay as they
 // were.
 func joinBackslashed(lines []string) {
-	first := -1
+	first, more := -1, pieces{}
+	defer more.join(lines, " ")
 	for i, line := range lines {
 		text, carries := strings.CutSuffix(strings.TrimRight(line, "\r"), "\\")
 		switch {
 		case first >= 0:
-			lines[first] += " " + strings.TrimSpace(text)
+			more[first] = append(more[first], strings.TrimSpace(text))
 			lines[i] = ""
 		case carries:
 			first = i
@@ -646,14 +658,15 @@ func joinBackslashed(lines []string) {
 // joinCommas puts a line that ends in "," and the ones that carry it on
 // together, and leaves those empty, so that line numbers stay as they were.
 func joinCommas(lines []string) {
-	first := -1
+	first, more := -1, pieces{}
+	defer more.join(lines, " ")
 	for i, line := range lines {
 		text := strings.TrimSpace(withoutComment(line))
 		switch {
 		case text == "":
 			continue
 		case first >= 0:
-			lines[first] += " " + text
+			more[first] = append(more[first], text)
 			lines[i] = ""
 		case strings.HasSuffix(text, ","):
 			first = i
@@ -680,10 +693,16 @@ func withoutComment(line string) string {
 // space is the rest of the one before, with that space taken off. Lines stay
 // where they were, so that line numbers do not change.
 func joinFolded(lines []string) {
-	last := -1
+	last, more := -1, pieces{}
+	defer more.join(lines, "")
 	for i, line := range lines {
 		if rest, folded := strings.CutPrefix(line, " "); folded && last >= 0 {
-			lines[last] = strings.TrimSuffix(lines[last], "\r") + rest
+			if before := more[last]; len(before) > 0 {
+				before[len(before)-1] = strings.TrimSuffix(before[len(before)-1], "\r")
+			} else {
+				lines[last] = strings.TrimSuffix(lines[last], "\r")
+			}
+			more[last] = append(more[last], rest)
 			lines[i] = ""
 		} else {
 			last = i

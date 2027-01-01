@@ -172,12 +172,16 @@ func (s *settings) read(path string) bool {
 	return false
 }
 
+// maxSecurityFiles is how many files are read for one Java: files that include each other more
+// than once would take for ever.
+const maxSecurityFiles = 100
+
 // load reads one properties file into s, following include lines.
 func (s *settings) load(locate locator, path string, depth int) error {
-	if depth > 10 {
+	if depth > 10 || len(s.files) >= maxSecurityFiles {
 		return fmt.Errorf("%s: too many nested include lines", path)
 	}
-	data, err := regularfile.Read(locate(path))
+	data, err := regularfile.ReadLimit(locate(path), regularfile.MaxSettings)
 	if err != nil {
 		return err
 	}
@@ -200,19 +204,20 @@ func (s *settings) load(locate locator, path string, depth int) error {
 
 // expand replaces ${name} with its value; unknown names become empty, as
 // in Java (Red Hat's include line relies on this: an unset
-// ${redhat.crypto-policies} leads to the default choice).
+// ${redhat.crypto-policies} leads to the default choice). A value is not
+// looked through again: a folder can have "${...}" in its name.
 func expand(text string, variables map[string]string) string {
+	var out strings.Builder
 	for {
-		start := strings.Index(text, "${")
-		if start < 0 {
-			return text
+		before, rest, found := strings.Cut(text, "${")
+		name, after, ends := strings.Cut(rest, "}")
+		if !found || !ends {
+			out.WriteString(text)
+			return out.String()
 		}
-		end := strings.Index(text[start:], "}")
-		if end < 0 {
-			return text
-		}
-		name := text[start+2 : start+end]
-		text = text[:start] + variables[name] + text[start+end+1:]
+		out.WriteString(before)
+		out.WriteString(variables[name])
+		text = after
 	}
 }
 
@@ -247,20 +252,28 @@ func inForce(values map[string]string, setting string) []string {
 	if len(value) > 1 && strings.HasPrefix(value, `"`) && strings.HasSuffix(value, `"`) {
 		value = value[1 : len(value)-1]
 	}
-	return expandIncludes(values, splitList(value), 0)
+	expanded, left := []string{}, maxListItems
+	expandIncludes(values, splitList(value), 0, &expanded, &left)
+	return expanded
 }
 
-func expandIncludes(values map[string]string, items []string, depth int) []string {
-	expanded := []string{}
+// maxListItems is how many items of lists are looked at for one setting: lists that include
+// each other more than once would take for ever. Real ones have some tens.
+const maxListItems = 20_000
+
+// expandIncludes adds the items to expanded. left is how many more may be looked at.
+func expandIncludes(values map[string]string, items []string, depth int, expanded *[]string, left *int) {
 	for _, item := range items {
+		if *left--; *left < 0 {
+			return
+		}
 		word, property, _ := strings.Cut(item, " ")
 		if strings.EqualFold(word, "include") && property != "" && depth < 5 {
-			expanded = append(expanded, expandIncludes(values, splitList(values[property]), depth+1)...)
+			expandIncludes(values, splitList(values[property]), depth+1, expanded, left)
 			continue
 		}
-		expanded = append(expanded, item)
+		*expanded = append(*expanded, item)
 	}
-	return expanded
 }
 
 // splitList splits a comma-separated setting such as
