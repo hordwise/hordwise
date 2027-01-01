@@ -7,6 +7,7 @@ rights for a full answer.
 
 - [VPN](#vpn)
 - [Disk encryption](#disk-encryption)
+- [Recovery agents and Network Unlock](#recovery-agents-and-network-unlock)
 - [Tang server keys](#tang-server-keys)
 - [The TPM](#the-tpm)
 - [Limits](#limits)
@@ -143,6 +144,25 @@ Pools that are not imported are not seen.
 
 Only the cipher and the kinds of unlock are recorded: no keys, passwords or
 server addresses.
+
+## Recovery agents and Network Unlock
+
+Windows keeps some certificates whose keys open encrypted disks or files. Hordwise lists them with the
+other [Windows certificate stores](machine-certificates.md#what-is-found):
+
+| Certificate | What its key opens |
+| --- | --- |
+| BitLocker Network Unlock | The disks of the machines that a Windows server unlocks over the network. |
+| BitLocker recovery agent | Every BitLocker disk that was set up with it. |
+| Encrypting File System recovery agent | Every file that was encrypted with EFS while it was set. |
+
+**These are a risk today**, unlike most certificates, which prove who somebody is. Somebody could copy
+an encrypted disk or file now, and open it with a future quantum computer. A classical key here is
+therefore *non-compliant*, even if the certificate has expired.
+
+A certificate listed as from *group policy* is the setting that a machine was given. It does not mean
+that a disk or file uses it. Like a Tang server's keys, these certificates do not change the data at
+rest answer.
 
 ## Tang server keys
 

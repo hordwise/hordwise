@@ -525,7 +525,9 @@ func addStoreCertificates(report *machinereport.Report, found []certificates.Sto
 				NotRead: s.NotRead, Thumbprint: s.Thumbprint})
 			continue
 		}
-		if why := known[certread.Fingerprint(s.Certificate)]; why != "" {
+		// One that protects data is listed even if it is elsewhere in the report too, where it
+		// is judged for another use.
+		if why := known[certread.Fingerprint(s.Certificate)]; why != "" && !certreport.StoreProtectsData(s.Name) {
 			left[why]++
 			continue
 		}

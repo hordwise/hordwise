@@ -67,7 +67,19 @@ func (entry helpEntry) isFor(title string) bool {
 var (
 	keyEstablishmentSections = []string{"KEY ESTABLISHMENT", "CIPHER SUITES"}
 	authenticationSections   = []string{"SIGNATURE SCHEMES", "CERTIFICATES", "CERTIFICATES AND KEYS", "HOST KEYS", "HOST KEY ALGORITHMS", "AUTHENTICATION"}
+	// dataCertificateSections are sections of a host report with certificates of two kinds: some
+	// prove who somebody is, and some protect data (certreport.StoreProtectsData).
+	dataCertificateSections = []string{"WINDOWS CERTIFICATE STORES"}
 )
+
+// helpTitle is the title that says which explanations fit what is being written: the topic's
+// in a host report, except for a section that has an explanation of its own.
+func (text *document) helpTitle() string {
+	if slices.Contains(dataCertificateSections, text.partTitle) {
+		return text.partTitle
+	}
+	return text.sectionTitle
+}
 
 var helpEntries = []helpEntry{
 	{
@@ -104,7 +116,8 @@ var helpEntries = []helpEntry{
 	},
 	{
 		// Said of key establishment and of certificates and keys, whose risks differ. This one is
-		// for key establishment, the next for the others, and the last for the sections with both.
+		// for key establishment, the next for the others, the third for certificates that can protect data,
+		// and the last for the sections with both.
 		shown:      policy.QuantumReason,
 		endsReason: true,
 		sections:   keyEstablishmentSections,
@@ -121,7 +134,14 @@ var helpEntries = []helpEntry{
 	{
 		shown:      policy.QuantumReason,
 		endsReason: true,
-		notIn:      slices.Concat(keyEstablishmentSections, authenticationSections),
+		sections:   dataCertificateSections,
+		help:       "A future quantum computer could break this. " + dataCertificateHelp,
+		inText:     "\u201cQuantum-vulnerable\u201d means that a future quantum computer could break it. " + dataCertificateHelp,
+	},
+	{
+		shown:      policy.QuantumReason,
+		endsReason: true,
+		notIn:      slices.Concat(keyEstablishmentSections, authenticationSections, dataCertificateSections),
 		help:       "A future quantum computer could break this. " + bothRisksHelp,
 		inText:     "\u201cQuantum-vulnerable\u201d means that a future quantum computer could break it. " + bothRisksHelp,
 	},
@@ -390,6 +410,9 @@ const (
 	futureRiskHelp = "This is a future risk: it does not put traffic recorded today at risk."
 	bothRisksHelp  = "Key establishment is a risk today, as traffic can be recorded now. Authentication is a future risk."
 
+	dataCertificateHelp = "This is a risk today for the certificates of recovery agents and of Network Unlock, " +
+		"as the disks and files that they open can be copied now. For the others, it is a future risk."
+
 	sha1ExchangeHelp = "SHA-1 is no longer safe for signatures, and is being phased out for every use. The policy prefers a method with SHA-256 or SHA-512."
 
 	veNCryptHelp = "VeNCrypt is how VNC uses TLS. The X509 types use a certificate, and the TLS types are anonymous."
@@ -534,7 +557,7 @@ func replaceAtEnd(text, phrase, mark string) string {
 // only in the section being written (helpEntry.sections and notIn).
 func addSectionHelp(text *document, value string) string {
 	for _, entry := range helpEntries {
-		if entry.everywhere() || !entry.isFor(text.sectionTitle) {
+		if entry.everywhere() || !entry.isFor(text.helpTitle()) {
 			continue
 		}
 		if entry.atEnd {
@@ -561,7 +584,7 @@ func explainBelow(text *document, indent int, rows [][]string) {
 		return // which has the "?" buttons
 	}
 	for _, entry := range helpEntries {
-		if entry.inText == "" || text.explained[entry.inText] || !entry.isFor(text.sectionTitle) {
+		if entry.inText == "" || text.explained[entry.inText] || !entry.isFor(text.helpTitle()) {
 			continue
 		}
 		looked := entry.shown

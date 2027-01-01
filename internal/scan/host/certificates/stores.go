@@ -17,6 +17,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/hordwise/hordwise/internal/data/report/certreport"
 	"github.com/hordwise/hordwise/internal/scan/host/certread"
 	"github.com/hordwise/hordwise/internal/scan/host/problem"
 )
@@ -66,9 +67,9 @@ var storeNames = map[string]string{
 	"smartcardroot":                "Smart Card Trusted Roots",
 	"trustedapproot":               "Trusted Packaged App Installation Authorities",
 	"trusteddevices":               "Trusted Devices",
-	"efs":                          "Encrypting File System recovery agents",
-	"fve":                          "BitLocker Drive Encryption recovery agents",
-	"fve_nkp":                      "BitLocker Network Unlock",
+	"efs":                          certreport.StoreEFSRecovery,
+	"fve":                          certreport.StoreBitLockerRecovery,
+	"fve_nkp":                      certreport.StoreNetworkUnlock,
 	"ntauth":                       "NTAuth (CAs trusted for smart card logon)",
 	"windows live id token issuer": "Windows Live ID Token Issuer",
 }

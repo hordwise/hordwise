@@ -144,6 +144,9 @@ type document struct {
 
 	// sectionTitle is the title of the section being written, in capitals (helpEntry.sections).
 	sectionTitle string
+	// partTitle is that of the section of a host report being written, which is inside a
+	// topic: sectionTitle is then the topic's.
+	partTitle string
 
 	// lastDetail, if set, writes one more section of details. The subject that draws
 	// a report ends it with its notes and problems, so this is called just before
@@ -438,6 +441,7 @@ func banner(text *document, capitals, title string) {
 func heading(text *document, title string) {
 	if text.topic.open() {
 		nestedHeading(text, title, 3)
+		text.partTitle = title // after it, as the topic's own heading may come first and clear this
 		return
 	}
 	topLevelHeading(text, title)
@@ -446,7 +450,7 @@ func heading(text *document, title string) {
 // topLevelHeading starts a section of the report. Its title is in capitals.
 func topLevelHeading(text *document, title string) {
 	text.explained = nil // each section explains what its own tables say
-	text.sectionTitle = title
+	text.sectionTitle, text.partTitle = title, ""
 	if text.html {
 		htmlHeading(text, 2, title) // in sentence case there
 		return

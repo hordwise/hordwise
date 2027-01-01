@@ -259,12 +259,21 @@ CERTIFICATES AND KEYS
           Valid to:           2029-06-01
           Private key:        in the store
           Policy compliance:  compliant (classical, accepted for now)
+      BitLocker Network Unlock                   Unlock         not an authority  RSA 2048 bits
+          Signed with:        RSA with SHA-512 (self-signed)
+          Valid to:           2029-06-01
+          Private key:        in the store
+          Policy compliance:  non-compliant (quantum-vulnerable)
 
       “Classical, accepted for now” means that a future quantum computer could break the key. The policy
       accepts it for now, because post-quantum certificates and keys are not yet widely available.
 
       PKCS1-v1.5 is an older way of preparing data for an RSA signature. The policy prefers RSA-PSS, but
       PKCS1-v1.5 is still widely used, especially in certificates.
+
+      “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today for
+      the certificates of recovery agents and of Network Unlock, as the disks and files that they open
+      can be copied now. For the others, it is a future risk.
 
 
 DISK AND BOOT

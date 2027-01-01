@@ -241,6 +241,30 @@ const (
 	PartKeyFile              = "key_file" // KeyFileItem
 )
 
+// Windows' stores of certificates whose keys protect data: each can open disks or files that
+// were encrypted for it. They are named here as the scan and the verdicts both go by the names.
+const (
+	StoreEFSRecovery       = "Encrypting File System recovery agents"
+	StoreBitLockerRecovery = "BitLocker Drive Encryption recovery agents"
+	StoreNetworkUnlock     = "BitLocker Network Unlock"
+)
+
+// StoreProtectsData says whether the certificates of a Windows store protect data. What one
+// protects can be copied today and opened later, while a key that only proves who somebody is
+// (the other stores) is at risk once a quantum computer exists.
+func StoreProtectsData(store string) bool {
+	return store == StoreEFSRecovery || store == StoreBitLockerRecovery || store == StoreNetworkUnlock
+}
+
+// CertificateFileKeyItem is the key of such a certificate, as judged: its fingerprint, and
+// whether it protects data, as Windows can have one certificate in several stores.
+func CertificateFileKeyItem(c CertificateFile) string {
+	if StoreProtectsData(c.Store) {
+		return c.SHA256Fingerprint + " (protects data)"
+	}
+	return c.SHA256Fingerprint
+}
+
 // CertificateFileItem names a certificate found in a file in the findings
 // ("Certificate file /etc/app/server.crt (www.example.com)"); the host
 // report shows these in their own section (output/host.go).

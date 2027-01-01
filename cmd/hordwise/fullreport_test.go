@@ -288,7 +288,8 @@ func windowsMachine() *machinereport.Report {
 		RefusedCAs: []trustreport.RefusedCAs{},
 		StoreCertificates: []certreport.CertificateFile{
 			{Store: `LocalMachine\CA`, FriendlyName: "Issuing", Owner: "machine", Subject: "CN=Store Issuing", Issuer: "CN=Store Root", NotBefore: before, NotAfter: after, CA: true, SHA256Fingerprint: "c5", PublicKey: &key, SignatureAlgorithm: "SHA256-RSA"},
-			{Store: `LocalMachine\TrustedPeople`, Owner: "machine", Subject: "CN=Peer", Issuer: "CN=Peer", NotBefore: before, NotAfter: after, SelfSigned: true, SHA256Fingerprint: "c6", PublicKey: &key, SignatureAlgorithm: "SHA1-RSA", PrivateKey: "in the store"}},
+			{Store: `LocalMachine\TrustedPeople`, Owner: "machine", Subject: "CN=Peer", Issuer: "CN=Peer", NotBefore: before, NotAfter: after, SelfSigned: true, SHA256Fingerprint: "c6", PublicKey: &key, SignatureAlgorithm: "SHA1-RSA", PrivateKey: "in the store"},
+			{Store: certreport.StoreNetworkUnlock, Owner: "machine", Subject: "CN=Unlock", Issuer: "CN=Unlock", NotBefore: before, NotAfter: after, SelfSigned: true, SHA256Fingerprint: "c6", PublicKey: &key, SignatureAlgorithm: "SHA512-RSA", PrivateKey: "in the store"}},
 		StoreCertificatesLeftOut: []certreport.StoreLeftOut{{Reason: "Windows' own", Certificates: 12}, {Reason: "expired", Certificates: 1}},
 		Packages:                 []softwarereport.Package{{Manager: "windows", Name: "Sample Crypto Tool", Version: "1.0", Publisher: "Example Ltd"}},
 		SecureBoot:               &signingreport.SecureBoot{State: "off"},

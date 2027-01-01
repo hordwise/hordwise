@@ -64,6 +64,10 @@
         {
           "name": "hordwise:store-certificate",
           "value": "certificate:c6 in Windows store LocalMachine\\TrustedPeople (); private key: in the store"
+        },
+        {
+          "name": "hordwise:store-certificate",
+          "value": "certificate:c6 in Windows store BitLocker Network Unlock (); private key: in the store"
         }
       ]
     }
