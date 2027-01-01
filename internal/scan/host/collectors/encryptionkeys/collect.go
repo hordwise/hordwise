@@ -1,8 +1,8 @@
 // Package encryptionkeys finds the private keys that people and services open encrypted files and
 // messages with: those of GnuPG, age and SOPS, and the certificates of Windows' users. It also finds
 // the keys that programs encrypt backups with (backup.go), and the one of a Windows domain that
-// opens what Windows has saved for its users (dpapi.go), and the one that FreeBSD encrypts crash
-// dumps with (dumpon.go). What was encrypted for a classical key
+// opens what Windows has saved for its users (dpapi.go), the one that FreeBSD encrypts crash
+// dumps with (dumpon.go), and those that recover the disks of Macs (filevault.go). What was encrypted for a classical key
 // can be copied today, and opened later with a quantum computer.
 //
 // The disk search finds the files: GnuPG's by the folder it keeps them in, and age's by the names
@@ -141,6 +141,11 @@ func (Collector) Collect(report *machinereport.Report, root string, work *collec
 	}
 	guarded("the keys of backups", func() { found.readNamed(slices.Sorted(slices.Values(work.Notes(backupTopic)))) })
 	report.EncryptionKeys = append(report.EncryptionKeys, found.keys...)
+	if report.Machine.OS == "darwin" {
+		guarded("FileVault's recovery keys", func() {
+			report.EncryptionKeys = append(report.EncryptionKeys, readFileVault(root)...)
+		})
+	}
 	if report.Machine.OS == "freebsd" {
 		guarded("the settings of crash dumps", func() {
 			key, err := readCrashDumps(root)

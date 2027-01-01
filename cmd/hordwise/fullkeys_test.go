@@ -236,8 +236,20 @@ func freeBSDKeys() *machinereport.Report {
 	return r
 }
 
+// macKeys is a Mac with both of FileVault's recovery keys.
+func macKeys() *machinereport.Report {
+	r := emptyHost()
+	r.Machine.OS = "darwin"
+	key := encryptionkeyreport.Key{File: "/var/db/FileVaultPRK.dat", Owner: "machine", Program: encryptionkeyreport.ProgramFileVault,
+		Use: encryptionkeyreport.UseDiskRecovery, PublicOnly: true, Algorithm: "RSA", Bits: 2048}
+	organisation := key
+	organisation.File, organisation.Use = "/Library/Keychains/FileVaultMaster.keychain", encryptionkeyreport.UseDiskRecoveryOrganisation
+	r.EncryptionKeys = []encryptionkeyreport.Key{key, organisation}
+	return r
+}
+
 func TestFullKeys(t *testing.T) {
-	for name, machine := range map[string]func() *machinereport.Report{"linux": linuxKeys, "windows": windowsKeys, "freebsd": freeBSDKeys} {
+	for name, machine := range map[string]func() *machinereport.Report{"linux": linuxKeys, "windows": windowsKeys, "freebsd": freeBSDKeys, "macos": macKeys} {
 		for _, use := range []string{policy.Standard, policy.Strict} {
 			compareUnderPolicy(t, fmt.Sprintf("keys-%s-%s.txt", name, use), machine(), use)
 		}
