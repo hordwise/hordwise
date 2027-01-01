@@ -221,3 +221,44 @@ func TestSystemFoldersAreCounted(t *testing.T) {
 		t.Errorf("left out: %v", left)
 	}
 }
+
+// macOS brings an old certificate for e-mail, which nobody encrypts messages to. It is listed, and
+// does not count as one that protects data. The same certificate in a folder of the user's does.
+func TestCertificatesOfMacOSProtectNobodysData(t *testing.T) {
+	private, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	template := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "ann"},
+		NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(-time.Minute),
+		KeyUsage: x509.KeyUsageKeyAgreement, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageEmailProtection}}
+	der, err := x509.CreateCertificate(rand.Reader, template, template, &private.PublicKey, private)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})
+
+	const ofMacOS = "/System/Library/Tcl/8.5/xotcl1.6.6/apps/comm/client.pem"
+	protects := map[string]bool{ofMacOS: false, "/Library/Mail/ann.pem": true, "/srv/System/Library/ann.pem": true}
+	root, report, found := t.TempDir(), &machinereport.Report{}, workspace{collecting.NewWorkspace()}
+	search := certfiles.Collector{}.Search(report, "/", found)
+	for path := range protects {
+		full := filepath.Join(root, path)
+		os.MkdirAll(filepath.Dir(full), 0o755)
+		if err := os.WriteFile(full, text, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		info, err := os.Stat(full)
+		if err != nil {
+			t.Fatal(err)
+		}
+		search.Inspect(path, full, fs.FileInfoToDirEntry(info))
+	}
+	certfiles.CollectCertificateFiles(report, found.Workspace, root, nil, time.Now())
+
+	if len(report.CertificateFiles) != len(protects) {
+		t.Fatalf("listed: %+v", report.CertificateFiles)
+	}
+	for _, c := range report.CertificateFiles {
+		if c.ProtectsData() != protects[c.Path] || !c.Expired {
+			t.Errorf("%s: %q, expired %v", c.Path, c.DataUses, c.Expired)
+		}
+	}
+}
