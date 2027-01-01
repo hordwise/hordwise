@@ -5,6 +5,8 @@ package cbom
 // description of a protocol and turning it into components.
 
 import (
+	"slices"
+
 	"github.com/hordwise/hordwise/internal/data/certinfo"
 	"github.com/hordwise/hordwise/internal/data/report/sshreport"
 	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
@@ -154,12 +156,44 @@ func (b *builder) AddNotes(notes, problems []string) {
 	b.addNotes(notes, problems)
 }
 
-// AddPublicKey adds a key and its algorithm (subject.CBOM).
+// AddPublicKey adds a key and its algorithm, and links a private key to its
+// public half (subject.CBOM). A key that is there already is given the links and
+// places that are new.
 func (b *builder) AddPublicKey(k subject.KeyComponent) string {
 	ref := b.addPublicKey(publicKey{ref: k.Ref, name: k.Name, id: k.ID, algorithm: k.Algorithm, bits: k.Bits,
 		curve: k.Curve, expires: k.Expires, private: k.Private})
 	b.addOccurrences(ref, occurrencesOf(k.Locations)...)
+	for _, property := range toProperties(k.Properties) {
+		b.addProperty(ref, property)
+	}
+	b.linkPublicHalf(ref, k.PublicHalf)
 	return ref
+}
+
+// linkPublicHalf points a private key at the public keys and certificates it
+// belongs to, and for a certificate at its public key as well. The link goes
+// only this way: in a CBOM of several machines the public half can be shared,
+// while each machine has a private key component of its own.
+func (b *builder) linkPublicHalf(ref string, halves []string) {
+	refs := []string{}
+	for _, half := range halves {
+		refs = append(refs, half)
+		if position, found := b.index[half]; found {
+			if c := b.bom.Components[position].CryptoProperties; c != nil && c.CertificateProperties != nil {
+				for _, asset := range c.CertificateProperties.RelatedCryptographicAssets {
+					if asset.Type == "publicKey" {
+						refs = append(refs, asset.Ref)
+					}
+				}
+			}
+		}
+	}
+	key := b.bom.Components[b.index[ref]].CryptoProperties.RelatedCryptoMaterialProperties
+	for _, link := range related(refs) {
+		if !slices.Contains(key.RelatedCryptographicAssets, link) {
+			key.RelatedCryptographicAssets = append(key.RelatedCryptographicAssets, link)
+		}
+	}
 }
 
 // AddCertificate adds a certificate, its key and its signature algorithm

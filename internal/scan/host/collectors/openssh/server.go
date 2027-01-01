@@ -450,7 +450,7 @@ func readSSHHostKeys(root, configFolder string, named []string) []opensshreport.
 		}
 	}
 	for _, path := range named {
-		public := strings.TrimSuffix(path, ".pub") + ".pub"
+		public := opensshreport.HostKey{Path: path}.PublicPath()
 		data, err := regularfile.Read(filepath.Join(root, public))
 		if err != nil {
 			// A default file that is not there is normal (a server

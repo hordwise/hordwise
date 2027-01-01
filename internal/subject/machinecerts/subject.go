@@ -295,6 +295,7 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 			Locations:          []subject.Location{{Path: c.Store, Context: c.Container}},
 			IssuerMatch:        "found in this machine's certificate stores",
 		})
+		addPrivateKey(c, ref, b)
 		// The issuers above it, each pointing at the next.
 		for i, link := range c.Chain {
 			next := ""
@@ -336,6 +337,34 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		}
 		b.AddMachineProperty(subject.Property{Name: "hordwise:machine-certificate", Value: text})
 	}
+}
+
+// addPrivateKey adds the private key of a machine certificate, if the scan knows
+// where it is, and links it to the certificate. The certificate's public key
+// describes it, as the secret is never read. A key that Windows holds has no path,
+// and says where it is held instead. certificateRef is the certificate's reference.
+func addPrivateKey(c certreport.MachineCertificate, certificateRef string, b subject.CBOM) {
+	key := subject.KeyComponent{
+		Algorithm: c.PublicKey.Algorithm, Bits: int(c.PublicKey.Bits), Curve: c.PublicKey.Curve,
+		Private: true, PublicHalf: []string{certificateRef},
+	}
+	switch {
+	case c.KeyLocation == certreport.KeyInFile && c.KeyProvider != "":
+		key.Ref, key.Name = subject.PrivateKeyRef(c.KeyProvider, c.Container), c.KeyProvider
+		key.Locations = []subject.Location{{Path: c.KeyProvider, Context: c.Container}}
+	case certreport.KeyHeldByWindows(c.KeyLocation):
+		// The same certificate can be in several stores. Its key is one, unless
+		// the stores say that it is held in different places.
+		key.Ref = subject.PrivateKeyPrefix + c.SHA256Fingerprint + "@" + c.KeyLocation
+		key.Name = "private key of certificate " + certinfo.CertificateName(c.Subject, c.DNSNames, c.SHA256Fingerprint)
+		key.Properties = []subject.Property{
+			{Name: "hordwise:private-key-held-in", Value: c.KeyLocation},
+			{Name: "hordwise:private-key-provider", Value: c.KeyProvider},
+		}
+	default:
+		return // not found, or not looked for
+	}
+	b.AddPublicKey(key)
 }
 
 // issuerKeyAbove is the key that signed link i of a chain: the next link's,

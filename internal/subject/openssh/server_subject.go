@@ -652,7 +652,7 @@ func (Server) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 			assets = append(assets, subject.Key{
 				Ref: "key:" + key.SHA256Fingerprint, Name: "SSH host key (" + key.Type + ")", ID: key.SHA256Fingerprint,
 				Algorithm: key.Kind, Bits: int(key.Bits), Curve: key.Curve,
-				Locations: subject.LocationsOf(key.Path),
+				Locations: subject.LocationsOf(key.PublicPath()),
 			})
 		}
 		assets = append(assets, authorityAssets(server.UserCAKeys)...)
@@ -676,7 +676,26 @@ func (Server) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 				authorizedKeyProperties(server.AuthorizedKeys, report.Verdicts)...),
 			Assets: assets,
 		})
+		for _, key := range server.HostKeys { // after their public halves
+			addPrivateHostKey(key, b)
+		}
 	}
+}
+
+// addPrivateHostKey adds the private half of a host key whose public half is
+// known, and links the two. Its file is not opened. There is none to name if the
+// configuration gives the public file itself, as an agent then holds the
+// private key.
+func addPrivateHostKey(key opensshreport.HostKey, b subject.CBOM) {
+	if key.Type == "" || key.SHA256Fingerprint == "" || key.Path == key.PublicPath() {
+		return
+	}
+	b.AddPublicKey(subject.KeyComponent{
+		Ref: subject.PrivateKeyRef(key.Path, ""), Name: key.Path, ID: key.SHA256Fingerprint,
+		Algorithm: key.Kind, Bits: int(key.Bits), Curve: key.Curve,
+		Private: true, PublicHalf: []string{"key:" + key.SHA256Fingerprint},
+		Locations: subject.LocationsOf(key.Path),
+	})
 }
 
 // authorityAssets are the certificate authority keys a server or client

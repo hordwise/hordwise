@@ -275,11 +275,29 @@ type KeyComponent struct {
 	// Expires is when the key stops being valid; zero for never or not
 	// known.
 	Expires time.Time
-	// Private says that it is a private key file, whose public part is what
-	// is described.
+	// Private says that it is a private key, whose public part is what is
+	// described: the secret is never read.
 	Private bool
+	// PublicHalf is, for a private key, the references of the public key or
+	// the certificate that it belongs to. Naming a certificate names its
+	// public key too. One key file can serve several certificates: add it once
+	// for each, with the same Ref.
+	PublicHalf []string
 	// Locations are the files the key is in, if it was found in any.
-	Locations []Location
+	Locations  []Location
+	Properties []Property
+}
+
+// PrivateKeyPrefix starts the reference of every private key, whichever part
+// of the scan found it, so that one file is one component. The machine
+// depends on these, and they are never shared between machines (see
+// package certfiles, which says so for all of them).
+const PrivateKeyPrefix = "private-key:"
+
+// PrivateKeyRef is the reference of a private key file. container is the
+// running container whose path it is, or "" for the machine's own.
+func PrivateKeyRef(path, container string) string {
+	return PrivateKeyPrefix + container + path
 }
 
 // CertificateComponent describes an X.509 certificate for the CBOM.

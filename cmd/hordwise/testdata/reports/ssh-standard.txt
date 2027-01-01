@@ -863,7 +863,7 @@ PROBLEMS
       "evidence": {
         "occurrences": [
           {
-            "location": "/etc/ssh/rsa"
+            "location": "/etc/ssh/rsa.pub"
           }
         ]
       }
@@ -916,7 +916,7 @@ PROBLEMS
       "evidence": {
         "occurrences": [
           {
-            "location": "/etc/ssh/ecdsa"
+            "location": "/etc/ssh/ecdsa.pub"
           }
         ]
       }
@@ -1014,6 +1014,68 @@ PROBLEMS
           "value": "bob: Ed25519 in /home/bob/.ssh/authorized_keys line 3"
         }
       ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "private-key:/etc/ssh/rsa",
+      "name": "/etc/ssh/rsa",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "id": "SHA256:one",
+          "size": 1024,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA-1024"
+            },
+            {
+              "type": "publicKey",
+              "ref": "key:SHA256:one"
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/etc/ssh/rsa"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "private-key:/etc/ssh/ecdsa",
+      "name": "/etc/ssh/ecdsa",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.10045.2.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "id": "SHA256:two",
+          "size": 256,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ECDSA-P-256"
+            },
+            {
+              "type": "publicKey",
+              "ref": "key:SHA256:two"
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/etc/ssh/ecdsa"
+          }
+        ]
+      }
     },
     {
       "type": "cryptographic-asset",

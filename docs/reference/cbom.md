@@ -164,13 +164,22 @@ properties. For software in an image or a container, read
 | What | In the CBOM | Property of the machine |
 | --- | --- | --- |
 | Machine certificate | Certificate, with its issuers | `hordwise:machine-certificate` |
+| Private key of a machine certificate | `private-key`, linked to the certificate and its public key | `hordwise:machine-certificate` says where it is |
 | Certificate file | Certificate | `hordwise:certificate-file` |
 | Private key file | `private-key` (kind and size) | `hordwise:key-file` |
-| SSH host key | `public-key`, the same component as the key that a scan of the SSH service finds | None: the SSH server's protocol component points at it |
+| SSH host key | `public-key`, the same component as the key that a scan of the SSH service finds, and a `private-key` linked to it | None: the SSH server's protocol component points at the public key |
 | Windows store | Certificate | `hordwise:store-certificate` |
 | Trusted root | Certificate the machine depends on | `hordwise:trust-store`, `hordwise:trusted-root` |
 | Package-signing and kernel keys | `public-key` | `hordwise:software-signing-key`, `hordwise:kernel-key` |
 | Secure Boot | Certificate | `hordwise:secure-boot-key` |
+
+Hordwise never reads the secret part of a private key. It describes the key from
+its public half. A `private-key` component points at that half, and not the other way
+round, as several machines can share a certificate while each has a key file of its own.
+
+A private key that Windows holds has no path. Its component says where the key is instead:
+`hordwise:private-key-held-in` is `software key store`, `TPM`, `smart card` or
+`other provider`, and `hordwise:private-key-provider` is the name of the provider.
 
 Other properties are `hordwise:secure-boot` and
 `hordwise:kernel-module-signing`. Every trusted root is included, so that you
@@ -215,6 +224,7 @@ These have no `evidence`:
 - What was found only on the network, or in a package manager's list.
 - An authority from the system's own list of trusted roots. The machine's
   `hordwise:trust-store` property has the path of the list.
+- A private key that Windows holds, as it has no path.
 - A key file whose kind of key is not known. The machine's `hordwise:key-file`
   property has its path.
 

@@ -76,6 +76,26 @@ type MachineCertificate struct {
 // KeyInFile is the KeyLocation of a private key in a file: KeyProvider is then its path.
 const KeyInFile = "key file"
 
+// The KeyLocations of a private key that Windows holds, where KeyProvider is the name of
+// its key storage provider. There is no path to give: what Windows keeps on disk is its own
+// affair, and a key in a TPM or smart card is not on the disk at all.
+const (
+	KeyInSoftware      = "software key store"
+	KeyInTPM           = "TPM"
+	KeyInSmartCard     = "smart card"
+	KeyInOtherProvider = "other provider"
+)
+
+// KeyHeldByWindows says whether a KeyLocation is one of those. Any other, but for KeyInFile,
+// says why no private key is known.
+func KeyHeldByWindows(location string) bool {
+	switch location {
+	case KeyInSoftware, KeyInTPM, KeyInSmartCard, KeyInOtherProvider:
+		return true
+	}
+	return false
+}
+
 // Service is a service configured to use a certificate.
 type Service struct {
 	Service string `json:"service"` // "nginx"
