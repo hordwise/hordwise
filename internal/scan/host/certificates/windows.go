@@ -7,8 +7,8 @@
 // SOFTWARE\Microsoft\SystemCertificates\<store>\Certificates\<thumbprint>,
 // each a "Blob" of properties (package truststore reads them): the
 // certificate itself, and a key provider property that says which key
-// store holds the private key, if any. For a user, the same keys are under
-// HKEY_USERS\<SID>\Software\Microsoft\SystemCertificates.
+// store holds the private key, if any. A user's are in files instead (package
+// collectors/encryptionkeys).
 //
 // Only facts about the certificate are read. The private key is never
 // opened: what is known of it comes from the provider's name.
@@ -30,7 +30,7 @@ import (
 	"github.com/hordwise/hordwise/internal/scan/host/certread"
 )
 
-// Registry reads one registry root: the machine's, or one user's.
+// Registry reads one registry root: the machine's.
 type Registry interface {
 	// SubKeys lists the keys directly under a key.
 	SubKeys(key string) []string

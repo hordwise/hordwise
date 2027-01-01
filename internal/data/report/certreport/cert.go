@@ -171,6 +171,11 @@ type CertificateFile struct {
 	SHA256Fingerprint string    `json:"sha256_fingerprint,omitempty"`
 	SerialNumber      string    `json:"serial_number,omitempty"`
 
+	// DataUses lists the data that the certificate in a Windows store says its key opens
+	// (the DataUse... names): "EFS". Somebody who encrypts a file with EFS has a copy of their
+	// certificate in the machine's Trusted People store.
+	DataUses []string `json:"data_uses,omitempty"`
+
 	// PublicKey and the signature are classified as for the machine's
 	// certificates; a self-signed certificate's signature is not.
 	PublicKey          *certinfo.PublicKeyReport `json:"public_key"`
@@ -256,10 +261,27 @@ func StoreProtectsData(store string) bool {
 	return store == StoreEFSRecovery || store == StoreBitLockerRecovery || store == StoreNetworkUnlock
 }
 
+// What a certificate's key opens, for CertificateFile.DataUses and the keys of Windows' users
+// (encryptionkeyreport).
+const (
+	DataUseEFS               = "EFS"
+	DataUseEFSRecovery       = "EFS recovery"
+	DataUseBitLocker         = "BitLocker"
+	DataUseBitLockerRecovery = "BitLocker recovery"
+	DataUseEmail             = "email (S/MIME)"
+	DataUseDocuments         = "document (CMS)"
+)
+
+// ProtectsData says whether the key opens disks, files or messages: the certificate says so, or
+// the Windows store that it is in does.
+func (c CertificateFile) ProtectsData() bool {
+	return StoreProtectsData(c.Store) || len(c.DataUses) > 0
+}
+
 // CertificateFileKeyItem is the key of such a certificate, as judged: its fingerprint, and
 // whether it protects data, as Windows can have one certificate in several stores.
 func CertificateFileKeyItem(c CertificateFile) string {
-	if StoreProtectsData(c.Store) {
+	if c.ProtectsData() {
 		return c.SHA256Fingerprint + " (protects data)"
 	}
 	return c.SHA256Fingerprint

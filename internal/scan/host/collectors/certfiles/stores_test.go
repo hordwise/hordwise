@@ -2,6 +2,8 @@ package certfiles_test
 
 import (
 	"crypto/x509"
+	"encoding/asn1"
+	"slices"
 	"testing"
 	"time"
 
@@ -60,5 +62,17 @@ func TestDataCertificateIsListedTwice(t *testing.T) {
 		{Name: certreport.StoreNetworkUnlock, Certificate: certificate}, {Name: "Trusted People", Certificate: certificate}}, nil, time.Now())
 	if len(report.StoreCertificates) != 1 || report.StoreCertificates[0].Store != certreport.StoreNetworkUnlock || len(report.StoreCertificatesLeftOut) != 1 {
 		t.Errorf("got %+v, left out %+v", report.StoreCertificates, report.StoreCertificatesLeftOut)
+	}
+}
+
+// TestPurposeIsKept: what a certificate says it opens is in the report, and such a one is listed
+// even if the machine also has it among its own certificates.
+func TestPurposeIsKept(t *testing.T) {
+	certificate, _, _ := testCertificate(t, "ann")
+	certificate.KeyUsage, certificate.UnknownExtKeyUsage = 0, []asn1.ObjectIdentifier{{1, 3, 6, 1, 4, 1, 311, 10, 3, 4}}
+	report := &machinereport.Report{Certificates: []certreport.MachineCertificate{{SHA256Fingerprint: certread.Fingerprint(certificate)}}}
+	certfiles.AddStoreCertificates(report, []certificates.StoreCertificate{{Name: "Trusted People", Certificate: certificate}}, nil, time.Now())
+	if len(report.StoreCertificates) != 1 || !slices.Equal(report.StoreCertificates[0].DataUses, []string{certreport.DataUseEFS}) {
+		t.Errorf("got %+v", report.StoreCertificates)
 	}
 }

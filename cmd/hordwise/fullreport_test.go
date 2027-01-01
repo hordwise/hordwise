@@ -29,6 +29,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/certreport"
 	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
 	"github.com/hordwise/hordwise/internal/data/report/diskreport"
+	"github.com/hordwise/hordwise/internal/data/report/encryptionkeyreport"
 	"github.com/hordwise/hordwise/internal/data/report/gnutlsreport"
 	"github.com/hordwise/hordwise/internal/data/report/ikereport"
 	"github.com/hordwise/hordwise/internal/data/report/kerberosreport"
@@ -286,7 +287,12 @@ func windowsMachine() *machinereport.Report {
 			Unlock: []diskreport.UnlockMethod{{Type: "clear key", PublicKey: scalar.No}}}}},
 		TPM:        &diskreport.TPM{Version: "1.2", Note: "too old for Secure Boot measurements"},
 		RefusedCAs: []trustreport.RefusedCAs{},
+		EncryptionKeys: []encryptionkeyreport.Key{{File: `C:\Users\ann\AppData\Roaming\Microsoft\SystemCertificates\My\Certificates\8C58`, Owner: "user ann",
+			Program: "Windows EFS, email (S/MIME)", Use: encryptionkeyreport.UseEncryption, Algorithm: "RSA", Bits: 2048}},
 		StoreCertificates: []certreport.CertificateFile{
+			{Path: `HKLM\SOFTWARE\Microsoft\SystemCertificates\TrustedPeople`, Owner: "machine", Format: "Windows certificate store", Store: "Trusted People",
+				Subject: "CN=ann", SelfSigned: true, SHA256Fingerprint: fingerprint("ef"), DataUses: []string{certreport.DataUseEFS},
+				PublicKey: &certinfo.PublicKeyReport{Algorithm: "RSA", Bits: 2048}, SignatureAlgorithm: "SHA1-RSA"},
 			{Store: `LocalMachine\CA`, FriendlyName: "Issuing", Owner: "machine", Subject: "CN=Store Issuing", Issuer: "CN=Store Root", NotBefore: before, NotAfter: after, CA: true, SHA256Fingerprint: "c5", PublicKey: &key, SignatureAlgorithm: "SHA256-RSA"},
 			{Store: `LocalMachine\TrustedPeople`, Owner: "machine", Subject: "CN=Peer", Issuer: "CN=Peer", NotBefore: before, NotAfter: after, SelfSigned: true, SHA256Fingerprint: "c6", PublicKey: &key, SignatureAlgorithm: "SHA1-RSA", PrivateKey: "in the store"},
 			{Store: certreport.StoreNetworkUnlock, Owner: "machine", Subject: "CN=Unlock", Issuer: "CN=Unlock", NotBefore: before, NotAfter: after, SelfSigned: true, SHA256Fingerprint: "c6", PublicKey: &key, SignatureAlgorithm: "SHA512-RSA", PrivateKey: "in the store"}},

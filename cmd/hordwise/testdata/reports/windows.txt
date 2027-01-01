@@ -250,6 +250,10 @@ CERTIFICATES AND KEYS
 
       STORE                       FRIENDLY NAME  SUBJECT        TYPE              KEY
       --------------------------  -------------  -------------  ----------------  -------------
+      Trusted People                             ann            not an authority  RSA 2048 bits
+          Signed with:        RSA with SHA-1 (self-signed)
+          Valid to:           0001-01-01
+          Policy compliance:  non-compliant (quantum-vulnerable)
       LocalMachine\CA             Issuing        Store Issuing  intermediate      RSA 2048 bits
           Signed with:        RSA with SHA-256
           Valid to:           2029-06-01
@@ -272,8 +276,24 @@ CERTIFICATES AND KEYS
       PKCS1-v1.5 is still widely used, especially in certificates.
 
       “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today for
-      the certificates of recovery agents and of Network Unlock, as the disks and files that they open
-      can be copied now. For the others, it is a future risk.
+      the certificates that open encrypted disks, files and messages, such as those of recovery agents
+      and of EFS users, as what they open can be copied now. For the others, it is a future risk.
+
+  ENCRYPTION KEYS OF USERS
+  ------------------------
+    This section lists the private keys of users that can open encrypted files and messages: those of
+    GnuPG, age, SOPS and Windows. Hordwise never shows or saves the secret part, and leaves out the names
+    and email addresses that the keys contain.
+
+    KEY            BELONGS TO  USED FOR    POLICY COMPLIANCE
+    -------------  ----------  ----------  -----------------
+    RSA 2048 bits  user ann    Encryption  non-compliant (quantum-vulnerable)
+        Program:            Windows EFS, email (S/MIME)
+        File:
+                            C:\Users\ann\AppData\Roaming\Microsoft\SystemCertificates\My\Certificates\8C58
+
+    “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today, as
+    files and messages that were encrypted with the key can be copied now, and opened later.
 
 
 DISK AND BOOT

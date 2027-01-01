@@ -228,6 +228,13 @@
           },
           "type": "array"
         },
+        "data_uses": {
+          "description": "The data that a certificate in a Windows store says its key opens, such as EFS; absent if it says none.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "expired": {
           "description": "Whether its end date had passed at the time of the scan.",
           "type": "boolean"
@@ -1397,7 +1404,7 @@
           "type": "string"
         },
         "line": {
-          "description": "The key's line in the file, for age's files, which can hold several; 0 for GnuPG's, which hold one.",
+          "description": "The key's line in the file, for age's files, which can hold several; 0 for GnuPG's and Windows', which hold one.",
           "type": "integer"
         },
         "not_read": {
@@ -1409,7 +1416,7 @@
           "type": "string"
         },
         "program": {
-          "description": "The program whose file it is: GnuPG, age or SOPS.",
+          "description": "The program whose file it is: GnuPG, age or SOPS; or Windows, with what the certificate is for (Windows EFS).",
           "type": "string"
         },
         "use": {
@@ -3713,7 +3720,7 @@
           "type": "array"
         },
         "encryption_keys": {
-          "description": "Private keys of GnuPG, age and SOPS that can open encrypted files and messages.",
+          "description": "Private keys of GnuPG, age, SOPS and Windows' users that can open encrypted files and messages.",
           "items": {
             "$ref": "#/$defs/encryptionkeyreport.Key"
           },

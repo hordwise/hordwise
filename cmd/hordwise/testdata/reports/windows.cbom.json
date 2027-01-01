@@ -59,6 +59,10 @@
         },
         {
           "name": "hordwise:store-certificate",
+          "value": "certificate:ef00000000000000000000000000000000000000000000000000000000000000 in Windows store Trusted People (HKLM\\SOFTWARE\\Microsoft\\SystemCertificates\\TrustedPeople)"
+        },
+        {
+          "name": "hordwise:store-certificate",
           "value": "certificate:c5 in Windows store LocalMachine\\CA ()"
         },
         {
@@ -596,6 +600,86 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "key:ef00000000000000000000000000000000000000000000000000000000000000",
+      "name": "public key of certificate CN=ann",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "size": 2048,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA-2048"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:RSA with SHA-1",
+      "name": "RSA with SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.5",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "padding": "pkcs1v15",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "RSA, PKCS1-v1.5, SHA-1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "certificate:ef00000000000000000000000000000000000000000000000000000000000000",
+      "name": "CN=ann",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ef00000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=ann",
+          "certificateFormat": "X.509",
+          "relatedCryptographicAssets": [
+            {
+              "type": "publicKey",
+              "ref": "key:ef00000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA with SHA-1"
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "HKLM\\SOFTWARE\\Microsoft\\SystemCertificates\\TrustedPeople",
+            "additionalContext": "Windows store Trusted People"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "key:c5",
       "name": "public key of certificate CN=Store Issuing",
       "cryptoProperties": {
@@ -692,31 +776,6 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "algorithm:RSA with SHA-1",
-      "name": "RSA with SHA-1",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "oid": "1.2.840.113549.1.1.5",
-        "algorithmProperties": {
-          "primitive": "signature",
-          "algorithmFamily": "RSASSA-PKCS1",
-          "padding": "pkcs1v15",
-          "cryptoFunctions": [
-            "sign",
-            "verify"
-          ],
-          "nistQuantumSecurityLevel": 0
-        }
-      },
-      "properties": [
-        {
-          "name": "hordwise:primitives",
-          "value": "RSA, PKCS1-v1.5, SHA-1"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
       "bom-ref": "certificate:c6",
       "name": "CN=Peer",
       "hashes": [
@@ -744,6 +803,38 @@
             }
           ]
         }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "private-key:C:\\Users\\ann\\AppData\\Roaming\\Microsoft\\SystemCertificates\\My\\Certificates\\8C58",
+      "name": "C:\\Users\\ann\\AppData\\Roaming\\Microsoft\\SystemCertificates\\My\\Certificates\\8C58",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 2048,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA-2048"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:note",
+          "value": "Windows EFS, email (S/MIME) key: used for encryption"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "C:\\Users\\ann\\AppData\\Roaming\\Microsoft\\SystemCertificates\\My\\Certificates\\8C58"
+          }
+        ]
       }
     }
   ]

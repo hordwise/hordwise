@@ -124,7 +124,7 @@ func noteQuantumRoots(roots []quantumRoot, where string, f subject.HostFindings)
 // quantum-vulnerable key, it does not note the finding but returns it, with
 // true, for the caller to count.
 func judgeCertificateFile(c *certreport.CertificateFile, classify subject.Classifier, f subject.HostFindings) (quantumRoot, bool) {
-	protectsData := certreport.StoreProtectsData(c.Store)
+	protectsData := c.ProtectsData()
 	// An expired one that protects data still opens what was encrypted for it.
 	if c.PublicKey == nil || c.Expired && !protectsData {
 		return quantumRoot{}, false
@@ -310,7 +310,7 @@ func certificateCells(c certreport.CertificateFile, v *judgement.Report, d subje
 // verdictCell is a certificate's COMPLIANCE cell: its key's and its
 // signature's verdicts, as one when they agree.
 func verdictCell(c certreport.CertificateFile, v *judgement.Report, d subject.Drawing) string {
-	protectsData := certreport.StoreProtectsData(c.Store)
+	protectsData := c.ProtectsData()
 	if c.Expired && !protectsData {
 		return d.NotAssessed("expired")
 	}

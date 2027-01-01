@@ -419,8 +419,8 @@ const (
 	futureRiskHelp = "This is a future risk: it does not put traffic recorded today at risk."
 	bothRisksHelp  = "Key establishment is a risk today, as traffic can be recorded now. Authentication is a future risk."
 
-	dataCertificateHelp = "This is a risk today for the certificates of recovery agents and of Network Unlock, " +
-		"as the disks and files that they open can be copied now. For the others, it is a future risk."
+	dataCertificateHelp = "This is a risk today for the certificates that open encrypted disks, files and messages, " +
+		"such as those of recovery agents and of EFS users, as what they open can be copied now. For the others, it is a future risk."
 
 	dataKeyHelp = "This is a risk today, as files and messages that were encrypted with the key can be copied now, and opened later."
 

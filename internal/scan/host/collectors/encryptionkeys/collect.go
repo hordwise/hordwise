@@ -1,9 +1,9 @@
 // Package encryptionkeys finds the private keys that people and services open encrypted files and
-// messages with: those of GnuPG, age and SOPS. What was encrypted for a classical key can be
+// messages with: those of GnuPG, age and SOPS, and the certificates of Windows' users. What was encrypted for a classical key can be
 // copied today, and opened later with a quantum computer.
 //
 // The disk search finds the files: GnuPG's by the folder it keeps them in, and age's by the names
-// they usually have, as age has no folder of its own. They are judged from the report, by
+// they usually have, as age has no folder of its own. Windows' are in a folder too. They are judged from the report, by
 // subject/encryptionkeys.
 //
 // The secret part of a key is never kept, and names and email addresses are not read. Files are
@@ -39,8 +39,9 @@ var (
 
 // The topics that the disk search notes files under.
 const (
-	gnupgTopic collecting.Topic = "encryption-keys-gnupg"
-	ageTopic   collecting.Topic = "encryption-keys-age"
+	gnupgTopic   collecting.Topic = "encryption-keys-gnupg"
+	ageTopic     collecting.Topic = "encryption-keys-age"
+	windowsTopic collecting.Topic = "encryption-keys-windows"
 )
 
 // maxKeyFile is far more than a key file needs: the largest GnuPG key is about 10 KB.
@@ -67,6 +68,8 @@ func (s search) Inspect(path, _ string, entry fs.DirEntry) {
 	switch {
 	case isGnuPGKey(path):
 		topic = gnupgTopic
+	case isWindowsCertificate(path):
+		topic = windowsTopic
 	case !mayBeAgeKeys(path):
 		return
 	}
@@ -104,6 +107,15 @@ func (Collector) Collect(report *machinereport.Report, root string, work *collec
 	for _, file := range files {
 		guarded(file, func() {
 			report.EncryptionKeys = append(report.EncryptionKeys, readAge(root, file)...)
+		})
+	}
+	for _, file := range slices.Sorted(slices.Values(work.Notes(windowsTopic))) {
+		guarded(file, func() {
+			keys, err := readWindowsCertificate(root, file)
+			if err != nil {
+				report.Problems = append(report.Problems, problem.CouldNot("read the certificate "+file, err))
+			}
+			report.EncryptionKeys = append(report.EncryptionKeys, keys...)
 		})
 	}
 }
