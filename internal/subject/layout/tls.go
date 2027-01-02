@@ -191,7 +191,7 @@ func QUICDetails(d subject.Drawing, report *tlsreport.Report, v *judgement.Repor
 	drawSuites(d, report, v)
 	d.Section("SIGNATURE SCHEMES", "")
 	if len(report.Certificates) > 0 {
-		d.Note(signatureNote(report.SignatureSchemes.TLS13))
+		d.Note(signatureNote(certificateSchemes(report)))
 	}
 	d.Note("A QUIC scan does not test signature schemes.")
 	drawCertificates(d, report, v, "")
@@ -235,7 +235,7 @@ func VNCDetails(d subject.Drawing, report *tlsreport.Report, v *judgement.Report
 	drawSuites(d, report, v)
 	d.Section("SIGNATURE SCHEMES", "")
 	if len(report.Certificates) > 0 {
-		d.Note(signatureNote(report.SignatureSchemes.TLS13))
+		d.Note(signatureNote(certificateSchemes(report)))
 	}
 	d.Note("A VNC scan does not test signature schemes.")
 	drawCertificates(d, report, v, "")
@@ -491,6 +491,17 @@ func signatureNote(tls13 []tlsreport.SchemeReport) string {
 		return "A post-quantum certificate was presented."
 	}
 	return "No post-quantum certificate was presented. This is a future risk: it does not put traffic recorded today at risk."
+}
+
+// certificateSchemes stands in for the signature schemes of a scan that lists none (QUIC and VNC): the
+// key of the server's own certificate, which it sends first. These scans accept a post-quantum one in
+// every connection, so a server that prefers one shows it.
+func certificateSchemes(report *tlsreport.Report) []tlsreport.SchemeReport {
+	if len(report.SignatureSchemes.TLS13) > 0 {
+		return report.SignatureSchemes.TLS13
+	}
+	key := report.Certificates[0].PublicKey
+	return []tlsreport.SchemeReport{{Name: key.Text(), Primitives: certinfo.KeyPrimitives(key.Algorithm, int(key.Bits), key.Curve)}}
 }
 
 // schemeRows makes the rows of a table of signature schemes, with their

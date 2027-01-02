@@ -29,6 +29,7 @@ func (l lines) Subheading(title string)      { l.put("part", title) }
 func (l lines) Label(_ int, text string)     { l.put("label", text) }
 func (l lines) Note(text string)             { l.put("note", text) }
 func (l lines) Gap()                         {}
+func (l lines) NoteAt(_ int, text string)    { l.put("note", text) }
 func (l lines) Table(_ int, rows [][]string) { l.rows(rows) }
 func (l lines) VerdictColumn() string        { return "VERDICT" }
 func (l lines) YesNo(yes bool) string        { return fmt.Sprint(yes) }
@@ -274,6 +275,30 @@ func TestNoSignatureNoteWithoutACertificate(t *testing.T) {
 		TLSDetails(d, &c.report, nil)
 		if got := strings.Contains(d.text.String(), "certificate was presented"); got != c.said {
 			t.Errorf("%s: said is %v, want %v", c.name, got, c.said)
+		}
+	}
+}
+
+// TestOnlyACertificateSeen: the scans of QUIC and VNC list no signature schemes, and go by the
+// certificate that the server sent first, which is its own.
+func TestOnlyACertificateSeen(t *testing.T) {
+	post := tlsreport.CertificateReport{PublicKey: certinfo.PublicKeyReport{Algorithm: "ML-DSA-65"}}
+	classical := tlsreport.CertificateReport{PublicKey: certinfo.PublicKeyReport{Algorithm: "ECDSA", Curve: "P-256"}}
+	for name, c := range map[string]struct {
+		sent []tlsreport.CertificateReport
+		want string
+	}{
+		"post-quantum": {[]tlsreport.CertificateReport{post}, "A post-quantum certificate was presented."},
+		"classical":    {[]tlsreport.CertificateReport{classical}, "No post-quantum certificate was presented."},
+		"its issuer's": {[]tlsreport.CertificateReport{classical, post}, "No post-quantum certificate was presented."},
+	} {
+		report := &tlsreport.Report{ProtocolVersions: []tlsreport.VersionReport{{Version: "TLS 1.3", Supported: true}}, Certificates: c.sent}
+		for scan, draw := range map[string]func(subject.Drawing, *tlsreport.Report, *judgement.Report){"QUIC": QUICDetails, "VNC": VNCDetails} {
+			d := newLines()
+			draw(d, report, nil)
+			if !strings.Contains(d.text.String(), c.want) {
+				t.Errorf("%s, %s: no %q", scan, name, c.want)
+			}
 		}
 	}
 }
