@@ -180,11 +180,10 @@ Settings often say more than versions do.
   versions that would otherwise lack it) and for the list of groups it offers
   by default. The code is read, never run.
 - **VPN software and settings** for strongSwan, Libreswan, WireGuard, and (by version) Tailscale and NetBird on
-  Linux and FreeBSD. A VPN that only connects out is invisible to a network
-  scan. The software is judged by its version (ML-KEM from strongSwan 6.0 and
+  Linux and FreeBSD, and for Windows' own VPN server. A network scan misses a VPN that only connects out.
+  Software is judged by version (ML-KEM from strongSwan 6.0 and
   Libreswan 5.4). For IPsec, *ready* means the first proposal asks for ML-KEM. WireGuard
-  is ready only when every peer has a preshared key, as it always uses
-  X25519.
+  always uses X25519, and is ready if every peer has a preshared key.
 
 ---
 

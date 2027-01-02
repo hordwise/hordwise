@@ -16,7 +16,7 @@ TPM:                   1.2 (too old for Secure Boot measurements)
 Scanned:               2026-06-01 12:00:00 UTC, took 0.0 seconds
 Policy:                Hordwise standard policy, version (date) (built-in)
 
-Key establishment:  PQ in some software (TLS partly ready, no SSH found, VPN not checked)
+Key establishment:  PQ in some software (TLS partly ready, no SSH found, VPN partly ready)
 Authentication:     None found
 PQ readiness:       Key establishment not ready
 
@@ -47,6 +47,52 @@ TLS
           Policy compliance:  (its settings are judged in Platforms)
       WinHTTP (32-bit programs)       TLS  not ready     not assessed
           Reason:             They do not use TLS 1.3, as DefaultSecureProtocols allows only TLS 1.0
+
+
+VPN
+=========================================================================================================
+
+  This section covers the VPN software on this machine, and the connections and tunnels it is set up
+  with.
+
+  Post-quantum key establishment:  partly ready
+
+  WINDOWS VPN SERVER
+  ------------------
+    This section lists the types of VPN that Windows' own VPN server (Routing and Remote Access) can
+    offer, and whether traffic recorded today would stay secret from a future quantum computer. It goes
+    by the settings, which count from the next time that the service starts. Only the protocols and key
+    establishment are judged. Encryption is listed, but not judged.
+
+      Service:  running
+
+      TYPE   STATE  POST-QUANTUM  REASON
+      -----  -----  ------------  -----------------------------------------------------------------------
+      IKEv2  on     not ready     Its custom policy has no ML-KEM, which Windows does not offer for IKEv2
+      SSTP   on     ready         Uses Windows' own TLS (SChannel), which has ML-KEM
+      L2TP   on     not ready     Uses IKEv1, which has no post-quantum key establishment
+      PPTP   on     not ready     PPTP has no post-quantum key establishment
+
+      TYPE   POLICY            ENCRYPTION                  INTEGRITY
+      -----  ----------------  --------------------------  --------------
+      IKEv2  custom            AES-GCM-16 (256-bit key)    SHA-384
+      L2TP   Windows' default  required, at its strongest  set by Windows
+
+      PROTOCOL  USED BY  POLICY COMPLIANCE
+      --------  -------  -------------------------------------------
+      IKEv1     L2TP     non-compliant (deprecated by RFC 9395)
+      PPTP      PPTP     non-compliant (broken login and encryption)
+
+      PPTP logins usually use MS-CHAPv2, and its encryption (MPPE) uses RC4. Both are broken.
+
+      KEY ESTABLISHMENT     USED BY  POLICY COMPLIANCE
+      --------------------  -------  ----------------------------------------------
+      ECP-384 (NIST P-384)  IKEv2    non-compliant (quantum-vulnerable)
+      ECP-384 (NIST P-384)  L2TP     non-compliant (quantum-vulnerable)
+      MODP-1024             L2TP     non-compliant (Diffie-Hellman group too small)
+
+      “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a
+      risk today, as traffic can be recorded now. Authentication is a future risk.
 
 
 PLATFORMS

@@ -1,7 +1,7 @@
 // Package vpn is the VPN subject (see package subject): what the machine's
 // own IPsec (strongSwan, Libreswan) and WireGuard software and settings
 // allow, and whether each connection would keep recorded traffic secret from
-// a quantum computer.
+// a quantum computer. On Windows it is Windows' own VPN server (windows.go).
 //
 // This package works only from the report, so a saved one is judged in the same
 // way: whether the software can do ML-KEM (software.go), each connection's
@@ -38,7 +38,8 @@ var (
 	_ subject.Stacked = Subject{}
 	_ subject.Showing = Subject{}
 
-	_ subject.Answering = Subject{}
+	_ subject.Answering  = Subject{}
+	_ subject.Concluding = Subject{}
 )
 
 func (Subject) Name() string { return Name }
@@ -46,7 +47,7 @@ func (Subject) Name() string { return Name }
 // Shown says which findings the section shows with their verdicts (see
 // subject.Showing).
 func (Subject) Shown() subject.Shown {
-	return subject.Shown{Contains: []string{" allows strongSwan key establishment: ", " allows Libreswan key establishment: ", " uses WireGuard key establishment: "}}
+	return subject.Shown{Contains: []string{" allows strongSwan key establishment: ", " allows Libreswan key establishment: ", " uses WireGuard key establishment: ", windowsFinding}}
 }
 
 // ReadinessAnswer describes the answer the parts make up. It is worked out
@@ -129,6 +130,7 @@ const keyNotChecked = "Hordwise could not check whether every peer has a pre-sha
 // IKE rules, and WireGuard's X25519.
 func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subject.HostFindings) {
 	vpn := settings(report)
+	judgeWindows(vpn, c, f)
 	for i := range vpn.IPsec {
 		connection := &vpn.IPsec[i]
 		part := ipsecPart(report.Trust, connection)
@@ -184,6 +186,10 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, r *machin
 		d.Heading("SOFTWARE")
 		d.Explain("This section lists the VPN software on this machine, and whether it supports post-quantum key establishment.")
 		d.NamedTable(2, []string{"NAME", "POST-QUANTUM", "REASON", "PATH"}, softwareRows(report, r, d))
+	}
+	if vpn.WindowsServer != nil {
+		drawWindows(vpn, v, r, d)
+		return // no connections are read on Windows, which a note says
 	}
 	d.Heading("CONNECTIONS")
 	d.Explain("This section lists the VPN connections set up on this machine (strongSwan, Libreswan, WireGuard). It shows whether traffic recorded today would stay secret from a future quantum computer. " +
@@ -279,6 +285,7 @@ func peersText(t *vpnreport.WireGuardTunnel) string {
 // are kept in a property, so nothing is lost.
 func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 	vpn := settings(report)
+	addWindowsToCBOM(vpn, b)
 	for _, c := range vpn.IPsec {
 		properties := []subject.Property{{Name: "hordwise:source", Value: c.File}, {Name: "hordwise:ike-version", Value: c.IKEVersion},
 			{Name: "hordwise:ike-proposals", Value: c.Proposals}}

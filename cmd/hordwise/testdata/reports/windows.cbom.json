@@ -148,6 +148,171 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ike-ke:ECP-384 (NIST P-384)",
+      "name": "ECP-384",
+      "description": "NIST P-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "nist/P-384",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 192
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "P-384"
+        },
+        {
+          "name": "hordwise:iana-id",
+          "value": "20"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:windows-vpn:IKEv2",
+      "name": "Windows VPN server, IKEv2",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ike",
+          "version": "2",
+          "ikev2TransformTypes": {
+            "ke": [
+              {
+                "group": 20,
+                "algorithm": "algorithm:ike-ke:ECP-384 (NIST P-384)"
+              }
+            ]
+          },
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ike-ke:ECP-384 (NIST P-384)"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:source",
+          "value": "the registry"
+        },
+        {
+          "name": "hordwise:encryption-level",
+          "value": "optional"
+        },
+        {
+          "name": "hordwise:custom-policy",
+          "value": "ECP-384 (NIST P-384), AES-GCM-16 (256-bit key) and SHA-384"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:windows-vpn:SSTP",
+      "name": "Windows VPN server, SSTP",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other"
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:source",
+          "value": "the registry"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:ike-ke:MODP-1024",
+      "name": "MODP-1024",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "FFDH",
+          "parameterSetIdentifier": "1024",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 80
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "FFDH-1024"
+        },
+        {
+          "name": "hordwise:iana-id",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:windows-vpn:L2TP",
+      "name": "Windows VPN server, L2TP",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ike",
+          "version": "1",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ike-ke:ECP-384 (NIST P-384)"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:ike-ke:MODP-1024"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:source",
+          "value": "the registry"
+        },
+        {
+          "name": "hordwise:encryption-level",
+          "value": "maximum"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:windows-vpn:PPTP",
+      "name": "Windows VPN server, PPTP",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other"
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:source",
+          "value": "the registry"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "algorithm:secp256r1 (P-256)",
       "name": "secp256r1",
       "description": "P-256",

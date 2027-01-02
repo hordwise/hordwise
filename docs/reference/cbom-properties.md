@@ -99,6 +99,8 @@ For a server the values are `yes` or `no`, and for a client `offered` or
 | `ike-version` | The version in a VPN's settings. |
 | `ike-proposals`, `esp-proposals` | The algorithms in a VPN's settings, for the key establishment and for the data. |
 | `ike-proposals-set-in` | The file they are set in. |
+| `encryption-level` | What Windows' VPN server asks of the traffic's encryption: `none`, `optional`, `required` or `maximum`. |
+| `custom-policy` | The custom policy of Windows' VPN server: key establishment, encryption and integrity. |
 | `wireguard-peers` | How many peers a WireGuard tunnel has. |
 | `wireguard-peers-with-preshared-key` | How many of them also have a preshared key. |
 | `vnc-security-type` | A way to log in that a VNC server offers. |

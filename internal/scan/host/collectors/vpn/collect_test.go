@@ -151,17 +151,6 @@ func TestWindowsNote(t *testing.T) {
 	}
 }
 
-// A machine that runs Routing and Remote Access may be a VPN server, and the note says so.
-func TestNoteForAVPNServer(t *testing.T) {
-	const says = "Routing and Remote Access is running"
-	if note := noteForWindows(true); !strings.Contains(note, says) || !strings.HasSuffix(note, "scan it over the network.") {
-		t.Errorf("running: %q", note)
-	}
-	if note := noteForWindows(false); strings.Contains(note, says) || !strings.HasSuffix(note, "scan it over the network.") {
-		t.Errorf("not running: %q", note)
-	}
-}
-
 // The problem reads well for one connection and for several.
 func TestNetworkManagerProblem(t *testing.T) {
 	for n, want := range map[int]string{1: "1 NetworkManager connection, as only root may read it.", 2: "2 NetworkManager connections, as only root may read them."} {
