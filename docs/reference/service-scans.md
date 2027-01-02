@@ -175,7 +175,7 @@ A server that refuses strict mode logs error 17821 about five times.
 | Server | What happens |
 | --- | --- |
 | Mail, FTP and MySQL saying they are busy | Hordwise waits 1, 2, then 4 seconds and retries. |
-| Mail servers that greet late | Detection waits 2 seconds; add `--protocol smtp`. |
+| Mail servers that greet late | Found, but the scan takes longer. `--protocol smtp` saves some of the time. |
 | Silent servers (SQL Server, RDP, LDAP and others) | Detection takes 2 seconds longer; `--protocol NAME` skips the wait. |
 | Servers that need ALPN (an application's name), or refuse the host name | The scan retries with common ones, then without a host name. |
 | Servers that hang up on quick connections (FortiGate) | The scan slows down, and says so. |

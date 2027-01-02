@@ -1,5 +1,5 @@
 // Package kerberosconf reads the settings about encryption types in the files of MIT
-// Kerberos:
+// Kerberos, and of macOS's own, which differs (heimdal.go):
 //
 //	[libdefaults]                                   krb5.conf
 //	permitted_enctypes = aes256-sha2 aes128-sha2
@@ -83,15 +83,22 @@ func (r rooted) Names(folder string) ([]string, error) {
 func ReadFrom(files Files) []Value {
 	found := []Value{}
 	for _, file := range ClientFiles {
-		lines := linesOf(files, file)
-		for _, name := range []string{kerberosreport.Permitted, kerberosreport.Login, kerberosreport.Service} {
-			if l := firstOf(lines, name); l != nil {
-				found = append(found, Value{Name: name, File: l.file, Text: l.value})
-			}
-		}
+		found = append(found, clientSettings(files, file)...)
 	}
 	for _, file := range ServerFiles {
 		found = append(found, readServer(files, file)...)
+	}
+	return found
+}
+
+// clientSettings gives the settings in a file of everything that uses MIT Kerberos.
+func clientSettings(files Files, file string) []Value {
+	found := []Value{}
+	lines := linesOf(files, file)
+	for _, name := range []string{kerberosreport.Permitted, kerberosreport.Login, kerberosreport.Service} {
+		if l := firstOf(lines, name); l != nil {
+			found = append(found, Value{Name: name, File: l.file, Text: l.value})
+		}
 	}
 	return found
 }

@@ -67,3 +67,13 @@ func TestUnknownProtocol(t *testing.T) {
 		t.Errorf("an unknown protocol was accepted: told %q", told)
 	}
 }
+
+// TestServerSpeaksFirst: these are the protocols that a scan waits for a greeting of.
+func TestServerSpeaksFirst(t *testing.T) {
+	for name, want := range map[string]bool{SMTP: true, LMTP: true, IMAP: true, POP3: true, FTP: true, MySQL: true, NNTP: true,
+		IRC: false, LDAP: false, RDP: false, Postgres: false, XMPP: false, MSSQL: false, "": false, "made-up": false} {
+		if ServerSpeaksFirst(name) != want {
+			t.Errorf("%q: %v", name, !want)
+		}
+	}
+}

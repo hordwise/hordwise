@@ -1,6 +1,6 @@
 // Package encryptionkeys finds the private keys that people and services open encrypted files and
 // messages with: those of GnuPG, age and SOPS, and the certificates of Windows' users. It also finds
-// the keys that programs encrypt backups with (backup.go), and the one of a Windows domain that
+// the keys that programs encrypt backups with (backup.go), those of hiera-eyaml for Puppet (eyaml.go), the one of a Windows domain that
 // opens what Windows has saved for its users (dpapi.go), the one that FreeBSD encrypts crash
 // dumps with (dumpon.go), and those that recover the disks of Macs (filevault.go). What was encrypted for a classical key
 // can be copied today, and opened later with a quantum computer.
@@ -48,6 +48,7 @@ const (
 	windowsTopic collecting.Topic = "encryption-keys-windows"
 	baculaTopic  collecting.Topic = "encryption-keys-bacula" // settings
 	backupTopic  collecting.Topic = "encryption-keys-backup"
+	eyamlTopic   collecting.Topic = "encryption-keys-eyaml" // settings
 	dpapiTopic   collecting.Topic = "encryption-keys-dpapi"
 )
 
@@ -79,6 +80,8 @@ func (s search) Inspect(path, _ string, entry fs.DirEntry) {
 		topic = windowsTopic
 	case isBaculaSettings(path):
 		topic = baculaTopic
+	case isEyamlSettings(path):
+		topic = eyamlTopic
 	case isBackupKey(path):
 		topic = backupTopic
 	case isDomainKey(path), isMasterKey(path):
@@ -131,7 +134,7 @@ func (Collector) Collect(report *machinereport.Report, root string, work *collec
 			report.EncryptionKeys = append(report.EncryptionKeys, keys...)
 		})
 	}
-	found := &backups{root: root, work: work, listed: map[string]bool{}}
+	found := &programKeys{root: root, work: work, listed: map[string]bool{}}
 	for _, file := range slices.Sorted(slices.Values(work.Notes(baculaTopic))) {
 		guarded(file, func() {
 			if err := found.readSettings(file); err != nil {
@@ -139,7 +142,14 @@ func (Collector) Collect(report *machinereport.Report, root string, work *collec
 			}
 		})
 	}
-	guarded("the keys of backups", func() { found.readNamed(slices.Sorted(slices.Values(work.Notes(backupTopic)))) })
+	for _, file := range slices.Sorted(slices.Values(work.Notes(eyamlTopic))) {
+		guarded(file, func() {
+			if err := found.readEyamlSettings(file); err != nil {
+				report.Problems = append(report.Problems, problem.CouldNot("read the settings in "+file, err))
+			}
+		})
+	}
+	guarded("the keys of backups and of hiera-eyaml", func() { found.readNamed(slices.Sorted(slices.Values(work.Notes(backupTopic)))) })
 	report.EncryptionKeys = append(report.EncryptionKeys, found.keys...)
 	if report.Machine.OS == "darwin" {
 		guarded("FileVault's recovery keys", func() {

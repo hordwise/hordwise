@@ -2675,6 +2675,40 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "private-key:/srv/leaf.crt",
+      "name": "/srv/leaf.crt",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 1024,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA-1024"
+            },
+            {
+              "type": "certificate",
+              "ref": "certificate:c3"
+            },
+            {
+              "type": "publicKey",
+              "ref": "key:c3"
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/srv/leaf.crt"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "key:c4",
       "name": "public key of certificate CN=Old",
       "cryptoProperties": {

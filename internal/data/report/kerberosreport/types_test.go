@@ -34,3 +34,21 @@ func TestListed(t *testing.T) {
 		}
 	}
 }
+
+// Each was tried with macOS 26.7's own Kerberos, 2027-01-01.
+func TestHeimdalTypes(t *testing.T) {
+	t.Parallel()
+	for value, want := range map[string]string{
+		"AES128-CTS-HMAC-SHA1-96":                   "aes128-cts-hmac-sha1-96",
+		"aes128-cts-hmac-sha1-96 rc4-hmac nonsense": "aes128-cts-hmac-sha1-96",
+		"aes256-cts-hmac-sha1-96, arcfour-hmac-md5": "arcfour-hmac",
+		"des3-cbc-sha1 des3-cbc-sha1":               "des3-cbc-sha1",
+		"aes128-cts rc4-hmac":                       "",
+		`"aes128-cts-hmac-sha1-96 des3-cbc-sha1"`:   "",
+		"DEFAULT": "", "": "",
+	} {
+		if got := strings.Join(HeimdalTypes(value), " "); got != want {
+			t.Errorf("%q: got %q, want %q", value, got, want)
+		}
+	}
+}

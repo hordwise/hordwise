@@ -290,7 +290,7 @@ CERTIFICATES AND KEYS
       BitLocker Network Unlock                   Unlock         not an authority  RSA 2048 bits
           Signed with:        RSA with SHA-512 (self-signed)
           Valid to:           2029-06-01
-          Private key:        in the store
+          Private key:        TPM (Microsoft Platform Crypto Provider)
           Policy compliance:  non-compliant (quantum-vulnerable)
 
       “Classical, accepted for now” means that a future quantum computer could break the key. The policy
@@ -302,9 +302,9 @@ CERTIFICATES AND KEYS
   ENCRYPTION KEYS
   ---------------
     This section lists the keys that can open encrypted files, messages, backups, crash dumps and saved
-    secrets, or recover encrypted disks: those of GnuPG, age, SOPS, Windows, FreeBSD, macOS and backup
-    programs. Hordwise never shows or saves the secret part, and leaves out the names and email addresses
-    that the keys contain.
+    secrets, or recover encrypted disks: those of GnuPG, age, SOPS, hiera-eyaml, Windows, FreeBSD, macOS
+    and backup programs. Hordwise never shows or saves the secret part, and leaves out the names and
+    email addresses that the keys contain.
 
     KEY            BELONGS TO  USED FOR    POLICY COMPLIANCE
     -------------  ----------  ----------  -----------------

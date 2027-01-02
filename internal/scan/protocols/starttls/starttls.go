@@ -80,6 +80,12 @@ func Negotiate(conn net.Conn, protocol string, domain string) (net.Conn, error) 
 	return conn, nil
 }
 
+// ServerSpeaksFirst says whether Negotiate begins by waiting for the server's greeting.
+func ServerSpeaksFirst(protocol string) bool {
+	p, found := Named(protocol)
+	return found && p.Greets != nil && !p.clientFirst
+}
+
 // ErrServerBusy means the server said "too busy, try again later" (for
 // example SMTP's "421 Too many concurrent connections"). Mail servers often
 // limit how many connections one client may have at once, and a scan makes

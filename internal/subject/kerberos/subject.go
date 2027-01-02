@@ -77,11 +77,14 @@ func in(container string) string {
 
 // titles say what each setting is about.
 var titles = map[string]string{
-	kerberosreport.Permitted: "Encryption types that Kerberos may use",
-	kerberosreport.Login:     "Encryption types asked for at login",
-	kerberosreport.Service:   "Encryption types asked for to use a service",
-	kerberosreport.Keys:      "Keys that the Kerberos server makes for its accounts",
-	kerberosreport.MasterKey: "Key that the Kerberos server's database is encrypted with",
+	kerberosreport.Permitted:      "Encryption types that Kerberos may use",
+	kerberosreport.Login:          "Encryption types asked for at login",
+	kerberosreport.Service:        "Encryption types asked for to use a service",
+	kerberosreport.Keys:           "Keys that the Kerberos server makes for its accounts",
+	kerberosreport.HeimdalAll:     "Encryption types that Kerberos asks for",
+	kerberosreport.HeimdalLogin:   "Encryption types asked for at login",
+	kerberosreport.HeimdalService: "Encryption types asked for to use a service",
+	kerberosreport.MasterKey:      "Key that the Kerberos server's database is encrypted with",
 }
 
 // Draw shows each setting with its types, classified.

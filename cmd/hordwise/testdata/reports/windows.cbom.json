@@ -75,7 +75,7 @@
         },
         {
           "name": "hordwise:store-certificate",
-          "value": "certificate:c6 in Windows store BitLocker Network Unlock (); private key: in the store"
+          "value": "certificate:c6 in Windows store BitLocker Network Unlock (); private key: TPM (Microsoft Platform Crypto Provider)"
         }
       ]
     }
@@ -896,6 +896,43 @@
           ]
         }
       }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "private-key:c6@TPM",
+      "name": "private key of certificate CN=Unlock",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 2048,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA-2048"
+            },
+            {
+              "type": "certificate",
+              "ref": "certificate:c6"
+            },
+            {
+              "type": "publicKey",
+              "ref": "key:c6"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:private-key-held-in",
+          "value": "TPM"
+        },
+        {
+          "name": "hordwise:private-key-provider",
+          "value": "Microsoft Platform Crypto Provider"
+        }
+      ]
     },
     {
       "type": "cryptographic-asset",

@@ -21,7 +21,7 @@ judges them, and what it does not look at.
 | --- | --- |
 | Machine certificates | Certificates this machine presents to others. |
 | Certificate files, private key files | Every other one on the disks. |
-| [Encryption keys](machine-encryption-keys.md) | GnuPG, age, SOPS, Windows and backup keys. |
+| [Encryption keys](machine-encryption-keys.md) | GnuPG, age, SOPS, hiera-eyaml, Windows and backup keys. |
 | Windows certificate stores | The other Windows stores. |
 | Trust stores | The certificate authorities the machine trusts. |
 | Package-signing keys | Keys that can sign software you install. |
@@ -338,8 +338,8 @@ alone, as its size is not given.
 
 ## Limits
 
-- **Private keys on Linux and FreeBSD are matched by name.** A key
-  stored elsewhere is not linked to its certificate.
+- **Private keys on Linux and FreeBSD are matched by name.** Only
+  a certificate file's RSA key is found elsewhere.
 - **Issuers of certificate files are not looked for**, only those of machine
   certificates.
 - **Of users' Windows stores**, only [encryption keys](machine-encryption-keys.md) are read.

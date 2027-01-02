@@ -1,7 +1,8 @@
 # Encryption keys on a machine
 
 How `hordwise host` finds and judges the keys that open encrypted files, messages, backups, crash dumps and saved
-secrets, or recover encrypted disks: those of GnuPG, age, SOPS, Windows, FreeBSD, macOS and some backup programs. They are in the report under
+secrets, or recover encrypted disks: those of GnuPG, age, SOPS, hiera-eyaml (Puppet), Windows, FreeBSD, macOS and some
+backup programs. They are in the report under
 **Certificates and keys**, as **Encryption keys**.
 
 **A classical key here is a risk today.** Somebody could copy an encrypted file or backup now, and open it with a
@@ -49,7 +50,7 @@ The [disk search](machine-scans.md) finds the keys, in any folder that it covers
 | Windows | The certificates in each user's **Personal** store, which Windows keeps in files in `%APPDATA%\Microsoft\SystemCertificates\My`. |
 | Windows DPAPI | The domain's public key and the users' master keys, in `%APPDATA%\Microsoft\Protect`. |
 | SOPS | `sops/age/keys.txt`, in the user's folder of settings. |
-| Age | Files with a usual name: `key.txt`, `keys.txt`, `age.txt`, `age.key`, `age-key.txt`, `age-keys.txt`, `identity.txt`, `identities.txt`, `identities`, or one that ends in `.agekey`. |
+| Age | Files with a usual name: `key.txt`, `keys.txt`, `age.txt`, `age.key`, `age-key.txt`, `.age-key.txt`, `age-keys.txt`, `pq-key.txt`, `identity.txt`, `identities.txt`, `identities`, or one that ends in `.agekey`. |
 
 - **No secrets.** Hordwise keeps only the kind of key. It stops reading a GnuPG key before the
   secret part, and drops the secret part of an age key as it passes over it.
@@ -58,6 +59,20 @@ The [disk search](machine-scans.md) finds the keys, in any folder that it covers
   *keygrip*.
 - **Only private keys,** apart from those of backups, crash dumps, a Windows domain and FileVault. The public keys and certificates of other people are
   not listed, and nor are keys that can only sign.
+
+### hiera-eyaml (Puppet)
+
+hiera-eyaml keeps the passwords in Puppet's settings encrypted, which lets people store them in git. Anyone with a copy
+of the repository could open them with a future quantum computer, as it accepts only RSA keys.
+
+Hordwise finds its keys in two ways:
+
+- **By their usual names:** `private_key.pkcs7.pem` and `public_key.pkcs7.pem`, in any folder.
+- **By the settings that name them** (`pkcs7_private_key` and `pkcs7_public_key`), in a `hiera.yaml`,
+  `/etc/eyaml/config.yaml` or `~/.eyaml/config.yaml`. Everything else in those files is dropped.
+
+The public half is listed on its own where there is no private one, such as on an administrator's computer. It shows
+that secrets are being encrypted for a classical key.
 
 ### Backup programs
 
@@ -187,6 +202,9 @@ For a file that Windows encrypted, `cipher /c FILE` lists the certificates that 
 For backups, no key is post-quantum yet. Limit who can copy the backups, and consider storing them on a disk or
 service that encrypts them with AES as well.
 
+hiera-eyaml has no post-quantum choice of its own yet. Limit who can read the repository that holds the encrypted
+settings, and change passwords that have been in one that others could copy.
+
 FreeBSD's crash dumps have no post-quantum choice yet. Limit who can copy them, and delete those in `/var/crash` that
 you no longer need.
 
@@ -207,6 +225,8 @@ secrets, change those too.
 
 - **Encrypted files are not looked for**, only the keys that open them.
 - **An age key in a file of another name** is not found, and nor are the keys of Proxmox Backup or Amanda.
+- **hiera-eyaml's keys in environment variables** are not read, and nor are settings that give a path by a variable or
+  from the current folder.
 - **Backup programs that use GnuPG,** such as Duplicity, have their keys under GnuPG. Those that use only a
   password, such as Restic and BorgBackup, have no such key.
 - **RSA keys and NIST or Brainpool curves** can be *not known*. Hordwise reads what they are for from

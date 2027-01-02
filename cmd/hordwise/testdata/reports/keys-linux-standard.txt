@@ -256,30 +256,33 @@ CERTIFICATES AND KEYS
   ENCRYPTION KEYS
   ---------------
     This section lists the keys that can open encrypted files, messages, backups, crash dumps and saved
-    secrets, or recover encrypted disks: those of GnuPG, age, SOPS, Windows, FreeBSD, macOS and backup
-    programs. Hordwise never shows or saves the secret part, and leaves out the names and email addresses
-    that the keys contain.
+    secrets, or recover encrypted disks: those of GnuPG, age, SOPS, hiera-eyaml, Windows, FreeBSD, macOS
+    and backup programs. Hordwise never shows or saves the secret part, and leaves out the names and
+    email addresses that the keys contain.
 
-    KEY                         PROGRAM  BELONGS TO  USED FOR              LINE  POLICY COMPLIANCE
-    --------------------------  -------  ----------  --------------------  ----  -----------------
-    ML-KEM-768+brainpoolP384r1  GnuPG    user ann    Encryption                  compliant
+    KEY                         PROGRAM      BELONGS TO  USED FOR              LINE  POLICY COMPLIANCE
+    --------------------------  -----------  ----------  --------------------  ----  -----------------
+    ML-KEM-768+brainpoolP384r1  GnuPG        user ann    Encryption                  compliant
         File:               /home/ann/.gnupg/private-keys-v1.d/A1.key
-    RSA 3072 bits               GnuPG    user ann    Not known                   non-compliant
+    RSA 3072 bits               GnuPG        user ann    Not known                   non-compliant
         File: /home/ann/.gnupg/private-keys-v1.d/A2.key   Policy compliance: (quantum-vulnerable)
-    Elgamal 2048 bits           GnuPG    user ann    Encryption                  non-compliant
+    Elgamal 2048 bits           GnuPG        user ann    Encryption                  non-compliant
         File:               /home/ann/.gnupg/private-keys-v1.d/A3.key
         Policy compliance:  (Elgamal, FFDH-2048: quantum-vulnerable)
-    ECDH P-384                  GnuPG    user ann    Encryption                  non-compliant
+    ECDH P-384                  GnuPG        user ann    Encryption                  non-compliant
         File: /home/ann/.gnupg/private-keys-v1.d/A4.key   Policy compliance: (P-384: quantum-vulnerable)
-    X25519                      SOPS     user ann    Encryption            3     non-compliant
+    X25519                      SOPS         user ann    Encryption            3     non-compliant
         File: /home/ann/.config/sops/age/keys.txt   Policy compliance: (X25519: quantum-vulnerable)
-    ML-KEM-768+X25519           SOPS     user ann    Encryption            6     compliant
+    ML-KEM-768+X25519           SOPS         user ann    Encryption            6     compliant
         File:               /home/ann/.config/sops/age/keys.txt
-    not known                   age      machine                           1     not assessed
+    not known                   age          machine                           1     not assessed
         File: /srv/key.txt   Reason: It belongs to the age plugin yubikey, which decides the kind of key
-    RSA 2048 bits               Bacula   machine     Backups                     non-compliant
+    RSA 2048 bits               hiera-eyaml  machine     Encryption                  non-compliant
+        File:               /etc/puppetlabs/puppet/eyaml/private_key.pkcs7.pem
+        Policy compliance:  (quantum-vulnerable)
+    RSA 2048 bits               Bacula       machine     Backups                     non-compliant
         File: /etc/bacula/fd.pem   Policy compliance: (quantum-vulnerable)
-    RSA 4096 bits               Bacula   machine     Backups (master key)        non-compliant
+    RSA 4096 bits               Bacula       machine     Backups (master key)        non-compliant
         File: /etc/bacula/master.cert   Policy compliance: (quantum-vulnerable)
 
     “Quantum-vulnerable” means that a future quantum computer could break it. This is a risk today, as
@@ -1131,6 +1134,19 @@ PROBLEMS
     },
     {
       "part": "encryption_key",
+      "item": "/etc/puppetlabs/puppet/eyaml/private_key.pkcs7.pem",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "encryption_key",
       "item": "/etc/bacula/fd.pem",
       "classification": "non-compliant",
       "reasons": [
@@ -1187,6 +1203,7 @@ PROBLEMS
     "Encryption key: Elgamal 2048 bits (/home/ann/.gnupg/private-keys-v1.d/A3.key) (Elgamal, FFDH-2048: quantum-vulnerable)",
     "Encryption key: ECDH P-384 (/home/ann/.gnupg/private-keys-v1.d/A4.key) (P-384: quantum-vulnerable)",
     "Encryption key: X25519 (/home/ann/.config/sops/age/keys.txt:3) (X25519: quantum-vulnerable)",
+    "Encryption key: RSA 2048 bits (/etc/puppetlabs/puppet/eyaml/private_key.pkcs7.pem) (quantum-vulnerable)",
     "Encryption key: RSA 2048 bits (/etc/bacula/fd.pem) (quantum-vulnerable)",
     "Encryption key: RSA 4096 bits (/etc/bacula/master.cert) (quantum-vulnerable)"
   ],
@@ -3937,6 +3954,38 @@ PROBLEMS
         "occurrences": [
           {
             "location": "/home/ann/.config/sops/age/keys.txt"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "private-key:/etc/puppetlabs/puppet/eyaml/private_key.pkcs7.pem",
+      "name": "/etc/puppetlabs/puppet/eyaml/private_key.pkcs7.pem",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "size": 2048,
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:RSA-2048"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:note",
+          "value": "hiera-eyaml key: used for encryption"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/etc/puppetlabs/puppet/eyaml/private_key.pkcs7.pem"
           }
         ]
       }

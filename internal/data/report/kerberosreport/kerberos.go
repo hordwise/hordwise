@@ -13,6 +13,16 @@ const (
 	MasterKey = "master_key_type"      // the key that a server's database is encrypted with
 )
 
+// The same settings of Heimdal, which is macOS's Kerberos.
+const (
+	HeimdalAll     = "default_etypes"     // what a client asks for
+	HeimdalLogin   = "default_as_etypes"  // in its place when it logs in
+	HeimdalService = "default_tgs_etypes" // in its place to use a service
+)
+
+// HeimdalSettings are all of those.
+var HeimdalSettings = []string{HeimdalAll, HeimdalLogin, HeimdalService}
+
 // Setting is one setting that names encryption types.
 type Setting struct {
 	Name string `json:"name"`

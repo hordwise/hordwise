@@ -88,3 +88,40 @@ func TestImages(t *testing.T) {
 		t.Errorf("got:\n%s", got)
 	}
 }
+
+// A Mac's own Kerberos goes by other settings, in two files, and adds up those that are there twice.
+func TestMac(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	for name, text := range map[string]string{
+		"etc/krb5.conf": "[libdefaults]\n permitted_enctypes = aes256-cts\n default_etypes = aes128-cts-hmac-sha1-96\n # default_etypes = des3-cbc-sha1\n" +
+			" default_etypes = arcfour-hmac-md5\n default_as_etypes = aes256-cts-hmac-sha1-96\n",
+		"Library/Preferences/edu.mit.Kerberos": "[libdefaults]\n default_etypes = des3-cbc-sha1\n",
+		"usr/local/etc/krb5.conf":              "[libdefaults]\n permitted_enctypes = aes256-sha2\n default_etypes = des3-cbc-sha1\n",
+	} {
+		full := filepath.Join(root, name)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	report := &machinereport.Report{Machine: machinereport.Machine{OS: "darwin"}}
+	Collector{}.Collect(report, root, nil)
+	got := ""
+	for _, setting := range report.Kerberos {
+		got += setting.File + " " + setting.Name
+		for _, t := range setting.Types {
+			got += " " + t.Name
+		}
+		got += "\n"
+	}
+	want := "/Library/Preferences/edu.mit.Kerberos default_etypes des3-cbc-sha1\n" +
+		"/etc/krb5.conf default_etypes aes128-cts-hmac-sha1-96 arcfour-hmac\n" +
+		"/etc/krb5.conf default_as_etypes aes256-cts-hmac-sha1-96\n" +
+		"/usr/local/etc/krb5.conf permitted_enctypes aes256-cts-hmac-sha384-192\n"
+	if got != want {
+		t.Errorf("got\n%swant\n%s", got, want)
+	}
+}

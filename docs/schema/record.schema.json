@@ -263,6 +263,10 @@
           "description": "The certificate's issuer name.",
           "type": "string"
         },
+        "key_provider": {
+          "description": "The path of the key file or keystore, or the Windows key provider that holds the key.",
+          "type": "string"
+        },
         "not_after": {
           "description": "When the certificate stops being valid.",
           "format": "date-time",
@@ -286,7 +290,18 @@
           "type": "string"
         },
         "private_key": {
-          "description": "Where its private key is, in words, if known.",
+          "description": "Where its private key is, in words, if known. Every certificate in a file says the same.",
+          "type": "string"
+        },
+        "private_key_location": {
+          "description": "Where its private key is, if the key is known to be this certificate's.",
+          "examples": [
+            "key file",
+            "software key store",
+            "TPM",
+            "smart card",
+            "other provider"
+          ],
           "type": "string"
         },
         "public_key": {
@@ -519,7 +534,7 @@
           "type": "string"
         },
         "data_uses": {
-          "description": "The data that its key opens, such as EFS: as the certificate says, a backup program that uses it, or Hyper-V's store; absent if none do.",
+          "description": "The data that its key opens, such as EFS: as the certificate says, a backup program or hiera-eyaml that uses it, or Hyper-V's store; absent if none do.",
           "items": {
             "type": "string"
           },
@@ -1423,7 +1438,7 @@
           "type": "string"
         },
         "program": {
-          "description": "The program whose key it is: GnuPG, age, SOPS, Bacula, Bareos, Proxmox Backup or Amanda; or Windows, with what the certificate is for (Windows EFS), or Windows DPAPI for the key of a domain; or FreeBSD dumpon or macOS FileVault.",
+          "description": "The program whose key it is: GnuPG, age, SOPS, hiera-eyaml, Bacula, Bareos, Proxmox Backup or Amanda; or Windows, with what the certificate is for (Windows EFS), or Windows DPAPI for the key of a domain; or FreeBSD dumpon or macOS FileVault.",
           "type": "string"
         },
         "public_only": {
@@ -3732,7 +3747,7 @@
           "type": "array"
         },
         "encryption_keys": {
-          "description": "Keys that can open encrypted files, messages, backups, crash dumps and saved secrets, or recover encrypted disks: those of GnuPG, age, SOPS, Windows' users and domains, FreeBSD, macOS and backup programs.",
+          "description": "Keys that can open encrypted files, messages, backups, crash dumps and saved secrets, or recover encrypted disks: those of GnuPG, age, SOPS, hiera-eyaml, Windows' users and domains, FreeBSD, macOS and backup programs.",
           "items": {
             "$ref": "#/$defs/encryptionkeyreport.Key"
           },

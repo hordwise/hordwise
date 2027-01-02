@@ -95,6 +95,25 @@ func KeyTypes(value string) []string {
 	return found
 }
 
+// heimdalTypes are the types that macOS's Heimdal knows, by its names for them (all that ktutil
+// takes, tried 2027-01-01 with macOS 26.7).
+var heimdalTypes = []string{"aes256-cts-hmac-sha1-96", "aes128-cts-hmac-sha1-96", "des3-cbc-sha1", "arcfour-hmac-md5"}
+
+// HeimdalTypes is Listed for a setting of macOS's Kerberos, which parts a list at spaces alone, has
+// no words for families, and leaves out every name but its own.
+func HeimdalTypes(value string) []string {
+	found := []string{}
+	for _, word := range strings.Fields(value) {
+		if !slices.Contains(heimdalTypes, strings.ToLower(word)) {
+			continue
+		}
+		if usual, _ := Type(word); !slices.Contains(found, usual) {
+			found = append(found, usual)
+		}
+	}
+	return found
+}
+
 // known gives the usual name of a type, none if it is not one.
 func known(word string) []string {
 	if usual, primitives := Type(word); len(primitives) > 0 {

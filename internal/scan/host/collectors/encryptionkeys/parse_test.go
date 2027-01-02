@@ -137,3 +137,15 @@ func FuzzParseAge(f *testing.F) {
 		}
 	})
 }
+
+// TestAgeNames: the names that a file of age's keys usually has, in any case.
+func TestAgeNames(t *testing.T) {
+	for path, want := range map[string]bool{
+		"/var/lib/sops-nix/key.txt": true, "/var/lib/sops-nix/pq-key.txt": true, "/home/ann/.age-key.txt": true, "/srv/Flux.AgeKey": true,
+		"/home/ann/IDENTITIES": true, "/home/ann/monkey.txt": false, "/home/ann/age": false, "/home/ann/key.txt.old": false,
+	} {
+		if mayBeAgeKeys(path) != want {
+			t.Errorf("%s: %v", path, !want)
+		}
+	}
+}

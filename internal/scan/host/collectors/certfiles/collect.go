@@ -77,16 +77,17 @@ const (
 	leftOutTopic collecting.Topic = "inventory-left-out: "
 )
 
-// The topics that collectors/encryptionkeys notes the keys of backups under. It uses this
+// The topics that collectors/encryptionkeys notes the keys of backups and hiera-eyaml under. It uses this
 // package, which is why they are here.
 const (
 	// ListedKeyTopic has the files that it lists.
 	ListedKeyTopic collecting.Topic = "encryption-keys-listed"
 	// BackupKeyTopic has the keys themselves (PublicKeyIdentity), as a certificate can have copies.
 	BackupKeyTopic collecting.Topic = "encryption-keys-of-backups"
+	EyamlKeyTopic  collecting.Topic = "encryption-keys-of-eyaml"
 )
 
-// PublicKeyIdentity tells a certificate's public key from others, for BackupKeyTopic.
+// PublicKeyIdentity tells a certificate's public key from others, for BackupKeyTopic and EyamlKeyTopic.
 func PublicKeyIdentity(c *x509.Certificate) string {
 	sum := sha256.Sum256(c.RawSubjectPublicKeyInfo)
 	return hex.EncodeToString(sum[:])
@@ -249,13 +250,20 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 	sort.Strings(paths)
 	pairs := keyPairs(paths)
 	copies := unreadCopies{}
-	listedKeys, backupKeys := work.Notes(ListedKeyTopic), work.Notes(BackupKeyTopic)
+	lone := loneKeys{identity: map[string]string{}, certificates: map[string][]int{}}
+	listKey := func(path, owner string, key keyfiles.Key) {
+		report.KeyFiles = append(report.KeyFiles, keyFileFrom(path, owner, key))
+		if key.RSAIdentity != "" {
+			lone.identity[path] = key.RSAIdentity
+		}
+	}
+	listedKeys, backupKeys, eyamlKeys := work.Notes(ListedKeyTopic), work.Notes(BackupKeyTopic), work.Notes(EyamlKeyTopic)
 
 	readEach(report, paths, func(path string) {
 		full := inRoot(root, path)
 		owner := FileOwner(path)
 
-		// The key of a backup program is shown there. It is shown here too if it is the only one
+		// The key of a backup program or hiera-eyaml is shown there. It is shown here too if it is the only one
 		// that a private key file beside it is listed with.
 		if slices.Contains(listedKeys, path) && !pairs.onlyOneWithKey(path, listedKeys) {
 			left.add(leftEncryption)
@@ -290,7 +298,7 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 		// A .key may have them before it, already read (see keyfiles.Key).
 		before := key != nil && key.Before != ""
 		if key != nil && !before && (keyfiles.MayBeKey(path) || !key.PEM) {
-			report.KeyFiles = append(report.KeyFiles, keyFileFrom(path, owner, *key))
+			listKey(path, owner, *key)
 			return
 		}
 
@@ -304,7 +312,7 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 		}
 		if key != nil && (err != nil || len(file.Certificates) == 0 && file.Unread == "") && !file.Bundle {
 			// No certificate after the key.
-			report.KeyFiles = append(report.KeyFiles, keyFileFrom(path, owner, *key))
+			listKey(path, owner, *key)
 			return
 		}
 		switch {
@@ -333,6 +341,7 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 		case pairs.certificateKey[path] != "":
 			keyText = pairs.certificateKey[path]
 		}
+		owns := keyHolder(root, path, key, file, pairs.certificateKey[path])
 		listed, reasons := 0, map[string]bool{}
 		if file.Unread != "" {
 			unread := certreport.CertificateFile{Path: path, Owner: owner, Format: file.Format, NotRead: file.Unread, PrivateKey: keyText}
@@ -343,7 +352,7 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 			}
 			listed++
 		}
-		for _, c := range file.Certificates {
+		for i, c := range file.Certificates {
 			fingerprint := certread.Fingerprint(c)
 			if why := known[fingerprint]; why != "" {
 				reasons[why] = true
@@ -354,11 +363,20 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 				continue
 			}
 			entry := certificateFileFrom(path, owner, file.Format, c, keyText, now)
+			if i == owns.certificate {
+				entry.KeyLocation, entry.KeyProvider = certreport.KeyInFile, owns.keyFile
+			}
 			if slices.Contains(backupKeys, PublicKeyIdentity(c)) {
 				entry.DataUses = append(entry.DataUses, certreport.DataUseBackups)
 			}
+			if slices.Contains(eyamlKeys, PublicKeyIdentity(c)) {
+				entry.DataUses = append(entry.DataUses, certreport.DataUseEyaml)
+			}
 			if protectsNobodysData(path) {
 				entry.DataUses = nil // still listed, and judged as any other certificate
+			}
+			if identity := rsaIdentity(c); identity != "" {
+				lone.certificates[identity] = append(lone.certificates[identity], len(report.CertificateFiles))
 			}
 			report.CertificateFiles = append(report.CertificateFiles, entry)
 			listed++
@@ -376,6 +394,8 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 			}
 		}
 	})
+
+	lone.showWithCertificates(report)
 
 	for _, reason := range leftOutOrder {
 		if count := left[reason]; count > 0 {
@@ -606,6 +626,9 @@ func addStoreCertificates(report *machinereport.Report, found []certificates.Sto
 		entry := certificateFileFrom(s.Store, "machine", "Windows certificate store", s.Certificate, keyText, now)
 		entry.Store, entry.From, entry.DataUses = s.Name, s.From, uses
 		entry.FriendlyName = s.FriendlyName
+		if certreport.KeyHeldByWindows(s.Key) {
+			entry.KeyLocation, entry.KeyProvider = s.Key, s.Provider
+		}
 		report.StoreCertificates = append(report.StoreCertificates, entry)
 	}
 	for _, reason := range []string{leftTrusted, leftMachine, leftRefused} {

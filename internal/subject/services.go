@@ -6,6 +6,7 @@ import (
 
 	"github.com/hordwise/hordwise/internal/data/catalogue"
 	"github.com/hordwise/hordwise/internal/data/certinfo"
+	"github.com/hordwise/hordwise/internal/data/report/certreport"
 	"github.com/hordwise/hordwise/internal/data/report/ikereport"
 	"github.com/hordwise/hordwise/internal/data/report/judgement"
 	"github.com/hordwise/hordwise/internal/data/report/netreport"
@@ -298,6 +299,36 @@ const PrivateKeyPrefix = "private-key:"
 // running container whose path it is, or "" for the machine's own.
 func PrivateKeyRef(path, container string) string {
 	return PrivateKeyPrefix + container + path
+}
+
+// HeldKey describes the private key of a certificate that is in the CBOM already, for AddPublicKey.
+// certificate is its component's reference, and name what the certificate is called. The
+// certificate's public key describes the private one, as the secret is never read.
+//
+// location and provider are as in certreport.MachineCertificate. A key that Windows holds has no
+// path, and says where it is held instead. known is false if the location says that no key is known.
+func HeldKey(location, provider, container, certificate, name, fingerprint string, public certinfo.PublicKeyReport) (key KeyComponent, known bool) {
+	key = KeyComponent{
+		Algorithm: public.Algorithm, Bits: int(public.Bits), Curve: public.Curve,
+		Private: true, PublicHalf: []string{certificate},
+	}
+	switch {
+	case location == certreport.KeyInFile && provider != "":
+		key.Ref, key.Name = PrivateKeyRef(provider, container), provider
+		key.Locations = []Location{{Path: provider, Context: container}}
+	case certreport.KeyHeldByWindows(location):
+		// The same certificate can be in several stores. Its key is one, unless
+		// the stores say that it is held in different places.
+		key.Ref = PrivateKeyPrefix + fingerprint + "@" + location
+		key.Name = "private key of certificate " + name
+		key.Properties = []Property{
+			{Name: "hordwise:private-key-held-in", Value: location},
+			{Name: "hordwise:private-key-provider", Value: provider},
+		}
+	default:
+		return KeyComponent{}, false // not found, or not looked for
+	}
+	return key, true
 }
 
 // CertificateComponent describes an X.509 certificate for the CBOM.

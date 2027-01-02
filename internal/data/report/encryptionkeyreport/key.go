@@ -53,6 +53,9 @@ const (
 	ProgramAge   = "age"
 	ProgramSOPS  = "SOPS"
 
+	// ProgramEyaml keeps the passwords in Puppet's settings encrypted.
+	ProgramEyaml = "hiera-eyaml"
+
 	// Those that encrypt backups.
 	ProgramBacula  = "Bacula"
 	ProgramBareos  = "Bareos"

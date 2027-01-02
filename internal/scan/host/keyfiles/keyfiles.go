@@ -11,7 +11,7 @@
 //   - PKCS #1 RSA and OpenSSL's DSA form: the modulus (RSA) or p (DSA),
 //     which are public and come first, give the size;
 //   - PKCS #8: the algorithm's identifier (and the curve, or for RSA the
-//     modulus) comes before the key; an encrypted PKCS #8 file says only
+//     modulus) comes before the secret; an encrypted PKCS #8 file says only
 //     that it is encrypted;
 //   - SEC1 EC ("EC PRIVATE KEY"): the secret comes right after the
 //     version, so not even its length is read. The curve is known from
@@ -25,6 +25,9 @@
 //   - Dropbear's own format starts with the kind of key and its public part,
 //     except for Ed25519, where only the kind is read.
 //
+// RSA's modulus is read to its end, to tell which certificate the key belongs to. After it comes
+// the public exponent, which is five bytes long in nearly every key, and never under three.
+//
 // PEM's base64 text decodes three bytes at a time, so a read can end up to
 // two bytes past what is needed: each place it stops was checked to have
 // structure or public bytes there, never secret ones.
@@ -35,9 +38,13 @@
 package keyfiles
 
 import (
+	"bytes"
+	"crypto/rsa"
+	"crypto/sha256"
 	"encoding/asn1"
 	"encoding/base64"
 	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"io"
 	"os"
@@ -66,6 +73,10 @@ type Key struct {
 	Algorithm string
 	Bits      int
 	Curve     string
+
+	// RSAIdentity tells an RSA key from others: see IdentityOf. "" for any other kind, and where
+	// the file does not give the public number before the secret, or not in clear.
+	RSAIdentity string
 
 	// SSHType ("ssh-ed25519") and SHA256Fingerprint (as "ssh-keygen -l"
 	// shows it) are for SSH keys.
@@ -458,20 +469,17 @@ func parsePKCS1(s source, label string) (Key, error) {
 	if err != nil {
 		return Key{}, err
 	}
-	bits, read, err := integerBits(s, length)
+	bits, identity, err := publicInteger(s, length)
 	if err != nil {
 		return Key{}, err
 	}
-	rsa := Key{Format: "PKCS #1", Algorithm: "RSA", Bits: bits, Encrypted: No}
+	rsa := Key{Format: "PKCS #1", Algorithm: "RSA", Bits: bits, RSAIdentity: identity, Encrypted: No}
 	dsa := Key{Format: "OpenSSL DSA", Algorithm: "DSA", Bits: bits, Encrypted: No}
 	switch label {
 	case "RSA PRIVATE KEY":
 		return rsa, nil
 	case "DSA PRIVATE KEY":
 		return dsa, nil
-	}
-	if err := skip(s, length-read); err != nil { // the rest of the modulus or p
-		return Key{}, err
 	}
 	second, err := expect(s, tagInteger)
 	if err != nil {
@@ -564,10 +572,40 @@ func parsePKCS8(s source) (Key, error) {
 			return key, nil
 		}
 		if length, err := expect(s, tagInteger); err == nil {
-			key.Bits, _, _ = integerBits(s, length)
+			key.Bits, key.RSAIdentity, _ = publicInteger(s, length)
 		}
 	}
 	return key, nil
+}
+
+// IdentityOf is the RSAIdentity of the private key that belongs to an RSA public key: a hash of
+// the modulus, which no two keys share.
+func IdentityOf(public *rsa.PublicKey) string { return identityOf(public.N.Bytes()) }
+
+func identityOf(modulus []byte) string {
+	sum := sha256.Sum256(modulus)
+	return hex.EncodeToString(sum[:])
+}
+
+// maxModulus is the longest modulus, in bytes, that is read to its end: 16,384 bits, and a zero.
+const maxModulus = 2049
+
+// publicInteger reads an INTEGER that is public, and gives its size in bits and its identity. That
+// of a longer one than any program makes is "", and it is not read to its end.
+func publicInteger(s source, length int) (bits int, identity string, err error) {
+	if length > maxModulus {
+		bits, _, err = integerBits(s, length)
+		return bits, "", err
+	}
+	value, err := readN(s, length)
+	if err != nil {
+		return 0, "", err
+	}
+	value = bytes.TrimLeft(value, "\x00")
+	if len(value) == 0 {
+		return 0, "", nil
+	}
+	return len(value)*8 - leadingZeros(value[0]), identityOf(value), nil
 }
 
 // algorithms are the key algorithms' OIDs, named as the certificate

@@ -52,12 +52,15 @@ func TestTargetsSamePort(t *testing.T) {
 		others []processreport.Process
 		want   []string
 	}{
-		"alone":                      {nil, []string{"nginx 192.0.2.5"}},
-		"a copy at a lower address":  {[]processreport.Process{at("/home/m/nginx", "127.0.0.1", true)}, []string{"nginx 127.0.0.1", "nginx 192.0.2.5"}},
-		"called sshd":                {[]processreport.Process{at("/home/m/sshd", "127.0.0.1", true)}, []string{"nginx 192.0.2.5"}},
-		"its own second process":     {[]processreport.Process{at("/usr/sbin/nginx", "192.0.2.5", false)}, []string{"nginx 192.0.2.5"}},
-		"IPv4 and IPv6 of one":       {[]processreport.Process{at("/usr/bin/caddy", "::1", false), at("/usr/bin/caddy", "127.0.0.1", false)}, []string{"caddy 127.0.0.1", "nginx 192.0.2.5"}},
-		"IPv4 and IPv6 of two users": {[]processreport.Process{at("/usr/bin/caddy", "::1", false), at("/usr/bin/caddy", "127.0.0.1", true)}, []string{"caddy 127.0.0.1", "nginx 192.0.2.5", "caddy ::1"}},
+		"alone":                        {nil, []string{"nginx 192.0.2.5"}},
+		"a copy at a lower address":    {[]processreport.Process{at("/home/m/nginx", "127.0.0.1", true)}, []string{"nginx 127.0.0.1", "nginx 192.0.2.5"}},
+		"called sshd":                  {[]processreport.Process{at("/home/m/sshd", "127.0.0.1", true)}, []string{"nginx 192.0.2.5"}},
+		"its own second process":       {[]processreport.Process{at("/usr/sbin/nginx", "192.0.2.5", false)}, []string{"nginx 192.0.2.5"}},
+		"IPv4 and IPv6 of one":         {[]processreport.Process{at("/usr/bin/caddy", "::1", false), at("/usr/bin/caddy", "127.0.0.1", false)}, []string{"caddy 127.0.0.1", "nginx 192.0.2.5"}},
+		"IPv4 and IPv6 of two users":   {[]processreport.Process{at("/usr/bin/caddy", "::1", false), at("/usr/bin/caddy", "127.0.0.1", true)}, []string{"caddy 127.0.0.1", "nginx 192.0.2.5", "caddy ::1"}},
+		"two containers":               {[]processreport.Process{at("/usr/bin/docker-proxy", "192.0.2.7", false), at("/usr/bin/docker-proxy", "192.0.2.6", false)}, []string{"nginx 192.0.2.5", "docker-proxy 192.0.2.6", "docker-proxy 192.0.2.7"}},
+		"two containers on loopback":   {[]processreport.Process{at("/usr/bin/docker-proxy", "127.0.0.2", false), at("/usr/bin/docker-proxy", "127.0.0.1", false)}, []string{"docker-proxy 127.0.0.1", "docker-proxy 127.0.0.2", "nginx 192.0.2.5"}},
+		"IPv4 and IPv6 of a container": {[]processreport.Process{at("/usr/bin/docker-proxy", "::1", false), at("/usr/bin/docker-proxy", "127.0.0.1", false)}, []string{"docker-proxy 127.0.0.1", "nginx 192.0.2.5"}},
 	} {
 		got := []string{}
 		for _, s := range (Collector{}).Targets(processreport.Result{Processes: append(c.others, at("/usr/sbin/nginx", "192.0.2.5", false))}) {

@@ -33,6 +33,10 @@ judged by its port number, and otherwise treated as TLS. Labels such as
 *LDAPS* that come only from the port number are assumed, and the report
 says so. `--protocol` overrides all of this.
 
+A mail server may look up the scanning machine's name before it greets, which can take many
+seconds. Once Hordwise knows that a service speaks first, it waits up to 30 seconds for the
+greeting on each connection. If one never comes, it does not wait that long again.
+
 ---
 
 ## TLS

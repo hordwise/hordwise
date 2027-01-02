@@ -85,6 +85,18 @@ func TestThumbprint(t *testing.T) {
 	}
 }
 
+// TestDebianServer: the service file of Debian's and Ubuntu's packages (tang 16-1 and 15-3ubuntu1,
+// read 2027-01-02) names another folder than Red Hat's.
+func TestDebianServer(t *testing.T) {
+	const service = "[Unit]\nDescription=Tang Server\nDocumentation=man:tang(8)\n\n[Service]\nStandardInput=socket\nStandardOutput=socket\n" +
+		"StandardError=journal\nExecStart=/usr/libexec/tangd /var/lib/tang\nUser=_tang\nGroup=_tang\n"
+	server := scanned(machine(t, map[string]string{"usr/lib/systemd/system/tangd@.service": service, "usr/lib/systemd/system/tangd.socket": tangdSocket,
+		"var/lib/tang/a.jwk": exchangeKey}), "linux", nil).TangServer
+	if server == nil || server.Folder != "/var/lib/tang" || len(server.Keys) != 1 {
+		t.Errorf("got %+v", server)
+	}
+}
+
 // TestSecretIsNeverKept: no part of a secret is in the report, whether its key is understood
 // or not.
 func TestSecretIsNeverKept(t *testing.T) {

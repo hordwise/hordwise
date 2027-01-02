@@ -437,6 +437,9 @@ func addCertificateFiles(files []certreport.CertificateFile, b subject.CBOM) {
 				Fingerprint:        c.SHA256Fingerprint,
 				Locations:          []subject.Location{{Path: c.Path, Context: storeContext(c)}},
 			})
+			if held, known := subject.HeldKey(c.KeyLocation, c.KeyProvider, "", ref, certinfo.CertificateName(c.Subject, nil, c.SHA256Fingerprint), c.SHA256Fingerprint, key); known && key.Algorithm != "" {
+				b.AddPublicKey(held)
+			}
 			text = ref + " in " + c.Path + " (" + c.Owner + ", " + c.Format + ")"
 			if c.Store != "" {
 				text = ref + " in Windows store " + c.Store + " (" + c.Path + ")"
