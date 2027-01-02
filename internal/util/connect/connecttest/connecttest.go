@@ -8,6 +8,7 @@ import (
 	"errors"
 	"io"
 	"net"
+	"sync"
 	"time"
 )
 
@@ -52,6 +53,10 @@ func (s *Server) ListenPacket() (net.PacketConn, error) { return nil, ErrDial }
 type Conn struct {
 	net.Conn // left empty: only the methods below work
 
+	// A real connection can be used from several goroutines, and the SSH library does. The
+	// fields below may be read once the scanner has finished.
+	lock sync.Mutex
+
 	Sent     bytes.Buffer // what the scanner wrote
 	Closed   bool
 	Deadline time.Time // as last set
@@ -62,6 +67,8 @@ type Conn struct {
 }
 
 func (c *Conn) Read(into []byte) (int, error) {
+	c.lock.Lock()
+	defer c.lock.Unlock()
 	if c.Closed {
 		return 0, net.ErrClosed
 	}
@@ -69,6 +76,8 @@ func (c *Conn) Read(into []byte) (int, error) {
 }
 
 func (c *Conn) Write(data []byte) (int, error) {
+	c.lock.Lock()
+	defer c.lock.Unlock()
 	if c.Closed {
 		return 0, net.ErrClosed
 	}
@@ -79,8 +88,20 @@ func (c *Conn) Write(data []byte) (int, error) {
 	return c.Sent.Write(data)
 }
 
-func (c *Conn) Close() error                       { c.Closed = true; return nil }
-func (c *Conn) SetDeadline(t time.Time) error      { c.Deadline = t; return nil }
+func (c *Conn) Close() error {
+	c.lock.Lock()
+	defer c.lock.Unlock()
+	c.Closed = true
+	return nil
+}
+
+func (c *Conn) SetDeadline(t time.Time) error {
+	c.lock.Lock()
+	defer c.lock.Unlock()
+	c.Deadline = t
+	return nil
+}
+
 func (c *Conn) SetReadDeadline(t time.Time) error  { return c.SetDeadline(t) }
 func (c *Conn) SetWriteDeadline(t time.Time) error { return c.SetDeadline(t) }
 func (c *Conn) RemoteAddr() net.Addr               { return &net.TCPAddr{IP: net.IPv4(192, 0, 2, 1), Port: 1} }
