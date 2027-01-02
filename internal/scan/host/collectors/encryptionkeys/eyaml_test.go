@@ -58,30 +58,42 @@ hierarchy:
 }
 
 // TestEyamlCertificateFilesAgree: neither half is listed again as proof of identity, and a copy of
-// the certificate is judged by what it protects.
+// the certificate is judged by what it protects, whatever the settings say of the two.
 func TestEyamlCertificateFilesAgree(t *testing.T) {
 	keys := newBackupPEM(t, 2048)
-	root := t.TempDir()
-	files := map[string]string{
-		"etc/eyaml/private_key.pkcs7.pem": keys.private,
-		"etc/eyaml/public_key.pkcs7.pem":  keys.certificate,
-		"srv/copy.pem":                    keys.certificate,
-	}
-	write(t, root, files)
-	report, work := &machinereport.Report{}, collecting.NewWorkspace()
-	for file := range files {
-		work.Note(certfiles.FileTopic, "/"+file)
-		if isBackupKey("/" + file) {
-			work.Note(backupTopic, "/"+file)
+	for name, settings := range map[string]string{
+		"no settings":             "",
+		"both":                    "pkcs7_private_key: /etc/eyaml/private_key.pkcs7.pem\npkcs7_public_key: /etc/eyaml/public_key.pkcs7.pem\n",
+		"only the private one":    "pkcs7_private_key: /etc/eyaml/private_key.pkcs7.pem\n",
+		"paths written otherwise": "pkcs7_private_key: /etc//eyaml/private_key.pkcs7.pem\npkcs7_public_key: /etc/eyaml/../eyaml/public_key.pkcs7.pem\n",
+	} {
+		root := t.TempDir()
+		files := map[string]string{
+			"etc/eyaml/private_key.pkcs7.pem": keys.private,
+			"etc/eyaml/public_key.pkcs7.pem":  keys.certificate,
+			"srv/copy.pem":                    keys.certificate,
+			"etc/hiera.yaml":                  settings,
 		}
-	}
-	Collector{}.Collect(report, root, work)
-	certfiles.Collector{}.Collect(report, root, work)
-	if len(report.EncryptionKeys) != 1 || len(report.KeyFiles) != 0 {
-		t.Errorf("keys %+v, private key files %+v", report.EncryptionKeys, report.KeyFiles)
-	}
-	if len(report.CertificateFiles) != 1 || report.CertificateFiles[0].Path != "/srv/copy.pem" || !report.CertificateFiles[0].ProtectsData() {
-		t.Errorf("certificate files %+v", report.CertificateFiles)
+		write(t, root, files)
+		report, work := &machinereport.Report{}, collecting.NewWorkspace()
+		for file := range files {
+			if isEyamlSettings("/" + file) {
+				work.Note(eyamlTopic, "/"+file)
+				continue
+			}
+			work.Note(certfiles.FileTopic, "/"+file)
+			if isBackupKey("/" + file) {
+				work.Note(backupTopic, "/"+file)
+			}
+		}
+		Collector{}.Collect(report, root, work)
+		certfiles.Collector{}.Collect(report, root, work)
+		if len(report.EncryptionKeys) != 1 || len(report.KeyFiles) != 0 {
+			t.Errorf("%s: keys %+v, private key files %+v", name, report.EncryptionKeys, report.KeyFiles)
+		}
+		if len(report.CertificateFiles) != 1 || report.CertificateFiles[0].Path != "/srv/copy.pem" || !report.CertificateFiles[0].ProtectsData() {
+			t.Errorf("%s: certificate files %+v", name, report.CertificateFiles)
+		}
 	}
 }
 

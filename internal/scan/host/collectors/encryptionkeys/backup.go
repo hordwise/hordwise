@@ -123,10 +123,13 @@ func (p *programKeys) readNamed(files []string) {
 
 // addPair lists a private key whose public half may be in another file. If the private one cannot
 // be read, or a password hides even its kind, the public one tells.
+//
+// The private one can be listed already, if the program's settings name it and not the public one.
 func (p *programKeys) addPair(private, public string, pair keyPair) {
-	before := len(p.keys)
+	private, public = asFound(private), asFound(public)
 	p.add(private, pair.program, pair.use)
-	if len(p.keys) == before {
+	at := slices.IndexFunc(p.keys, func(key encryptionkeyreport.Key) bool { return key.File == private })
+	if at < 0 {
 		return
 	}
 	described, err := describeBackupKey(inRoot(p.root, public))
@@ -134,15 +137,16 @@ func (p *programKeys) addPair(private, public string, pair keyPair) {
 		return
 	}
 	p.noteListed(public, pair.program, described)
-	if p.keys[before].Algorithm == "" {
-		p.keys[before].NotRead = ""
-		setPublicKey(&p.keys[before], described.public)
-		p.keys[before].Use = pair.use
+	if p.keys[at].Algorithm == "" {
+		p.keys[at].NotRead = ""
+		setPublicKey(&p.keys[at], described.public)
+		p.keys[at].Use = pair.use
 	}
 }
 
 // add lists the key in a file, unless it is listed already or the file has no key.
 func (p *programKeys) add(file, program, use string) {
+	file = asFound(file)
 	if p.listed[file] {
 		return
 	}
@@ -171,6 +175,16 @@ func (p *programKeys) add(file, program, use string) {
 	}
 	p.noteListed(file, program, backupKey{})
 	p.keys = append(p.keys, key)
+}
+
+// asFound writes a path from a program's settings as the search of the disk does, so that one file
+// is not taken for two: "C:/keys/a.pem" is C:\keys\a.pem on Windows, and "/srv//a.pem" is /srv/a.pem.
+// A path that is not a full one on this system is left as it is.
+func asFound(path string) string {
+	if !filepath.IsAbs(path) {
+		return path
+	}
+	return filepath.Clean(path)
 }
 
 // noteListed keeps a file from being listed again, here or by certfiles, which is also told of the
