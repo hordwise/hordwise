@@ -182,6 +182,8 @@ These are TLS carried over UDP.
 - **RustDesk:** a computer with direct IP access speaks first, and its message is enough to
   recognise it. A server is asked what RustDesk programs ask to learn about their network.
   There is no login.
+- **A server that leaves a connection unanswered** after it has let TLS start before is asked once more, as GNOME Remote Desktop
+  does this now and then.
 - **NoMachine:** each side says its version, and TLS starts at once. Port 4000 is popular for other things too, which is why
   Hordwise asks a silent server there first, and scans it as ordinary TLS unless it answers as NoMachine.
 - **Citrix:** a desktop speaks first, with the name of its protocol (ICA). Hordwise reads that and hangs up.

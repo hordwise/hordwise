@@ -6,6 +6,7 @@ import (
 	"crypto/tls"
 	"io"
 	"net"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -165,6 +166,33 @@ func TestBusyForGood(t *testing.T) {
 			if !conn.Closed {
 				t.Errorf("%v: connection %d left open", test.err, i+1)
 			}
+		}
+	}
+}
+
+// TestUnansweredIsAskedAgain: once the server has let TLS start, a connection that it leaves unanswered is
+// made once more, but not for ever, and not for another failure.
+func TestUnansweredIsAskedAgain(t *testing.T) {
+	t.Parallel()
+	for name, test := range map[string]struct {
+		prepared   bool
+		askedTwice int // before
+		fails      []error
+		tries      int
+		works      bool
+	}{
+		"the second works":       {true, 0, []error{os.ErrDeadlineExceeded, nil}, 2, true},
+		"neither works":          {true, 0, []error{os.ErrDeadlineExceeded, os.ErrDeadlineExceeded}, 2, false},
+		"it never let TLS start": {false, 0, []error{os.ErrDeadlineExceeded}, 1, false},
+		"it hangs up":            {true, 0, []error{io.ErrUnexpectedEOF}, 1, false},
+		"too often":              {true, maxAskedTwice, []error{os.ErrDeadlineExceeded}, 1, false},
+	} {
+		server := &connecttest.Server{Says: []string{"", "", ""}}
+		tries := 0
+		scanner := &Scanner{Via: server, Timeout: time.Second, prepared: test.prepared, askedTwice: test.askedTwice,
+			Prepare: func(conn net.Conn) (net.Conn, error) { tries++; return conn, test.fails[tries-1] }}
+		if _, err := scanner.connect(); (err == nil) != test.works || tries != test.tries {
+			t.Errorf("%s: %d tries, %v", name, tries, err)
 		}
 	}
 }
