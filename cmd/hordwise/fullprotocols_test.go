@@ -15,6 +15,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
 	"github.com/hordwise/hordwise/internal/data/report/settingreport"
 	"github.com/hordwise/hordwise/internal/data/report/smbreport"
+	"github.com/hordwise/hordwise/internal/data/report/spicereport"
 	"github.com/hordwise/hordwise/internal/data/report/sshreport"
 	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 	"github.com/hordwise/hordwise/internal/data/report/vncreport"
@@ -85,6 +86,10 @@ func protocolServers() map[string]func(r *netreport.Service) {
 		},
 		"rdp-open": func(r *netreport.Service) {
 			r.StartTLS, r.RDP = "rdp", &rdpreport.Report{Ciphers: []settingreport.Algorithm{rdpreport.Unencrypted}}
+		},
+		"spice": func(r *netreport.Service) {
+			r.SPICE = &spicereport.Report{ServerDetected: true, Version: "2.2", Channels: []spicereport.Channel{{Name: "Main"}, {Name: "Screen", Unencrypted: true}},
+				Logins: []settingreport.Algorithm{spicereport.PasswordLogin(1024), {Name: spicereport.SASL, Primitives: []string{}}}, RSAKeyBits: 1024, Notes: []string{"A note."}, Problems: []string{"A problem."}}
 		},
 		"ssh": func(r *netreport.Service) {
 			r.SSH = &sshreport.Report{ServerBanner: "SSH-2.0-OpenSSH_10.2", KeyEstablishment: sshKex, HostKeyAlgorithms: sshHostAlgorithms, ExtensionMarkers: sshMarkers, Encryption: sshCiphers, MAC: sshMACs, Compression: sshNone,

@@ -92,6 +92,7 @@ hordwise example.com 443 --protocol quic
 | Oracle Net (detection only) | `oracle` | Port 1521 |
 | PPTP VPN (detection only) | `pptp` | Port 1723 |
 | SMB (Windows file sharing, Samba) | `smb` | Port 445 |
+| SPICE (screens of virtual machines) | `spice` | Yes without TLS. With TLS, on ports 5900 to 5999 and 61000 to 61999. |
 
 Listening mode
 (`hordwise listen`) does not understand clients of `xmpp-server`, `nntp`,
@@ -188,6 +189,17 @@ Desktop had before TLS. It makes up to five more connections, and never logs in.
 - **An RD Gateway** is ordinary HTTPS. Scan port 443, and UDP port 3391 with `--protocol dtls`.
 
 A [machine scan](machine-remote-access.md) shows the same from the settings.
+
+### SPICE
+
+QEMU uses SPICE to show the screen of a virtual machine, and Proxmox and libvirt use QEMU.
+
+- **Without TLS**, the report lists the connections that the server accepts, such as the screen and the keyboard.
+  Anyone on the way can read them, and key establishment is *No PQ*.
+- **The password** is encrypted with an RSA key of 1,024 bits, which is non-compliant.
+- **With TLS**, which has a port of its own, the report is that of any TLS service.
+- **Proxmox** opens SPICE to its own machine only. A [machine scan](machine-services.md#connect-to-the-services) can
+  reach it.
 
 ### Other notes
 

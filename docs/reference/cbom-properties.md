@@ -106,6 +106,8 @@ For a server the values are `yes` or `no`, and for a client `offered` or
 | `smb-version` | A version of SMB that a file server accepts, or that the settings of Windows or Samba allow. |
 | `rdp-cipher` | A cipher of Remote Desktop's own encryption that a server accepts, or that Windows' settings allow. |
 | `radius-login` | A way to log in that a policy of Windows' RADIUS server accepts. |
+| `spice-unencrypted` | A connection that a SPICE server accepts without TLS. |
+| `spice-login` | A way to log in that a SPICE server offers without TLS. |
 | `vnc-security-type` | A way to log in that a VNC server offers. |
 | `listener-reply`, `listener-error`, `listener-version` | An Oracle listener's answer, the error in it, and its version. |
 | `server-reply` | A PPTP server's answer. |

@@ -12,6 +12,7 @@
 //	vnc       - VNC (remote desktop)
 //	pptp      - PPTP VPN servers
 //	smb       - file servers (SMB)
+//	spice     - SPICE, the screens of virtual machines
 //	oracle    - Oracle Database's plain (non-TLS) Oracle Net port; Oracle's
 //	            TLS port (TCPS) is scanned by tlsscan
 //	quic, dtls, openvpn
@@ -35,6 +36,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 	"github.com/hordwise/hordwise/internal/data/tlsport"
 	"github.com/hordwise/hordwise/internal/scan/protocol"
+	"github.com/hordwise/hordwise/internal/scan/protocols/spice"
 	"github.com/hordwise/hordwise/internal/scan/protocols/starttls"
 	"github.com/hordwise/hordwise/internal/scan/protocols/tlsscan"
 	"github.com/hordwise/hordwise/internal/util/connect"
@@ -211,6 +213,7 @@ func Scan(options Options) (*netreport.Service, error) {
 		address := scannedAddress(report, options)
 		err = runScan(report, options, address)
 		if err == nil {
+			recogniseSPICE(report, options, address) // spice.go
 			err = retryOnLateGreeting(report, options, address)
 		}
 	}
@@ -610,6 +613,11 @@ func retryOnLateGreeting(report *netreport.Service, options Options, address str
 		return ErrMySQLLeftAlone // a database slow to greet: do no more
 	}
 	report.Protocol, report.StartTLS, report.TLS = protocol, startTLS, nil
+	if protocol == spice.Name { // it answered the TLS that was tried, and does not greet
+		report.ProtocolDetection = fromItsAnswer
+		nameService(report, options.Port)
+		return runScan(report, options, address)
+	}
 	late := "which came late"
 	if waited > 0 {
 		late = fmt.Sprintf("which came %s after connecting", waited.Round(time.Second))

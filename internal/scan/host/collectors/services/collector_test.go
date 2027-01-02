@@ -19,6 +19,7 @@ func TestTargets(t *testing.T) {
 			{Program: "/usr/libexec/postfix/master", Ports: []int{25, 10025}},
 			{Program: "/opt/thing/master", Ports: []int{9000}},
 			{Program: "/usr/bin/postgres", Ports: []int{5433}},
+			{Program: "/usr/bin/qemu-system-x86_64", Ports: []int{1234, 5905, 61000, 62000}}, // 1234: connecting would stop the virtual machine
 		},
 		KernelPorts: []int{445},
 	}
@@ -32,10 +33,14 @@ func TestTargets(t *testing.T) {
 		"nginx 127.0.0.1 " + servicereport.PlainHTTP,
 		"nginx 192.0.2.1 tls",
 		"System 127.0.0.1 " + servicereport.NotRecognised,
+		"qemu-system-x86_64 127.0.0.1 " + servicereport.NotRecognised,
 		"postgres 127.0.0.1 postgres",
+		"qemu-system-x86_64 127.0.0.1 auto",
 		"nginx 127.0.0.1 auto",
 		"master 127.0.0.1 " + servicereport.NotRecognised,
 		"master 127.0.0.1 auto",
+		"qemu-system-x86_64 127.0.0.1 auto",
+		"qemu-system-x86_64 127.0.0.1 " + servicereport.NotRecognised,
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %q\nwant %q", got, want)

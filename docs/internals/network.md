@@ -173,6 +173,9 @@ These are TLS carried over UDP.
 - **RDP:** TLS after RDP's own short opening exchange. A connection that asks for no TLS
   then shows whether the server accepts RDP's older encryption, and one more for each
   cipher shows which.
+- **SPICE:** one connection for each part of the virtual machine asks whether the
+  server accepts it without TLS. The answer also has the key for the password, and
+  there is no login. TLS has a port of its own, which is scanned as usual.
 - **SMB:** the server's first reply names one version, one cipher and one
   signing algorithm. Each question is a connection of its own, which leaves out
   what was chosen before. There is no login.

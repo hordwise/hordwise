@@ -4602,6 +4602,17 @@
           ],
           "description": "SMB (file sharing) scan results."
         },
+        "spice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spicereport.Report"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What a SPICE server (the screen of a virtual machine) accepts without TLS. Its TLS port has a TLS report instead."
+        },
         "ssh": {
           "anyOf": [
             {
@@ -4678,6 +4689,7 @@
         "scan_duration_seconds",
         "scan_started",
         "smb",
+        "spice",
         "ssh",
         "target",
         "tls",
@@ -7295,6 +7307,79 @@
       "required": [
         "manager",
         "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "spicereport.Channel": {
+      "description": "A kind of connection that a SPICE client makes.",
+      "properties": {
+        "name": {
+          "description": "What it is for.",
+          "type": "string"
+        },
+        "unencrypted": {
+          "description": "Whether the server accepts it without TLS. If not, it insists on TLS.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "unencrypted"
+      ],
+      "type": "object"
+    },
+    "spicereport.Report": {
+      "description": "What a SPICE server accepts without TLS.",
+      "properties": {
+        "channels": {
+          "description": "The connections that the server answered for. It hangs up when asked for one that the virtual machine does not have.",
+          "items": {
+            "$ref": "#/$defs/spicereport.Channel"
+          },
+          "type": "array"
+        },
+        "logins": {
+          "description": "The ways to log in without TLS. One without primitives is agreed later in the login; empty if the server insists on TLS.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        },
+        "notes": {
+          "description": "Sentences for you to read that help explain the results.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "problems": {
+          "description": "Sentences for you to read about anything that went wrong during the scan.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "rsa_key_bits": {
+          "description": "The size of the RSA key that encrypts the password; 0 if there is none.",
+          "type": "integer"
+        },
+        "server_detected": {
+          "description": "Whether the server answered in SPICE.",
+          "type": "boolean"
+        },
+        "version": {
+          "description": "The protocol's version.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "channels",
+        "logins",
+        "notes",
+        "problems",
+        "rsa_key_bits",
+        "server_detected",
         "version"
       ],
       "type": "object"

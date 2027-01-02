@@ -20,6 +20,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/netreport"
 	"github.com/hordwise/hordwise/internal/data/report/processreport"
 	"github.com/hordwise/hordwise/internal/data/report/servicereport"
+	"github.com/hordwise/hordwise/internal/data/report/spicereport"
 	"github.com/hordwise/hordwise/internal/data/tlsport"
 	"github.com/hordwise/hordwise/internal/scan/host/collecting"
 	"github.com/hordwise/hordwise/internal/scan/protocols/starttls"
@@ -172,6 +173,10 @@ func (Collector) Targets(processes processreport.Result) []collecting.ProbeTarge
 		case l.application != "":
 			// A Java program known to be a web server, not any Java program:
 			// the others (Kafka's, JMX's) are left alone.
+			target.Protocol = protocolAuto
+		case slices.ContainsFunc(l.programs, processreport.IsQEMU) && spicereport.UsualPort(port):
+			// The screen of a virtual machine. QEMU's other ports are left alone: connecting to
+			// one for debuggers stops the machine (see UsualPort).
 			target.Protocol = protocolAuto
 		default:
 			if target.Protocol = programProtocol(l.paths); target.Protocol == "" {

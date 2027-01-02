@@ -26,6 +26,7 @@ import (
 	"strings"
 
 	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/spicereport"
 )
 
 // deleted is what Linux adds to the path of a file that has been replaced
@@ -220,6 +221,9 @@ func readProcess(folder string, listening, receiving map[string]socket, settings
 	process.Files, process.Replaced, process.ReplacedCopies = loadedFiles(bufio.NewScanner(maps), folder)
 	maps.Close()
 	process.Program = strings.TrimSuffix(program, deleted)
+	if processreport.IsQEMU(process.Program) {
+		listening = withProxmoxScreens(listening, filepath.Dir(folder)+"/net/")
+	}
 	process.Ports, process.Addresses, process.UDPPorts = portsOf(folder+"/fd", listening, receiving)
 	var command []string // a Java program's, or once a setting needs it
 	if strings.HasPrefix(filepath.Base(process.Program), "java") {
@@ -343,6 +347,18 @@ func listeningSockets(tables ...string) map[string]socket {
 	return socketsIn(tables, func(fields []string, _ int) bool { return fields[3] == "0A" }) // 0A: listening
 }
 
+// withProxmoxScreens adds to QEMU's sockets those on which Proxmox has the screens of its virtual
+// machines. They listen on 127.0.0.1 alone, and sockets that do are left out everywhere else, as nobody
+// can record what stays inside the machine. What these send does leave it: Proxmox's proxy passes the
+// connection on to the user as it is, with QEMU's own TLS.
+func withProxmoxScreens(listening map[string]socket, network string) map[string]socket {
+	all := maps.Clone(listening)
+	maps.Copy(all, loopbackSockets([]string{network + "tcp", network + "tcp6"}, func(fields []string, port int) bool {
+		return fields[3] == "0A" && spicereport.ProxmoxPort(port)
+	}))
+	return all
+}
+
 // receivingSockets is the same for UDP sockets that are bound to a port and
 // not connected to anything, which is what a server waiting for packets
 // looks like (UDP has no listening state). A port in the system's ephemeral
@@ -388,6 +404,15 @@ func ephemeralPorts() (low, high int) {
 // tenth field the socket's inode. The test is given the fields and the
 // local port.
 func socketsIn(tables []string, wanted func(fields []string, port int) bool) map[string]socket {
+	return socketsWhere(tables, func(address string) bool { return !isLoopback(address) }, wanted)
+}
+
+// loopbackSockets is the same for those that only this machine can reach.
+func loopbackSockets(tables []string, wanted func(fields []string, port int) bool) map[string]socket {
+	return socketsWhere(tables, isLoopback, wanted)
+}
+
+func socketsWhere(tables []string, from func(address string) bool, wanted func(fields []string, port int) bool) map[string]socket {
 	sockets := map[string]socket{}
 	for _, table := range tables {
 		contents, err := os.ReadFile(table)
@@ -401,7 +426,7 @@ func socketsIn(tables []string, wanted func(fields []string, port int) bool) map
 			}
 			address, portText, _ := strings.Cut(fields[1], ":")
 			port, err := strconv.ParseUint(portText, 16, 16)
-			if err != nil || isLoopback(address) || !wanted(fields, int(port)) {
+			if err != nil || !from(address) || !wanted(fields, int(port)) {
 				continue
 			}
 			sockets[fields[9]] = socket{int(port), procAddress(address)}

@@ -40,6 +40,7 @@ see [when you need to](service-scans.md#protocols).
 | RDP (Remote Desktop), with TLS and without | `rdp` | Windows Server 2016 to the 2028 preview, xrdp |
 | WinRM over HTTPS | `tls` | Windows Server 2022, and the 2028 preview |
 | VNC | `vnc` | TigerVNC, x11vnc, TightVNC, UltraVNC |
+| SPICE | `spice` | QEMU 10.2 |
 | SMB (file sharing) | `smb` | Windows Server 2016 to the 2028 preview, Samba |
 
 ## VPNs

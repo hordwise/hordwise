@@ -34,6 +34,9 @@ func (s *Service) Incomplete() []string {
 	if s.RDP != nil {
 		add(s.RDP.Incomplete)
 	}
+	if s.SPICE != nil {
+		add(s.SPICE.Incomplete)
+	}
 	return words
 }
 

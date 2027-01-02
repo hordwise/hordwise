@@ -119,3 +119,24 @@ func TestUnclaimedUDPPorts(t *testing.T) {
 		t.Errorf("got %+v", got)
 	}
 }
+
+// TestProxmoxScreens: of the sockets on loopback, only those where Proxmox has its screens are added
+// to QEMU's.
+func TestProxmoxScreens(t *testing.T) {
+	table := `  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+   0: 0100007F:EE48 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 1001 1
+   1: 0100007F:170C 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 1002 1
+   2: 00000000:EE49 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 1003 1
+   3: 0100007F:EE4A 0100007F:C000 01 00000000:00000000 00:00000000 00000000     0        0 1004 1
+`
+	folder := t.TempDir() + "/"
+	if err := os.WriteFile(folder+"tcp", []byte(table), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	usual := listeningSockets(folder + "tcp")
+	all := withProxmoxScreens(usual, folder)
+	// 61000; not 5900, which libvirt leaves to the machine itself, nor a connection on 61002.
+	if len(usual) != 1 || usual["1003"].port != 61001 || len(all) != 2 || all["1001"].port != 61000 || !all["1001"].address.IsLoopback() {
+		t.Errorf("usual %v, all %v", usual, all)
+	}
+}
