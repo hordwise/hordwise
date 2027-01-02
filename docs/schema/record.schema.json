@@ -776,16 +776,26 @@
           },
           "type": "array"
         },
-        "oldest": {
+        "oldest_version": {
           "description": "The oldest version that Citrix's settings allow.",
           "type": "string"
         },
         "port": {
-          "description": "The port for TLS.",
-          "type": "integer"
+          "description": "The port for TLS; null if Citrix does not accept it.",
+          "maximum": 65535,
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "suite_set": {
-          "description": "The set of cipher suites that Citrix's settings choose: GOV, COM or ALL.",
+          "description": "The set of cipher suites that Citrix's settings choose.",
+          "examples": [
+            "GOV",
+            "COM",
+            "ALL"
+          ],
           "type": "string"
         },
         "tls": {
@@ -802,7 +812,7 @@
       },
       "required": [
         "cipher_suites",
-        "oldest",
+        "oldest_version",
         "port",
         "suite_set",
         "tls",
@@ -6292,8 +6302,11 @@
           "type": "array"
         },
         "rsa_key_bits": {
-          "description": "The size of the RSA key that the client's secret is encrypted with; 0 if not known.",
-          "type": "integer"
+          "description": "The size of the RSA key that the client's secret is encrypted with; null if not known.",
+          "type": [
+            "integer",
+            "null"
+          ]
         }
       },
       "required": [
@@ -6320,7 +6333,12 @@
         },
         "port": {
           "description": "The port it listens on.",
-          "type": "integer"
+          "maximum": 65535,
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "tls": {
           "description": "Whether a client can use TLS.",
@@ -6369,33 +6387,30 @@
           "description": "The file it is in.",
           "type": "string"
         },
-        "not_read": {
-          "description": "Why it could not be read; empty if it was.",
+        "kind": {
+          "description": "Whether the key proves who a computer is, or a RustDesk server.",
+          "examples": [
+            "computer",
+            "server"
+          ],
           "type": "string"
         },
-        "owner": {
-          "description": "computer or server: what the key proves.",
+        "not_read": {
+          "description": "Why it could not be read; empty if it was.",
           "type": "string"
         }
       },
       "required": [
         "algorithm",
         "file",
-        "not_read",
-        "owner"
+        "kind",
+        "not_read"
       ],
       "type": "object"
     },
     "rustdeskreport.Machine": {
       "description": "What a machine has of RustDesk.",
       "properties": {
-        "computers": {
-          "description": "The settings of the program, for each user and for its service.",
-          "items": {
-            "$ref": "#/$defs/rustdeskreport.Settings"
-          },
-          "type": "array"
-        },
         "keys": {
           "description": "The private keys of the program and of the server. Nothing of them is kept but where they are.",
           "items": {
@@ -6417,14 +6432,21 @@
             "$ref": "#/$defs/settingreport.Algorithm"
           },
           "type": "array"
+        },
+        "settings": {
+          "description": "The settings of the program, for each user and for its service.",
+          "items": {
+            "$ref": "#/$defs/rustdeskreport.Settings"
+          },
+          "type": "array"
         }
       },
       "required": [
-        "computers",
         "keys",
         "program_use",
         "server_use",
-        "session"
+        "session",
+        "settings"
       ],
       "type": "object"
     },
@@ -6432,7 +6454,11 @@
       "description": "What a RustDesk service is.",
       "properties": {
         "kind": {
-          "description": "computer (it accepts direct IP access, which is not encrypted) or server (computers find each other through it); empty if it did not answer.",
+          "description": "A computer accepts direct IP access, which is not encrypted. Computers find each other through a server. Empty if it did not answer.",
+          "examples": [
+            "computer",
+            "server"
+          ],
           "type": "string"
         },
         "notes": {
@@ -6478,8 +6504,13 @@
           "type": "string"
         },
         "port": {
-          "description": "The port for it; 0 if it is off.",
-          "type": "integer"
+          "description": "The port for it; null if it is off.",
+          "maximum": 65535,
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
         }
       },
       "required": [
@@ -7609,8 +7640,11 @@
           "type": "array"
         },
         "rsa_key_bits": {
-          "description": "The size of the RSA key that encrypts the password; 0 if there is none.",
-          "type": "integer"
+          "description": "The size of the RSA key that encrypts the password; null if there is none.",
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "server_detected": {
           "description": "Whether the server answered in SPICE.",
@@ -9440,6 +9474,10 @@
           ],
           "description": "The one policy allowed, if an administrator has set one; null where Windows' default ones apply."
         },
+        "enabled": {
+          "description": "Whether it accepts connections, by its settings.",
+          "type": "boolean"
+        },
         "encryption_level": {
           "description": "What the server asks of the traffic's encryption (IKEv2 and L2TP). Windows' default is optional.",
           "type": "string"
@@ -9454,10 +9492,6 @@
           ],
           "type": "string"
         },
-        "on": {
-          "description": "Whether it accepts connections, by its settings.",
-          "type": "boolean"
-        },
         "tls_elsewhere": {
           "description": "Whether another machine in front of this one handles TLS (SSTP).",
           "type": "boolean"
@@ -9465,8 +9499,8 @@
       },
       "required": [
         "custom_policy",
+        "enabled",
         "name",
-        "on",
         "tls_elsewhere"
       ],
       "type": "object"

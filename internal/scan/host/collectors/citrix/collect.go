@@ -15,6 +15,7 @@ import (
 
 	"github.com/hordwise/hordwise/internal/data/report/citrixreport"
 	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 	"github.com/hordwise/hordwise/internal/data/report/settingreport"
 	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 	"github.com/hordwise/hordwise/internal/data/report/windowsreport"
@@ -95,7 +96,7 @@ func read(registry sysconfig.Registry, windows *windowsreport.SChannel) *citrixr
 	}
 	found.TLS, found.Port = true, usualPort
 	if port, set := registry.Integer(agentKey, "SSLPort"); set {
-		found.Port = int(port)
+		found.Port = scalar.Port(port)
 	}
 	// A number that Citrix does not document is taken for the usual one.
 	oldest, _ := registry.Integer(agentKey, "SSLMinVersion")
@@ -106,7 +107,7 @@ func read(registry sysconfig.Registry, windows *windowsreport.SChannel) *citrixr
 	if setNames[set] == "" {
 		set = setALL
 	}
-	found.Oldest, found.SuiteSet = tlsreport.VersionName(versions[oldest-1]), setNames[set]
+	found.OldestVersion, found.SuiteSet = tlsreport.VersionName(versions[oldest-1]), setNames[set]
 
 	allowed := []uint16{} // the versions that Citrix and Windows both allow
 	for _, version := range versions[oldest-1:] {

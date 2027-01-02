@@ -22,6 +22,7 @@ import (
 
 	"github.com/hordwise/hordwise/internal/data/report/coverage"
 	"github.com/hordwise/hordwise/internal/data/report/netreport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 	"github.com/hordwise/hordwise/internal/data/report/settingreport"
 	"github.com/hordwise/hordwise/internal/data/report/spicereport"
 	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
@@ -143,7 +144,7 @@ func (s *Scanner) Scan() (report *spicereport.Report, usesTLS bool) {
 			if len(report.Logins) == 0 {
 				report.Logins = loginsOf(got)
 				if hasPassword(got) {
-					report.RSAKeyBits = got.keyBits
+					report.RSAKeyBits = scalar.Bits(got.keyBits)
 				}
 			}
 		case err == nil && got.code == answerNeedsTLS:

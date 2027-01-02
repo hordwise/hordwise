@@ -13,6 +13,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 	"github.com/hordwise/hordwise/internal/data/report/processreport"
 	"github.com/hordwise/hordwise/internal/data/report/rustdeskreport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 )
 
 // The program's two files, as version 1.5.5 writes them, with made-up values.
@@ -55,16 +56,16 @@ func TestComputer(t *testing.T) {
 			folders[1] + "RustDesk.toml": noKey,
 		}, nil)
 		got := report.RustDesk
-		if got == nil || len(got.Computers) != 2 || len(got.Session) != 2 || len(got.Keys) != 1 || got.ProgramUse != "" {
+		if got == nil || len(got.Settings) != 2 || len(got.Session) != 2 || len(got.Keys) != 1 || got.ProgramUse != "" {
 			t.Fatalf("%s: got %+v", system, got)
 		}
-		if want := (rustdeskreport.Settings{File: folders[0] + "RustDesk2.toml", DirectAccess: true, Port: 21120}); got.Computers[0] != want {
-			t.Errorf("%s: got %+v", system, got.Computers[0])
+		if want := (rustdeskreport.Settings{File: folders[0] + "RustDesk2.toml", DirectAccess: true, Port: 21120}); got.Settings[0] != want {
+			t.Errorf("%s: got %+v", system, got.Settings[0])
 		}
-		if want := (rustdeskreport.Settings{File: folders[1] + "RustDesk2.toml"}); got.Computers[1] != want {
-			t.Errorf("%s: without options: got %+v", system, got.Computers[1])
+		if want := (rustdeskreport.Settings{File: folders[1] + "RustDesk2.toml"}); got.Settings[1] != want {
+			t.Errorf("%s: without options: got %+v", system, got.Settings[1])
 		}
-		if want := (rustdeskreport.Key{File: folders[0] + "RustDesk.toml", Owner: "computer", Algorithm: "Ed25519"}); got.Keys[0] != want {
+		if want := (rustdeskreport.Key{File: folders[0] + "RustDesk.toml", Kind: "computer", Algorithm: "Ed25519"}); got.Keys[0] != want {
 			t.Errorf("%s: got %+v", system, got.Keys[0])
 		}
 		if text, err := json.Marshal(report); err != nil || strings.Contains(string(text), "SECRET") || strings.Contains(string(text), "199") {
@@ -78,11 +79,11 @@ func TestWindows(t *testing.T) {
 	t.Setenv("SystemDrive", "") // the folder of the test stands for the drive
 	const folder = "/Windows/ServiceProfiles/LocalService/AppData/Roaming/RustDesk/config/"
 	got := scan(t, "windows", map[string]string{folder + "RustDesk.toml": sampleKey, "/Users/ann/AppData/Roaming/RustDesk/config/RustDesk2.toml": sampleOptions}, nil).RustDesk
-	if got == nil || len(got.Computers) != 2 || len(got.Keys) != 1 {
+	if got == nil || len(got.Settings) != 2 || len(got.Keys) != 1 {
 		t.Fatalf("got %+v", got)
 	}
-	if want := (rustdeskreport.Settings{File: `\Users\ann\AppData\Roaming\RustDesk\config\RustDesk2.toml`, DirectAccess: true, Port: 21120}); got.Computers[1] != want {
-		t.Errorf("got %+v", got.Computers[1])
+	if want := (rustdeskreport.Settings{File: `\Users\ann\AppData\Roaming\RustDesk\config\RustDesk2.toml`, DirectAccess: true, Port: 21120}); got.Settings[1] != want {
+		t.Errorf("got %+v", got.Settings[1])
 	}
 	if want := strings.ReplaceAll(folder, "/", `\`) + "RustDesk.toml"; got.Keys[0].File != want {
 		t.Errorf("got %+v", got.Keys[0])
@@ -111,7 +112,7 @@ func TestServer(t *testing.T) {
 			continue
 		}
 		got := report.RustDesk
-		if got == nil || len(got.Keys) != 1 || got.Keys[0] != (rustdeskreport.Key{File: c.want, Owner: "server", Algorithm: "Ed25519"}) || len(got.Session) != 0 {
+		if got == nil || len(got.Keys) != 1 || got.Keys[0] != (rustdeskreport.Key{File: c.want, Kind: "server", Algorithm: "Ed25519"}) || len(got.Session) != 0 {
 			t.Errorf("%s: got %+v", name, got)
 		}
 	}
@@ -131,7 +132,7 @@ func TestParseSettings(t *testing.T) {
 		"direct-server = 'Y'\n[options]\n[other]\ndirect-server = 'Y'\n":   0,
 		"": 0,
 	} {
-		if got := parseSettings([]byte(text)); got.Port != want || got.DirectAccess != (want != 0) {
+		if got := parseSettings([]byte(text)); got.Port != scalar.Port(want) || got.DirectAccess != (want != 0) {
 			t.Errorf("%q: got %+v", text, got)
 		}
 	}

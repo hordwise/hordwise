@@ -18,6 +18,7 @@ import (
 
 	"github.com/hordwise/hordwise/internal/data/report/coverage"
 	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 	"github.com/hordwise/hordwise/internal/data/report/settingreport"
 	"github.com/hordwise/hordwise/internal/util/connect"
 )
@@ -81,7 +82,7 @@ func (s *Scanner) Scan() (report *rdpreport.Report, err error) {
 		accepted = true
 		switch {
 		case err == nil:
-			report.RSAKeyBits = max(report.RSAKeyBits, chosen.keyBits)
+			report.RSAKeyBits = max(report.RSAKeyBits, scalar.Bits(chosen.keyBits))
 			if !add(report, chosen.method) {
 				problem("the server chose a cipher that Hordwise does not know")
 			}

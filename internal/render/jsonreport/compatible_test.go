@@ -9,11 +9,6 @@ package jsonreport
 // docs/schema/record.schema.json as the newest release has it. A field added since
 // then is not in it, and can still be changed.
 //
-// The copy for v0.4.0 differs from that release's own in one way: four fields that
-// v0.1.0 or a later release did not write yet are not under "required" (image_signing,
-// tang_server and encryption_keys of a machine, and public_only of an encryption key).
-// The schema has left such fields out by itself since then (see relaxNewFields).
-//
 // As part of each release, once these tests pass, copy the schema there:
 //
 //	cp docs/schema/record.schema.json internal/render/jsonreport/testdata/released.schema.json

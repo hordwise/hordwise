@@ -6,7 +6,10 @@
 // the server can insist that some of them use the TLS port.
 package spicereport
 
-import "github.com/hordwise/hordwise/internal/data/report/settingreport"
+import (
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+)
 
 // PartLogin is the part of a report that has verdicts.
 const PartLogin = "spice_login"
@@ -32,7 +35,7 @@ type Report struct {
 	// Logins are the ways to log in without TLS. None are known if the server insists on TLS.
 	Logins []settingreport.Algorithm `json:"logins"`
 	// RSAKeyBits is the size of the key that encrypts the password, or 0 if there is none.
-	RSAKeyBits int `json:"rsa_key_bits"`
+	RSAKeyBits scalar.Bits `json:"rsa_key_bits"`
 
 	Notes    []string `json:"notes"`
 	Problems []string `json:"problems"`

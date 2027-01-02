@@ -6,7 +6,10 @@
 // server's RSA key. What the server's TLS accepts is in an ordinary TLS report.
 package rdpreport
 
-import "github.com/hordwise/hordwise/internal/data/report/settingreport"
+import (
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+)
 
 // The ways of encrypting a session. The RC4 ones protect each message with a mixture of SHA-1 and
 // MD5. Only the weaker of the two is named, as it is what decides.
@@ -32,9 +35,9 @@ const (
 type Report struct {
 	// Ciphers are those the server accepted, the strongest first.
 	Ciphers []settingreport.Algorithm `json:"ciphers"`
-	// RSAKeyBits is the size of the key that the client's secret is encrypted with, or 0 if it
+	// RSAKeyBits is the size of the key that the client's secret is encrypted with, or 0 (null in JSON) if it
 	// is not known.
-	RSAKeyBits int `json:"rsa_key_bits"`
+	RSAKeyBits scalar.Bits `json:"rsa_key_bits"`
 
 	Notes    []string `json:"notes"`
 	Problems []string `json:"problems"`
@@ -56,7 +59,7 @@ func Encrypts(ciphers []settingreport.Algorithm) bool {
 
 // Settings is what a Windows machine's settings let a client use to connect to its Remote Desktop.
 type Settings struct {
-	Port int `json:"port"`
+	Port scalar.Port `json:"port"`
 	// TLS is true if a client can use TLS.
 	TLS bool `json:"tls"`
 	// LoginFirst is true if a client must log in before the session starts (Network Level

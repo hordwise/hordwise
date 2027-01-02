@@ -7,7 +7,6 @@ package citrix
 // cover that. That is why there is no part here in the machine's answers about readiness.
 
 import (
-	"strconv"
 	"strings"
 
 	"github.com/hordwise/hordwise/internal/data/report/citrixreport"
@@ -84,8 +83,8 @@ func (Machine) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 	}
 	d.Table(4, [][]string{
 		{"TLS:", "on"},
-		{"Port:", strconv.Itoa(settings.Port)},
-		{"Oldest version set:", settings.Oldest},
+		{"Port:", settings.Port.String()},
+		{"Oldest version set:", settings.OldestVersion},
 		{"Cipher suites set:", settings.SuiteSet},
 	})
 	d.Subheading("What Citrix can use")
@@ -116,7 +115,7 @@ func (Machine) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		for _, version := range settings.Versions {
 			names = append(names, version.Name)
 		}
-		value = "port " + strconv.Itoa(settings.Port) + ": " + strings.Join(names, ", ")
+		value = "port " + settings.Port.String() + ": " + strings.Join(names, ", ")
 		made.Name, made.Kind = "Citrix desktop (TLS)", "tls"
 		for _, suite := range settings.CipherSuites {
 			made.CipherSuites = append(made.CipherSuites, subject.CipherSuite{Name: suite.Name, Primitives: suite.Primitives})

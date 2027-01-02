@@ -22,6 +22,7 @@ import (
 	"strings"
 
 	"github.com/hordwise/hordwise/internal/data/report/rustdeskreport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
 )
 
@@ -78,7 +79,7 @@ func parseSettings(data []byte) rustdeskreport.Settings {
 	if port <= 0 || port > 65535 {
 		port = rustdeskreport.PortDirect
 	}
-	return rustdeskreport.Settings{DirectAccess: true, Port: port}
+	return rustdeskreport.Settings{DirectAccess: true, Port: scalar.Port(port)}
 }
 
 // text is a value without its quotation marks.

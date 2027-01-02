@@ -8,8 +8,6 @@ package rdp
 // about readiness, as those are about TLS, SSH and VPNs.
 
 import (
-	"strconv"
-
 	"github.com/hordwise/hordwise/internal/data/report/judgement"
 	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
@@ -73,7 +71,7 @@ func (Machine) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 		encryption = "its own, without TLS"
 	}
 	d.Table(4, [][]string{
-		{"Port:", strconv.Itoa(settings.Port)},
+		{"Port:", settings.Port.String()},
 		{"Encryption:", encryption},
 		{"Login before connecting (NLA):", d.YesNo(settings.LoginFirst)},
 	})
