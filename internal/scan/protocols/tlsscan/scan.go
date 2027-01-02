@@ -179,6 +179,9 @@ type Scanner struct {
 	// prepared is true once Prepare has succeeded: the server does let TLS start.
 	prepared bool
 
+	// askedTwice is how often a connection was made again because Prepare had no answer on it.
+	askedTwice int
+
 	// cutShort names the lists that ended with silence (see probeListed).
 	cutShort []string
 }
@@ -1539,6 +1542,15 @@ var errSkipped = errors.New("not made")
 // server says it is busy. Four tries in all, waiting 1+2+4 seconds at most.
 var busyRetryDelays = []time.Duration{1 * time.Second, 2 * time.Second, 4 * time.Second}
 
+// A server that has let TLS start before, and then leaves a connection unanswered, is asked once more
+// after unansweredWait. GNOME Remote Desktop leaves one in ten or so when connections follow each other
+// closely (measured with version 50.2), and a question without an answer leaves a gap in the report. Over a
+// whole scan that is done maxAskedTwice times at most, as a server that has stopped costs a wait each time.
+const (
+	unansweredWait = 500 * time.Millisecond
+	maxAskedTwice  = 15
+)
+
 // connect opens a new connection, ready for a TLS ClientHello. For STARTTLS
 // services it also does the plain-text part (see Prepare).
 //
@@ -1593,6 +1605,11 @@ func (s *Scanner) connect() (net.Conn, error) {
 		busy := errors.Is(err, starttls.ErrServerBusy)
 		if busy && attempt < len(busyRetryDelays) {
 			time.Sleep(busyRetryDelays[attempt])
+			continue
+		}
+		if s.prepared && attempt == 0 && s.askedTwice < maxAskedTwice && isSilence(err) {
+			s.askedTwice++
+			time.Sleep(unansweredWait)
 			continue
 		}
 		if !s.prepared && (busy || errors.Is(err, starttls.ErrNoTLS) || errors.Is(err, starttls.ErrNoCertificate) ||

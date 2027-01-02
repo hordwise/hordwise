@@ -290,6 +290,8 @@ Oracle Net without TLS is detected automatically on port 1521, or scanned with `
 - Windows Server 2016, 2019, 2022, 2025 and the 2028 preview refused Remote Desktop's own encryption as they were set (2027-01-02).
 - Windows Server 2022 and the 2028 preview: 24 combinations of security layer, encryption level and NLA each. The network scan and the machine scan agreed on the three that both were run on.
 - xrdp on Ubuntu 26.04: five combinations of `security_layer` and `crypt_level`, each reported as it was set.
+- GNOME Remote Desktop 50.2 on Ubuntu 26.04 (2027-01-02), which uses the FreeRDP library: TLS 1.2 and 1.3 with X25519MLKEM768, and no encryption from before TLS. OpenSSL agreed on the versions and the group. It left about one connection in ten unanswered when they followed each other closely. Hordwise now asks again, and the report has no gaps.
+- FreeRDP 3.33.1's own server (`freerdp-shadow-cli`): the same TLS, but as installed it also accepted the older encryption without TLS, with RC4 and Triple DES. KDE's server (krdp) uses the same library, and was not run.
 
 ### RD Gateway
 
