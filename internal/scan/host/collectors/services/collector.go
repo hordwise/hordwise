@@ -63,6 +63,7 @@ var tlsPrograms = map[string]string{
 	"caddy": protocolAuto, "traefik": protocolAuto, "envoy": protocolAuto, "haproxy": protocolAuto,
 	"dovecot": protocolAuto, "exim": protocolAuto, "exim4": protocolAuto, "slapd": protocolAuto,
 	"proftpd": protocolAuto, "vsftpd": protocolAuto, "pure-ftpd": protocolAuto,
+	"anydesk":  protocolAuto, // direct connections, with TLS
 	"rustdesk": protocolAuto, // direct IP access, where it speaks first
 	"mysqld":   protocolAuto, "mariadbd": protocolAuto, "postgres": starttls.Postgres,
 }

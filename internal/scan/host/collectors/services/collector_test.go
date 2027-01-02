@@ -230,3 +230,19 @@ func TestTargetsOfRustDesk(t *testing.T) {
 		}
 	}
 }
+
+// TestTargetsOfAnyDesk: its port is looked at whatever its number, as the user can choose it.
+func TestTargetsOfAnyDesk(t *testing.T) {
+	targets := (Collector{}).Targets(processreport.Result{Processes: []processreport.Process{
+		{Program: "/usr/bin/anydesk", Ports: []int{7070}},
+		{Program: "/Applications/AnyDesk.app/Contents/MacOS/AnyDesk", Ports: []int{7171}},
+	}})
+	if len(targets) != 2 {
+		t.Fatalf("got %+v", targets)
+	}
+	for _, target := range targets {
+		if target.Protocol != protocolAuto || target.NotChecked != "" {
+			t.Errorf("got %+v", target)
+		}
+	}
+}

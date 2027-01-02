@@ -306,6 +306,11 @@ Oracle Net without TLS is detected automatically on port 1521, or scanned with `
 - RustDesk server 1.1.16: recognised on ports 21115 and 21116. Ports 21117 to 21119 said nothing that names them. The machine scan found the server's key and the program's.
 - RustDesk on Windows and macOS, and the server on FreeBSD, were not run: where their files are is from RustDesk's source and FreeBSD's package. On Windows Server 2022, sample settings in both places were found and read.
 
+### AnyDesk
+
+- AnyDesk 8.1.1 on Ubuntu 26.04 (2027-01-02), without internet access: port 7070 accepted TLS 1.2 and 1.3, with no post-quantum group. The network scan named it, and the machine scan found its certificate and key, and checked its port.
+- AnyDesk on Windows and macOS was not run, and nor was a session between two computers.
+
 ### Windows Server
 
 Windows Server 2028 preview (build 29706) was scanned for RDP, IIS, HTTP/3 and SMB over QUIC.

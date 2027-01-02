@@ -416,7 +416,9 @@ func runScan(report *netreport.Service, options Options, address string) error {
 		// elsewhere: check (see redirect.go).
 		if report.StartTLS == "" && acceptedAnyVersion(report.TLS) {
 			checkHTTPS(report, options, address)
-			nameWebServer(report, options, address)
+			if !nameAnyDesk(report, options.Port) {
+				nameWebServer(report, options, address)
+			}
 			checkHTTP3(report, options)
 		}
 	default:

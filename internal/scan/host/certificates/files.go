@@ -161,6 +161,7 @@ func ReadFiles(root string, trusted []*x509.Certificate) *Result {
 		}
 	}
 	result.addServices(root, ReadServices(root), position)
+	result.addAnyDesk(root, anyDeskFolders)
 	return result
 }
 

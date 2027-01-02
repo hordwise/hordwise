@@ -28,7 +28,7 @@ These pages hold every detail, to look things up in. To learn how to do somethin
 | [Certificates and keys](machine-certificates.md) | Certificates, trusted authorities and signing keys. |
 | [Encryption keys](machine-encryption-keys.md) | The keys of GnuPG, age, SOPS, hiera-eyaml, Windows, FreeBSD, macOS and backup programs that open encrypted data. |
 | [VPN, file sharing and disks](machine-vpn-disk.md) | VPN settings, file sharing (SMB), disk encryption and the TPM. |
-| [Remote Desktop, RADIUS and RustDesk](machine-remote-access.md) | What Windows' Remote Desktop and RADIUS server accept, and what protects RustDesk. |
+| [Remote Desktop, RADIUS, RustDesk and AnyDesk](machine-remote-access.md) | What Windows' Remote Desktop and RADIUS server accept, and what protects RustDesk and AnyDesk. |
 
 ## Results
 

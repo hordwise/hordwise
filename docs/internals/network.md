@@ -95,7 +95,8 @@ is happening.
   ports, because a different kind of service there (a printer, a logging
   service) might print or keep it. On a port that does not say what the
   service is, a handshake offers HTTP (ALPN) and sends nothing after it: a
-  server that picks it is named HTTPS.
+  server that picks it is named HTTPS. AnyDesk is named by the certificate that it makes for
+  itself.
 
 ---
 
