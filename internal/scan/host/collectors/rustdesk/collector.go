@@ -11,7 +11,6 @@ import (
 	"io/fs"
 	"os"
 	"path"
-	"path/filepath"
 	"slices"
 	"strings"
 
@@ -86,7 +85,7 @@ func (Collector) Collect(report *machinereport.Report, root string, _ *collectin
 			if errors.Is(settingsErr, fs.ErrNotExist) && errors.Is(keyErr, fs.ErrNotExist) {
 				continue // a folder that is left over
 			}
-			settings.File = filepath.FromSlash(path.Join(folder, optionsFile))
+			settings.File = shown(report, path.Join(folder, optionsFile))
 			if settingsErr != nil && !errors.Is(settingsErr, fs.ErrNotExist) { // with no file, every option has its usual value
 				settings.NotRead = notRead(report, settings.File, settingsErr)
 			}
@@ -111,9 +110,17 @@ func empty() *rustdeskreport.Machine {
 	return &rustdeskreport.Machine{Computers: []rustdeskreport.Settings{}, Session: []settingreport.Algorithm{}, Keys: []rustdeskreport.Key{}}
 }
 
+// shown is a path as the machine's own system writes it.
+func shown(report *machinereport.Report, file string) string {
+	if report.Machine.OS == "windows" {
+		return strings.ReplaceAll(file, "/", `\`)
+	}
+	return file
+}
+
 // addKey lists a key that is there, or that could not be read.
 func addKey(report *machinereport.Report, found *rustdeskreport.Machine, file, owner string, isKey bool, err error) {
-	key := rustdeskreport.Key{File: filepath.FromSlash(file), Owner: owner}
+	key := rustdeskreport.Key{File: shown(report, file), Owner: owner}
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 		return

@@ -304,7 +304,7 @@ Oracle Net without TLS is detected automatically on port 1521, or scanned with `
 
 - RustDesk 1.5.5 on Ubuntu 26.04 (2027-01-02), with direct IP access on: recognised on its usual port. Its first message was not encrypted, and RustDesk's source shows that nothing after it is either.
 - RustDesk server 1.1.16: recognised on ports 21115 and 21116. Ports 21117 to 21119 said nothing that names them. The machine scan found the server's key and the program's.
-- RustDesk on Windows and macOS, and the server on FreeBSD, were not tried: where their files are is from RustDesk's source and FreeBSD's package.
+- RustDesk on Windows and macOS, and the server on FreeBSD, were not run: where their files are is from RustDesk's source and FreeBSD's package. On Windows Server 2022, sample settings in both places were found and read.
 
 ### Windows Server
 

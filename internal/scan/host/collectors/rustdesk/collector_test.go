@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -69,6 +70,22 @@ func TestComputer(t *testing.T) {
 		if text, err := json.Marshal(report); err != nil || strings.Contains(string(text), "SECRET") || strings.Contains(string(text), "199") {
 			t.Errorf("%s: a secret is in the report: %s, %v", system, text, err)
 		}
+	}
+}
+
+// The service's settings on Windows, with the paths written as Windows does.
+func TestWindows(t *testing.T) {
+	t.Setenv("SystemDrive", "") // the folder of the test stands for the drive
+	const folder = "/Windows/ServiceProfiles/LocalService/AppData/Roaming/RustDesk/config/"
+	got := scan(t, "windows", map[string]string{folder + "RustDesk.toml": sampleKey, "/Users/ann/AppData/Roaming/RustDesk/config/RustDesk2.toml": sampleOptions}, nil).RustDesk
+	if got == nil || len(got.Computers) != 2 || len(got.Keys) != 1 {
+		t.Fatalf("got %+v", got)
+	}
+	if want := (rustdeskreport.Settings{File: `\Users\ann\AppData\Roaming\RustDesk\config\RustDesk2.toml`, DirectAccess: true, Port: 21120}); got.Computers[1] != want {
+		t.Errorf("got %+v", got.Computers[1])
+	}
+	if want := strings.ReplaceAll(folder, "/", `\`) + "RustDesk.toml"; got.Keys[0].File != want {
+		t.Errorf("got %+v", got.Keys[0])
 	}
 }
 
@@ -150,8 +167,8 @@ func TestMarkUse(t *testing.T) {
 // A file that only root may read is listed, and is a problem of the scan.
 func TestNotAllowed(t *testing.T) {
 	t.Parallel()
-	if os.Geteuid() == 0 {
-		t.Skip("root may read everything")
+	if os.Geteuid() == 0 || runtime.GOOS == "windows" {
+		t.Skip("root may read everything, and Windows has no such mode")
 	}
 	root := t.TempDir()
 	folder := filepath.Join(root, "var/lib/rustdesk-server")

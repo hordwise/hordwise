@@ -109,7 +109,7 @@ RUSTDESK
   Direct IP access
   ----------------
 
-    SETTINGS                               DIRECT IP ACCESS
+    SETTINGS                               STATE
     -------------------------------------  -----------------------------
     /root/.config/rustdesk/RustDesk2.toml  on, port 21118, not encrypted
 
