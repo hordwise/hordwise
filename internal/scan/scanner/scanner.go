@@ -221,7 +221,7 @@ func Scan(options Options) (*netreport.Service, error) {
 		return nil, err
 	}
 	confirmGuess(report)
-	if report.StartTLS != "" && report.TLS != nil && acceptedAnyVersion(report.TLS) {
+	if report.StartTLS != "" && report.StartTLS != starttls.RDP && report.TLS != nil && acceptedAnyVersion(report.TLS) {
 		report.TLS.Notes = append(report.TLS.Notes, plainNotTested)
 	}
 	// A protocol that can use either (OpenVPN) has said which already.
@@ -239,7 +239,8 @@ func Scan(options Options) (*netreport.Service, error) {
 }
 
 // plainNotTested is the note of a service that starts without TLS and changes to it. The
-// scan always asks for TLS, and never tries to go on without.
+// scan always asks for TLS, and never tries to go on without. (Remote Desktop is asked: see
+// remotedesktop.go.)
 const plainNotTested = "Hordwise did not check whether the server also accepts connections without encryption."
 
 // confirmGuess rewords how the protocol was detected, if it was taken from the port
@@ -249,7 +250,7 @@ func confirmGuess(report *netreport.Service) {
 	switch {
 	case report.StartTLS != "":
 		protocol = report.StartTLS
-		answered = report.TLS != nil && acceptedAnyVersion(report.TLS) || report.MSSQLStrict != nil
+		answered = report.TLS != nil && acceptedAnyVersion(report.TLS) || report.MSSQLStrict != nil || report.RDP != nil
 	case report.PPTP != nil:
 		answered = report.PPTP.ServerDetected
 	case report.SMB != nil:
@@ -401,6 +402,10 @@ func runScan(report *netreport.Service, options Options, address string) error {
 			s.ServerSpeaksFirst = starttls.ServerSpeaksFirst(protocol)
 		}
 		report.TLS = s.Scan()
+		if report.StartTLS == starttls.RDP {
+			scanRemoteDesktop(report, options, address) // it has more than TLS
+			break
+		}
 		// A plain TLS server may be a web server that sends visitors
 		// elsewhere: check (see redirect.go).
 		if report.StartTLS == "" && acceptedAnyVersion(report.TLS) {

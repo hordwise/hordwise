@@ -48,6 +48,7 @@ type ServiceUse struct {
 	// Windows' own that has no program of its own (Remote Desktop).
 	Programs []string
 	Port     int
+	UDP      bool // whether Port is a UDP port
 	// Host is the host name a Windows SNI binding answers to, "" for a
 	// service that answers to any.
 	Host string

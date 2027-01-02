@@ -276,6 +276,9 @@ func stateText(s certreport.Service) string {
 		for _, port := range s.Ports {
 			ports = append(ports, strconv.Itoa(port))
 		}
+		if s.UDP {
+			return "listening on UDP " + strings.Join(ports, ", ")
+		}
 		return "listening on " + strings.Join(ports, ", ")
 	case machinereport.UseRunning:
 		return "running"

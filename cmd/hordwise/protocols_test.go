@@ -23,6 +23,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/netreport"
 	"github.com/hordwise/hordwise/internal/data/report/oraclereport"
 	"github.com/hordwise/hordwise/internal/data/report/pptpreport"
+	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
 	"github.com/hordwise/hordwise/internal/data/report/settingreport"
 	"github.com/hordwise/hordwise/internal/data/report/smbreport"
 	"github.com/hordwise/hordwise/internal/data/report/sshreport"
@@ -78,6 +79,9 @@ var serverSamples = []serverSample{
 	}},
 	{"PPTP", "PPTP", func(r *netreport.Service) {
 		r.PPTP = &pptpreport.Report{ServerDetected: true, Primitives: pptpreport.PPTPPrimitives}
+	}},
+	{"RDP", rdpreport.RC4With40.Name, func(r *netreport.Service) {
+		r.RDP = &rdpreport.Report{Ciphers: []settingreport.Algorithm{rdpreport.RC4With40}}
 	}},
 	{"SMB", smbreport.Version1, func(r *netreport.Service) {
 		r.SMB = &smbreport.Report{ServerDetected: true, Versions: []settingreport.Algorithm{{Name: smbreport.Version1, Primitives: []string{"MD5"}}}}

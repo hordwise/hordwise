@@ -45,7 +45,11 @@ func (Collector) MarkUse(report *machinereport.Report, work *collecting.Workspac
 			seen := false
 			for _, process := range processes.Processes {
 				// A service with no program of its own is told by its port.
-				if len(sign.programs) == 0 && slices.Contains(process.Ports, sign.port) {
+				listensOn := process.Ports
+				if sign.udp {
+					listensOn = process.UDPPorts
+				}
+				if len(sign.programs) == 0 && slices.Contains(listensOn, sign.port) {
 					seen, ports[sign.port] = true, true
 				}
 				if !isProgram(process.Program, sign.programs) {
@@ -56,7 +60,7 @@ func (Collector) MarkUse(report *machinereport.Report, work *collecting.Workspac
 					ports[port] = true
 				}
 			}
-			if len(sign.programs) == 0 && slices.Contains(processes.KernelPorts, sign.port) {
+			if len(sign.programs) == 0 && !sign.udp && slices.Contains(processes.KernelPorts, sign.port) {
 				seen, ports[sign.port] = true, true
 			}
 			switch {

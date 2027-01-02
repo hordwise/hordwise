@@ -27,6 +27,8 @@ import (
 	"github.com/hordwise/hordwise/internal/subject/opensslsettings"
 	"github.com/hordwise/hordwise/internal/subject/oracle"
 	"github.com/hordwise/hordwise/internal/subject/pptp"
+	"github.com/hordwise/hordwise/internal/subject/radius"
+	"github.com/hordwise/hordwise/internal/subject/rdp"
 	"github.com/hordwise/hordwise/internal/subject/schannel"
 	"github.com/hordwise/hordwise/internal/subject/services"
 	"github.com/hordwise/hordwise/internal/subject/servicesettings"
@@ -43,12 +45,13 @@ import (
 	"github.com/hordwise/hordwise/internal/subject/winhttp"
 )
 
-// VNC and SQL Server come before TLS: they have a TLS report as well, and
+// VNC, SQL Server and Remote Desktop come before TLS: they have a TLS report as well, and
 // the first subject that is present gives the summary lines, so they (which
 // cover the TLS report in them) must come first.
 var servers = []subject.Server{
 	vnc.Subject{},
 	mssql.Subject{},
+	rdp.Server{},
 	tls.Subject{},
 	ssh.Subject{},
 	ike.Subject{},
@@ -97,6 +100,8 @@ var hosts = []subject.Host{
 	dotnet.Subject{},
 	kerberos.Subject{},
 	smb.Subject{},
+	rdp.Machine{},
+	radius.Subject{},
 	winhttp.Subject{},
 	macostls.Subject{},
 	// The machine's certificates come last: their readiness parts always

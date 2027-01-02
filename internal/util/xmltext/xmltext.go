@@ -27,7 +27,8 @@ import (
 func NewDecoder(r io.Reader) *xml.Decoder {
 	decoder := xml.NewDecoder(textfile.Reader(r))
 	decoder.CharsetReader = func(encoding string, input io.Reader) (io.Reader, error) {
-		if strings.HasPrefix(strings.ToLower(encoding), "utf-16") {
+		// "UNICODE" is what Windows' RADIUS server calls UTF-16.
+		if strings.HasPrefix(strings.ToLower(encoding), "utf-16") || strings.EqualFold(encoding, "unicode") {
 			return input, nil // textfile has turned it into UTF-8 already
 		}
 		return &latin1{from: bufio.NewReader(input)}, nil

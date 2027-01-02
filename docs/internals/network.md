@@ -170,7 +170,9 @@ These are TLS carried over UDP.
   part is one handshake, which shows only what the server chose. Where that
   leaves the answer open, a second offers only the other kind of key establishment:
   classical if the server chose ML-KEM, and ML-KEM if it chose classical.
-- **RDP:** TLS after RDP's own short opening exchange.
+- **RDP:** TLS after RDP's own short opening exchange. A connection that asks for no TLS
+  then shows whether the server accepts RDP's older encryption, and one more for each
+  cipher shows which.
 - **SMB:** the server's first reply names one version, one cipher and one
   signing algorithm. Each question is a connection of its own, which leaves out
   what was chosen before. There is no login.

@@ -2,6 +2,8 @@ package policy
 
 import (
 	"github.com/hordwise/hordwise/internal/data/report/diskreport"
+	"github.com/hordwise/hordwise/internal/data/report/radiusreport"
+	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
 	"github.com/hordwise/hordwise/internal/data/report/smbreport"
 	"os"
 	"path/filepath"
@@ -31,7 +33,7 @@ func TestDefaultPolicyCoversEverything(t *testing.T) {
 	p := Default(list.All())
 
 	used := map[string]bool{}
-	for _, list := range [][]string{catalogue.AllPrimitives(), tlsreport.AllPrimitives(), sshreport.AllPrimitives(), ikereport.AllPrimitives(), oraclereport.AllPrimitives(), pptpreport.AllPrimitives(), smbreport.AllPrimitives(), vncreport.AllPrimitives(), keyAndCertificatePrimitives(), dotnetprog.AllPrimitives(), schannel.AllPrimitives(), diskreport.AllPrimitives()} {
+	for _, list := range [][]string{catalogue.AllPrimitives(), tlsreport.AllPrimitives(), sshreport.AllPrimitives(), ikereport.AllPrimitives(), oraclereport.AllPrimitives(), pptpreport.AllPrimitives(), smbreport.AllPrimitives(), rdpreport.AllPrimitives(), radiusreport.AllPrimitives(), vncreport.AllPrimitives(), keyAndCertificatePrimitives(), dotnetprog.AllPrimitives(), schannel.AllPrimitives(), diskreport.AllPrimitives()} {
 		for _, primitive := range list {
 			used[primitive] = true
 			if _, found := p.Primitives[primitive]; !found {

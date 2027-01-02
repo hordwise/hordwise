@@ -119,6 +119,8 @@ type Service struct {
 	// checked.
 	Use   string `json:"use,omitempty"`
 	Ports []int  `json:"ports"`
+	// UDP is true if those are UDP ports.
+	UDP bool `json:"udp"`
 }
 
 // Link is one issuer above a machine certificate.

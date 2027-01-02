@@ -96,6 +96,7 @@ var offered = map[string]map[string][]string{
 		"oracle":       {"OwnProtocol"},
 		"pptp":         {"OwnProtocol"},
 		"smb":          {"OwnProtocol"},
+		"rdp":          {"Embedding", "OwnProtocol"},
 	},
 	"clients": {
 		"tls": {"Ranked"},
@@ -118,6 +119,8 @@ var offered = map[string]map[string][]string{
 		"dotnet_framework":     {"Sectioned", "Described", "Stacked"},
 		"kerberos":             {"Sectioned", "Showing"},
 		"smb":                  {"Sectioned", "Showing"},
+		"rdp":                  {"Sectioned", "Showing"},
+		"radius":               {"Sectioned", "Showing"},
 		"winhttp":              {"Stacked"},
 		"macos_tls":            {"Stacked"},
 		"services":             {"Sectioned", "Showing", "Concluding", "Tabled"},

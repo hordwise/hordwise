@@ -310,6 +310,72 @@ PLATFORMS
       ---------------  ------------  -----------------
       SMB 2.0 and 2.1  HMAC-SHA-256  compliant
 
+  REMOTE DESKTOP
+  --------------
+    Remote Desktop uses TLS, and also has an older and weaker encryption of its own. This section shows
+    which of them the settings let a client use. Its TLS is Windows' own (SChannel), which has a section
+    in this report.
+
+      Port:                           3389
+      Encryption:                     TLS or its own, as the client chooses
+      Login before connecting (NLA):  no
+
+    Remote Desktop's own encryption
+    -------------------------------
+
+      KEY ESTABLISHMENT  POLICY COMPLIANCE
+      -----------------  --------------------------------------------------------------
+      RSA key transport  non-compliant (RSA key transport: recorded traffic is at risk)
+
+      “Recorded traffic is at risk” means that anyone who obtains the private key, by theft or with a
+      future quantum computer, can decrypt recorded traffic.
+
+      CIPHER                 POLICY COMPLIANCE
+      ---------------------  ----------------------------------------------------------------------------
+      Triple DES             non-compliant (3DES: 64-bit block size; deprecated; HMAC-SHA-1: being phased
+                             out)
+      RC4 with 128-bit keys  non-compliant (RC4: broken, and deprecated by the standards for TLS, SSH and
+                             Kerberos; MD5: broken)
+
+  RADIUS SERVER (NETWORK POLICY SERVER)
+  -------------------------------------
+    A RADIUS server decides who may log in to Wi-Fi, VPNs and network equipment. This section lists the
+    policies of Windows' own, in the order that it tries them, and the ways of logging in that each
+    accepts.
+
+      Settings:  C:\Windows\System32\ias\ias.xml
+
+    Wi-Fi
+    -----
+      Access:       allowed
+      Certificate:  thumbprint 0102030405060708090A0B0C0D0E0F1011121314
+
+      LOGIN           POLICY COMPLIANCE
+      --------------  -------------------------------------------
+      PEAP            not assessed (it works inside Windows' TLS)
+      EAP-MS-CHAP v2  non-compliant (DES: 56-bit key; broken)
+      EAP type 99     not assessed (not known to Hordwise)
+
+    Switches
+    --------
+      Access:  allowed
+
+      LOGIN       POLICY COMPLIANCE
+      ----------  ---------------------------------------
+      PAP         non-compliant (MD5: broken)
+      MS-CHAP v2  non-compliant (DES: 56-bit key; broken)
+      No login    not assessed (no cryptography)
+
+    Others
+    ------
+      Access:  refused, unless the user's own account allows it
+      Login:   MS-CHAP
+
+    Nothing
+    -------
+      Access:  refused, unless the user's own account allows it
+      Login:   none
+
   JAVA
   ----
     Java has its own TLS code and its own list of trusted root certificate authorities, which is why

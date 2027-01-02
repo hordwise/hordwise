@@ -14,6 +14,10 @@ package certificates
 //     certificate's hash in SslCertHash and the program's identifier in
 //     AppId; those of IIS, SSTP and WinRM are known.
 //
+// RD Gateway, which passes Remote Desktop on from the internet, has no identifier of its own: it is a
+// part of IIS. Its settings say which port it uses, and that it also listens on UDP, where it uses the
+// same certificate for DTLS. (Windows' RADIUS server is a third place: see package npsconf.)
+//
 // In the registry, only these values are read. Whether a service is running is told in
 // hostscan by the port it listens on.
 
@@ -41,16 +45,21 @@ type WindowsBinding struct {
 	Where      string // the registry key, or the file and site, that says so
 	Thumbprint string // SHA-1, upper case hex; "" for Remote Desktop with no certificate chosen
 	Port       int    // the port it listens on, if known
+	UDP        bool   // whether that is a UDP port
 	// Host is the host name of an SNI binding ("www.example.com" for
 	// "www.example.com:443"): the binding answers only to that name.
 	Host string
 }
 
 const (
-	remoteDesktop = "Remote Desktop" // the service's name in the report
+	// The services' names in the report.
+	remoteDesktop = "Remote Desktop"
+	iisService    = "IIS (HTTP.sys)"
 
 	rdpKey       = `SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp`
 	httpKey      = `SYSTEM\CurrentControlSet\Services\HTTP\Parameters`
+	gatewayKey   = `SOFTWARE\Microsoft\Windows NT\CurrentVersion\TerminalServerGateway\Config\Core`
+	gatewayStart = `SYSTEM\CurrentControlSet\Services\TSGateway`
 	iisAppID     = "4dc3e181-e14b-4a21-b022-59fc669b0914"
 	sstpAppID    = "ba195980-cd49-458b-9e23-c84ee0adcd75" // Windows' own VPN server, over HTTPS
 	winrmAppID   = "afebb9ad-9b97-4a91-9ab5-daf4d59122f6" // seen on Windows Server 2022 and the 2028 preview
@@ -79,6 +88,7 @@ func ReadWindowsServices(registry ServiceRegistry) []WindowsBinding {
 		bindings = append(bindings, rdp)
 	}
 
+	gateway := readGateway(registry)
 	for _, folder := range []string{"SslBindingInfo", "SslSniBindingInfo"} {
 		parent := httpKey + `\` + folder
 		for _, name := range registry.SubKeys(parent) {
@@ -102,10 +112,43 @@ func ReadWindowsServices(registry ServiceRegistry) []WindowsBinding {
 			if folder == "SslSniBindingInfo" {
 				binding.Host = hostOf(name)
 			}
+			if gateway.on && binding.Service == iisService && binding.Port == gateway.port {
+				binding.Service = "RD Gateway and IIS (HTTP.sys)"
+				if gateway.udpPort != 0 && binding.Host == "" {
+					bindings = append(bindings, WindowsBinding{Service: "RD Gateway (DTLS)", Where: `HKLM\` + gatewayKey,
+						Thumbprint: binding.Thumbprint, Port: gateway.udpPort, UDP: true})
+					gateway.udpPort = 0 // once, as IPv4 and IPv6 can each have a binding
+				}
+			}
 			bindings = append(bindings, binding)
 		}
 	}
 	return bindings
+}
+
+// gateway is what RD Gateway's settings say.
+type gateway struct {
+	on      bool // it is installed, and not switched off
+	port    int  // its HTTPS port
+	udpPort int  // 0 if it does not use UDP
+}
+
+func readGateway(registry ServiceRegistry) gateway {
+	const disabled = 4
+	if start, found := registry.Number(gatewayStart, "Start"); !found || start == disabled {
+		return gateway{}
+	}
+	setting := func(name string, otherwise uint32) int {
+		if value, found := registry.Number(gatewayKey, name); found {
+			otherwise = value
+		}
+		return int(otherwise)
+	}
+	found := gateway{on: true, port: setting("HttpsPort", 443)}
+	if setting("IsUdpEnabled", 0) != 0 {
+		found.udpPort = setting("UdpPort", 3391)
+	}
+	return found
 }
 
 // httpService names the program that owns an HTTP.sys binding, from its
@@ -119,7 +162,7 @@ func httpService(registry ServiceRegistry, key string) string {
 		binary.LittleEndian.Uint16(id[4:6]), binary.LittleEndian.Uint16(id[6:8]), id[8:10], id[10:16])
 	switch guid {
 	case iisAppID:
-		return "IIS (HTTP.sys)"
+		return iisService
 	case sstpAppID:
 		return "SSTP VPN (Routing and Remote Access)"
 	case winrmAppID:
@@ -175,7 +218,7 @@ func (r *Result) AttachWindowsServices(bindings []WindowsBinding) {
 			if own.Owner != "machine" || !strings.EqualFold(own.Thumbprint, binding.Thumbprint) {
 				continue
 			}
-			use := ServiceUse{Service: binding.Service, Config: binding.Where, Port: binding.Port, Host: binding.Host}
+			use := ServiceUse{Service: binding.Service, Config: binding.Where, Port: binding.Port, UDP: binding.UDP, Host: binding.Host}
 			own.Services = addService(own.Services, use)
 			attached = true
 		}

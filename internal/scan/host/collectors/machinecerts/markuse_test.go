@@ -65,15 +65,15 @@ func TestMarkUseOther(t *testing.T) {
 		return certreport.MachineCertificate{Container: container, UsedBy: []certreport.Service{{}}}
 	}
 	report := &machinereport.Report{Machine: machinereport.Machine{Administrator: scalar.Yes},
-		Certificates: []certreport.MachineCertificate{certificate(""), certificate(""), certificate(""), certificate("web"), certificate("web"), certificate("partly seen"), certificate("not read")}}
+		Certificates: []certreport.MachineCertificate{certificate(""), certificate(""), certificate(""), certificate("web"), certificate("web"), certificate("partly seen"), certificate("not read"), certificate(""), certificate("")}}
 	program := func(name string) []serviceSigns { return []serviceSigns{{programs: []string{name}}} }
 	kept := &state{
-		signs: [][]serviceSigns{{{port: 3389}}, {{port: 443}}, {{port: 8443}}, program("nginx"), program("sshd"), program("nginx"), program("nginx")},
+		signs: [][]serviceSigns{{{port: 3389}}, {{port: 443}}, {{port: 8443}}, program("nginx"), program("sshd"), program("nginx"), program("nginx"), {{port: 1812, udp: true}}, {{port: 3389, udp: true}}},
 		containerRuns: map[string]*processreport.Result{
 			"web":         {Processes: []processreport.Process{{Program: "/usr/sbin/nginx"}}},
 			"partly seen": {Hidden: 1},
 		}}
-	host := &processreport.Result{Processes: []processreport.Process{{Program: "/usr/sbin/sshd", Ports: []int{22, 3389}}}, KernelPorts: []int{443}}
+	host := &processreport.Result{Processes: []processreport.Process{{Program: "/usr/sbin/sshd", Ports: []int{22, 3389}, UDPPorts: []int{1812}}}, KernelPorts: []int{443}}
 	work := collecting.NewWorkspace()
 	stateSlot.Keep(work, kept)
 	Collector{}.MarkUse(report, work, host)
@@ -85,6 +85,8 @@ func TestMarkUseOther(t *testing.T) {
 		{Use: machinereport.UseNotSeen}, // the host's sshd is not the container's
 		{},
 		{},
+		{Use: machinereport.UseListening, Ports: []int{1812}},
+		{Use: machinereport.UseNotSeen}, // TCP is not UDP
 	} {
 		if got := report.Certificates[i].UsedBy[0]; got.Use != want.Use || !slices.Equal(got.Ports, want.Ports) {
 			t.Errorf("certificate %d: %q on %v, want %q on %v", i, got.Use, got.Ports, want.Use, want.Ports)

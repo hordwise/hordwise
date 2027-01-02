@@ -188,6 +188,7 @@ ike: IKE (IPsec VPN) scan results.
 oracle: Oracle listener scan results.
 pptp: PPTP scan results.
 smb: SMB (file sharing) scan results.
+rdp: What the server accepts of the encryption that Remote Desktop had before TLS; null if it refuses it.
 https_check: The server's answer to an HTTPS request, including redirects and HTTP/3.
 https_check_note: A sentence saying why Hordwise did or did not make the HTTPS check.
 redirect_scan: The scan of the server this one redirects to.
@@ -473,6 +474,10 @@ server_detected: Whether the server answered in SMB.
 versions: The versions the server accepts, the newest first. Their primitives are the algorithms that can sign messages.
 ciphers: The ciphers the server accepts; empty if it cannot encrypt.
 
+== rdpreport.Report: Remote Desktop's own encryption, as the server accepts it in place of TLS.
+ciphers: The ciphers the server accepts, the strongest first. One without primitives is no encryption.
+rsa_key_bits: The size of the RSA key that the client's secret is encrypted with; 0 if not known.
+
 == pptpreport.Report: PPTP scan results.
 server_detected: Whether the server answered like a PPTP server.
 server_reply: A sentence saying what the server said.
@@ -530,6 +535,8 @@ schannel: Windows' own TLS settings; null on other systems.
 dotnet_framework: The .NET Framework and its TLS settings (Windows).
 kerberos: The encryption types that Kerberos's own settings name (krb5.conf, a server's kdc.conf, and Windows' registry), and Windows' default ones in a domain. What a crypto policy allows is in crypto_policy.
 smb: The two sides of Windows' file sharing (SMB), or Samba's server, and the versions and ciphers that each allows. A side that is switched off is left out.
+remote_desktop: What a client can use to connect to Windows' Remote Desktop; null if it is off, and on other systems.
+radius: Windows' RADIUS server (Network Policy Server); null if there is none, or it is off or could not be read.
 winhttp: WinHTTP's protocol settings, where set (Windows).
 service_check: Results from connecting to the machine's own services; null unless you asked.
 service_settings: The TLS settings of installed services.
@@ -1022,6 +1029,22 @@ versions: The versions allowed, the newest first. Their primitives are the algor
 ciphers: The ciphers that can encrypt a connection, the preferred first; empty if no version allowed can encrypt.
 encryption_required: Whether every connection must be encrypted. A setting of one share alone is not reported.
 
+== rdpreport.Settings: What the settings let a client use to connect to Remote Desktop.
+port: The port it listens on.
+tls: Whether a client can use TLS.
+login_first: Whether a client must log in before the session starts (Network Level Authentication).
+ciphers: The ciphers of Remote Desktop's own encryption that a client can use in place of TLS, the strongest first; empty if it must use TLS.
+
+== radiusreport.Server: Windows' RADIUS server.
+file: Its settings file.
+policies: The network policies that are switched on, in the order that the server tries them.
+
+== radiusreport.Policy: A network policy.
+name: Its name.
+allows: Whether it lets in people who log in well. One that does not refuses everyone but a user whose own account allows it.
+methods: The ways of logging in that it accepts. Their primitives are the cryptography of their own; empty for one that works inside TLS.
+certificates: The SHA-1 thumbprints of the certificates chosen for the methods that use TLS.
+
 == kerberosreport.Setting: A setting of Kerberos that names encryption types.
 name: Its name in the file or the registry, such as permitted_enctypes.
 file: The file or registry key it is in; empty for a default.
@@ -1236,6 +1259,7 @@ host: The host name it is used for; empty for any.
 note: How the service comes to use the certificate, where that is not plain.
 use: Whether the service was running; empty if not checked. {listening|running|not seen}
 ports: The ports it listens on for other machines.
+udp: Whether those are UDP ports.
 
 == certreport.Link: A certificate authority in a machine certificate's chain.
 root: Whether it is the root.

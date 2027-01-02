@@ -37,7 +37,7 @@ see [when you need to](service-scans.md#protocols).
 | SQL Server | `mssql` | SQL Server 2022 and 2025 |
 | Oracle with TLS | `tls` | Oracle AI Database 26ai |
 | Oracle without TLS | `oracle` | Oracle 26ai (detection only) |
-| RDP | `rdp` | Windows |
+| RDP (Remote Desktop), with TLS and without | `rdp` | Windows Server 2016 to the 2028 preview, xrdp |
 | WinRM over HTTPS | `tls` | Windows Server 2022, and the 2028 preview |
 | VNC | `vnc` | TigerVNC, x11vnc, TightVNC, UltraVNC |
 | SMB (file sharing) | `smb` | Windows Server 2016 to the 2028 preview, Samba |
@@ -158,7 +158,7 @@ QUIC clients are not read.
 | SNMP v1, v2c and v3 | No TLS or certificates. |
 | IKE authentication (certificate or pre-shared key) | Sent encrypted. |
 | SSL 2.0 and 3.0, SSH version 1 | Not tested on servers; a client offering SSL 3.0 is reported. |
-| RDP, PostgreSQL or MySQL with TLS off | The server offers none, and the report says so. |
+| PostgreSQL or MySQL with TLS off | The server offers none, and the report says so. |
 
 ## Next
 
