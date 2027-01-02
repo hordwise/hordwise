@@ -15,7 +15,7 @@ type Settings struct {
 	// read (usually because only root may), so some may be missing.
 	NotRead []string `json:"not_read"`
 	// WindowsServer is Windows' own VPN server; nil if it is not set up.
-	WindowsServer *WindowsServer `json:"windows_server,omitempty"`
+	WindowsServer *WindowsServer `json:"windows_server"`
 }
 
 // WindowsServer is the VPN server that is part of Windows, Routing and Remote Access (RRAS).
@@ -44,7 +44,7 @@ type WindowsVPNType struct {
 	EncryptionLevel string `json:"encryption_level,omitempty"`
 	// CustomPolicy is the one policy allowed, if an administrator has set one. Without
 	// it Windows' own default ones apply.
-	CustomPolicy *WindowsIPsecPolicy `json:"custom_policy,omitempty"`
+	CustomPolicy *WindowsIPsecPolicy `json:"custom_policy"`
 	// TLSElsewhere says that the server does not use TLS itself, as another machine in front
 	// of it does (SSTP).
 	TLSElsewhere bool `json:"tls_elsewhere"`

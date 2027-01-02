@@ -715,8 +715,7 @@
       "required": [
         "config",
         "ports",
-        "service",
-        "udp"
+        "service"
       ],
       "type": "object"
     },
@@ -1533,8 +1532,7 @@
         "file",
         "line",
         "owner",
-        "program",
-        "public_only"
+        "program"
       ],
       "type": "object"
     },
@@ -3051,7 +3049,6 @@
         }
       },
       "required": [
-        "default",
         "file",
         "name",
         "server",
@@ -4234,7 +4231,6 @@
         "certificate_files",
         "certificate_files_left_out",
         "certificates",
-        "citrix",
         "container_crypto_policies",
         "container_folders",
         "container_gnutls_configs",
@@ -4248,11 +4244,9 @@
         "disk_search",
         "dotnet_framework",
         "dotnet_programs",
-        "encryption_keys",
         "fips_mode",
         "gnutls_config",
         "go_programs",
-        "image_signing",
         "java",
         "java_libraries",
         "kerberos",
@@ -4268,27 +4262,22 @@
         "package_manager",
         "packages",
         "problems",
-        "radius",
         "readiness_facts",
         "refused_cas",
-        "remote_desktop",
         "running",
         "running_gnutls_configs",
         "running_openssl_configs",
-        "rustdesk",
         "scan_duration_seconds",
         "scan_started",
         "schannel",
         "secure_boot",
         "service_check",
         "service_settings",
-        "smb",
         "software_signing_keys",
         "ssh_clients",
         "ssh_servers",
         "store_certificates",
         "store_certificates_left_out",
-        "tang_server",
         "tpm",
         "trust_stores",
         "unsigned_repositories",
@@ -4793,7 +4782,6 @@
         }
       },
       "required": [
-        "citrix",
         "coverage",
         "https_check",
         "ike",
@@ -4804,13 +4792,9 @@
         "protocol_detection",
         "protocol_name",
         "quic_scan",
-        "rdp",
         "redirect_scan",
-        "rustdesk",
         "scan_duration_seconds",
         "scan_started",
-        "smb",
-        "spice",
         "ssh",
         "target",
         "tls",
@@ -6610,8 +6594,7 @@
         "port",
         "programs",
         "sites",
-        "tls",
-        "vnc"
+        "tls"
       ],
       "type": "object"
     },
@@ -7964,7 +7947,6 @@
         "compression",
         "encryption",
         "extension_markers",
-        "group_exchange_bits",
         "host_key_algorithms",
         "host_keys",
         "key_establishment",
@@ -9375,8 +9357,15 @@
           "type": "array"
         },
         "windows_server": {
-          "$ref": "#/$defs/vpnreport.WindowsServer",
-          "description": "Windows' own VPN server (Routing and Remote Access); absent if it is not set up."
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vpnreport.WindowsServer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Windows' own VPN server (Routing and Remote Access); null if it is not set up."
         },
         "wireguard": {
           "description": "The WireGuard tunnels.",
@@ -9441,8 +9430,15 @@
       "description": "A type of VPN of Windows' server.",
       "properties": {
         "custom_policy": {
-          "$ref": "#/$defs/vpnreport.WindowsIPsecPolicy",
-          "description": "The one policy allowed, if an administrator has set one; absent where Windows' default ones apply."
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vpnreport.WindowsIPsecPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The one policy allowed, if an administrator has set one; null where Windows' default ones apply."
         },
         "encryption_level": {
           "description": "What the server asks of the traffic's encryption (IKEv2 and L2TP). Windows' default is optional.",
@@ -9468,6 +9464,7 @@
         }
       },
       "required": [
+        "custom_policy",
         "name",
         "on",
         "tls_elsewhere"

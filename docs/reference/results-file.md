@@ -199,6 +199,8 @@ A few things to know when using it:
   `format` is 1.
 - **It allows fields it does not list,** because a later Hordwise may add
   some. Do not tighten it to reject them.
+- **A field that is missing was not looked at.** A field added after v0.1.0 is not under `required`,
+  because older records do not have it. Show it as *not checked*, and not as *none found*.
 - **Fixed words are listed under `examples`.** Where a text field holds one of
   a set of words, such as `"listening"`, `"running"` or `"not seen"`, the list
   is every word this version of Hordwise writes. It is not an `enum`, because

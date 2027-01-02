@@ -743,7 +743,7 @@ keygrip: GnuPG's identifier for the key, which the file is named after.
 ipsec: The IPsec connections.
 wireguard: The WireGuard tunnels.
 not_read: Settings files or folders that exist but could not be read.
-windows_server: Windows' own VPN server (Routing and Remote Access); absent if it is not set up.
+windows_server: Windows' own VPN server (Routing and Remote Access); null if it is not set up.
 
 == vpnreport.WindowsServer: Windows' own VPN server.
 running: Whether the service was running during the scan.
@@ -753,7 +753,7 @@ types: The types of VPN it has, those that are off too.
 name: The type. {IKEv2|SSTP|L2TP|PPTP}
 on: Whether it accepts connections, by its settings.
 encryption_level: What the server asks of the traffic's encryption (IKEv2 and L2TP). Windows' default is optional.
-custom_policy: The one policy allowed, if an administrator has set one; absent where Windows' default ones apply.
+custom_policy: The one policy allowed, if an administrator has set one; null where Windows' default ones apply.
 tls_elsewhere: Whether another machine in front of this one handles TLS (SSTP).
 
 == vpnreport.WindowsIPsecPolicy: A custom policy for how connections are set up (IKE).
