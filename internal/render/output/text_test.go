@@ -939,8 +939,8 @@ func TestWriteTextVNC(t *testing.T) {
 	}
 	tlsVerdicts := judged([4]string{tlsreport.PartTLS13Group, "X25519MLKEM768", "compliant", ""})
 	tlsVerdicts.NonCompliant = judgement.PlainFindings("Certificate key: RSA 2048 bits (RSA: quantum-vulnerable)")
-	vncVerdicts := judged([4]string{vncreport.PartSecurityType, "VNC password", "non-compliant", "VNC-no-encryption: the session is not encrypted"})
-	vncVerdicts.NonCompliant = judgement.PlainFindings("Security type: VNC password (the session is not encrypted)")
+	vncVerdicts := judged([4]string{vncreport.PartSecurityType, "VNC password", "non-compliant", "DES: 56-bit key; broken"})
+	vncVerdicts.NonCompliant = judgement.PlainFindings("Security type: VNC password (DES: 56-bit key; broken)")
 	report.Verdicts = &judgement.Verdicts{Subjects: map[string]*judgement.Report{"tls": tlsVerdicts, "vnc": vncVerdicts}}
 	var out bytes.Buffer
 	if err := WriteText(list.All(), &out, report); err != nil {

@@ -20,6 +20,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/scalar"
 	"github.com/hordwise/hordwise/internal/data/report/servicereport"
 	"github.com/hordwise/hordwise/internal/data/report/signingreport"
+	"github.com/hordwise/hordwise/internal/data/report/smbreport"
 	"github.com/hordwise/hordwise/internal/data/report/softwarereport"
 	"github.com/hordwise/hordwise/internal/data/report/tangreport"
 	"github.com/hordwise/hordwise/internal/data/report/trustreport"
@@ -161,6 +162,9 @@ type Report struct {
 
 	// Kerberos are the encryption types that Kerberos's own settings name.
 	Kerberos []kerberosreport.Setting `json:"kerberos"`
+
+	// SMB are the two sides of file sharing, and what each allows (Windows).
+	SMB []smbreport.Side `json:"smb"`
 
 	// DotNet is the .NET Framework and its TLS settings (Windows).
 	DotNet *dotnetreport.Framework `json:"dotnet_framework"`

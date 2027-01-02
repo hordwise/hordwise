@@ -273,6 +273,33 @@ PLATFORMS
       This default is not judged, as it depends on Windows' updates. Those of April 2026 changed it to
       AES only, where RC4 was allowed before.
 
+  FILE SHARING (SMB)
+  ------------------
+    Windows shares files with SMB. This section lists the versions and ciphers that its settings allow.
+    SMB can sign its messages, which shows that nobody has changed them, and it can encrypt them. It uses
+    no public-key cryptography of its own, which is what a quantum computer could break.
+
+    Sharing this machine's files
+    ----------------------------
+      Encryption:  required for every connection
+
+      VERSION    SIGNS WITH                        POLICY COMPLIANCE
+      ---------  --------------------------------  ---------------------------
+      SMB 3.1.1  AES-GMAC, AES-CMAC, HMAC-SHA-256  compliant
+      SMB 1      MD5                               non-compliant (MD5: broken)
+
+      CIPHER       POLICY COMPLIANCE
+      -----------  -----------------
+      AES-256-GCM  compliant
+
+    Using files that other machines share
+    -------------------------------------
+      Encryption:  not possible with the versions and ciphers allowed
+
+      VERSION          SIGNS WITH    POLICY COMPLIANCE
+      ---------------  ------------  -----------------
+      SMB 2.0 and 2.1  HMAC-SHA-256  compliant
+
   JAVA
   ----
     Java has its own TLS code and its own list of trusted root certificate authorities, which is why

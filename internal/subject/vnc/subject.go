@@ -52,16 +52,17 @@ func (Subject) Embeds() []string { return []string{tls.Name} }
 func (Subject) Protocol() string         { return Name }
 func (Subject) AlgorithmNames() []string { return vncreport.AllAlgorithmNames() }
 
-// Judge classifies each security type. A type with no building blocks
-// (VeNCrypt with a certificate) is judged by the TLS scan, which the TLS
-// subject judges.
+// Judge classifies each security type by its cryptography. One with none is not judged, unless
+// the policy has a rule for its name. VeNCrypt with a certificate has none of its own: the TLS
+// scan read it, and the TLS subject judges that.
 func (Subject) Judge(report *netreport.Service, c subject.Classifier, f subject.ServerFindings) {
 	for i := range report.VNC.SecurityTypes {
 		t := &report.VNC.SecurityTypes[i]
-		if len(t.Primitives) == 0 {
+		cryptography := t.Cryptography()
+		verdict := c.ClassifyAs(Name, useOf(t), t.Name, cryptography)
+		if len(cryptography) == 0 && verdict.Classification == judgement.NotCovered {
 			continue
 		}
-		verdict := c.ClassifyAs(Name, useOf(t), t.Name, t.Primitives)
 		f.Judge(vncreport.PartSecurityType, t.Name, verdict)
 		f.Note("Security type", t.Name, verdict)
 	}
@@ -69,9 +70,9 @@ func (Subject) Judge(report *netreport.Service, c subject.Classifier, f subject.
 
 // useOf is the use that a security type is judged for. The RSA key of an RSA-AES type
 // encrypts the secrets that the session's keys are made from, and its hash is part of
-// that: nothing is signed.
+// that: nothing is signed. A Diffie-Hellman login agrees the key that hides its password.
 func useOf(t *vncreport.TypeReport) string {
-	if slices.Contains(t.Primitives, "RSA-key-transport") {
+	if slices.Contains(t.Primitives, "RSA-key-transport") || slices.Contains(t.Primitives, "DHE") {
 		return subject.UseKeyEstablishment
 	}
 	return subject.UseEndEntity
@@ -184,6 +185,9 @@ func (s Subject) Draw(report *netreport.Service, v *judgement.Report, all subjec
 		// VeNCrypt and its certificate subtypes (260 to 262) are judged by
 		// the TLS scan; anything else without a verdict is not assessed.
 		verdict := d.NotAssessed("")
+		if t.Plain() {
+			verdict = d.NotAssessed("no cryptography")
+		}
 		if vncreport.UsesScannedTLS(t) && tlsReport == nil {
 			verdict = d.NotAssessed("its TLS was not read")
 		} else if vncreport.UsesScannedTLS(t) {
@@ -222,6 +226,9 @@ func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 		properties := []subject.Property{}
 		for _, t := range vnc.SecurityTypes {
 			properties = append(properties, subject.Property{Name: "hordwise:vnc-security-type", Value: t.Name})
+			if t.ID == int(vncreport.TypePassword) && !t.Subtype {
+				assets = append(assets, subject.Algorithm{Name: "DES", Role: subject.Encryption, Primitives: t.Cryptography()})
+			}
 			if t.KeyBits == 0 {
 				continue
 			}
@@ -229,7 +236,7 @@ func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 			if t.Name == "Apple Diffie-Hellman" {
 				name = "Diffie-Hellman " + itoa(int(t.KeyBits)) + " bits (VNC)"
 			}
-			assets = append(assets, subject.Algorithm{Ref: "algorithm:vnc:" + name, Name: name, Role: subject.KeyEstablishment, Primitives: t.Primitives})
+			assets = append(assets, subject.Algorithm{Ref: "algorithm:vnc:" + name, Name: name, Role: subject.KeyEstablishment, Primitives: t.Cryptography()})
 		}
 		b.AddProtocol(subject.ProtocolComponent{
 			Ref:        "protocol:VNC",

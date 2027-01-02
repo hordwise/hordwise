@@ -151,7 +151,10 @@ network that loses many packets, it can miss results.
 
 - **VNC:** each security type is reported, and no password is sent. Hordwise makes
   two TLS handshakes at most, as VNC servers block addresses that keep connecting without
-  logging in (TigerVNC after 5 times). Anonymous TLS counts as classical.
+  logging in (TigerVNC after 5 times). Anonymous TLS counts as classical. A type is judged by the
+  cryptography it uses. For a plain VNC password that is DES, which is broken. One with no
+  cryptography is *not assessed*, as encryption is optional in VNC. If the server offers
+  post-quantum TLS beside it, key establishment is *Encryption optional*.
 - **IKEv1** is non-compliant only if the server accepts an IKEv1 offer. Its
   algorithms are not listed.
 - **SQL Server** is scanned in both TLS modes (the usual one and TDS 8.0), each

@@ -35,7 +35,8 @@ NON-COMPLIANT FINDINGS
 
   * Security type: Apple Diffie-Hellman
     - FFDH-1024: Diffie-Hellman group too small
-    - the VNC session is not encrypted
+    - DHE: quantum-vulnerable
+    - MD5: broken
 
   * Security type: VeNCrypt TLSVnc
     - anonymous: no server authentication
@@ -57,11 +58,14 @@ SECURITY TYPES
 
   NAME                       KEY SIZE   POLICY COMPLIANCE
   -------------------------  ---------  -----------------------------------------------------------------
-  Apple Diffie-Hellman       1024 bits  non-compliant (FFDH-1024: Diffie-Hellman group too small; the VNC
-                                        session is not encrypted)
+  Apple Diffie-Hellman       1024 bits  non-compliant (FFDH-1024: Diffie-Hellman group too small; DHE:
+                                        quantum-vulnerable; MD5: broken)
   VeNCrypt TLSVnc                       non-compliant (anonymous: no server authentication)
   VeNCrypt X509Vnc                      see the TLS sections below
   UltraVNC SecureVNC plugin             not assessed
+
+  “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a risk
+  today, as traffic can be recorded now. Authentication is a future risk.
 
   VeNCrypt is how VNC uses TLS. The X509 types use a certificate, and the TLS types are anonymous.
 
@@ -200,9 +204,15 @@ NOTES
             },
             {
               "primitives": [
-                "VNC-no-encryption"
+                "DHE"
               ],
-              "text": "the VNC session is not encrypted"
+              "text": "quantum-vulnerable"
+            },
+            {
+              "primitives": [
+                "MD5"
+              ],
+              "text": "broken"
             }
           ]
         },
@@ -222,12 +232,14 @@ NOTES
       ],
       "compliant": [],
       "non_compliant": [
-        "Security type: Apple Diffie-Hellman (FFDH-1024: Diffie-Hellman group too small; the VNC session is not encrypted)",
+        "Security type: Apple Diffie-Hellman (FFDH-1024: Diffie-Hellman group too small; DHE: quantum-vulnerable; MD5: broken)",
         "Security type: VeNCrypt TLSVnc (anonymous: no server authentication)"
       ],
       "not_covered": [],
       "not_judged": [],
-      "notes": null
+      "notes": [
+        "quantum-vulnerable: a future quantum computer could break it. The post-quantum replacements are ML-KEM for key establishment, and ML-DSA or SLH-DSA for signatures and certificates."
+      ]
     }
   }
 }
@@ -306,7 +318,7 @@ NOTES
       "properties": [
         {
           "name": "hordwise:primitives",
-          "value": "FFDH-1024, VNC-no-encryption"
+          "value": "FFDH-1024, DHE, MD5, AES-128"
         }
       ]
     },

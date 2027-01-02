@@ -1,11 +1,12 @@
-# VPN and disks on a machine
+# VPN, file sharing and disks on a machine
 
-How `hordwise host` judges a machine's VPN connections and its encrypted disks. Both need root or administrator
-rights for a full answer.
+How `hordwise host` judges a machine's VPN connections, Windows' file sharing, and encrypted disks. VPNs and disks
+need root or administrator rights for a full answer.
 
 ## Contents
 
 - [VPN](#vpn)
+- [File sharing on Windows (SMB)](#file-sharing-on-windows-smb)
 - [Disk encryption](#disk-encryption)
 - [Recovery agents and Network Unlock](#recovery-agents-and-network-unlock)
 - [Tang server keys](#tang-server-keys)
@@ -127,6 +128,32 @@ These are usually readable by root only. Without root, the VPN answer is
 A Libreswan or strongSwan connection in `ipsec.conf` is left out if it is never
 loaded: one with `auto=ignore`, or one with no `auto=` that others copy with
 `also=`. A tunnel whose key NetworkManager keeps outside the file is also unknown.
+
+## File sharing on Windows (SMB)
+
+Windows shares files with SMB. The report lists the versions and ciphers that its settings allow, for the files that
+this machine shares and for those it uses on other machines:
+
+```text
+  Encryption:  not required for every connection
+
+  VERSION          SIGNS WITH                        POLICY COMPLIANCE
+  ---------------  --------------------------------  ---------------------------
+  SMB 3.1.1        AES-GMAC, AES-CMAC, HMAC-SHA-256  compliant
+  SMB 3.0          AES-CMAC                          compliant
+  SMB 2.0 and 2.1  HMAC-SHA-256                      compliant
+  SMB 1            MD5                               non-compliant (MD5: broken)
+```
+
+- **SMB 1** is non-compliant because it signs with MD5. Windows Server 2016 may still have it. Newer versions have it
+  only if someone added it.
+- **Encryption** is shown, but not judged. SMB works without it, and whether to require it is a matter of general
+  security. A share can also require it alone, which the report does not show.
+- **Post-quantum:** SMB has no public-key cryptography of its own, and does not change the answer. SMB over QUIC uses
+  TLS, which a [network scan](service-scans.md) of UDP port 443 shows.
+- **A changed setting** may count only after the service is next started.
+
+Samba's own settings for SMB are not read.
 
 ## Disk encryption
 

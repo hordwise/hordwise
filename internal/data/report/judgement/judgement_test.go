@@ -71,7 +71,7 @@ func TestFailsOnlyFor(t *testing.T) {
 // TestUnspokenNames: a name that means nothing outside a policy file is left out.
 func TestUnspokenNames(t *testing.T) {
 	for want, names := range map[string][]string{
-		"it is open":                    {"VNC-no-password"},
+		"it is open":                    {"Oracle-NNE"},
 		"SHA-1: it is open":             {"PPTP", "SHA-1"},
 		"RSA key transport: it is open": {"RSA-key-transport"},
 	} {

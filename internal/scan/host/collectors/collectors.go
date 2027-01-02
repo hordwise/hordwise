@@ -36,6 +36,7 @@ import (
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/services"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/servicesettings"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/signingkeys"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/smb"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/tang"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/truststore"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/vpn"
@@ -70,6 +71,7 @@ var parts = []collecting.Reader{
 	{Name: "windows_crypto", Collector: wincrypto.Collector{}},
 	{Name: collecting.DotNetFramework, Collector: dotnet.Collector{}},
 	{Name: "kerberos", Collector: kerberos.Collector{}},
+	{Name: "smb", Collector: smb.Collector{}},
 	{Name: "winhttp", Collector: winhttp.Collector{}},
 	{Name: collecting.MachineCertificates, Collector: machinecerts.Collector{}},
 	{Name: "certificate_files", Collector: certfiles.Collector{}},

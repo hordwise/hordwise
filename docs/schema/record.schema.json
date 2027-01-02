@@ -3989,6 +3989,13 @@
           },
           "type": "array"
         },
+        "smb": {
+          "description": "The two sides of Windows' file sharing (SMB), and the versions and ciphers that each allows. A side that is switched off is left out.",
+          "items": {
+            "$ref": "#/$defs/smbreport.Side"
+          },
+          "type": "array"
+        },
         "software_signing_keys": {
           "description": "The keys package managers trust to sign packages.",
           "items": {
@@ -4145,6 +4152,7 @@
         "secure_boot",
         "service_check",
         "service_settings",
+        "smb",
         "software_signing_keys",
         "ssh_clients",
         "ssh_servers",
@@ -6865,6 +6873,40 @@
         "past_not_after",
         "public_key",
         "variable"
+      ],
+      "type": "object"
+    },
+    "smbreport.Side": {
+      "description": "One side of Windows' file sharing (SMB).",
+      "properties": {
+        "ciphers": {
+          "description": "The ciphers that can encrypt a connection, the preferred first; empty if no version allowed can encrypt.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        },
+        "encryption_required": {
+          "description": "Whether every connection must be encrypted. A setting of one share alone is not reported.",
+          "type": "boolean"
+        },
+        "server": {
+          "description": "Whether it is the side that shares this machine's files. The other uses files that other machines share.",
+          "type": "boolean"
+        },
+        "versions": {
+          "description": "The versions allowed, the newest first. Their primitives are the algorithms that can sign messages.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "ciphers",
+        "encryption_required",
+        "server",
+        "versions"
       ],
       "type": "object"
     },

@@ -25,6 +25,16 @@ func TestNumbersAsPublished(t *testing.T) {
 			t.Errorf("type %d: %+v", number, got)
 		}
 	}
+	// What is there to judge: the marks for what a type lacks are left out.
+	for number, want := range map[byte]string{1: "", 2: "DES", 6: "RSA-key-transport SHA-1", 16: "", 19: "", 30: "DHE MD5 AES-128", 113: "DHE DES"} {
+		got := DescribeType(number)
+		if strings.Join(got.Cryptography(), " ") != want || got.Plain() != (number == TypeNone) {
+			t.Errorf("type %d: %q, plain %v", number, got.Cryptography(), got.Plain())
+		}
+	}
+	if !DescribeSubtype(256).Plain() || DescribeSubtype(261).Plain() {
+		t.Error("only VeNCrypt Plain has no cryptography")
+	}
 	for number, name := range map[uint32]string{256: "Plain", 257: "TLSNone", 258: "TLSVnc", 259: "TLSPlain", 260: "X509None", 261: "X509Vnc", 262: "X509Plain"} {
 		got := DescribeSubtype(number)
 		if got.Name != "VeNCrypt "+name || slices.Contains(got.Primitives, open) != (name == "Plain") {

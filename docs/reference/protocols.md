@@ -154,7 +154,7 @@ QUIC clients are not read.
 | --- | --- |
 | WireGuard | See [VPNs](#vpns). |
 | Kerberos / PKINIT | Not TLS, and probing needs credentials. |
-| SMB, SNMP v1, v2c and v3 | No TLS or certificates. |
+| SMB, SNMP v1, v2c and v3 | No TLS or certificates. A machine scan shows [Windows' SMB settings](machine-vpn-disk.md#file-sharing-on-windows-smb). |
 | IKE authentication (certificate or pre-shared key) | Sent encrypted. |
 | SSL 2.0 and 3.0, SSH version 1 | Not tested on servers; a client offering SSL 3.0 is reported. |
 | RDP, PostgreSQL or MySQL with TLS off | The server offers none, and the report says so. |
