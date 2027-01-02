@@ -189,6 +189,7 @@ oracle: Oracle listener scan results.
 pptp: PPTP scan results.
 smb: SMB (file sharing) scan results.
 rdp: What the server accepts of the encryption that Remote Desktop had before TLS; null if it refuses it.
+spice: What a SPICE server (the screen of a virtual machine) accepts without TLS. Its TLS port has a TLS report instead.
 https_check: The server's answer to an HTTPS request, including redirects and HTTP/3.
 https_check_note: A sentence saying why Hordwise did or did not make the HTTPS check.
 redirect_scan: The scan of the server this one redirects to.
@@ -477,6 +478,17 @@ ciphers: The ciphers the server accepts; empty if it cannot encrypt.
 == rdpreport.Report: Remote Desktop's own encryption, as the server accepts it in place of TLS.
 ciphers: The ciphers the server accepts, the strongest first. One without primitives is no encryption.
 rsa_key_bits: The size of the RSA key that the client's secret is encrypted with; 0 if not known.
+
+== spicereport.Report: What a SPICE server accepts without TLS.
+server_detected: Whether the server answered in SPICE.
+version: The protocol's version.
+channels: The connections that the server answered for. It hangs up when asked for one that the virtual machine does not have.
+logins: The ways to log in without TLS. One without primitives is agreed later in the login; empty if the server insists on TLS.
+rsa_key_bits: The size of the RSA key that encrypts the password; 0 if there is none.
+
+== spicereport.Channel: A kind of connection that a SPICE client makes.
+name: What it is for.
+unencrypted: Whether the server accepts it without TLS. If not, it insists on TLS.
 
 == pptpreport.Report: PPTP scan results.
 server_detected: Whether the server answered like a PPTP server.

@@ -13,6 +13,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
 	"github.com/hordwise/hordwise/internal/data/report/scalar"
 	"github.com/hordwise/hordwise/internal/data/report/smbreport"
+	"github.com/hordwise/hordwise/internal/data/report/spicereport"
 	"github.com/hordwise/hordwise/internal/data/report/sshreport"
 	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 	"github.com/hordwise/hordwise/internal/data/report/vncreport"
@@ -64,6 +65,7 @@ type Service struct {
 	PPTP                *pptpreport.Report   `json:"pptp"`
 	SMB                 *smbreport.Report    `json:"smb"`
 	RDP                 *rdpreport.Report    `json:"rdp"`
+	SPICE               *spicereport.Report  `json:"spice"`
 	HTTPS               *httpreport.Report   `json:"https_check"`
 	HTTPSNote           string               `json:"https_check_note,omitempty"`
 	RedirectScan        *Service             `json:"redirect_scan"`

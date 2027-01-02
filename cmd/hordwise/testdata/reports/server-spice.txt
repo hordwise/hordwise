@@ -1,0 +1,225 @@
+Share with care. This report describes weaknesses in the systems it covers. Think before you share or
+save it.
+
+=========================================================================================================
+HORDWISE SERVICE REPORT
+=========================================================================================================
+
+Target:     host.example port 1 (IP address 192.0.2.1)
+Protocol:
+Detection:
+Scanned:    2026-01-02 03:04:05 UTC, took 0.0 seconds
+Policy:     Hordwise standard policy, version (date) (built-in)
+
+Key establishment:  No PQ (the server accepts connections without encryption)
+PQ readiness:       Key establishment not ready
+
+
+COMPLIANT FINDINGS
+=========================================================================================================
+
+  This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
+  a reason is given, the policy accepts it but would prefer something better.
+
+  None were found, but the scan had problems and may have missed some. See the PROBLEMS section below.
+
+
+NON-COMPLIANT FINDINGS
+=========================================================================================================
+
+  This section lists everything that the policy does not accept, with the reason. Each is a security risk
+  that should be assessed.
+
+  * Login: Password, encrypted with RSA
+    - RSA key transport: recorded traffic is at risk
+    - RSA-1024: RSA key too small
+
+
+CONNECTIONS
+=========================================================================================================
+
+  A SPICE client makes a connection for each part of the virtual machine that it uses. This section shows
+  which of them the server accepts without TLS, where anyone on the way can read them. Parts that the
+  server did not answer for are left out.
+
+  CONNECTION  WITHOUT TLS
+  ----------  ------------------------
+  Main        refused: TLS is required
+  Screen      accepted
+
+
+LOGIN
+=========================================================================================================
+
+  This section lists the ways to log in without TLS. A password is encrypted with an RSA key that the
+  server sends. The rest of the traffic is not encrypted.
+
+  LOGIN                         KEY SIZE   POLICY COMPLIANCE
+  ----------------------------  ---------  --------------------------------------------------------------
+  Password, encrypted with RSA  1024 bits  non-compliant (RSA key transport: recorded traffic is at risk;
+                                           RSA-1024: RSA key too small)
+  SASL                                     not assessed (its method is agreed later)
+
+  “Recorded traffic is at risk” means that anyone who obtains the private key, by theft or with a future
+  quantum computer, can decrypt recorded traffic.
+
+
+PROBLEMS
+=========================================================================================================
+
+  This section lists anything the scan could not do, which may leave the report incomplete.
+
+  * A problem.
+
+
+NOTES
+=========================================================================================================
+
+  This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+
+  * A note.
+
+=== VERDICTS ===
+{
+  "Policy": {
+    "name": "Hordwise standard policy",
+    "version": "2027-01-02",
+    "description": "Is this as good as a well-run public system can be today? Key establishment must be post-quantum for every client that supports it. Classical key establishment for the others, TLS 1.2 as a fallback, and classical certificates, are accepted until everyone can replace them. Anything deprecated is non-compliant (RFC 8996 for TLS 1.0 and 1.1, RFC 8247 and RFC 9395 for IKE). Review it against your organisation's own standard.",
+    "source": "built-in",
+    "do_not_trust": []
+  },
+  "Subjects": {
+    "spice": {
+      "items": [
+        {
+          "part": "spice_login",
+          "item": "Password, encrypted with RSA",
+          "classification": "non-compliant",
+          "reasons": [
+            {
+              "primitives": [
+                "RSA-key-transport"
+              ],
+              "text": "recorded traffic is at risk"
+            },
+            {
+              "primitives": [
+                "RSA-1024"
+              ],
+              "text": "RSA key too small"
+            }
+          ]
+        }
+      ],
+      "compliant": [],
+      "non_compliant": [
+        "Login: Password, encrypted with RSA (RSA key transport: recorded traffic is at risk; RSA-1024: RSA key too small)"
+      ],
+      "not_covered": [],
+      "not_judged": [],
+      "notes": null
+    }
+  }
+}
+
+=== CBOM ===
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:(different every time)",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-02T03:04:05Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "hordwise",
+          "version": "dev",
+          "description": "Reports the cryptography of services, clients and machines"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "target",
+      "name": "host.example:1",
+      "properties": [
+        {
+          "name": "hordwise:ip-address",
+          "value": "192.0.2.1"
+        },
+        {
+          "name": "hordwise:protocol-detection",
+          "value": ""
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "hordwise:note",
+        "value": "A note."
+      },
+      {
+        "name": "hordwise:problem",
+        "value": "A problem."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:spice:RSA-1024 (SPICE)",
+      "name": "RSA-1024 (SPICE)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "RSA-key-transport, RSA-1024"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:spice",
+      "name": "SPICE",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other",
+          "version": "2.2",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:spice:RSA-1024 (SPICE)"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:spice-unencrypted",
+          "value": "Screen"
+        },
+        {
+          "name": "hordwise:spice-login",
+          "value": "Password, encrypted with RSA"
+        },
+        {
+          "name": "hordwise:spice-login",
+          "value": "SASL"
+        }
+      ]
+    }
+  ]
+}

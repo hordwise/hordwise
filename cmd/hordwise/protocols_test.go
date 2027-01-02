@@ -26,6 +26,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
 	"github.com/hordwise/hordwise/internal/data/report/settingreport"
 	"github.com/hordwise/hordwise/internal/data/report/smbreport"
+	"github.com/hordwise/hordwise/internal/data/report/spicereport"
 	"github.com/hordwise/hordwise/internal/data/report/sshreport"
 	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 	"github.com/hordwise/hordwise/internal/data/report/vncreport"
@@ -82,6 +83,9 @@ var serverSamples = []serverSample{
 	}},
 	{"RDP", rdpreport.RC4With40.Name, func(r *netreport.Service) {
 		r.RDP = &rdpreport.Report{Ciphers: []settingreport.Algorithm{rdpreport.RC4With40}}
+	}},
+	{"SPICE", "Screen", func(r *netreport.Service) {
+		r.SPICE = &spicereport.Report{ServerDetected: true, Channels: []spicereport.Channel{{Name: "Screen", Unencrypted: true}}, Logins: []settingreport.Algorithm{spicereport.PasswordLogin(1024)}, RSAKeyBits: 1024}
 	}},
 	{"SMB", smbreport.Version1, func(r *netreport.Service) {
 		r.SMB = &smbreport.Report{ServerDetected: true, Versions: []settingreport.Algorithm{{Name: smbreport.Version1, Primitives: []string{"MD5"}}}}

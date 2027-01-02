@@ -25,12 +25,12 @@ services themselves.
 
 ## Connect to the services
 
-With `--probe-services`, Hordwise connects to the services listening on the
+Hordwise connects to the services listening on the
 machine, from the machine itself. Run it as administrator: otherwise Linux does
 not name other users' programs, and those are tried only on well-known ports.
 
-It is off by default, as it makes many short connections to each service. They appear in logs, and a tool such
-as fail2ban could block the machine for them.
+It is off by default. Its many short connections appear in logs, and tools such
+as fail2ban could block the machine.
 
 ### What the report shows
 
@@ -54,6 +54,9 @@ Every other port is listed as not checked.
 
 SSH is judged from [its settings](machine-ssh.md). Services that listen only on
 this machine (`127.0.0.1`), and UDP services, are not checked.
+
+QEMU's virtual machine screens (SPICE) are checked on ports 5900 to 5999, and on 61000 to 61999, where Proxmox has them
+even on `127.0.0.1`. Its other ports are left alone, as connecting to one for debuggers pauses the virtual machine.
 
 ### Care with databases
 
@@ -101,24 +104,21 @@ On Linux, as root, Hordwise checks the services in running containers too,
 with their own settings files. They are marked *in CONTAINER*.
 
 Their [TLS settings](#services-tls-settings) are read as well, with or without
-`--probe-services`. The report can then name the line that holds a service back.
+`--probe-services`. The report can then name the line at fault.
 
-In Kubernetes, Traefik's TLS options can also be `TLSOption` resources, which are
-kept in the cluster and not in files. Hordwise does not read them. If a Traefik
+In Kubernetes, Traefik's TLS options can also be `TLSOption` resources, kept in the cluster. Hordwise does not read them. If a Traefik
 there accepts no ML-KEM and no file says why, the report says how to list them.
 
 A container usually has a network of its own. Hordwise connects to its
-services from inside that network, not from the machine's own:
+services from inside that network:
 
-- The scan can only reach what the container itself can reach. A container
-  cannot point the scan at another machine by showing that machine's address.
-- Containers the machine has no route to are checked too, such as Podman's
-  without root.
+- The scan can only reach what the container itself can. A container
+  cannot point it at another machine by showing that machine's address.
+- Containers the machine has no route to are checked too.
 - For a service open on every address, the address shown is `127.0.0.1`: the
-  container's own loopback, not the machine's.
+  container's own loopback.
 
-Hordwise enters the container's network only. It runs nothing in the
-container, and changes nothing there.
+Hordwise runs nothing in the container, and changes nothing there.
 
 Without root, Hordwise cannot enter a container's network, and lists its
 services as not checked.

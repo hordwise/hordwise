@@ -96,6 +96,7 @@ var offered = map[string]map[string][]string{
 		"oracle":       {"OwnProtocol"},
 		"pptp":         {"OwnProtocol"},
 		"smb":          {"OwnProtocol"},
+		"spice":        {"OwnProtocol"},
 		"rdp":          {"Embedding", "OwnProtocol"},
 	},
 	"clients": {

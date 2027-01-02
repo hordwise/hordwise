@@ -15,6 +15,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/oraclereport"
 	"github.com/hordwise/hordwise/internal/data/report/pptpreport"
 	"github.com/hordwise/hordwise/internal/data/report/smbreport"
+	"github.com/hordwise/hordwise/internal/data/report/spicereport"
 	"github.com/hordwise/hordwise/internal/data/report/sshreport"
 	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 	"github.com/hordwise/hordwise/internal/data/report/vncreport"
@@ -72,6 +73,7 @@ func TestEveryReportSharesTheLayout(t *testing.T) {
 		"VNC server": server(netreport.Service{VNC: &vncreport.Report{Problems: []string{}}, TLS: tls}),
 		"Oracle Net": server(netreport.Service{Oracle: &oraclereport.Report{ListenerDetected: true}}),
 		"PPTP":       server(netreport.Service{PPTP: &pptpreport.Report{ServerDetected: true}}),
+		"SPICE":      server(netreport.Service{SPICE: &spicereport.Report{ServerDetected: true}}),
 		"SMB":        server(netreport.Service{SMB: &smbreport.Report{ServerDetected: true}}),
 		"TLS client": client(tlsClient),
 		"SSH client": client(sshClient),

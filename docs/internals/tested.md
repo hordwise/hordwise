@@ -295,6 +295,11 @@ Oracle Net without TLS is detected automatically on port 1521, or scanned with `
 
 - Windows Server 2022: HTTPS on port 443, and DTLS on UDP port 3391. The machine scan named both.
 
+### SPICE
+
+- QEMU 10.2.1 with libspice-server 0.16.0 on Ubuntu 26.04 (2027-01-02): without TLS, with TLS for some connections, with TLS for all, and with SASL. Each was reported as it was set.
+- Its TLS offered TLS 1.2 and 1.3 with X25519MLKEM768, also with the options that Proxmox starts QEMU with. Proxmox itself was not tried.
+
 ### Windows Server
 
 Windows Server 2028 preview (build 29706) was scanned for RDP, IIS, HTTP/3 and SMB over QUIC.

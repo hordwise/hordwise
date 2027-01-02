@@ -34,6 +34,7 @@ import (
 	"github.com/hordwise/hordwise/internal/subject/servicesettings"
 	"github.com/hordwise/hordwise/internal/subject/signingkeys"
 	"github.com/hordwise/hordwise/internal/subject/smb"
+	"github.com/hordwise/hordwise/internal/subject/spice"
 	"github.com/hordwise/hordwise/internal/subject/ssh"
 	"github.com/hordwise/hordwise/internal/subject/stackanswers"
 	"github.com/hordwise/hordwise/internal/subject/tang"
@@ -58,6 +59,7 @@ var servers = []subject.Server{
 	oracle.Subject{},
 	pptp.Subject{},
 	smb.Server{},
+	spice.Subject{},
 }
 
 // clients are the protocols that are subjects in listening mode, in report
