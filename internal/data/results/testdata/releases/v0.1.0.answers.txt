@@ -1,0 +1,76 @@
+service 10.0.0.80:5432 (scanned from alma): post-quantum no
+service 10.0.0.80:5432 (scanned from alma): key establishment No PQ, authentication Classical
+service 10.0.0.60:443 over QUIC (scanned from alma): post-quantum unknown
+service 10.0.0.60:443 over QUIC (scanned from alma): key establishment Unknown, authentication Unknown
+service 10.0.0.60:445 (scanned from alma): post-quantum unknown
+service 10.0.0.60:445 (scanned from alma): key establishment Unknown, authentication Unknown
+service 10.0.0.60:443 (scanned from alma): post-quantum yes
+service 10.0.0.60:443 (scanned from alma): key establishment PQ with fallback, authentication Classical
+service 10.0.0.60:3389 (scanned from alma): post-quantum yes
+service 10.0.0.60:3389 (scanned from alma): key establishment PQ with fallback, authentication Classical
+service 10.0.0.80:22 (scanned from alma): post-quantum yes
+service 10.0.0.80:22 (scanned from alma): key establishment PQ with fallback, authentication Classical
+client client 127.0.0.1 (connected to alma, port 18443): post-quantum yes
+client client 127.0.0.1 (connected to alma, port 18443): key establishment PQ with fallback, authentication PQ with fallback
+machine s22: post-quantum no
+machine s22: key establishment No PQ, authentication Classical
+machine s22: tls no
+machine s22: ssh no
+machine alma: post-quantum partly
+machine alma: key establishment PQ in some software, authentication Classical
+machine alma: tls partly
+machine alma: ssh yes
+machine alma: vpn partly
+image docker.io/library/debian:bookworm (Podman) on alma: post-quantum no
+image docker.io/library/debian:bookworm (Podman) on alma: key establishment No PQ, authentication 
+image docker.io/library/debian:bookworm (Podman) on alma: tls no
+image docker.io/library/debian:bookworm (Podman) on alma: ssh none
+image docker.io/library/archlinux:latest (Podman) on alma: post-quantum partly
+image docker.io/library/archlinux:latest (Podman) on alma: key establishment PQ in some software, authentication 
+image docker.io/library/archlinux:latest (Podman) on alma: tls partly
+image docker.io/library/archlinux:latest (Podman) on alma: ssh none
+image docker.io/library/archlinux:latest (Podman) on alma: post-quantum partly
+image docker.io/library/archlinux:latest (Podman) on alma: key establishment PQ in some software, authentication 
+image docker.io/library/archlinux:latest (Podman) on alma: tls partly
+image docker.io/library/archlinux:latest (Podman) on alma: ssh none
+image 25a8cdcdaa80 (Podman) on alma: post-quantum yes
+image 25a8cdcdaa80 (Podman) on alma: key establishment PQ in all software, authentication 
+image 25a8cdcdaa80 (Podman) on alma: tls yes
+image 25a8cdcdaa80 (Podman) on alma: ssh none
+image 6812ffae8f23 (Podman) on alma: post-quantum yes
+image 6812ffae8f23 (Podman) on alma: key establishment PQ in all software, authentication 
+image 6812ffae8f23 (Podman) on alma: tls yes
+image 6812ffae8f23 (Podman) on alma: ssh none
+image ca899ba7bb96 (Podman) on alma: post-quantum yes
+image ca899ba7bb96 (Podman) on alma: key establishment PQ in all software, authentication 
+image ca899ba7bb96 (Podman) on alma: tls yes
+image ca899ba7bb96 (Podman) on alma: ssh none
+image docker.io/library/almalinux:10 (Podman) on alma: post-quantum yes
+image docker.io/library/almalinux:10 (Podman) on alma: key establishment PQ in all software, authentication 
+image docker.io/library/almalinux:10 (Podman) on alma: tls yes
+image docker.io/library/almalinux:10 (Podman) on alma: ssh none
+image docker.io/library/debian:sid (Podman) on alma: post-quantum yes
+image docker.io/library/debian:sid (Podman) on alma: key establishment PQ in all software, authentication 
+image docker.io/library/debian:sid (Podman) on alma: tls yes
+image docker.io/library/debian:sid (Podman) on alma: ssh none
+image docker.io/library/nginx:alpine (Podman) on alma: post-quantum yes
+image docker.io/library/nginx:alpine (Podman) on alma: key establishment PQ in all software, authentication 
+image docker.io/library/nginx:alpine (Podman) on alma: tls yes
+image docker.io/library/nginx:alpine (Podman) on alma: ssh none
+image registry.fedoraproject.org/fedora:latest (Podman) on alma: post-quantum yes
+image registry.fedoraproject.org/fedora:latest (Podman) on alma: key establishment PQ in all software, authentication 
+image registry.fedoraproject.org/fedora:latest (Podman) on alma: tls yes
+image registry.fedoraproject.org/fedora:latest (Podman) on alma: ssh yes
+image registry.fedoraproject.org/fedora:latest (Podman) on alma: post-quantum yes
+image registry.fedoraproject.org/fedora:latest (Podman) on alma: key establishment PQ in all software, authentication 
+image registry.fedoraproject.org/fedora:latest (Podman) on alma: tls yes
+image registry.fedoraproject.org/fedora:latest (Podman) on alma: ssh yes
+image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: post-quantum yes
+image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: key establishment PQ in all software, authentication 
+image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: tls yes
+image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: ssh none
+image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: post-quantum yes
+image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: key establishment PQ in all software, authentication 
+image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: tls yes
+image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: ssh none
+not scanned: 1

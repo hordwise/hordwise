@@ -1440,8 +1440,7 @@
         "file",
         "line",
         "owner",
-        "program",
-        "public_only"
+        "program"
       ],
       "type": "object"
     },
@@ -4094,11 +4093,9 @@
         "disk_search",
         "dotnet_framework",
         "dotnet_programs",
-        "encryption_keys",
         "fips_mode",
         "gnutls_config",
         "go_programs",
-        "image_signing",
         "java",
         "java_libraries",
         "kerberos",
@@ -4130,7 +4127,6 @@
         "ssh_servers",
         "store_certificates",
         "store_certificates_left_out",
-        "tang_server",
         "tpm",
         "trust_stores",
         "unsigned_repositories",

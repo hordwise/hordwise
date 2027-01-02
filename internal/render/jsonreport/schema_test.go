@@ -144,7 +144,7 @@ func (g *generator) object(t reflect.Type) node {
 
 // fields adds the fields of a struct, and of the structs embedded in it, to
 // an object's properties. A field without omitempty is always written, so it
-// is required.
+// is required, unless older records lack it (relaxNewFields).
 func (g *generator) fields(t reflect.Type, properties node, required *[]string) {
 	for i := range t.NumField() {
 		field := t.Field(i)
@@ -299,7 +299,37 @@ func publishedSchema() node {
 	description := s["description"]
 	describeAll(s)
 	s["description"] = description
+	relaxNewFields(s, releasedSchema())
 	return s
+}
+
+// relaxNewFields takes the fields that a release's records may lack out of "required", as the
+// schema is for every record of its format, and older versions did not write the newest fields.
+//
+// A field is required if the newest release's schema requires it, or if its whole object is new
+// since then. Each release's schema is the start for the next one's, so that a field left out
+// of "required" once stays out. An object is known by the name of its Go type: one renamed
+// counts as new, and TestReleasesMatchTheSchema then fails if older records lack its fields.
+func relaxNewFields(s, released node) {
+	if fmt.Sprint(formatOf(released)) != fmt.Sprint(results.CurrentFormat) {
+		return // no record of this format has been released
+	}
+	before := released["$defs"].(node)
+	for name, definition := range s["$defs"].(node) {
+		old, known := before[name].(node)
+		if !known {
+			continue
+		}
+		required, _ := old["required"].([]any)
+		object := definition.(node)
+		now, _ := object["required"].([]string)
+		now = slices.DeleteFunc(slices.Clone(now), func(field string) bool { return !slices.Contains(required, any(field)) })
+		if len(now) == 0 {
+			delete(object, "required")
+		} else {
+			object["required"] = now
+		}
+	}
 }
 
 // recordSchema is the schema of one record, saved or printed.

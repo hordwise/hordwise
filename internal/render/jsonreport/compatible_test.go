@@ -5,9 +5,14 @@ package jsonreport
 // removed, renamed or given another type (see results.CurrentFormat). The tests in
 // this file hold the Go types to that.
 //
-// They compare them with testdata/released.schema.json, an exact copy of
+// They compare them with testdata/released.schema.json, a copy of
 // docs/schema/record.schema.json as the newest release has it. A field added since
 // then is not in it, and can still be changed.
+//
+// The copy for v0.4.0 differs from that release's own in one way: four fields that
+// v0.1.0 or a later release did not write yet are not under "required" (image_signing,
+// tang_server and encryption_keys of a machine, and public_only of an encryption key).
+// The schema has left such fields out by itself since then (see relaxNewFields).
 //
 // As part of each release, once these tests pass, copy the schema there:
 //
@@ -33,12 +38,8 @@ const releasedSchemaFile = "testdata/released.schema.json"
 // TestReleasedFieldsStay fails when a released field is gone, has another type, or
 // may now be left out of a record that always had it.
 func TestReleasedFieldsStay(t *testing.T) {
-	data, err := os.ReadFile(releasedSchemaFile)
-	if err != nil {
-		t.Fatal(err)
-	}
-	released := decodeSchema(t, data)
-	format := released["properties"].(node)["format"].(node)["const"]
+	released := releasedSchema()
+	format := formatOf(released)
 	if fmt.Sprint(format) != fmt.Sprint(results.CurrentFormat) {
 		// A new format is there to make such changes. It is held to its own
 		// fields from its first release on.
@@ -46,7 +47,7 @@ func TestReleasedFieldsStay(t *testing.T) {
 	}
 
 	// Through JSON, so that both are made of the same Go types.
-	data, err = json.Marshal(recordSchema())
+	data, err := json.Marshal(recordSchema())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -54,6 +55,22 @@ func TestReleasedFieldsStay(t *testing.T) {
 		t.Errorf("%s. Programs that read the records rely on it: keep it as it was, and add a new field instead", problem)
 	}
 }
+
+// releasedSchema is the schema of the newest release's records.
+func releasedSchema() node {
+	data, err := os.ReadFile(releasedSchemaFile)
+	if err != nil {
+		panic(err)
+	}
+	var s node
+	if err := json.Unmarshal(data, &s); err != nil {
+		panic(err)
+	}
+	return s
+}
+
+// formatOf gives the record format that a schema is for.
+func formatOf(s node) any { return s["properties"].(node)["format"].(node)["const"] }
 
 func decodeSchema(t *testing.T, data []byte) node {
 	t.Helper()

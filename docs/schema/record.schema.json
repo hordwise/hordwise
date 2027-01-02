@@ -715,8 +715,7 @@
       "required": [
         "config",
         "ports",
-        "service",
-        "udp"
+        "service"
       ],
       "type": "object"
     },
@@ -1533,8 +1532,7 @@
         "file",
         "line",
         "owner",
-        "program",
-        "public_only"
+        "program"
       ],
       "type": "object"
     },
@@ -3051,7 +3049,6 @@
         }
       },
       "required": [
-        "default",
         "file",
         "name",
         "server",
@@ -4234,7 +4231,6 @@
         "certificate_files",
         "certificate_files_left_out",
         "certificates",
-        "citrix",
         "container_crypto_policies",
         "container_folders",
         "container_gnutls_configs",
@@ -4248,11 +4244,9 @@
         "disk_search",
         "dotnet_framework",
         "dotnet_programs",
-        "encryption_keys",
         "fips_mode",
         "gnutls_config",
         "go_programs",
-        "image_signing",
         "java",
         "java_libraries",
         "kerberos",
@@ -4268,27 +4262,22 @@
         "package_manager",
         "packages",
         "problems",
-        "radius",
         "readiness_facts",
         "refused_cas",
-        "remote_desktop",
         "running",
         "running_gnutls_configs",
         "running_openssl_configs",
-        "rustdesk",
         "scan_duration_seconds",
         "scan_started",
         "schannel",
         "secure_boot",
         "service_check",
         "service_settings",
-        "smb",
         "software_signing_keys",
         "ssh_clients",
         "ssh_servers",
         "store_certificates",
         "store_certificates_left_out",
-        "tang_server",
         "tpm",
         "trust_stores",
         "unsigned_repositories",
@@ -4793,7 +4782,6 @@
         }
       },
       "required": [
-        "citrix",
         "coverage",
         "https_check",
         "ike",
@@ -4804,13 +4792,9 @@
         "protocol_detection",
         "protocol_name",
         "quic_scan",
-        "rdp",
         "redirect_scan",
-        "rustdesk",
         "scan_duration_seconds",
         "scan_started",
-        "smb",
-        "spice",
         "ssh",
         "target",
         "tls",
@@ -6610,8 +6594,7 @@
         "port",
         "programs",
         "sites",
-        "tls",
-        "vnc"
+        "tls"
       ],
       "type": "object"
     },
@@ -7964,7 +7947,6 @@
         "compression",
         "encryption",
         "extension_markers",
-        "group_exchange_bits",
         "host_key_algorithms",
         "host_keys",
         "key_establishment",
@@ -9396,7 +9378,6 @@
       "required": [
         "ipsec",
         "not_read",
-        "windows_server",
         "wireguard"
       ],
       "type": "object"
