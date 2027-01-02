@@ -107,7 +107,7 @@ func TestOldVersions(t *testing.T) {
 		if slices.Contains(report.Incomplete, coverage.NotTested) != (test.problem != "") {
 			t.Errorf("%q: incomplete %v", test.greeting, report.Incomplete)
 		}
-		if throughTLS != nil || len(report.Notes) != 0 {
+		if notes := map[bool]int{true: 1}[test.version == vncreport.AppleVersion]; throughTLS != nil || len(report.Notes) != notes {
 			t.Errorf("%q: TLS reported", test.greeting)
 		}
 	}

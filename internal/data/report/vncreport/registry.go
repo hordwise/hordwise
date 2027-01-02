@@ -20,6 +20,12 @@ const (
 	TypeTLS         byte = 18
 	TypeVeNCrypt    byte = 19
 	TypeApple       byte = 30
+	TypeAppleWatch  byte = 31
+	TypeAppleAsk    byte = 32
+	TypeAppleRSA    byte = 33
+	TypeAppleKey    byte = 34
+	TypeAppleTicket byte = 35
+	TypeAppleSRP    byte = 36
 	TypeRSAAES256   byte = 129
 	TypeRSAAES256ne byte = 130
 )
@@ -46,6 +52,15 @@ type typeInfo struct {
 //   - Apple Diffie-Hellman: the name and password are encrypted with AES-128, whose key is the
 //     MD5 of the shared secret.
 //   - MS-Logon II: the same with DES, and a 64-bit group.
+//   - Apple's two types that ask the Mac's user for permission: as Apple Diffie-Hellman, but the Mac
+//     ignores the password.
+//   - Apple RSA: the viewer encrypts the login with the Mac's own RSA key. What is inside may be SRP.
+//   - Apple SRP: a Diffie-Hellman exchange that the password is part of (RFC 5054), with SHA-512.
+//
+// Apple publishes none of this: it is as other viewers' authors measured it, and as macOS 26 answers.
+// Its Kerberos type, and the one for a key that both sides have already, agree their encryption in a
+// way that is not visible here. After any of Apple's logins the session is encrypted only if the
+// viewer asks (see AppleSessionNote), which is why they are marked as having no encryption.
 //
 // How the other UltraVNC logins and Tight's own protect a password is not known here. A VNC
 // password sent inside TLS (X509Vnc, TLSVnc) is not listed, as TLS already protects it.
@@ -58,6 +73,12 @@ var securityTypes = map[byte]typeInfo{
 	TypeTLS:         {"TLS (anonymous)", []string{"anonymous"}},
 	TypeVeNCrypt:    {"VeNCrypt", nil},
 	TypeApple:       {"Apple Diffie-Hellman", []string{"DHE", "MD5", "AES-128", noEncryption}},
+	TypeAppleWatch:  {"Apple Diffie-Hellman, asks to observe", []string{"DHE", "MD5", "AES-128", noEncryption}},
+	TypeAppleAsk:    {"Apple Diffie-Hellman, asks to control", []string{"DHE", "MD5", "AES-128", noEncryption}},
+	TypeAppleRSA:    {"Apple RSA", []string{"RSA-key-transport", noEncryption}},
+	TypeAppleKey:    {"Apple shared key", []string{noEncryption}},
+	TypeAppleTicket: {"Apple Kerberos", []string{noEncryption}},
+	TypeAppleSRP:    {"Apple SRP", []string{"DHE", "SHA-512", noEncryption}},
 	TypeRSAAES256:   {"RSA-AES-256", []string{"RSA-key-transport", "AES-256", "SHA-256"}},
 	TypeRSAAES256ne: {"RSA-AES-256, login only", []string{"RSA-key-transport", "SHA-256", noEncryption}},
 
@@ -131,7 +152,7 @@ func (t TypeReport) Plain() bool {
 // AllPrimitives lists every building block this scanner can report, apart
 // from key sizes. The tests use it to check the built-in policy covers them.
 func AllPrimitives() []string {
-	return []string{"RSA-key-transport", "anonymous", "AES-128", "AES-256", "SHA-1", "SHA-256", "DES", "DHE", "MD5"}
+	return []string{"RSA-key-transport", "anonymous", "AES-128", "AES-256", "SHA-1", "SHA-256", "SHA-512", "DES", "DHE", "MD5"}
 }
 
 // AllAlgorithmNames lists the names of the security types the tables above

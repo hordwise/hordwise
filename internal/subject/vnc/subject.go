@@ -229,11 +229,15 @@ func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 			if t.ID == int(vncreport.TypePassword) && !t.Subtype {
 				assets = append(assets, subject.Algorithm{Name: "DES", Role: subject.Encryption, Primitives: t.Cryptography()})
 			}
+			if t.ID == int(vncreport.TypeAppleSRP) && !t.Subtype { // its group is sent only after a user name
+				name := "SRP (VNC " + t.Name + ")"
+				assets = append(assets, subject.Algorithm{Ref: "algorithm:vnc:" + name, Name: name, Role: subject.KeyEstablishment, Primitives: t.Cryptography()})
+			}
 			if t.KeyBits == 0 {
 				continue
 			}
 			name := "RSA-" + itoa(int(t.KeyBits)) + " (VNC " + t.Name + ")"
-			if t.Name == "Apple Diffie-Hellman" {
+			if t.ID == int(vncreport.TypeApple) {
 				name = "Diffie-Hellman " + itoa(int(t.KeyBits)) + " bits (VNC)"
 			}
 			assets = append(assets, subject.Algorithm{Ref: "algorithm:vnc:" + name, Name: name, Role: subject.KeyEstablishment, Primitives: t.Cryptography()})

@@ -7,7 +7,7 @@
 //
 //   - VeNCrypt lists "subtypes", several of which switch to TLS;
 //   - the RSA-AES types send the server's RSA public key;
-//   - Apple's type sends the size of its Diffie-Hellman group.
+//   - Apple's types send the size of a Diffie-Hellman group, and an RSA public key.
 //
 // We never send a user name or password.
 //
@@ -18,11 +18,14 @@
 // offered, one handshake is made, on the same connection that listed the
 // types. It shows only what the server chose, so a second one is made where
 // that leaves the answer open (see secondHandshake). A scan makes at most three
-// connections: these two, and one to read the RSA key or the group's size.
+// connections: these two, and one to read the RSA key or the group's size. A Mac has
+// one of each, and no TLS, which makes three too.
 package vnc
 
 import (
+	"crypto/rsa"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -82,6 +85,9 @@ func (Scanning) Greeting() string { return "RFB " }
 func (Scanning) Scan(report *netreport.Service, target protocol.Target) {
 	s := &Scanner{Address: target.Address, Via: target.Via, Host: target.Host, ServerName: target.ServerName, Timeout: target.Timeout}
 	report.VNC, report.TLS = s.Scan()
+	if report.VNC.ProtocolVersion == vncreport.AppleVersion {
+		report.ProtocolName = "macOS Screen Sharing (VNC)"
+	}
 }
 
 // maxList limits how much of a server's own text we read.
@@ -138,8 +144,9 @@ func (s *Scanner) open(conn net.Conn) (types []byte, version string, err error) 
 	return types, version, err
 }
 
-// choose connects and picks one security type.
-func (s *Scanner) choose(securityType byte) (net.Conn, error) {
+// choose connects and picks one security type. What follows it, if anything, is sent in the same
+// write: a Mac can otherwise take the next byte for another choice.
+func (s *Scanner) choose(securityType byte, following ...byte) (net.Conn, error) {
 	conn, err := connect.Dial(s.Via, "tcp", s.Address, s.Timeout)
 	if err != nil {
 		return nil, err
@@ -150,7 +157,7 @@ func (s *Scanner) choose(securityType byte) (net.Conn, error) {
 		err = errors.New("the security type is no longer offered")
 	}
 	if err == nil && version != "3.3" {
-		_, err = conn.Write([]byte{securityType})
+		_, err = conn.Write(append([]byte{securityType}, following...))
 	}
 	if err != nil {
 		conn.Close()
@@ -283,10 +290,19 @@ func (s *Scanner) Scan() (*vncreport.Report, *tlsreport.Report) {
 				bits := int(length) * 8
 				entry = withKeySize(entry, bits, []string{tlsreport.FFDHPrimitive(bits)})
 			}
+		case vncreport.TypeAppleRSA:
+			if bits, err := s.readNumber(number, readAppleKey, askAppleKey...); err != nil {
+				problem("could not read the " + entry.Name + " key" + because(err))
+			} else {
+				entry = withKeySize(entry, int(bits), certinfo.KeyPrimitives("RSA", int(bits), ""))
+			}
 		}
 		report.SecurityTypes = append(report.SecurityTypes, entry)
 	}
 
+	if version == vncreport.AppleVersion {
+		report.Notes = append(report.Notes, vncreport.AppleSessionNote)
+	}
 	if throughTLS != nil {
 		report.Notes = append(report.Notes, "The TLS results come from "+s.secondHandshake(report, throughTLS, usedSubtype)+", and show only what the server chose. Hordwise does not test everything, as VNC servers block repeated connections.")
 	}
@@ -444,9 +460,9 @@ func because(err error) string {
 }
 
 // readNumber chooses a security type and reads the number the server then
-// sends about its key.
-func (s *Scanner) readNumber(securityType byte, read func(io.Reader) (uint32, error)) (uint32, error) {
-	conn, err := s.choose(securityType)
+// sends about its key. Some types have to be asked for it.
+func (s *Scanner) readNumber(securityType byte, read func(io.Reader) (uint32, error), ask ...byte) (uint32, error) {
+	conn, err := s.choose(securityType, ask...)
 	if err != nil {
 		return 0, err
 	}
@@ -460,6 +476,36 @@ func readAppleLength(r io.Reader) (uint32, error) {
 		return 0, err
 	}
 	return uint32(binary.BigEndian.Uint16(data[2:])), nil
+}
+
+// askAppleKey asks a Mac for its RSA key, after choosing that type: a length, then a version, the
+// name of the exchange, and the kind of message, 0, which has an empty body.
+var askAppleKey = []byte("\x00\x00\x00\x0a\x01\x00RSA1\x00\x00\x00\x00")
+
+// readAppleKey reads the answer, and gives the key's size in bits: a length, a version (2 bytes), the
+// key's own length, and the key as a certificate has it (SubjectPublicKeyInfo).
+func readAppleKey(r io.Reader) (uint32, error) {
+	header, err := readBytes(r, 10)
+	if err != nil {
+		return 0, err
+	}
+	length := binary.BigEndian.Uint32(header[6:])
+	if length > maxList {
+		return 0, errors.New("the key is too long")
+	}
+	der, err := readBytes(r, int(length))
+	if err != nil {
+		return 0, err
+	}
+	key, err := x509.ParsePKIXPublicKey(der)
+	if err != nil {
+		return 0, errors.New("the server's answer is not a public key")
+	}
+	public, ok := key.(*rsa.PublicKey)
+	if !ok {
+		return 0, errors.New("the server's key is not an RSA key")
+	}
+	return uint32(public.N.BitLen()), nil
 }
 
 func readBytes(r io.Reader, n int) ([]byte, error) {

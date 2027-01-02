@@ -18,6 +18,8 @@ func TestNumbersAsPublished(t *testing.T) {
 	}{
 		1: {"None", true}, 2: {"VNC password", true}, 5: {"RSA-AES", false}, 6: {"RSA-AES, login only", true},
 		16: {"Tight", true}, 18: {"TLS (anonymous)", false}, 19: {"VeNCrypt", false}, 30: {"Apple Diffie-Hellman", true},
+		31: {"Apple Diffie-Hellman, asks to observe", true}, 32: {"Apple Diffie-Hellman, asks to control", true}, 33: {"Apple RSA", true},
+		34: {"Apple shared key", true}, 35: {"Apple Kerberos", true}, 36: {"Apple SRP", true},
 		129: {"RSA-AES-256", false}, 130: {"RSA-AES-256, login only", true},
 	} {
 		got := DescribeType(number)
@@ -26,7 +28,7 @@ func TestNumbersAsPublished(t *testing.T) {
 		}
 	}
 	// What is there to judge: the marks for what a type lacks are left out.
-	for number, want := range map[byte]string{1: "", 2: "DES", 6: "RSA-key-transport SHA-1", 16: "", 19: "", 30: "DHE MD5 AES-128", 113: "DHE DES"} {
+	for number, want := range map[byte]string{1: "", 2: "DES", 6: "RSA-key-transport SHA-1", 16: "", 19: "", 30: "DHE MD5 AES-128", 33: "RSA-key-transport", 35: "", 36: "DHE SHA-512", 113: "DHE DES"} {
 		got := DescribeType(number)
 		if strings.Join(got.Cryptography(), " ") != want || got.Plain() != (number == TypeNone) {
 			t.Errorf("type %d: %q, plain %v", number, got.Cryptography(), got.Plain())
