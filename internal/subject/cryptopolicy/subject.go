@@ -70,7 +70,7 @@ func lists(c *cryptopolicyreport.Policy) []list {
 		{"SSH client key establishment (OpenSSH)", "allows SSH client key establishment", cryptopolicyreport.PartPolicySSHClientKex, subject.ProtocolSSH, subject.UseKeyEstablishment, c.SSHClientKeyEstablishment, "", true, "openssh"},
 		{"SSH key establishment (libssh)", "allows libssh key establishment", cryptopolicyreport.PartPolicyLibsshKex, subject.ProtocolSSH, subject.UseKeyEstablishment, c.LibsshKeyEstablishment, "", true, "libssh"},
 		{"SSH server host key algorithms (OpenSSH)", "allows SSH server host key algorithm", cryptopolicyreport.PartPolicySSHHostKey, subject.ProtocolSSH, subject.UseEndEntity, c.SSHServerHostKeys, "", false, "opensshserver"},
-		{"Kerberos encryption types", "allows Kerberos encryption type", cryptopolicyreport.PartPolicyKerberosType, subject.ProtocolMachine, "", c.KerberosTypes, "", true, "krb5"},
+		{"Kerberos encryption types", "allows Kerberos encryption type", cryptopolicyreport.PartPolicyKerberosType, subject.ProtocolMachine, subject.UseKerberos, c.KerberosTypes, "", true, "krb5"},
 	}
 }
 

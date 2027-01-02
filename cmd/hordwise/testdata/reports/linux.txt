@@ -561,9 +561,13 @@ PLATFORMS
     -------------------------
 
       NAME                        POLICY COMPLIANCE
-      --------------------------  --------------------------------------------
+      --------------------------  -----------------------------------------------------------------------
       aes256-cts-hmac-sha384-192  compliant
-      aes128-cts-hmac-sha1-96     non-compliant (HMAC-SHA-1: being phased out)
+      aes128-cts-hmac-sha1-96     compliant (AES-128: weaker against quantum computers; HMAC-SHA-1: being
+                                  phased out)
+
+      A future quantum computer could weaken ciphers that have a 128-bit key, such as AES-128, which is
+      why the policy prefers a 256-bit key.
 
       HMAC-SHA-1 is not known to be broken, but it is being phased out. The policy prefers HMAC-SHA-256.
 

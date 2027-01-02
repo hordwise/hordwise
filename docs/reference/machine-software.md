@@ -72,9 +72,23 @@ still use ML-KEM.
 The **policy compliance** column is what your [security policy](policies.md) says
 about each item. It gives a reason when there is more to say than *no
 post-quantum key establishment*, such as *end of life*. For Java and Go it also
-says what else is allowed, such as SHA-1 signatures. Kerberos goes by its
-crypto policy list, or its settings (`krb5.conf`, a server's `kdc.conf`), in running
-containers too. With no list set, nothing is shown.
+says what else is allowed, such as SHA-1 signatures.
+
+### Kerberos
+
+Kerberos goes by its crypto policy list, or its settings (`krb5.conf`, a server's `kdc.conf`), in running
+containers too. With no list set, nothing is shown, except in a Windows domain.
+
+**On Windows**, the report shows the types set by group policy (*Network security: Configure encryption
+types allowed for Kerberos*). If none are set and the machine is in a domain, it shows Windows' default:
+
+| Windows | Default |
+| --- | --- |
+| Server 2016 to 2025, Windows 10 (1607 or later) and 11 | AES and RC4 |
+| Server 2028 preview | AES |
+
+A domain controller also lists the types it assumes for accounts that name none. An allowed type is
+not always in use.
 
 ### Where software came from
 

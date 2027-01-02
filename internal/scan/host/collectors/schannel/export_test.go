@@ -1,7 +1,4 @@
 package schannel
 
-// What the external tests use.
-var (
-	Describe     = describe
-	WindowsBuild = windowsBuild
-)
+// Describe is what the external tests use.
+var Describe = describe

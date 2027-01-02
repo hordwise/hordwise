@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/hordwise/hordwise/internal/data/certinfo"
@@ -16,6 +15,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 	"github.com/hordwise/hordwise/internal/data/report/windowsreport"
 	"github.com/hordwise/hordwise/internal/scan/host/collecting"
+	"github.com/hordwise/hordwise/internal/scan/host/sysconfig"
 )
 
 // Collector reads SChannel's settings. It holds nothing.
@@ -30,7 +30,7 @@ var (
 // build, and puts them in the report. On other systems there is nothing to
 // read and the report has no SChannel part.
 func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
-	s := readSystem(windowsBuild(report.Machine.OSVersion))
+	s := readSystem(sysconfig.WindowsBuild(report.Machine.OSVersion))
 	if s == nil {
 		return
 	}
@@ -58,17 +58,6 @@ func ServicesChecked(report *machinereport.Report) {
 			report.Notes[i] = settingsNote + servicesNote
 		}
 	}
-}
-
-// windowsBuild reads the build number from the Windows version
-// ("26100.33650" gives 26100); 0 if it cannot be read.
-func windowsBuild(version string) int {
-	digits := 0
-	for digits < len(version) && version[digits] >= '0' && version[digits] <= '9' {
-		digits++
-	}
-	build, _ := strconv.Atoi(version[:digits])
-	return build
 }
 
 // orEmpty turns nil into an empty list, so the JSON shows [] rather than

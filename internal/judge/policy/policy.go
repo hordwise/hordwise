@@ -124,6 +124,11 @@ const (
 	// A strong MAC never lifts a general non-compliant rule (ruleFor).
 	UseStrongMAC = subject.UseStrongMAC
 	UseWeakMAC   = subject.UseWeakMAC
+	// UseKerberos: an encryption type of Kerberos. The usual AES types have an SHA-1 checksum
+	// (HMAC-SHA-1). That is not known to be broken, and Windows lets an administrator choose
+	// nothing newer, which is why the standard policy accepts it there. It is refused elsewhere,
+	// as TLS, SSH and IPsec have had better for years.
+	UseKerberos = subject.UseKerberos
 )
 
 // Each certificate is classified by the role it plays in the chain, and
@@ -138,7 +143,7 @@ const (
 // file.
 var policyUses = []string{UseKeyEstablishment, UseEndEntity, UseCertificateAuthority,
 	UseCertificateAuthorityRoot, UseCertificateAuthorityIntermediate, UseHybridClassical, UseSoftwareSigning,
-	UseStrongMAC, UseWeakMAC, UseClassicalFallback, UseTLS12Fallback, UseWindowsDTLS}
+	UseStrongMAC, UseWeakMAC, UseClassicalFallback, UseTLS12Fallback, UseWindowsDTLS, UseKerberos}
 
 // useParent gives the more general use whose rules apply when a specific
 // use has no rule for a primitive.

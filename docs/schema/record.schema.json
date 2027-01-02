@@ -2940,12 +2940,16 @@
           "description": "The container or image whose setting it is. Not there for the machine's own.",
           "type": "string"
         },
+        "default": {
+          "description": "Whether Windows' setting is not set. The types are then Windows' own, and none are listed if those are not known.",
+          "type": "boolean"
+        },
         "file": {
-          "description": "The file it is in.",
+          "description": "The file or registry key it is in; empty for a default.",
           "type": "string"
         },
         "name": {
-          "description": "Its name in the file, such as permitted_enctypes.",
+          "description": "Its name in the file or the registry, such as permitted_enctypes.",
           "type": "string"
         },
         "realm": {
@@ -2965,6 +2969,7 @@
         }
       },
       "required": [
+        "default",
         "file",
         "name",
         "server",
@@ -3804,7 +3809,7 @@
           "type": "array"
         },
         "kerberos": {
-          "description": "The encryption types that Kerberos's own settings name (krb5.conf and a server's kdc.conf). What a crypto policy allows is in crypto_policy.",
+          "description": "The encryption types that Kerberos's own settings name (krb5.conf, a server's kdc.conf, and Windows' registry), and Windows' default ones in a domain. What a crypto policy allows is in crypto_policy.",
           "items": {
             "$ref": "#/$defs/kerberosreport.Setting"
           },

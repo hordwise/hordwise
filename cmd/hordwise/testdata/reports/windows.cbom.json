@@ -749,6 +749,59 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "algorithm:aes256-cts-hmac-sha1-96",
+      "name": "aes256-cts-hmac-sha1-96",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 5,
+          "classicalSecurityLevel": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "AES-256, HMAC-SHA-1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:kerberos:::SupportedEncryptionTypes",
+      "name": "Kerberos (Windows' default)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other",
+          "version": "5",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:aes256-cts-hmac-sha1-96"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:arcfour-hmac"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:source",
+          "value": "Windows' default"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "algorithm:RSA-2048",
       "name": "RSA-2048",
       "cryptoProperties": {

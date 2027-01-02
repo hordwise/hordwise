@@ -75,11 +75,12 @@ func TestFallbackInACryptoPolicy(t *testing.T) {
 	}
 }
 
-// Kerberos's types are judged by their cipher and checksum, whatever TLS has.
+// Kerberos's types are judged by their cipher and checksum, whatever TLS has. An SHA-1 checksum is
+// accepted there by the standard policy alone.
 func TestKerberosTypes(t *testing.T) {
 	report := &machinereport.Report{CryptoPolicy: &cryptopolicyreport.Policy{KerberosTypes: []settingreport.Algorithm{kerberosNew, kerberosOld}}}
 	verdicts := policy.Default(list.All()).JudgeHost(report)
-	for name, want := range map[string]string{kerberosNew.Name: judgement.Compliant, kerberosOld.Name: judgement.NonCompliant} {
+	for name, want := range map[string]string{kerberosNew.Name: judgement.Compliant, kerberosOld.Name: judgement.NotPreferred} {
 		if got := verdicts.Of(cryptopolicyreport.PartPolicyKerberosType, name); got.Classification != want {
 			t.Errorf("%s: %s (%s), want %s", name, got.Classification, got.Reason(), want)
 		}

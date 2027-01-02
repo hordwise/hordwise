@@ -30,6 +30,8 @@ const (
 	// chosen separately (see CipherUse).
 	UseStrongMAC = "strong-mac"
 	UseWeakMAC   = "weak-mac"
+	// UseKerberos: an encryption type of Kerberos: its cipher and its checksum.
+	UseKerberos = "kerberos"
 )
 
 // ToFix is the advice at the end of a setting's reason: how to have it allow

@@ -64,7 +64,7 @@ PROBLEMS
 {
   "Policy": {
     "name": "Hordwise standard policy",
-    "version": "2027-01-01",
+    "version": "2027-01-02",
     "description": "Is this as good as a well-run public system can be today? Key establishment must be post-quantum for every client that supports it. Classical key establishment for the others, TLS 1.2 as a fallback, and classical certificates, are accepted until everyone can replace them. Anything deprecated is non-compliant (RFC 8996 for TLS 1.0 and 1.1, RFC 8247 and RFC 9395 for IKE). Review it against your organisation's own standard.",
     "source": "built-in",
     "do_not_trust": []
