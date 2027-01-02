@@ -41,6 +41,11 @@ func ConvertToDTLS(report *tlsreport.Report) {
 		// ("see TLS 1.3 groups"): those are DTLS lists here.
 		nameSuitesForDTLS(report.CipherSuites[i].Suites)
 	}
+	for i := range report.Certificates {
+		for j, seen := range report.Certificates[i].SeenDuring {
+			report.Certificates[i].SeenDuring[j] = dtlsHandshake(seen)
+		}
+	}
 	for i, note := range report.Notes {
 		if note == signatureNote {
 			report.Notes[i] = strings.ReplaceAll(note, "TLS 1.3", "DTLS 1.3")
@@ -49,6 +54,20 @@ func ConvertToDTLS(report *tlsreport.Report) {
 	for i, problem := range report.Problems {
 		report.Problems[i] = dtlsOffers.Replace(problem)
 	}
+}
+
+// dtlsHandshake renames the version in the name of a connection that a certificate was sent in
+// ("TLS 1.2 handshake, RSA authentication"). One that has its DTLS name already keeps it.
+func dtlsHandshake(name string) string {
+	if strings.Contains(name, "DTLS") {
+		return name
+	}
+	for version, twin := range dtlsNames {
+		if strings.Contains(name, version) {
+			return strings.Replace(name, version, twin, 1)
+		}
+	}
+	return name
 }
 
 // ConvertClientToDTLS renames what was read of a DTLS client's offer, after its ClientHello
