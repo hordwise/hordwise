@@ -1,7 +1,7 @@
 // Package vpn reads the machine's own IPsec (strongSwan, Libreswan) and
 // WireGuard: which software it has (software.go) and what its settings say
-// (vpnconfig/), and puts them in the report (this file). They are judged from the
-// report, by subject/vpn.
+// (vpnconfig/), and puts them in the report (this file). On Windows it reads Windows' own
+// VPN server (windowsserver.go). They are judged from the report, by subject/vpn.
 package vpn
 
 import (
@@ -16,6 +16,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/vpnreport"
 	"github.com/hordwise/hordwise/internal/scan/host/collecting"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/vpn/vpnconfig"
+	"github.com/hordwise/hordwise/internal/scan/host/sysconfig"
 )
 
 // Collector reads the VPN software and its settings. It holds nothing.
@@ -27,32 +28,33 @@ var (
 	_ collecting.Watched    = Collector{}
 )
 
-// The note for Windows says what is missing there, where the lack of a VPN section could
+// The notes for Windows say what is missing there, where the lack of a VPN section could
 // be read as the lack of a VPN.
 const (
-	windowsNote = "Hordwise does not read VPN settings on Windows, which means that any VPN connections on this machine are missing from this report."
-	serverNote  = " Routing and Remote Access is running, which means that this machine may be a VPN server."
-	scanNote    = " To check a VPN server, scan it over the network."
+	windowsNote = "Hordwise does not read VPN settings on Windows, except those of Windows' own VPN server, which is not set up here. Any other VPN connections on this machine are missing from this report. To check a VPN server, scan it over the network."
+	serverNote  = "Hordwise reads the settings of Windows' own VPN server, but no other VPN settings on Windows. Any VPN connections that this machine makes to other servers are missing from this report."
 )
-
-// noteForWindows is the whole note. routing says that Routing and Remote Access is
-// running, the Windows service that a VPN server is part of (it can be only a router).
-func noteForWindows(routing bool) string {
-	if routing {
-		return windowsNote + serverNote + scanNote
-	}
-	return windowsNote + scanNote
-}
 
 // Collect finds the IPsec software and reads the settings. It needs the
 // packages, so it runs after they are in the report.
 func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
 	if runtime.GOOS == "windows" {
-		report.Notes = append(report.Notes, noteForWindows(routingRuns()))
+		collectWindows(report, sysconfig.SystemRegistry(), routingRuns())
 		return
 	}
 	collectSoftware(report, root)
 	collectVPN(report, root)
+}
+
+// collectWindows reads the settings of Windows' own VPN server, and says what is not read.
+func collectWindows(report *machinereport.Report, registry sysconfig.Registry, running bool) {
+	server := readWindowsServer(registry, running)
+	if server == nil {
+		report.Notes = append(report.Notes, windowsNote)
+		return
+	}
+	report.VPN = &vpnreport.Settings{IPsec: []vpnreport.IPsecConnection{}, WireGuard: []vpnreport.WireGuardTunnel{}, NotRead: []string{}, WindowsServer: server}
+	report.Notes = append(report.Notes, serverNote)
 }
 
 // collectVPN reads the VPN settings of a Linux or FreeBSD machine. Nothing

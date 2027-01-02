@@ -34,6 +34,11 @@ import (
 	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
+// windowsVendor is what Windows' own VPN server calls itself. With PPTP off it can still accept the
+// control connection, and then never answers a call (measured on Server 2022 and the Server 2028
+// preview). A scan does not place calls, as a server may take one for a real connection.
+const windowsVendor = "Microsoft"
+
 // Scanner holds the settings for checking one PPTP server.
 type Scanner struct {
 	// Address is the "ip:port" to connect to.
@@ -86,7 +91,11 @@ func (s *Scanner) Scan() *pptpreport.Report {
 		"PPTP cannot be made post-quantum, as it has no public-key cryptography. "+
 			"PPTP logins usually use MS-CHAPv2, which has been broken since 2012. Its encryption (MPPE) uses RC4, which is broken too"+
 			wording.Advice+"consider moving to IKEv2/IPsec or a TLS-based VPN.",
-		"Hordwise only opened PPTP's control connection and closed it again. It did not try to log in.")
+		"Hordwise only opened PPTP's control connection and closed it again. It did not try to log in, and cannot tell whether anyone can connect.")
+	if report.Vendor == windowsVendor {
+		report.Notes = append(report.Notes, "Windows can answer on this port even if PPTP is turned off in its VPN server. "+
+			"To check the setting, run `hordwise host` on that machine as administrator.")
+	}
 	return report
 }
 

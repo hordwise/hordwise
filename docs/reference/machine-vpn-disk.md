@@ -16,11 +16,11 @@ rights for a full answer.
 ## VPN
 
 VPN checks work on Linux and FreeBSD. The answer covers two things: the
-**software** installed and the **settings** of each connection.
+**software** installed and the **settings** of each connection. On Windows, Hordwise reads
+[Windows' own VPN server](#windows-vpn-server).
 
-On Windows and macOS, the report says *VPN not checked* and has a note, as Hordwise does not read VPN settings there.
-On Windows, the note also says when Routing and Remote Access is running, which is Windows' own VPN server. To
-check a VPN server, such as SSTP or IKEv2, [scan it over the network](service-scans.md).
+On macOS, and on a Windows machine that is not a VPN server, the report says *VPN not checked* and has a note, as
+Hordwise does not read other VPN settings there.
 
 Hordwise judges only key establishment. The other algorithms in a connection's proposals,
 such as its ciphers, are listed but not judged:
@@ -80,9 +80,38 @@ key while the tunnel runs. Such a tunnel shows as not ready although it is
 safe, as the key is never written to a file. The same applies to a key added by
 `wg set` or a `PostUp` command.
 
+### Windows VPN server
+
+Windows Server has a VPN server of its own, Routing and Remote Access. Hordwise reads which types of VPN are on,
+and what each one allows:
+
+```text
+  TYPE   STATE  POST-QUANTUM  REASON
+  -----  -----  ------------  --------------------------------------------------
+  IKEv2  on     not ready     Windows' default policy for IKEv2 has no ML-KEM
+  SSTP   on     ready         Uses Windows' own TLS (SChannel), which has ML-KEM
+  L2TP   off
+  PPTP   off
+```
+
+| Type | What its answer depends on |
+| --- | --- |
+| IKEv2 | Always *not ready*, as Windows offers no ML-KEM for it. By default it allows only 1024-bit Diffie-Hellman, which is weak today as well. |
+| SSTP | Windows' own TLS. It is ready if that has ML-KEM. |
+| L2TP | Always *not ready*, as it uses IKEv1. |
+| PPTP | Always *not ready*. Its login and encryption are broken too. |
+
+A custom policy for IKEv2 or L2TP is listed with its key establishment, encryption and integrity. Without one, the key
+establishment shown is that of Windows' default policy, as Hordwise's own tests found it.
+
+- **Settings count from the next start of the service.** If someone has changed them since, the server still
+  works by the old ones.
+- **PPTP can answer on port 1723 even when it is off.** This report shows whether it is really on.
+- **VPN connections that the machine makes to other servers** are not read.
+
 ### What is read
 
-Only files are read. No program is run, and private keys are never read. A
+Only files are read, and on Windows the registry. No program is run, and private keys are never read. A
 policy file changes the VPN answer only if it
 [stops trusting](policies.md#stop-trusting-an-algorithm) ML-KEM.
 
@@ -236,7 +265,7 @@ It is for information only and changes no answer.
 
 ## Limits
 
-- **VPN on Windows and macOS** is not looked at.
+- **VPN on macOS** is not looked at, and on Windows only its own VPN server is.
 - **OpenVPN** is not in the VPN section, as it uses TLS: its settings are under
   [Services' TLS settings](machine-services.md#services-tls-settings).
 - **Other mesh VPNs** (such as Nebula and ZeroTier) are not looked for on the machine.

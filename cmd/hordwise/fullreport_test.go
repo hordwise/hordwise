@@ -285,6 +285,10 @@ func windowsMachine() *machinereport.Report {
 		WinHTTP: []windowsreport.WinHTTPSetting{{Programs: "64-bit", Protocols: []string{"TLS 1.2", "TLS 1.3"}, AllowsTLS13: true}, {Programs: "32-bit", Protocols: []string{"TLS 1.0"}}},
 		DiskEncryption: &diskreport.Encryption{DisksNotReadable: 1, Volumes: []diskreport.Volume{{Device: "C:", Format: "BitLocker", Unprotected: true, Cipher: "XTS-AES 128", KeyBits: 256, Algorithm: aes, Primitives: aesPrimitives,
 			Unlock: []diskreport.UnlockMethod{{Type: "clear key", PublicKey: scalar.No}}}}},
+		// IKEv2 has a policy of its own, and L2TP Windows' default one.
+		VPN: &vpnreport.Settings{WindowsServer: &vpnreport.WindowsServer{Running: true, Types: []vpnreport.WindowsVPNType{
+			{Name: vpnreport.TypeIKEv2, On: true, EncryptionLevel: "optional", CustomPolicy: &vpnreport.WindowsIPsecPolicy{KeyEstablishment: ikereport.DescribeKeyEstablishment(20), Encryption: "AES-GCM-16 (256-bit key)", Integrity: "SHA-384"}},
+			{Name: vpnreport.TypeSSTP, On: true}, {Name: vpnreport.TypeL2TP, On: true, EncryptionLevel: "maximum"}, {Name: vpnreport.TypePPTP, On: true}}}},
 		TPM:        &diskreport.TPM{Version: "1.2", Note: "too old for Secure Boot measurements"},
 		RefusedCAs: []trustreport.RefusedCAs{},
 		Certificates: []certreport.MachineCertificate{{Store: `HKLM\SOFTWARE\Microsoft\SystemCertificates\MY`, Owner: "machine", Subject: "CN=log encryption", Issuer: "CN=log encryption",

@@ -4064,7 +4064,7 @@
               "type": "null"
             }
           ],
-          "description": "IPsec and WireGuard settings; null where there are none."
+          "description": "The settings of IPsec, WireGuard and Windows' own VPN server; null where there are none."
         },
         "vpn_software": {
           "description": "The IPsec software found, whether or not connections are set up.",
@@ -8738,6 +8738,10 @@
           },
           "type": "array"
         },
+        "windows_server": {
+          "$ref": "#/$defs/vpnreport.WindowsServer",
+          "description": "Windows' own VPN server (Routing and Remote Access); absent if it is not set up."
+        },
         "wireguard": {
           "description": "The WireGuard tunnels.",
           "items": {
@@ -8750,6 +8754,87 @@
         "ipsec",
         "not_read",
         "wireguard"
+      ],
+      "type": "object"
+    },
+    "vpnreport.WindowsIPsecPolicy": {
+      "description": "A custom policy for how connections are set up (IKE).",
+      "properties": {
+        "encryption": {
+          "description": "The cipher.",
+          "type": "string"
+        },
+        "integrity": {
+          "description": "The hash.",
+          "type": "string"
+        },
+        "key_establishment": {
+          "$ref": "#/$defs/ikereport.AlgorithmReport",
+          "description": "The key establishment method."
+        }
+      },
+      "required": [
+        "encryption",
+        "integrity",
+        "key_establishment"
+      ],
+      "type": "object"
+    },
+    "vpnreport.WindowsServer": {
+      "description": "Windows' own VPN server.",
+      "properties": {
+        "running": {
+          "description": "Whether the service was running during the scan.",
+          "type": "boolean"
+        },
+        "types": {
+          "description": "The types of VPN it has, those that are off too.",
+          "items": {
+            "$ref": "#/$defs/vpnreport.WindowsVPNType"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "running",
+        "types"
+      ],
+      "type": "object"
+    },
+    "vpnreport.WindowsVPNType": {
+      "description": "A type of VPN of Windows' server.",
+      "properties": {
+        "custom_policy": {
+          "$ref": "#/$defs/vpnreport.WindowsIPsecPolicy",
+          "description": "The one policy allowed, if an administrator has set one; absent where Windows' default ones apply."
+        },
+        "encryption_level": {
+          "description": "What the server asks of the traffic's encryption (IKEv2 and L2TP). Windows' default is optional.",
+          "type": "string"
+        },
+        "name": {
+          "description": "The type.",
+          "examples": [
+            "IKEv2",
+            "SSTP",
+            "L2TP",
+            "PPTP"
+          ],
+          "type": "string"
+        },
+        "on": {
+          "description": "Whether it accepts connections, by its settings.",
+          "type": "boolean"
+        },
+        "tls_elsewhere": {
+          "description": "Whether another machine in front of this one handles TLS (SSTP).",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "on",
+        "tls_elsewhere"
       ],
       "type": "object"
     },

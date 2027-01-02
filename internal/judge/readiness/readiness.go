@@ -47,7 +47,8 @@ func reportParts(parts []subject.StackPart) []machinereport.PQPart {
 // Assess works out the readiness summary from a report.
 func Assess(subjects subject.Set, report *machinereport.Report) *machinereport.PQReadiness {
 	r := &machinereport.PQReadiness{Answers: machinereport.Answers{}, NotChecked: []string{}}
-	if report.Machine.OS == "windows" || report.Machine.OS == "darwin" { // whose VPN settings are not read
+	// VPN settings are not read on macOS, nor on Windows but for those of its own VPN server.
+	if report.Machine.OS == "darwin" || report.Machine.OS == "windows" && (report.VPN == nil || report.VPN.WindowsServer == nil) {
 		r.NotChecked = append(r.NotChecked, machinereport.AnswerVPN)
 	}
 	// The entries' own answers first, as the parts below repeat them.

@@ -1,5 +1,5 @@
 // Package vpnreport is the part of a machine's report about its VPNs: the
-// IPsec connections, the WireGuard tunnels and the software.
+// IPsec connections, the WireGuard tunnels, Windows' VPN server and the software.
 package vpnreport
 
 import (
@@ -14,6 +14,48 @@ type Settings struct {
 	// NotRead lists settings files or folders that exist but could not be
 	// read (usually because only root may), so some may be missing.
 	NotRead []string `json:"not_read"`
+	// WindowsServer is Windows' own VPN server; nil if it is not set up.
+	WindowsServer *WindowsServer `json:"windows_server,omitempty"`
+}
+
+// WindowsServer is the VPN server that is part of Windows, Routing and Remote Access (RRAS).
+type WindowsServer struct {
+	// Running says whether the service ran during the scan. One that does not is still
+	// listed if it is not disabled, as it can be started at any time.
+	Running bool `json:"running"`
+	// Types are all four types of VPN, those that are off too.
+	Types []WindowsVPNType `json:"types"`
+}
+
+// The types of VPN that Windows' server has.
+const (
+	TypeIKEv2 = "IKEv2"
+	TypeSSTP  = "SSTP"
+	TypeL2TP  = "L2TP"
+	TypePPTP  = "PPTP"
+)
+
+// WindowsVPNType is one type of VPN of Windows' server.
+type WindowsVPNType struct {
+	Name string `json:"name"` // TypeIKEv2 and the others
+	On   bool   `json:"on"`
+	// EncryptionLevel is what the server asks of the traffic's encryption (IKEv2 and L2TP):
+	// "none", "optional" (Windows' default), "required" or "maximum".
+	EncryptionLevel string `json:"encryption_level,omitempty"`
+	// CustomPolicy is the one policy allowed, if an administrator has set one. Without
+	// it Windows' own default ones apply.
+	CustomPolicy *WindowsIPsecPolicy `json:"custom_policy,omitempty"`
+	// TLSElsewhere says that the server does not use TLS itself, as another machine in front
+	// of it does (SSTP).
+	TLSElsewhere bool `json:"tls_elsewhere"`
+}
+
+// WindowsIPsecPolicy is how the two sides set up a connection (IKE). Windows' names are
+// written as those that a network scan of IKE gives.
+type WindowsIPsecPolicy struct {
+	KeyEstablishment ikereport.AlgorithmReport `json:"key_establishment"`
+	Encryption       string                    `json:"encryption"`
+	Integrity        string                    `json:"integrity"`
 }
 
 // What Program.MLKEMSetting says.
@@ -94,6 +136,9 @@ const (
 	// any other. A tunnel with no peers is not judged.
 	PartWireGuardKex          = "wireguard_key_establishment"
 	PartWireGuardKexPreshared = "wireguard_key_establishment_preshared"
+
+	// The protocol's name ("PPTP"), for one that is judged as a whole. Windows' server.
+	PartVPNProtocol = "vpn_protocol"
 )
 
 // LibreswanPackage is the name of the package that Libreswan comes in.

@@ -159,6 +159,8 @@ network that loses many packets, it can miss results.
   [SQL Server and TLS 1.3](#sql-server-and-tls-13).
 - **Oracle Net and PPTP** are each non-compliant as a whole, as they have no
   modern public-key cryptography to list.
+- **A PPTP answer does not prove that anyone can connect.** Windows can answer on port 1723 even if PPTP is turned
+  off. A [machine scan](machine-vpn-disk.md#windows-vpn-server) of that server shows whether it is on.
 
 ### SQL Server and TLS 1.3
 

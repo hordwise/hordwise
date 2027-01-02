@@ -112,7 +112,7 @@ var offered = map[string]map[string][]string{
 		"openssh_client":       {"Sectioned", "Described", "Showing", "Stacked", "Tabled"},
 		"tls_stacks":           {},
 		"ssh_stacks":           {},
-		"vpn":                  {"Sectioned", "Showing", "Stacked", "Answering"},
+		"vpn":                  {"Sectioned", "Showing", "Concluding", "Stacked", "Answering"},
 		"schannel":             {"Sectioned", "Showing", "Stacked", "Tabled"},
 		"dotnet_framework":     {"Sectioned", "Described", "Stacked"},
 		"kerberos":             {"Sectioned", "Showing"},

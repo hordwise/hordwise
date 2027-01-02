@@ -310,14 +310,24 @@ The Windows VPN server (RRAS) on the same machine was scanned for IKEv2, IKEv1 a
 - With a custom policy (P-384, AES-GCM-256, SHA-384) the IKEv2 report matched it.
 - With two more custom policies (2026-12-31), the IKEv2 report matched each: 2048-bit Diffie-Hellman with AES-CBC-256 and SHA-256, and P-256 with AES-GCM-128 and SHA-384.
 - SSTP (2026-12-31), with IIS stopped, and the server confirmed by a real SSTP request: *PQ with fallback*, as it uses Windows' own TLS.
-- PPTP (2026-12-31): reported when its ports were turned on, and nothing was listening on port 1723 when they were off.
+- PPTP (2026-12-31): reported when its ports were turned on.
 - IKEv1 was accepted whether L2TP was turned on or off, and with each custom policy. A separate check, which did not use Hordwise, agreed.
+
+On 2027-01-02 its settings were changed on the Server 2028 preview (build 29706), and compared with what it then accepted:
+
+- IKEv2 accepted 1024-bit Diffie-Hellman only, at all four encryption levels. The highest, maximum, left AES-256 as the only cipher.
+- L2TP's default policy accepted P-384 and 1024-bit Diffie-Hellman, both with SHA-1. This check did not use Hordwise, which lists no IKEv1 algorithms.
+- With a custom L2TP policy (2048-bit Diffie-Hellman, AES-256, SHA-256) it accepted exactly that.
+- Machine scans listed the right types as on, and the right policy: Windows' default, and a custom one (P-384, AES-GCM-256, SHA-384).
+- PPTP answered on port 1723 even when it was off, after the machine was restarted too. It accepted a call only when it was on.
 
 The Windows VPN server on Windows Server 2022 (build 20348.2227) was scanned for IKEv2, IKEv1, PPTP and SSTP on 2026-12-31.
 
 - By default: the same IKEv2 answers as the Server 2028 preview, IKEv1 accepted, and PPTP answering.
 - With two custom policies (2048-bit Diffie-Hellman with AES-CBC-256 and SHA-256, and P-384 with AES-GCM-256 and SHA-384) the IKEv2 report matched each.
-- PPTP was no longer found once its ports were turned off. IKEv1 was still accepted with L2TP turned off.
+- IKEv1 was still accepted with L2TP turned off.
+- PPTP (2027-01-02): with it turned off, port 1723 still answered, after a restart of the service and of the machine. It accepted a call only when PPTP was on.
+- A VPN service that hung and was stopped by force left port 1723 closed until the machine was restarted, even with PPTP on (seen on the Server 2028 preview).
 - SSTP, with IIS stopped, and the server confirmed by a real SSTP request: *No PQ*, with TLS 1.0 to 1.3 accepted. OpenSSL agreed on the TLS versions and on the TLS 1.3 groups it was asked about.
 - A machine scan listed the certificate of the SSTP service, and said that the machine may be a VPN server.
 
