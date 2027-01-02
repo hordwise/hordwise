@@ -529,7 +529,7 @@ openssl_fips_only: Each OpenSSL whose openssl.cnf leaves it only the algorithms 
 schannel: Windows' own TLS settings; null on other systems.
 dotnet_framework: The .NET Framework and its TLS settings (Windows).
 kerberos: The encryption types that Kerberos's own settings name (krb5.conf, a server's kdc.conf, and Windows' registry), and Windows' default ones in a domain. What a crypto policy allows is in crypto_policy.
-smb: The two sides of Windows' file sharing (SMB), and the versions and ciphers that each allows. A side that is switched off is left out.
+smb: The two sides of Windows' file sharing (SMB), or Samba's server, and the versions and ciphers that each allows. A side that is switched off is left out.
 winhttp: WinHTTP's protocol settings, where set (Windows).
 service_check: Results from connecting to the machine's own services; null unless you asked.
 service_settings: The TLS settings of installed services.
@@ -1014,7 +1014,9 @@ built_for: The .NET Framework version it was built for.
 config: Its configuration file.
 why: A sentence saying what in the program's files matters.
 
-== smbreport.Side: One side of Windows' file sharing (SMB).
+== smbreport.Side: One side of file sharing (SMB).
+software: What shares the files. {Windows|Samba}
+file: Samba's settings file.
 server: Whether it is the side that shares this machine's files. The other uses files that other machines share.
 versions: The versions allowed, the newest first. Their primitives are the algorithms that can sign messages.
 ciphers: The ciphers that can encrypt a connection, the preferred first; empty if no version allowed can encrypt.

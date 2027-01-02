@@ -173,7 +173,7 @@ sends only the first message of a connection, about 12 times, and never logs in.
 - ***Not applicable*** means that there is no key establishment to judge. The keys come from the login, which uses a
   password or Kerberos.
 - **Whether the server requires encryption** shows only after a login, and the report cannot say. A
-  [machine scan](machine-vpn-disk.md#file-sharing-on-windows-smb) of Windows shows it.
+  [machine scan](machine-vpn-disk.md#file-sharing-smb) of Windows or Samba shows it.
 - **SMB over QUIC** uses TLS. Scan UDP port 443 with `--protocol quic`.
 
 ### Other notes

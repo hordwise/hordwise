@@ -1,7 +1,7 @@
-// Package smb reads which versions and ciphers Windows' file sharing (SMB) allows, from the
-// registry. Every user may read it.
+// Package smb reads which versions and ciphers file sharing (SMB) allows: Windows' own, in this
+// file, and that of Samba, in samba.go.
 //
-// Measured on Windows Server 2022 and the Server 2028 preview, by what the server answered and
+// Windows' settings are in the registry, which every user may read. Measured on Windows Server 2022 and the Server 2028 preview, by what the server answered and
 // what the client offered, and on Server 2016, 2019 and 2025 with nothing set:
 //
 //   - Group policy has a key for each side. A value there wins over the same one in the service's
@@ -107,7 +107,7 @@ func (s side) integer(registry sysconfig.Registry, name string, otherwise uint64
 
 // read works out what one side allows.
 func (s side) read(registry sysconfig.Registry, build int) smbreport.Side {
-	found := smbreport.Side{Server: s.server, Versions: []settingreport.Algorithm{}, Ciphers: []settingreport.Algorithm{}}
+	found := smbreport.Side{Software: smbreport.Windows, Server: s.server, Versions: []settingreport.Algorithm{}, Ciphers: []settingreport.Algorithm{}}
 
 	lowest, highest := uint64(0), uint64(0xffff)
 	if build >= firstWithVersions {

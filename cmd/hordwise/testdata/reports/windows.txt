@@ -275,9 +275,19 @@ PLATFORMS
 
   FILE SHARING (SMB)
   ------------------
-    Windows shares files with SMB. This section lists the versions and ciphers that its settings allow.
-    SMB can sign its messages, which shows that nobody has changed them, and it can encrypt them. It uses
-    no public-key cryptography of its own, which is what a quantum computer could break.
+    SMB is how Windows shares files, and Samba does the same on other systems. This section lists the
+    versions and ciphers that the settings allow. SMB can sign its messages, which shows that nobody has
+    changed them, and it can encrypt them. It uses no public-key cryptography of its own, which is what a
+    quantum computer could break.
+
+    Sharing this machine's files
+    ----------------------------
+      Samba's settings:  /etc/samba/smb.conf
+      Encryption:        not possible with the versions and ciphers allowed
+
+      VERSION  SIGNS WITH  POLICY COMPLIANCE
+      -------  ----------  ---------------------------
+      SMB 1    MD5         non-compliant (MD5: broken)
 
     Sharing this machine's files
     ----------------------------

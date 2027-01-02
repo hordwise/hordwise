@@ -237,12 +237,6 @@
     },
     {
       "part": "smb_version",
-      "item": "SMB 3.1.1",
-      "classification": "compliant",
-      "reasons": null
-    },
-    {
-      "part": "smb_version",
       "item": "SMB 1",
       "classification": "non-compliant",
       "reasons": [
@@ -253,6 +247,12 @@
           "text": "broken"
         }
       ]
+    },
+    {
+      "part": "smb_version",
+      "item": "SMB 3.1.1",
+      "classification": "compliant",
+      "reasons": null
     },
     {
       "part": "smb_cipher",
@@ -372,6 +372,7 @@
     "SChannel: allows TLS 1.0 (server) (only if an application asks for it) (TLS-1.0: deprecated by RFC 8996); allows TLS 1.1 (client) (Windows default (build 26100)) (TLS-1.1: deprecated by RFC 8996); accepts keys down to 1024 bits for Diffie-Hellman, as a client (Windows default (build 26100)) (FFDH-1024: Diffie-Hellman group too small)",
     "Kerberos setting `permitted_enctypes` in /usr/local/etc/krb5.conf: allows encryption type arcfour-hmac (RC4: broken, and deprecated by the standards for TLS, SSH and Kerberos; HMAC-MD5: broken)",
     "Windows' default for Kerberos: allows encryption type arcfour-hmac (RC4: broken, and deprecated by the standards for TLS, SSH and Kerberos; HMAC-MD5: broken)",
+    "Samba file sharing (SMB): allows SMB 1 (MD5: broken)",
     "Windows file sharing (SMB): allows SMB 1 (MD5: broken)",
     "Windows VPN server allows IKEv2 key establishment: ECP-384 (NIST P-384) (P-384: quantum-vulnerable)",
     "Windows VPN server allows L2TP key establishment: ECP-384 (NIST P-384) (P-384: quantum-vulnerable)",

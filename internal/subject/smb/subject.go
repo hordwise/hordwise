@@ -1,5 +1,5 @@
-// Package smb is the subject (see package subject) of Windows' file sharing, SMB: which versions
-// its settings allow, by what each signs its messages with, and which ciphers.
+// Package smb is the subject (see package subject) of file sharing (SMB), by Windows or Samba: which
+// versions the settings allow, by what each signs its messages with, and which ciphers.
 //
 // Reading the settings is package collectors/smb. SMB has no public-key cryptography of its own,
 // and has no part in the answers about post-quantum readiness. (SMB over QUIC has TLS's, which a
@@ -23,10 +23,11 @@ import (
 // Name is the subject's name.
 const Name = "smb"
 
-// What the findings call the two sides.
+// What the findings call the two sides of Windows, and Samba.
 const (
 	sharing = "Windows file sharing (SMB)"
 	using   = "Windows' use of shared files (SMB)"
+	samba   = "Samba file sharing (SMB)"
 )
 
 // Subject holds nothing.
@@ -45,7 +46,7 @@ func (Subject) Section() subject.Section { return subject.SectionPlatforms }
 
 // Shown says which findings the section shows with their verdicts.
 func (Subject) Shown() subject.Shown {
-	return subject.Shown{Starts: []string{sharing + ":", using + ":"}}
+	return subject.Shown{Starts: []string{sharing + ":", using + ":", samba + ":"}}
 }
 
 // ReadinessAnswer is empty, and Readiness gives no parts: there is no public key.
@@ -55,13 +56,21 @@ func (Subject) Readiness(*machinereport.Report) []machinereport.PQPart { return 
 
 func (Subject) Present(report *machinereport.Report) bool { return len(report.SMB) > 0 }
 
+// called is what the findings and the CBOM call a side.
+func called(side smbreport.Side) string {
+	switch {
+	case side.Software == smbreport.Samba:
+		return samba
+	case side.Server:
+		return sharing
+	}
+	return using
+}
+
 // Judge classifies each version by what signs its messages, and each cipher.
 func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subject.HostFindings) {
 	for _, side := range report.SMB {
-		about := using
-		if side.Server {
-			about = sharing
-		}
+		about := called(side)
 		for _, v := range side.Versions {
 			verdict := c.Classify(subject.ProtocolMachine, v.Name, v.Primitives)
 			f.Judge(smbreport.PartVersion, v.Name, verdict)
@@ -78,7 +87,7 @@ func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subje
 // Draw shows each side, or the two as one if they allow the same.
 func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machinereport.PQReadiness, d subject.Drawing) {
 	d.Heading("FILE SHARING (SMB)")
-	d.Explain("Windows shares files with SMB. This section lists the versions and ciphers that its settings allow. " +
+	d.Explain("SMB is how Windows shares files, and Samba does the same on other systems. This section lists the versions and ciphers that the settings allow. " +
 		"SMB can sign its messages, which shows that nobody has changed them, and it can encrypt them. " +
 		"It uses no public-key cryptography of its own, which is what a quantum computer could break.")
 	if sides := report.SMB; len(sides) == 2 && same(sides[0], sides[1]) {
@@ -109,7 +118,11 @@ func draw(side smbreport.Side, title string, v *judgement.Report, d subject.Draw
 	if len(side.Ciphers) == 0 {
 		encryption = "not possible with the versions and ciphers allowed"
 	}
-	d.Table(4, [][]string{{"Encryption:", encryption}})
+	rows := [][]string{{"Encryption:", encryption}}
+	if side.File != "" {
+		rows = append([][]string{{"Samba's settings:", side.File}}, rows...)
+	}
+	d.Table(4, rows)
 
 	drawVersions(4, side.Versions, v, d)
 	if len(side.Ciphers) > 0 {
@@ -138,12 +151,15 @@ func drawCiphers(indent int, ciphers []settingreport.Algorithm, v *judgement.Rep
 // AddToCBOM adds a component for each side, which points at its algorithms.
 func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 	for _, side := range report.SMB {
-		ref, name := "protocol:smb:client", using
+		ref, source := "protocol:smb:client", "Windows' registry"
 		if side.Server {
-			ref, name = "protocol:smb:server", sharing
+			ref = "protocol:smb:server"
 		}
-		made := component(ref, name, side.Versions, side.Ciphers)
-		made.Properties = append(made.Properties, subject.Property{Name: "hordwise:source", Value: "Windows' registry"})
+		if side.File != "" {
+			ref, source = ref+":"+side.File, side.File
+		}
+		made := component(ref, called(side), side.Versions, side.Ciphers)
+		made.Properties = append(made.Properties, subject.Property{Name: "hordwise:source", Value: source})
 		b.AddProtocol(made)
 	}
 }

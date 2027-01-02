@@ -802,6 +802,55 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "algorithm:MD5",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.2.5",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "MD5",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "MD5"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:smb:server:/etc/samba/smb.conf",
+      "name": "Samba file sharing (SMB)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:MD5"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:smb-version",
+          "value": "SMB 1"
+        },
+        {
+          "name": "hordwise:source",
+          "value": "/etc/samba/smb.conf"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "algorithm:AES-GMAC",
       "name": "AES-GMAC",
       "cryptoProperties": {
@@ -860,28 +909,6 @@
         {
           "name": "hordwise:primitives",
           "value": "HMAC-SHA-256"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "algorithm:MD5",
-      "name": "MD5",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "oid": "1.2.840.113549.2.5",
-        "algorithmProperties": {
-          "primitive": "hash",
-          "algorithmFamily": "MD5",
-          "cryptoFunctions": [
-            "digest"
-          ]
-        }
-      },
-      "properties": [
-        {
-          "name": "hordwise:primitives",
-          "value": "MD5"
         }
       ]
     },

@@ -163,7 +163,7 @@ type Report struct {
 	// Kerberos are the encryption types that Kerberos's own settings name.
 	Kerberos []kerberosreport.Setting `json:"kerberos"`
 
-	// SMB are the two sides of file sharing, and what each allows (Windows).
+	// SMB are the two sides of Windows' file sharing, or Samba's server, and what each allows.
 	SMB []smbreport.Side `json:"smb"`
 
 	// DotNet is the .NET Framework and its TLS settings (Windows).

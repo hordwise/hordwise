@@ -1,12 +1,12 @@
 # VPN, file sharing and disks on a machine
 
-How `hordwise host` judges a machine's VPN connections, Windows' file sharing, and encrypted disks. VPNs and disks
+How `hordwise host` judges a machine's VPN connections, its file sharing, and encrypted disks. VPNs and disks
 need root or administrator rights for a full answer.
 
 ## Contents
 
 - [VPN](#vpn)
-- [File sharing on Windows (SMB)](#file-sharing-on-windows-smb)
+- [File sharing (SMB)](#file-sharing-smb)
 - [Disk encryption](#disk-encryption)
 - [Recovery agents and Network Unlock](#recovery-agents-and-network-unlock)
 - [Tang server keys](#tang-server-keys)
@@ -129,10 +129,11 @@ A Libreswan or strongSwan connection in `ipsec.conf` is left out if it is never
 loaded: one with `auto=ignore`, or one with no `auto=` that others copy with
 `also=`. A tunnel whose key NetworkManager keeps outside the file is also unknown.
 
-## File sharing on Windows (SMB)
+## File sharing (SMB)
 
-Windows shares files with SMB. The report lists the versions and ciphers that its settings allow, for the files that
-this machine shares and for those it uses on other machines:
+SMB is how Windows shares files, and Samba does the same on Linux and FreeBSD. The report lists the versions and
+ciphers that the settings allow. Windows has separate settings for the files that this machine shares and for those it
+uses on other machines:
 
 ```text
   Encryption:  not required for every connection
@@ -153,7 +154,19 @@ this machine shares and for those it uses on other machines:
   TLS, which a [network scan](service-scans.md) of UDP port 443 shows.
 - **A changed setting** may count only after the service is next started.
 
-Samba's own settings for SMB are not read. To see what Samba accepts, [scan port 445](service-scans.md#smb).
+### Samba
+
+Hordwise reads `smb.conf` if Samba's file server is installed, running or not. What counts without a setting depends on
+the Samba, and is read from its own files.
+
+- **SMB 1** is listed only if the settings allow it and this Samba has it. openSUSE's is built without it.
+- **SMB 3.0** is left out if the settings take away AES-128-CCM or AES-128-CMAC, as it has nothing else. SMB 2 is
+  left out without HMAC-SHA256.
+- **AES-GMAC** is listed only for a Samba that still has it. Security updates took it out (CVE-2026-126983).
+- **Not read:** settings of one share alone, those that Samba keeps in its registry (a note says so), what Samba uses as
+  a client, and Samba in containers.
+
+To see what a running Samba accepts, [scan port 445](service-scans.md#smb).
 
 ## Disk encryption
 

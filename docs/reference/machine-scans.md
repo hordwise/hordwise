@@ -34,7 +34,7 @@ This page covers running the scan. Five more explain what it finds:
 | SSH server, client and the keys that can log in | [SSH](machine-ssh.md) |
 | Services' settings, and listening services | [Services](machine-services.md) |
 | Certificates, trusted authorities and signing keys | [Certificates and keys](machine-certificates.md) |
-| VPN, Windows' file sharing, disk encryption and the security chip (TPM) | [VPN, file sharing and disks](machine-vpn-disk.md) |
+| VPN, file sharing (SMB), disk encryption and the security chip (TPM) | [VPN, file sharing and disks](machine-vpn-disk.md) |
 
 ## Run it as administrator
 
