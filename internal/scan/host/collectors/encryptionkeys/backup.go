@@ -25,6 +25,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -126,7 +127,7 @@ func (p *programKeys) readNamed(files []string) {
 //
 // The private one can be listed already, if the program's settings name it and not the public one.
 func (p *programKeys) addPair(private, public string, pair keyPair) {
-	private, public = asFound(private), asFound(public)
+	private, public = p.asFound(private), p.asFound(public)
 	p.add(private, pair.program, pair.use)
 	at := slices.IndexFunc(p.keys, func(key encryptionkeyreport.Key) bool { return key.File == private })
 	if at < 0 {
@@ -146,7 +147,7 @@ func (p *programKeys) addPair(private, public string, pair keyPair) {
 
 // add lists the key in a file, unless it is listed already or the file has no key.
 func (p *programKeys) add(file, program, use string) {
-	file = asFound(file)
+	file = p.asFound(file)
 	if p.listed[file] {
 		return
 	}
@@ -179,12 +180,25 @@ func (p *programKeys) add(file, program, use string) {
 
 // asFound writes a path from a program's settings as the search of the disk does, so that one file
 // is not taken for two: "C:/keys/a.pem" is C:\keys\a.pem on Windows, and "/srv//a.pem" is /srv/a.pem.
+//
+// On Windows a path can also leave out the drive, as in "/keys/a.pem". It is then on the drive that
+// Hordwise runs from, which is also where such a file is opened. Under another root there are no
+// drives, and the path only loses what is superfluous.
+//
 // A path that is not a full one on this system is left as it is.
-func asFound(path string) string {
-	if !filepath.IsAbs(path) {
-		return path
+func (p *programKeys) asFound(file string) string {
+	if filepath.IsAbs(file) {
+		return filepath.Clean(file)
 	}
-	return filepath.Clean(path)
+	if !strings.HasPrefix(file, "/") {
+		return file
+	}
+	if p.root == "" || p.root == "/" {
+		if full, err := filepath.Abs(file); err == nil {
+			return full
+		}
+	}
+	return path.Clean(file)
 }
 
 // noteListed keeps a file from being listed again, here or by certfiles, which is also told of the
