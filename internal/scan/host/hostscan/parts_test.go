@@ -38,6 +38,10 @@ func TestIncompleteParts(t *testing.T) {
 		}
 	}
 	cut := &tlsreport.Report{Incomplete: []string{"stopped"}}
+	readInFull := ""
+	if runtime.GOOS == "darwin" { // where only Screen Sharing is looked for, so that no check is complete
+		readInFull = coverage.ServiceCheckIncomplete
+	}
 	for _, test := range []struct {
 		name   string
 		change func(*machinereport.Report)
@@ -49,7 +53,7 @@ func TestIncompleteParts(t *testing.T) {
 		{"an archive", func(r *machinereport.Report) { r.DiskSearch = &machinereport.DiskSearch{ArchivesNotRead: 1} }, coverage.FoldersNotRead},
 		{"no programs", func(r *machinereport.Report) { r.Running = nil }, coverage.ProgramsNotSeen},
 		{"some programs", func(r *machinereport.Report) { r.Running.Complete = false }, coverage.ProgramsNotSeen},
-		{"a service read in full", probed(servicereport.Service{TLS: &tlsreport.Report{}}), ""},
+		{"a service read in full", probed(servicereport.Service{TLS: &tlsreport.Report{}}), readInFull},
 		{"a service", probed(servicereport.Service{TLS: cut}), coverage.ServiceCheckIncomplete},
 		{"a site", probed(servicereport.Service{TLS: &tlsreport.Report{}, Sites: []servicereport.SiteResult{{TLS: cut}}}), coverage.ServiceCheckIncomplete},
 		{"VPN settings read", func(r *machinereport.Report) { r.VPN = &vpnreport.Settings{} }, ""},
