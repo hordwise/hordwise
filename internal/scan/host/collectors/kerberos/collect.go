@@ -25,6 +25,10 @@ var _ collecting.Collecting = Collector{}
 // those of its images and containers. The list that a
 // crypto policy gives is reported with the policy.
 func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
+	if report.Machine.OS == "darwin" { // it has no containers of its own
+		add(report, kerberosconf.ReadMac(root), "")
+		return
+	}
 	add(report, kerberosconf.Read(root), "")
 	running := []string{}
 	if rootfs.OwnMachine(root) {
@@ -63,6 +67,8 @@ func add(report *machinereport.Report, values []kerberosconf.Value, container st
 		names := kerberosreport.Listed(value.Text)
 		if value.Realm != "" {
 			names = kerberosreport.KeyTypes(value.Text)
+		} else if slices.Contains(kerberosreport.HeimdalSettings, value.Name) {
+			names = kerberosreport.HeimdalTypes(value.Text)
 		}
 		if len(names) == 0 {
 			continue // Kerberos takes it for not set, or refuses to work
