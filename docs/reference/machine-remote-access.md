@@ -1,7 +1,7 @@
 # Remote access
 
-How `hordwise host` judges five ways in to a machine or its network: Windows' Remote Desktop, Citrix desktops, Windows'
-RADIUS server, and RustDesk and AnyDesk on any system. Run it as root or administrator, as RADIUS and most of RustDesk's settings need that.
+How `hordwise host` judges six ways in to a machine or its network: Windows' Remote Desktop, Citrix desktops, Windows'
+RADIUS server, and RustDesk, AnyDesk and NoMachine on any system. Run it as root or administrator, as RADIUS and most of RustDesk's settings need that.
 
 ## Contents
 
@@ -10,6 +10,7 @@ RADIUS server, and RustDesk and AnyDesk on any system. Run it as root or adminis
 - [RADIUS server](#radius-server)
 - [RustDesk](#rustdesk)
 - [AnyDesk](#anydesk)
+- [NoMachine](#nomachine)
 - [Limits](#limits)
 - [Next](#next)
 
@@ -200,6 +201,28 @@ the private key. **On the computer we tried, every user could read that key**, i
 ls -l /etc/anydesk/service.conf
 ```
 
+## NoMachine
+
+NoMachine accepts connections on TCP port 4000. Each side says its version, and TLS starts straight after. The Enterprise
+products also have web pages, on port 4443. The report has no section for NoMachine alone:
+
+| Where to look | What it shows |
+| --- | --- |
+| **Machine certificates** | The certificates that NoMachine made for itself, one for each port. |
+| **Listening services**, with [`--probe-services`](machine-services.md#connect-to-the-services) | The TLS versions and key establishment that each port accepts. |
+| A network scan of port 4000 | The same, and every cipher suite. The service is named *NoMachine (TLS)*. |
+| [Listening mode](listening.md) | What a NoMachine program offers when it connects. |
+
+**Check port 4000, not only the web pages.** NoMachine 10.3.10 on Linux gave two different answers on one machine:
+
+| Port | Key establishment |
+| --- | --- |
+| 4000, NoMachine's own protocol | *No PQ*. It accepts only TLS 1.2, with the curve P-256. |
+| 4443, the web pages | *PQ with fallback*, with X25519MLKEM768. |
+
+Someone who records a session on port 4000 today may be able to read it once they have a quantum computer. NoMachine's
+program offers nothing better when it connects, and Hordwise found no setting that changes this.
+
 ## Limits
 
 - **The RADIUS protocol itself** protects its messages with MD5, whatever the policies say. Hordwise does not report this.
@@ -217,6 +240,11 @@ ls -l /etc/anydesk/service.conf
   settings do not mention.
 - **Ports without TLS can stay open** when Citrix's TLS is on. Citrix's own script closes them in Windows' firewall, and the
   report does not say whether that was done.
+- **NoMachine's sound and video** can go over UDP, which a scan cannot see. [NoMachine says](https://kb.nomachine.com/AR11K00745)
+  that it encrypts them with Blowfish, and agrees the key inside the TLS connection.
+- **NoMachine on another port** is recognised by a machine scan. For a network scan, add `--protocol nomachine`.
+- **NoMachine on Windows and macOS**, and its Terminal Server products, were not tried. Its folders there are from NoMachine's
+  documentation.
 - **What Remote Desktop, Citrix and RustDesk use is not part of the machine's readiness.** Look for them under
   **Non-compliant findings**.
 

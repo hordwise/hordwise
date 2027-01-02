@@ -27,6 +27,7 @@ const (
 	LMTP       = "lmtp"
 	MySQL      = "mysql"                 // also MariaDB
 	MSSQL      = netreport.StartTLSMSSQL // Microsoft SQL Server
+	NoMachine  = "nomachine"
 )
 
 // Protocol is all there is to know of one protocol. To add another, write its
@@ -45,6 +46,10 @@ type Protocol struct {
 	// taken to speak it. For the others silence means TLS from the first
 	// byte.
 	ByPort bool
+
+	// SharedPort is true if those ports are popular for other things too, such as web servers. A
+	// silent server there is then asked first (Answers), and the port alone says nothing.
+	SharedPort bool
 
 	// Greets recognises what a server of this protocol sends first. nil if it
 	// waits for the client.
@@ -118,6 +123,8 @@ var protocols = []Protocol{
 	{Name: LMTP, Service: "LMTP (STARTTLS)", Ports: []int{24},
 		Greets:    func(g Greeting) bool { return g.by220() == LMTP },
 		negotiate: plain(negotiateLMTP), accept: acceptLMTP},
+	{Name: NoMachine, Service: "NoMachine (TLS)", Ports: []int{4000}, ByPort: true, SharedPort: true,
+		negotiate: plain(negotiateNoMachine), accept: acceptNoMachine},
 }
 
 // plain is a negotiation that needs no domain name.
@@ -152,6 +159,12 @@ func OnPort(port int) (Protocol, bool) {
 		}
 	}
 	return Protocol{}, false
+}
+
+// Answers asks a server that has said nothing whether it speaks this protocol, on a connection that is
+// no use afterwards. The caller sets the deadline.
+func (p Protocol) Answers(conn net.Conn) bool {
+	return p.negotiate(conn, bufio.NewReader(conn), "") == nil
 }
 
 // Greeting is what a server sent first.

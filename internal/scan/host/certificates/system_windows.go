@@ -73,6 +73,9 @@ func ReadSystem() *Result {
 	if programData := os.Getenv("ProgramData"); programData != "" {
 		result.addAnyDesk("", anyDeskWindowsFolders(programData))
 	}
+	if programFiles := os.Getenv("ProgramFiles"); programFiles != "" {
+		result.addNoMachine("", noMachineWindowsFolders(programFiles))
+	}
 	return result
 }
 

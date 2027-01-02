@@ -39,6 +39,7 @@ func TestFirstBytes(t *testing.T) {
 		{"starttls\r\n", "irc", "IRC"},
 		{"NICK me\r\n", "irc", "IRC"},
 		{postgres(8, 80877103), "postgres", "PostgreSQL"},
+		{"NXSH-10.3.10\n", "nomachine", "NoMachine"},
 		{postgres(8, 80877104), "postgres", "PostgreSQL"},
 		{postgres(8, 80877105), "", "the bytes 00 00 00 08"},
 		{postgres(9, 80877103), "", "the bytes 00 00 00 09"},

@@ -31,6 +31,7 @@ func agreeing() map[string]string {
 		Postgres:   "S",
 		MySQL:      string(mysqlGreeting()),
 		MSSQL:      string(tdsPreLoginReply(tdsEncryptOn)),
+		NoMachine:  "NXD-10.3.10\n",
 		XMPP:       stream,
 		XMPPServer: stream,
 	}
@@ -54,6 +55,7 @@ var asking = map[string]string{
 	Postgres:   postgresRequest(8, postgresGSSENCRequestCode) + postgresRequest(8, postgresSSLRequestCode),
 	MySQL:      string(mysqlSSLRequest),
 	MSSQL:      string(tdsPreLoginRequest),
+	NoMachine:  "NXSH-10.3.10\n",
 }
 
 // brokenConn is a connection that says what it is given, then ends, and on

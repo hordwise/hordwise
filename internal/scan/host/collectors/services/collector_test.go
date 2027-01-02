@@ -231,6 +231,24 @@ func TestTargetsOfRustDesk(t *testing.T) {
 	}
 }
 
+// TestTargetsOfNoMachine: its programs are known at any port, and another program on its usual port is not
+// taken for it.
+func TestTargetsOfNoMachine(t *testing.T) {
+	targets := (Collector{}).Targets(processreport.Result{Processes: []processreport.Process{
+		{Program: "/usr/bin/node", Ports: []int{3999, 4000}},
+		{Program: "/usr/NX/bin/nxd", Ports: []int{4001}},
+		{Program: `/usr/NX/bin/nxhtd.bin`, Ports: []int{4444}},
+	}})
+	got := []string{}
+	for _, target := range targets {
+		got = append(got, target.Protocol+"/"+target.NotChecked)
+	}
+	none := "/" + servicereport.NotRecognised
+	if want := []string{none, none, "nomachine/", "auto/"}; !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
 // TestTargetsOfAnyDesk: its port is looked at whatever its number, as the user can choose it.
 func TestTargetsOfAnyDesk(t *testing.T) {
 	targets := (Collector{}).Targets(processreport.Result{Processes: []processreport.Process{

@@ -66,7 +66,9 @@ func TestConversations(t *testing.T) {
 		"POP3": {"pop3", "CAPA\r\nNOOP\r\nPASS secret\r\nSTLS\r\n", "", []string{
 			"Hordwise: +OK hordwise ready", "client: CAPA", "Hordwise: +OK Capability list follows", "Hordwise: STLS", "Hordwise: .", "client: NOOP", "Hordwise: +OK",
 			"client: PASS (hidden)", "Hordwise: -ERR Command not permitted before STLS", "client: STLS", "Hordwise: +OK Begin TLS negotiation"}},
-		"POP3 leaving": {"pop3", "QUIT\r\n", "said goodbye", []string{"Hordwise: +OK hordwise ready", "client: QUIT", "Hordwise: +OK Bye"}},
+		"NoMachine":                 {"nomachine", "NXSH-10.3.10\n", "", []string{"client: NXSH-10.3.10", "Hordwise: NXD-10.3.10"}},
+		"NoMachine, another client": {"nomachine", "GET / HTTP/1.1\r\n", "did not ask for TLS", []string{"client: GET / HTTP/1.1"}},
+		"POP3 leaving":              {"pop3", "QUIT\r\n", "said goodbye", []string{"Hordwise: +OK hordwise ready", "client: QUIT", "Hordwise: +OK Bye"}},
 		"FTP": {"ftp", "FEAT\r\nNOOP\r\nUSER me\r\nAUTH TLS-C\r\n", "", []string{
 			"Hordwise: 220 hordwise FTP ready", "client: FEAT", "Hordwise: 211-Features:", "Hordwise:  AUTH TLS", "Hordwise: 211 End", "client: NOOP", "Hordwise: 200 OK",
 			"client: USER me", "Hordwise: 530 Please use AUTH TLS first", "client: AUTH TLS-C", "Hordwise: 234 AUTH TLS successful"}},

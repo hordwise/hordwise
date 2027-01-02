@@ -227,6 +227,13 @@ func TestNegotiateSuccess(t *testing.T) {
 			io.WriteString(conn, ":irc.test 670 * :STARTTLS successful, go ahead with TLS handshake\r\n")
 			return true
 		},
+		NoMachine: func(conn net.Conn, reader *bufio.Reader) bool {
+			if !strings.HasPrefix(readText(reader), "NXSH-") {
+				return false
+			}
+			io.WriteString(conn, "NXD-4.1.0\n")
+			return true
+		},
 		LMTP: func(conn net.Conn, reader *bufio.Reader) bool {
 			io.WriteString(conn, "220 mail.test LMTP ready\r\n")
 			if !strings.HasPrefix(readText(reader), "LHLO ") {
@@ -322,6 +329,12 @@ func TestNegotiateRefused(t *testing.T) {
 			io.WriteString(conn, ":irc.test 421 * STARTTLS :Unknown command\r\n")
 			return false
 		}, "does not offer TLS"},
+		{NoMachine, func(conn net.Conn, reader *bufio.Reader) bool {
+			readText(reader)
+			io.WriteString(conn, "HTTP/1.1 400 Bad Request\r\n\r\n")
+			return false
+		}, "not a NoMachine greeting"},
+		{NoMachine, func(conn net.Conn, reader *bufio.Reader) bool { return false }, "greeting"}, // it hangs up
 		{LMTP, func(conn net.Conn, reader *bufio.Reader) bool {
 			io.WriteString(conn, "220 mail.test LMTP ready\r\n")
 			readText(reader)

@@ -330,6 +330,13 @@ Oracle Net without TLS is detected automatically on port 1521, or scanned with `
 - AnyDesk 8.1.1 on Ubuntu 26.04 (2027-01-02), without internet access: port 7070 accepted TLS 1.2 and 1.3, with no post-quantum group. The network scan named it, and the machine scan found its certificate and key, and checked its port.
 - AnyDesk on Windows and macOS was not run, and nor was a session between two computers.
 
+### NoMachine
+
+- NoMachine Enterprise Desktop 10.3.10 on Ubuntu 26.04 (2027-01-02): port 4000 accepted only TLS 1.2, with P-256 and `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`, though the program comes with OpenSSL 3.5.10. It refused RC4, whichever version the greeting gave. The web pages on port 4443 accepted X25519MLKEM768.
+- The machine scan checked both ports, and found the certificate and key of each.
+- Listening mode recognised NoMachine's own client, which offered the same one curve and one cipher suite.
+- No desktop session was made, and NoMachine on Windows and macOS was not run.
+
 ### Windows Server
 
 Windows Server 2028 preview (build 29706) was scanned for RDP, IIS, HTTP/3 and SMB over QUIC.

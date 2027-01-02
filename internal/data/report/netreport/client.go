@@ -76,6 +76,8 @@ func ProtocolLabel(name string) string {
 		return "ManageSieve"
 	case "oracle":
 		return "Oracle"
+	case "nomachine":
+		return "NoMachine"
 	case "citrix":
 		return "Citrix"
 	case "rustdesk":

@@ -226,7 +226,7 @@ func Scan(options Options) (*netreport.Service, error) {
 		return nil, err
 	}
 	confirmGuess(report)
-	if report.StartTLS != "" && report.StartTLS != starttls.RDP && report.TLS != nil && acceptedAnyVersion(report.TLS) {
+	if report.StartTLS != "" && report.StartTLS != starttls.RDP && report.StartTLS != starttls.NoMachine && report.TLS != nil && acceptedAnyVersion(report.TLS) {
 		report.TLS.Notes = append(report.TLS.Notes, plainNotTested)
 	}
 	// A protocol that can use either (OpenVPN) has said which already.
@@ -245,7 +245,7 @@ func Scan(options Options) (*netreport.Service, error) {
 
 // plainNotTested is the note of a service that starts without TLS and changes to it. The
 // scan always asks for TLS, and never tries to go on without. (Remote Desktop is asked: see
-// remotedesktop.go.)
+// remotedesktop.go. NoMachine has nothing to ask, as its protocol has no way on but TLS.)
 const plainNotTested = "Hordwise did not check whether the server also accepts connections without encryption."
 
 // confirmGuess rewords how the protocol was detected, if it was taken from the port
@@ -514,6 +514,14 @@ func detectProtocol(via connect.Way, address string, port string, timeout time.D
 	// wait running out) just means the server said nothing.
 	buffer := make([]byte, 512)
 	n, _ := conn.Read(buffer)
+	if n == 0 {
+		// A silent server on a port that is popular for other things too is asked, as the port says little.
+		if hint, found := starttls.OnPort(int(scalar.ParsePort(port))); found && hint.SharedPort {
+			if err := conn.SetDeadline(time.Now().Add(timeout)); err == nil && hint.Answers(conn) {
+				return ProtocolTLS, hint.Name, netreport.ConfirmedFromPort(hint.Name), nil
+			}
+		}
+	}
 	return classifyGreeting(buffer[:n], port)
 }
 
@@ -537,7 +545,7 @@ func classifyGreeting(buffer []byte, port string) (string, string, string, error
 		if scan := scans.OnPort(port); scan != nil {
 			return scan.Protocol(), "", netreport.GuessedFromPort(scan.Protocol()), nil
 		}
-		if hint, found := starttls.OnPort(int(scalar.ParsePort(port))); found && hint.ByPort {
+		if hint, found := starttls.OnPort(int(scalar.ParsePort(port))); found && hint.ByPort && !hint.SharedPort {
 			return ProtocolTLS, hint.Name, netreport.GuessedFromPort(hint.Name), nil
 		}
 		return ProtocolTLS, "", silentDetection, nil
