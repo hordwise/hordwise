@@ -300,7 +300,9 @@ Oracle Net without TLS is detected automatically on port 1521, or scanned with `
 ### SPICE
 
 - QEMU 10.2.1 with libspice-server 0.16.0 on Ubuntu 26.04 (2027-01-02): without TLS, with TLS for some connections, with TLS for all, and with SASL. Each was reported as it was set.
-- Its TLS offered TLS 1.2 and 1.3 with X25519MLKEM768, also with the options that Proxmox starts QEMU with. Proxmox itself was not tried.
+- Its TLS offered TLS 1.2 and 1.3 with X25519MLKEM768, also with the options that Proxmox starts QEMU with.
+- A Proxmox host on Debian 13 (2027-01-02), with `hordwise host --probe-services` on the host itself: the SPICE ports of all 28 virtual machines, 61000 to 61027, were found and named. Each accepted TLS 1.2 and 1.3 with X25519MLKEM768.
+- The same host's web page on port 8006 accepted the same versions and group. It was tied to the certificate that the administrator had added. Proxmox Backup Server was not tried.
 
 ### RustDesk
 

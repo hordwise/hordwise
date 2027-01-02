@@ -3,6 +3,7 @@ package services
 import (
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -162,6 +163,25 @@ func TestTargetsJavaApplication(t *testing.T) {
 	}
 	if got[1].Port != 9092 || got[1].NotChecked == "" {
 		t.Errorf("another Java program: %+v", got[1])
+	}
+}
+
+// Proxmox's web pages are connected to, and named. Its SPICE proxy, which starts without TLS, is not, and
+// nor is another program on the same port.
+func TestTargetsProxmox(t *testing.T) {
+	got := []string{}
+	for _, program := range []processreport.Process{
+		{Program: "/usr/bin/perl", Ports: []int{3128, 8006}},
+		{Program: "/usr/bin/qemu-system-x86_64", Ports: []int{8006}},
+		{Program: "/usr/lib/x86_64-linux-gnu/proxmox-backup/proxmox-backup-proxy", Ports: []int{8007}},
+	} {
+		for _, target := range (Collector{}).Targets(processreport.Result{Processes: []processreport.Process{program}}) {
+			got = append(got, strings.Join([]string{strconv.Itoa(target.Port), target.Application, target.Protocol, target.NotChecked}, "|"))
+		}
+	}
+	want := []string{"3128|||" + servicereport.NotRecognised, "8006|Proxmox VE|tls|", "8006|||" + servicereport.NotRecognised, "8007||tls|"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %q\nwant %q", got, want)
 	}
 }
 

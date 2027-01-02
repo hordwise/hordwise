@@ -276,8 +276,8 @@ server. Each destination has its own answers in the summary, and its report appe
 ### When the request is made
 
 Some services log or print a request they did not expect. By default it is made
-only where web servers usually listen: 443, 444, 4433, 4443, 8443, 9443 and
-10443.
+only where web servers usually listen: 443, 444, 4433, 4443, 8006, 8007, 8443,
+9443 and 10443.
 
 ```sh
 hordwise vpn.example.com 7443 --redirect-check on          # a portal on an unusual port

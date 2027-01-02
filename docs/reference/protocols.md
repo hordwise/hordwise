@@ -40,7 +40,7 @@ see [when you need to](service-scans.md#protocols).
 | RDP (Remote Desktop), with TLS and without | `rdp` | Windows Server 2016 to the 2028 preview, xrdp, GNOME Remote Desktop, FreeRDP |
 | WinRM over HTTPS | `tls` | Windows Server 2022, and the 2028 preview |
 | VNC | `vnc` | TigerVNC, x11vnc, TightVNC, UltraVNC, macOS Screen Sharing |
-| SPICE | `spice` | QEMU 10.2 |
+| SPICE | `spice` | QEMU 10.2, Proxmox |
 | RustDesk | `rustdesk` | RustDesk 1.5.5, RustDesk server 1.1.16 |
 | Citrix desktops, without TLS | `citrix` | None yet. It follows the documentation. |
 | NoMachine | `nomachine` | NoMachine 10.3.10 (Enterprise Desktop) |

@@ -363,7 +363,7 @@ alone, as its size is not given.
 Hordwise reads the settings of nginx, Apache, Postfix, Dovecot, HAProxy, OpenVPN,
 PostgreSQL, MariaDB, MySQL, Exim, OpenLDAP, Prosody, ejabberd, Cockpit, coturn, Mosquitto,
 vsftpd, ProFTPD, Samba, Squid, stunnel, lighttpd, Redis, Valkey, MongoDB,
-RabbitMQ, Caddy, Traefik, Envoy, AnyDesk and NoMachine. For Caddy, that includes the certificates it requests. A short name in the settings
+RabbitMQ, Caddy, Traefik, Envoy, AnyDesk, NoMachine and Proxmox. For Caddy, that includes certificates it requests. A short name in the settings
 of Caddy, Traefik or Envoy starts from the folder the program was started in, and is followed
 only while the program runs. On Windows, it reads
 those of Remote Desktop, Citrix, IIS (web and FTP sites) and others that use HTTP.sys,

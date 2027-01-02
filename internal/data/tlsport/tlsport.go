@@ -60,6 +60,10 @@ var ports = []Port{
 	{Number: 6380, Service: "Redis (TLS)", Connect: true, NeverHTTP: true},
 	{Number: 6514, Service: "Syslog over TLS", Connect: true, NeverHTTP: true},
 	{Number: 6697, Service: "IRC over TLS", Connect: true, NeverHTTP: true},
+	// Proxmox VE, and Proxmox Backup Server. Other software has these ports too, without TLS, so the
+	// host scan connects only if the program is Proxmox's.
+	{Number: 8006, Service: "HTTPS (TLS)", Web: true},
+	{Number: 8007, Service: "HTTPS (TLS)", Web: true},
 	{Number: 8443, Service: "HTTPS (TLS)", Connect: true, Web: true},
 	{Number: 8883, Service: "MQTT over TLS", Connect: true, NeverHTTP: true},
 	{Number: 9443, Web: true},
