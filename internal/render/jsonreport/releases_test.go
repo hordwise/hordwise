@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -22,6 +23,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hordwise/hordwise/internal/data/report/judgement"
 	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 	"github.com/hordwise/hordwise/internal/data/results"
 	"github.com/hordwise/hordwise/internal/judge"
@@ -204,8 +206,10 @@ func TestReleasesKeepTheirAnswers(t *testing.T) {
 	}
 }
 
-// answers gives the main answers about the records, one to a line, as the overview of a
-// results file has them.
+// answers gives what Hordwise says about the records, one answer to a line: the main answers,
+// as the overview of a results file has them, and then how many things of each kind the policy
+// accepts and refuses. The counts notice what the main answers do not, such as a TLS version
+// that is no longer seen as accepted beside another that is.
 func answers(records []results.Record) string {
 	pol := policy.Default(list.All())
 	services, clients, machines, failed := results.Latest(records)
@@ -231,7 +235,10 @@ func answers(records []results.Record) string {
 				about += " on " + item.Machine
 			}
 			fmt.Fprintf(text, "%s: post-quantum %s\n", about, item.Answer)
-			fmt.Fprintf(text, "%s: key establishment %s, authentication %s\n", about, item.Summary.KeyEstablishment.State, item.Summary.Authentication.State)
+			fmt.Fprintf(text, "%s: key establishment %s\n", about, item.Summary.KeyEstablishment.State)
+			if state := item.Summary.Authentication.State; state != "" { // an image has none
+				fmt.Fprintf(text, "%s: authentication %s\n", about, state)
+			}
 			for _, id := range []string{machinereport.AnswerTLS, machinereport.AnswerSSH, machinereport.AnswerVPN} {
 				if answer := item.AnswerFor(id); answer != "" {
 					fmt.Fprintf(text, "%s: %s %s\n", about, id, answer)
@@ -240,7 +247,35 @@ func answers(records []results.Record) string {
 		}
 	}
 	fmt.Fprintf(text, "not scanned: %d\n", len(report.NotScanned))
+
+	for _, record := range services {
+		about := fmt.Sprintf("service %s:%s", record.Service.Target.Host, record.Service.Target.Port)
+		countVerdicts(text, about, record.Service.Verdicts.Subjects)
+		if inside := record.Service.QUICScan; inside != nil && inside.Verdicts != nil {
+			countVerdicts(text, about+" over QUIC", inside.Verdicts.Subjects)
+		}
+	}
+	for _, record := range clients {
+		countVerdicts(text, "client", record.Client.Verdicts.Subjects)
+	}
+	for _, record := range machines {
+		countVerdicts(text, "machine "+record.Machine.Machine.HostName, record.Machine.Verdicts.Subjects)
+	}
 	return text.String()
+}
+
+// countVerdicts writes how many verdicts of each kind there are, by subject and part:
+// "machine alma: library/library: 3 non-compliant".
+func countVerdicts(text *strings.Builder, about string, subjects map[string]*judgement.Report) {
+	counts := map[string]int{}
+	for name, verdicts := range subjects {
+		for _, item := range verdicts.Items {
+			counts[name+"/"+item.Part+": %d "+item.Classification]++
+		}
+	}
+	for _, line := range slices.Sorted(maps.Keys(counts)) {
+		fmt.Fprintf(text, "%s: "+line+"\n", about, counts[line])
+	}
 }
 
 // TestEveryReleaseHasASample: each release with a page in docs/releases has a sample. The

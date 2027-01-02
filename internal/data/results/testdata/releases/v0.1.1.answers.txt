@@ -1,76 +1,228 @@
 service 10.0.0.80:5432 (scanned from alma): post-quantum no
-service 10.0.0.80:5432 (scanned from alma): key establishment No PQ, authentication Classical
+service 10.0.0.80:5432 (scanned from alma): key establishment No PQ
+service 10.0.0.80:5432 (scanned from alma): authentication Classical
 service 10.0.0.60:443 over QUIC (scanned from alma): post-quantum unknown
-service 10.0.0.60:443 over QUIC (scanned from alma): key establishment Unknown, authentication Unknown
+service 10.0.0.60:443 over QUIC (scanned from alma): key establishment Unknown
+service 10.0.0.60:443 over QUIC (scanned from alma): authentication Unknown
 service 10.0.0.60:445 (scanned from alma): post-quantum unknown
-service 10.0.0.60:445 (scanned from alma): key establishment Unknown, authentication Unknown
+service 10.0.0.60:445 (scanned from alma): key establishment Unknown
+service 10.0.0.60:445 (scanned from alma): authentication Unknown
 service 10.0.0.60:443 (scanned from alma): post-quantum yes
-service 10.0.0.60:443 (scanned from alma): key establishment PQ with fallback, authentication Classical
+service 10.0.0.60:443 (scanned from alma): key establishment PQ with fallback
+service 10.0.0.60:443 (scanned from alma): authentication Classical
 service 10.0.0.60:3389 (scanned from alma): post-quantum yes
-service 10.0.0.60:3389 (scanned from alma): key establishment PQ with fallback, authentication Classical
+service 10.0.0.60:3389 (scanned from alma): key establishment PQ with fallback
+service 10.0.0.60:3389 (scanned from alma): authentication Classical
 service 10.0.0.80:22 (scanned from alma): post-quantum yes
-service 10.0.0.80:22 (scanned from alma): key establishment PQ with fallback, authentication Classical
+service 10.0.0.80:22 (scanned from alma): key establishment PQ with fallback
+service 10.0.0.80:22 (scanned from alma): authentication Classical
 client client 127.0.0.1 (connected to alma, port 18443): post-quantum yes
-client client 127.0.0.1 (connected to alma, port 18443): key establishment PQ with fallback, authentication PQ with fallback
+client client 127.0.0.1 (connected to alma, port 18443): key establishment PQ with fallback
+client client 127.0.0.1 (connected to alma, port 18443): authentication PQ with fallback
 machine s22: post-quantum no
-machine s22: key establishment No PQ, authentication Classical
+machine s22: key establishment No PQ
+machine s22: authentication Classical
 machine s22: tls no
 machine s22: ssh no
 machine alma: post-quantum partly
-machine alma: key establishment PQ in some software, authentication Classical
+machine alma: key establishment PQ in some software
+machine alma: authentication Classical
 machine alma: tls partly
 machine alma: ssh yes
 machine alma: vpn partly
 image docker.io/library/debian:bookworm (Podman) on alma: post-quantum no
-image docker.io/library/debian:bookworm (Podman) on alma: key establishment No PQ, authentication 
+image docker.io/library/debian:bookworm (Podman) on alma: key establishment No PQ
 image docker.io/library/debian:bookworm (Podman) on alma: tls no
 image docker.io/library/debian:bookworm (Podman) on alma: ssh none
 image docker.io/library/archlinux:latest (Podman) on alma: post-quantum partly
-image docker.io/library/archlinux:latest (Podman) on alma: key establishment PQ in some software, authentication 
+image docker.io/library/archlinux:latest (Podman) on alma: key establishment PQ in some software
 image docker.io/library/archlinux:latest (Podman) on alma: tls partly
 image docker.io/library/archlinux:latest (Podman) on alma: ssh none
 image docker.io/library/archlinux:latest (Podman) on alma: post-quantum partly
-image docker.io/library/archlinux:latest (Podman) on alma: key establishment PQ in some software, authentication 
+image docker.io/library/archlinux:latest (Podman) on alma: key establishment PQ in some software
 image docker.io/library/archlinux:latest (Podman) on alma: tls partly
 image docker.io/library/archlinux:latest (Podman) on alma: ssh none
 image 25a8cdcdaa80 (Podman) on alma: post-quantum yes
-image 25a8cdcdaa80 (Podman) on alma: key establishment PQ in all software, authentication 
+image 25a8cdcdaa80 (Podman) on alma: key establishment PQ in all software
 image 25a8cdcdaa80 (Podman) on alma: tls yes
 image 25a8cdcdaa80 (Podman) on alma: ssh none
 image 6812ffae8f23 (Podman) on alma: post-quantum yes
-image 6812ffae8f23 (Podman) on alma: key establishment PQ in all software, authentication 
+image 6812ffae8f23 (Podman) on alma: key establishment PQ in all software
 image 6812ffae8f23 (Podman) on alma: tls yes
 image 6812ffae8f23 (Podman) on alma: ssh none
 image ca899ba7bb96 (Podman) on alma: post-quantum yes
-image ca899ba7bb96 (Podman) on alma: key establishment PQ in all software, authentication 
+image ca899ba7bb96 (Podman) on alma: key establishment PQ in all software
 image ca899ba7bb96 (Podman) on alma: tls yes
 image ca899ba7bb96 (Podman) on alma: ssh none
 image docker.io/library/almalinux:10 (Podman) on alma: post-quantum yes
-image docker.io/library/almalinux:10 (Podman) on alma: key establishment PQ in all software, authentication 
+image docker.io/library/almalinux:10 (Podman) on alma: key establishment PQ in all software
 image docker.io/library/almalinux:10 (Podman) on alma: tls yes
 image docker.io/library/almalinux:10 (Podman) on alma: ssh none
 image docker.io/library/debian:sid (Podman) on alma: post-quantum yes
-image docker.io/library/debian:sid (Podman) on alma: key establishment PQ in all software, authentication 
+image docker.io/library/debian:sid (Podman) on alma: key establishment PQ in all software
 image docker.io/library/debian:sid (Podman) on alma: tls yes
 image docker.io/library/debian:sid (Podman) on alma: ssh none
 image docker.io/library/nginx:alpine (Podman) on alma: post-quantum yes
-image docker.io/library/nginx:alpine (Podman) on alma: key establishment PQ in all software, authentication 
+image docker.io/library/nginx:alpine (Podman) on alma: key establishment PQ in all software
 image docker.io/library/nginx:alpine (Podman) on alma: tls yes
 image docker.io/library/nginx:alpine (Podman) on alma: ssh none
 image registry.fedoraproject.org/fedora:latest (Podman) on alma: post-quantum yes
-image registry.fedoraproject.org/fedora:latest (Podman) on alma: key establishment PQ in all software, authentication 
+image registry.fedoraproject.org/fedora:latest (Podman) on alma: key establishment PQ in all software
 image registry.fedoraproject.org/fedora:latest (Podman) on alma: tls yes
 image registry.fedoraproject.org/fedora:latest (Podman) on alma: ssh yes
 image registry.fedoraproject.org/fedora:latest (Podman) on alma: post-quantum yes
-image registry.fedoraproject.org/fedora:latest (Podman) on alma: key establishment PQ in all software, authentication 
+image registry.fedoraproject.org/fedora:latest (Podman) on alma: key establishment PQ in all software
 image registry.fedoraproject.org/fedora:latest (Podman) on alma: tls yes
 image registry.fedoraproject.org/fedora:latest (Podman) on alma: ssh yes
 image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: post-quantum yes
-image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: key establishment PQ in all software, authentication 
+image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: key establishment PQ in all software
 image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: tls yes
 image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: ssh none
 image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: post-quantum yes
-image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: key establishment PQ in all software, authentication 
+image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: key establishment PQ in all software
 image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: tls yes
 image registry.opensuse.org/opensuse/tumbleweed:latest (Podman) on alma: ssh none
 not scanned: 1
+service 10.0.0.60:3389: tls/cipher_suite: 1 compliant
+service 10.0.0.60:3389: tls/cipher_suite: 5 compliant-not-preferred
+service 10.0.0.60:3389: tls/cipher_suite: 8 non-compliant
+service 10.0.0.60:3389: tls/end_entity_key: 1 compliant-not-preferred
+service 10.0.0.60:3389: tls/protocol_version: 1 compliant
+service 10.0.0.60:3389: tls/protocol_version: 1 compliant-not-preferred
+service 10.0.0.60:3389: tls/tls12_ecdhe_curve: 3 compliant-not-preferred
+service 10.0.0.60:3389: tls/tls12_rsa_key_transport: 1 non-compliant
+service 10.0.0.60:3389: tls/tls12_signature_scheme: 6 compliant-not-preferred
+service 10.0.0.60:3389: tls/tls12_signature_scheme: 1 non-compliant
+service 10.0.0.60:3389: tls/tls13_group: 3 compliant
+service 10.0.0.60:3389: tls/tls13_group: 3 compliant-not-preferred
+service 10.0.0.60:3389: tls/tls13_signature_scheme: 3 compliant-not-preferred
+service 10.0.0.60:443: tls/cipher_suite: 1 compliant
+service 10.0.0.60:443: tls/cipher_suite: 5 compliant-not-preferred
+service 10.0.0.60:443: tls/cipher_suite: 8 non-compliant
+service 10.0.0.60:443: tls/end_entity_key: 1 compliant-not-preferred
+service 10.0.0.60:443: tls/protocol_version: 1 compliant
+service 10.0.0.60:443: tls/protocol_version: 1 compliant-not-preferred
+service 10.0.0.60:443: tls/tls12_ecdhe_curve: 3 compliant-not-preferred
+service 10.0.0.60:443: tls/tls12_rsa_key_transport: 1 non-compliant
+service 10.0.0.60:443: tls/tls12_signature_scheme: 6 compliant-not-preferred
+service 10.0.0.60:443: tls/tls12_signature_scheme: 1 non-compliant
+service 10.0.0.60:443: tls/tls13_group: 3 compliant
+service 10.0.0.60:443: tls/tls13_group: 3 compliant-not-preferred
+service 10.0.0.60:443: tls/tls13_signature_scheme: 3 compliant-not-preferred
+service 10.0.0.80:22: ssh/encryption: 2 compliant
+service 10.0.0.80:22: ssh/encryption: 2 compliant-not-preferred
+service 10.0.0.80:22: ssh/host_key: 2 compliant-not-preferred
+service 10.0.0.80:22: ssh/host_key_algorithm: 3 compliant-not-preferred
+service 10.0.0.80:22: ssh/key_establishment: 2 compliant
+service 10.0.0.80:22: ssh/key_establishment: 7 compliant-not-preferred
+service 10.0.0.80:22: ssh/mac: 4 compliant
+service 10.0.0.80:5432: tls/cipher_suite: 1 compliant
+service 10.0.0.80:5432: tls/cipher_suite: 2 compliant-not-preferred
+service 10.0.0.80:5432: tls/cipher_suite: 14 non-compliant
+service 10.0.0.80:5432: tls/end_entity_key: 1 compliant-not-preferred
+service 10.0.0.80:5432: tls/protocol_version: 1 compliant
+service 10.0.0.80:5432: tls/protocol_version: 1 non-compliant
+service 10.0.0.80:5432: tls/tls12_dhe_group: 1 non-compliant
+service 10.0.0.80:5432: tls/tls12_ecdhe_curve: 1 non-compliant
+service 10.0.0.80:5432: tls/tls12_signature_scheme: 6 compliant-not-preferred
+service 10.0.0.80:5432: tls/tls12_signature_scheme: 1 non-compliant
+service 10.0.0.80:5432: tls/tls13_group: 1 non-compliant
+service 10.0.0.80:5432: tls/tls13_signature_scheme: 3 compliant-not-preferred
+client: tls/cipher_suite: 1 compliant
+client: tls/cipher_suite: 12 compliant-not-preferred
+client: tls/group: 3 compliant
+client: tls/group: 8 compliant-not-preferred
+client: tls/protocol_version: 1 compliant
+client: tls/protocol_version: 1 compliant-not-preferred
+client: tls/signature_scheme: 2 compliant
+client: tls/signature_scheme: 13 compliant-not-preferred
+client: tls/signature_scheme: 2 non-compliant
+machine s22: certificate_files/certificate_file_key: 1 compliant
+machine s22: certificate_files/certificate_file_key: 7 compliant-not-preferred
+machine s22: certificate_files/certificate_file_key: 2 non-compliant
+machine s22: certificate_files/certificate_file_signature: 1 compliant
+machine s22: certificate_files/certificate_file_signature: 1 compliant-not-preferred
+machine s22: dotnet_program/dotnet_program: 1 non-compliant
+machine s22: library/library: 2 compliant
+machine s22: library/library: 3 non-compliant
+machine s22: machine_certificates/machine_certificate_key: 1 compliant-not-preferred
+machine s22: openssh_client/openssh_client: 1 non-compliant
+machine s22: openssh_server/authorized_key_kind: 1 compliant-not-preferred
+machine s22: openssh_server/openssh_server: 1 non-compliant
+machine s22: openssh_server/sshd_host_key: 3 compliant-not-preferred
+machine s22: schannel/schannel_cipher_suite: 1 compliant
+machine s22: schannel/schannel_cipher_suite: 5 compliant-not-preferred
+machine s22: schannel/schannel_cipher_suite: 25 non-compliant
+machine s22: schannel/schannel_group: 3 non-compliant
+machine s22: schannel/schannel_key_size: 3 non-compliant
+machine s22: schannel/schannel_protocol: 2 compliant
+machine s22: schannel/schannel_protocol: 2 compliant-not-preferred
+machine s22: schannel/schannel_protocol: 8 non-compliant
+machine s22: schannel/schannel_signature_scheme: 9 compliant-not-preferred
+machine s22: schannel/schannel_signature_scheme: 3 non-compliant
+machine s22: services/cipher_suite: 25 non-compliant
+machine s22: services/protocol_version: 3 non-compliant
+machine s22: trust_stores/trusted_root_key: 8 compliant
+machine s22: trust_stores/trusted_root_key: 201 compliant-not-preferred
+machine s22: trust_stores/trusted_root_key: 1 non-compliant
+machine alma: certificate_files/certificate_file_key: 6 compliant-not-preferred
+machine alma: certificate_files/certificate_file_signature: 3 compliant-not-preferred
+machine alma: certificate_files/key_file: 2 compliant-not-preferred
+machine alma: crypto_policy/crypto_policy_gnutls_group: 3 compliant
+machine alma: crypto_policy/crypto_policy_gnutls_group: 8 compliant-not-preferred
+machine alma: crypto_policy/crypto_policy_kerberos_encryption_type: 1 compliant
+machine alma: crypto_policy/crypto_policy_kerberos_encryption_type: 1 compliant-not-preferred
+machine alma: crypto_policy/crypto_policy_libssh_key_establishment: 3 compliant
+machine alma: crypto_policy/crypto_policy_libssh_key_establishment: 7 compliant-not-preferred
+machine alma: crypto_policy/crypto_policy_nss_group: 3 compliant
+machine alma: crypto_policy/crypto_policy_nss_group: 3 compliant-not-preferred
+machine alma: crypto_policy/crypto_policy_ssh_client_key_establishment: 2 compliant
+machine alma: crypto_policy/crypto_policy_ssh_client_key_establishment: 7 compliant-not-preferred
+machine alma: crypto_policy/crypto_policy_ssh_server_host_key: 10 compliant-not-preferred
+machine alma: crypto_policy/crypto_policy_ssh_server_key_establishment: 2 compliant
+machine alma: crypto_policy/crypto_policy_ssh_server_key_establishment: 7 compliant-not-preferred
+machine alma: crypto_policy/crypto_policy_tls_group: 3 compliant
+machine alma: crypto_policy/crypto_policy_tls_group: 8 compliant-not-preferred
+machine alma: crypto_policy/crypto_policy_tls_signature_scheme: 2 compliant
+machine alma: crypto_policy/crypto_policy_tls_signature_scheme: 13 compliant-not-preferred
+machine alma: crypto_policy/crypto_policy_tls_signature_scheme: 2 non-compliant
+machine alma: crypto_policy/crypto_policy_tls_version: 1 compliant
+machine alma: crypto_policy/crypto_policy_tls_version: 1 compliant-not-preferred
+machine alma: go_program/go_check: 5 non-compliant
+machine alma: go_program/go_program: 3 compliant
+machine alma: go_program/go_program: 2 non-compliant
+machine alma: java/java: 2 non-compliant
+machine alma: library/library: 33 compliant
+machine alma: library/library: 2 non-compliant
+machine alma: library/replaced_library: 1 compliant
+machine alma: machine_certificates/machine_certificate_key: 13 compliant-not-preferred
+machine alma: machine_certificates/machine_certificate_signature: 1 compliant-not-preferred
+machine alma: machine_certificates/machine_chain_root_key: 1 compliant-not-preferred
+machine alma: openssh_client/openssh_client: 1 compliant
+machine alma: openssh_client/ssh_client_cipher: 2 compliant
+machine alma: openssh_client/ssh_client_cipher: 2 compliant-not-preferred
+machine alma: openssh_client/ssh_client_mac: 4 compliant
+machine alma: openssh_server/authorized_key_kind: 2 compliant-not-preferred
+machine alma: openssh_server/openssh_server: 1 compliant
+machine alma: openssh_server/sshd_cipher: 2 compliant
+machine alma: openssh_server/sshd_cipher: 2 compliant-not-preferred
+machine alma: openssh_server/sshd_host_key: 3 compliant-not-preferred
+machine alma: openssh_server/sshd_mac: 4 compliant
+machine alma: service_settings/service_setting_cipher: 5 compliant-not-preferred
+machine alma: service_settings/service_setting_cipher: 8 non-compliant
+machine alma: service_settings/service_setting_version: 1 non-compliant
+machine alma: services/cipher_suite: 1 compliant
+machine alma: services/cipher_suite: 14 compliant-not-preferred
+machine alma: services/cipher_suite: 10 non-compliant
+machine alma: services/protocol_version: 1 compliant
+machine alma: services/protocol_version: 1 compliant-not-preferred
+machine alma: signing_keys/kernel_key: 9 non-compliant
+machine alma: signing_keys/kernel_module_hash: 1 compliant
+machine alma: signing_keys/signing_key: 3 non-compliant
+machine alma: trust_stores/trusted_root_key: 161 compliant-not-preferred
+machine alma: vpn/vpn_ipsec_key_establishment: 1 compliant
+machine alma: vpn/vpn_ipsec_key_establishment: 7 non-compliant
+machine alma: vpn/vpn_ipsec_key_establishment_fallback: 2 compliant
+machine alma: vpn/vpn_ipsec_key_establishment_fallback: 2 compliant-not-preferred
+machine alma: vpn/wireguard_key_establishment: 1 non-compliant
+machine alma: vpn/wireguard_key_establishment_preshared: 1 compliant
