@@ -23,10 +23,20 @@ const (
 // HeimdalSettings are all of those.
 var HeimdalSettings = []string{HeimdalAll, HeimdalLogin, HeimdalService}
 
+// The settings of Windows, which are in its registry.
+const (
+	WindowsAllowed = "SupportedEncryptionTypes"       // all that the machine may use
+	WindowsAssumed = "DefaultDomainSupportedEncTypes" // a domain controller's, for accounts that name none
+)
+
 // Setting is one setting that names encryption types.
 type Setting struct {
 	Name string `json:"name"`
+	// File is the file or the registry key it is in, "" for a default.
 	File string `json:"file"`
+	// Default is true if Windows' setting is not set. Types are then Windows' own, none if
+	// they are not known.
+	Default bool `json:"default"`
 	// Realm is the part of the network that a server's setting is for, "" for the others.
 	Realm string `json:"realm,omitempty"`
 	// Server is true for a setting that only a server goes by, not the rest of the machine.

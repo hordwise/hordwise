@@ -359,8 +359,14 @@
     {
       "part": "crypto_policy_kerberos_encryption_type",
       "item": "aes128-cts-hmac-sha1-96",
-      "classification": "non-compliant",
+      "classification": "compliant-not-preferred",
       "reasons": [
+        {
+          "primitives": [
+            "AES-128"
+          ],
+          "text": "weaker against quantum computers"
+        },
         {
           "primitives": [
             "HMAC-SHA-1"
@@ -902,7 +908,6 @@
     "Library: OpenSSL 1.1.1k (/opt/old/libssl.so.1.1) (OpenSSL-1.1: end of life upstream since September 2023, though RHEL 8 still receives Red Hat fixes; no post-quantum algorithms)",
     "Secure Boot db key (Company Boot): key RSA 1024 bits (quantum-vulnerable signing key; RSA-1024: RSA key too small)",
     "Trusted root CA CN=Company Root (RSA 1024 bits key) in /etc/ssl/certs/ca-certificates.crt (RSA-1024: RSA key too small)",
-    "Crypto policy DEFAULT: allows Kerberos encryption type aes128-cts-hmac-sha1-96 (HMAC-SHA-1: being phased out); NSS group secp384r1, SSH client key establishment curve25519-sha256 (quantum-vulnerable)",
     "/etc/ssh/sshd_config allows SSH server host key algorithm: ssh-rsa (RSA-1024: RSA key too small)",
     "/etc/ssh/sshd_config allows SSH server cipher: aes256-ctr (CTR: can be used with a weak integrity algorithm)",
     "/etc/ssh/sshd_config allows SSH server cipher: 3des-cbc (3DES: 64-bit block size; deprecated; CBC: can be used with a weak integrity algorithm)",
@@ -923,6 +928,7 @@
     "Disk unlock: tpm2 (/dev/sda3) (P-256: quantum-vulnerable)",
     "Tang server key: ECDH P-521 (/var/db/tang/a.jwk) (P-521: quantum-vulnerable)",
     "Tang server key: ECDH P-521 (/var/db/tang/.d.jwk) (P-521: quantum-vulnerable)",
+    "Crypto policy DEFAULT: allows NSS group secp384r1, SSH client key establishment curve25519-sha256 (quantum-vulnerable)",
     " allows SSH client key establishment: curve25519-sha256 (X25519: quantum-vulnerable)",
     "/etc/wireguard/wg0.conf uses WireGuard key establishment: Curve25519 (X25519: quantum-vulnerable)",
     "service nginx on port 443 for old.example: TLS 1.2 (no post-quantum key establishment)",

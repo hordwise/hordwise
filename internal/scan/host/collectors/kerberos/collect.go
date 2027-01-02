@@ -1,5 +1,6 @@
 // Package kerberos reads the encryption types that Kerberos's own settings allow into the
-// report, for the subject of the same name. Package kerberosconf reads the files.
+// report, for the subject of the same name. Package kerberosconf reads the files, and windows.go
+// Windows' registry.
 package kerberos
 
 import (
@@ -14,6 +15,7 @@ import (
 	"github.com/hordwise/hordwise/internal/scan/host/kerberosconf"
 	"github.com/hordwise/hordwise/internal/scan/host/policyfiles"
 	"github.com/hordwise/hordwise/internal/scan/host/rootfs"
+	"github.com/hordwise/hordwise/internal/scan/host/sysconfig"
 )
 
 // Collector reads Kerberos's settings. It holds nothing.
@@ -25,6 +27,12 @@ var _ collecting.Collecting = Collector{}
 // those of its images and containers. The list that a
 // crypto policy gives is reported with the policy.
 func (Collector) Collect(report *machinereport.Report, root string, _ *collecting.Workspace) {
+	if report.Machine.OS == "windows" {
+		if registry := sysconfig.SystemRegistry(); registry != nil {
+			collectWindows(report, registry, sysconfig.WindowsBuild(report.Machine.OSVersion), inDomain())
+		}
+		return
+	}
 	if report.Machine.OS == "darwin" { // it has no containers of its own
 		add(report, kerberosconf.ReadMac(root), "")
 		return

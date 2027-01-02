@@ -206,7 +206,26 @@
     {
       "part": "kerberos_encryption_type",
       "item": "aes128-cts-hmac-sha1-96",
-      "classification": "non-compliant",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "AES-128"
+          ],
+          "text": "weaker against quantum computers"
+        },
+        {
+          "primitives": [
+            "HMAC-SHA-1"
+          ],
+          "text": "being phased out"
+        }
+      ]
+    },
+    {
+      "part": "kerberos_encryption_type",
+      "item": "aes256-cts-hmac-sha1-96",
+      "classification": "compliant-not-preferred",
       "reasons": [
         {
           "primitives": [
@@ -321,7 +340,7 @@
     "Windows VPN server allows VPN protocol: PPTP (broken login and encryption)",
     "SChannel: allows TLS 1.0 (server) (only if an application asks for it) (TLS-1.0: deprecated by RFC 8996); allows TLS 1.1 (client) (Windows default (build 26100)) (TLS-1.1: deprecated by RFC 8996); accepts keys down to 1024 bits for Diffie-Hellman, as a client (Windows default (build 26100)) (FFDH-1024: Diffie-Hellman group too small)",
     "Kerberos setting `permitted_enctypes` in /usr/local/etc/krb5.conf: allows encryption type arcfour-hmac (RC4: broken, and deprecated by the standards for TLS, SSH and Kerberos; HMAC-MD5: broken)",
-    "Kerberos setting `permitted_enctypes` in /etc/krb5kdc/kdc.conf in Docker container kdc: allows encryption type aes128-cts-hmac-sha1-96 (HMAC-SHA-1: being phased out)",
+    "Windows' default for Kerberos: allows encryption type arcfour-hmac (RC4: broken, and deprecated by the standards for TLS, SSH and Kerberos; HMAC-MD5: broken)",
     "Windows VPN server allows IKEv2 key establishment: ECP-384 (NIST P-384) (P-384: quantum-vulnerable)",
     "Windows VPN server allows L2TP key establishment: ECP-384 (NIST P-384) (P-384: quantum-vulnerable)",
     "Machine certificate CN=log encryption (HKLM\\SOFTWARE\\Microsoft\\SystemCertificates\\MY): key RSA 2048 bits (quantum-vulnerable)",

@@ -22,9 +22,9 @@ Each one answers a different question:
 | `standard` (the default) | Is this as good as a well-run public system can be today? |
 | `strict` | Is this ready for the next step, which not everyone can take yet? |
 
-Today `strict` refuses two things that `standard` accepts: **classical certificates and
-host keys**, as post-quantum ones are not yet widely available, and **TLS 1.2 as a
-fallback**. Once everyone can do without them, `standard` will refuse them too.
+Today `strict` refuses three things that `standard` accepts: **classical certificates and
+host keys**, as post-quantum ones are not yet widely available, **TLS 1.2 as a
+fallback**, and **SHA-1 in Kerberos**. Once everyone can do without them, `standard` will refuse them too.
 
 A policy changes the verdicts, never the facts. Saved results can be judged
 again: `hordwise report --policy strict --name web01`.
@@ -44,7 +44,8 @@ quantum computer could break all of it, and a bigger key does not help.
 | Classical keys that sign software (packages, Secure Boot) | **Non-compliant** | **Non-compliant** |
 | Software with no ML-KEM (host scan) | **Non-compliant** | **Non-compliant** |
 | AES-128 | Compliant; the policy prefers a 256-bit key | The same |
-| Deprecated or weak: SHA-1, SHA-224, 3DES, TLS 1.0, RSA key transport, RSA 1024 bits | **Non-compliant** | **Non-compliant** |
+| AES with SHA-1 in Kerberos, as Windows offers nothing newer | Compliant | **Non-compliant** |
+| Deprecated or weak: other SHA-1, SHA-224, 3DES, TLS 1.0, RSA key transport, RSA 1024 bits | **Non-compliant** | **Non-compliant** |
 
 The reasons:
 
@@ -260,6 +261,7 @@ A `uses` section judges a primitive differently for one way of using it:
 | `hybrid-classical` | The classical half of a hybrid with ML-KEM or sntrup761 |
 | `strong-mac` | SSH and IKE ciphers when every possible MAC passes |
 | `weak-mac` | SSH and IKE ciphers when a non-compliant MAC could be chosen |
+| `kerberos` | Kerberos encryption types: the cipher and its checksum |
 | `software-signing` | Keys a machine trusts to sign software: package keys, image keys and Secure Boot (host scan) |
 
 The most specific rule wins: a root rule, then a `certificate-authority` rule,

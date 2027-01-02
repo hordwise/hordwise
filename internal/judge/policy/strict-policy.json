@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "Hordwise strict policy",
-  "version": "2026-12-30",
+  "version": "2027-01-02",
   "description": "Is this ready for the next step, which not everyone can take yet? The standard policy, but certificates and host keys must be post-quantum too, and TLS 1.2 is not accepted, even as a fallback.",
   "extends": "standard",
   "readiness": {
@@ -56,6 +56,9 @@
       "brainpoolP512r1": { "classification": "non-compliant", "reason": "quantum-vulnerable root key" },
       "Ed25519":         { "classification": "non-compliant", "reason": "quantum-vulnerable root key" },
       "Ed448":           { "classification": "non-compliant", "reason": "quantum-vulnerable root key" }
+    },
+    "kerberos": {
+      "HMAC-SHA-1": { "classification": "non-compliant", "reason": "being phased out" }
     },
     "windows-dtls": {
       "DTLS-1.2": { "classification": "non-compliant", "reason": "no post-quantum key establishment" }
