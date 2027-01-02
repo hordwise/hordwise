@@ -51,10 +51,10 @@ const cipher128CCM = "AES_128_CCM"
 
 // ciphers are the names that the settings use.
 var ciphers = map[string]settingreport.Algorithm{
-	"AES_128_GCM": {Name: "AES-128-GCM", Primitives: []string{"AES-128", "GCM"}},
-	cipher128CCM:  {Name: "AES-128-CCM", Primitives: []string{"AES-128", "CCM"}},
-	"AES_256_GCM": {Name: "AES-256-GCM", Primitives: []string{"AES-256", "GCM"}},
-	"AES_256_CCM": {Name: "AES-256-CCM", Primitives: []string{"AES-256", "CCM"}},
+	"AES_128_GCM": smbreport.AES128GCM,
+	cipher128CCM:  smbreport.AES128CCM,
+	"AES_256_GCM": smbreport.AES256GCM,
+	"AES_256_CCM": smbreport.AES256CCM,
 }
 
 // side is where the settings of one side are.

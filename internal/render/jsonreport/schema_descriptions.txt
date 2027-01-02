@@ -63,12 +63,12 @@ redirect_scan: The same for the redirect scan inside the report.
 quic_scan: The same for the QUIC scan inside the report.
 
 == judgement.Summary: The three lines at the top of a readable report.
-key_establishment: Whether a client that prefers post-quantum key establishment is given it. If not, traffic recorded today can be decrypted once there is a quantum computer. A machine has words of its own, about its software. {No PQ|Classical preferred|PQ with fallback|PQ only|PQ in some software|PQ in all software|None found|Unknown}
+key_establishment: Whether a client that prefers post-quantum key establishment is given it. If not, traffic recorded today can be decrypted once there is a quantum computer. A machine has words of its own, about its software. {No PQ|Classical preferred|PQ with fallback|PQ only|PQ in some software|PQ in all software|None found|Not applicable|Unknown}
 authentication: Whether the certificate or host key is post-quantum. Its state is empty for a protocol with neither.
-pq_readiness: The two together, under the policy, which says whether a classical certificate is allowed. {Key establishment not ready|Authentication not ready|Ready|None found|Unknown}
+pq_readiness: The two together, under the policy, which says whether a classical certificate is allowed. {Key establishment not ready|Authentication not ready|Ready|None found|Not applicable|Unknown}
 
 == judgement.Line: One summary line.
-state: The answer. {No PQ|Classical preferred|PQ with fallback|PQ only|PQ in some software|PQ in all software|PQ|PQ in some|Classical|Not checked|None found|Key establishment not ready|Authentication not ready|Ready|Unknown}
+state: The answer. {No PQ|Classical preferred|PQ with fallback|PQ only|PQ in some software|PQ in all software|PQ|PQ in some|Classical|Not checked|None found|Not applicable|Key establishment not ready|Authentication not ready|Ready|Unknown}
 reason: Why, in words for you to read.
 
 == judgement.Report: The policy's verdicts on one protocol or topic.
@@ -152,7 +152,7 @@ site: The network it is in, as named with --site.
 protocol_name: The protocol of a service or client, in words for you to read, such as "HTTPS (TLS)".
 operating_system: A machine's operating system.
 machine: The machine that a container image is on.
-answer: Whether it can use post-quantum key establishment. {yes|partly|no|unknown|none}
+answer: Whether it can use post-quantum key establishment. {yes|partly|no|unknown|none|not applicable}
 summary: The three lines at the top of its own report. An image has the first only.
 record_id: The record it comes from.
 answers: A machine's or image's answer on each topic.
@@ -174,7 +174,7 @@ port: The port.
 
 == netreport.Service: A scan of one server over the network.
 target: The scanned target.
-protocol: The protocol Hordwise scanned. {tls|quic|dtls|ssh|ike|oracle|pptp|vnc|openvpn}
+protocol: The protocol Hordwise scanned. {tls|quic|dtls|ssh|ike|oracle|pptp|smb|vnc|openvpn}
 starttls: For a server that starts in plain text, the protocol Hordwise used to ask it for TLS. {smtp|imap|pop3|ftp|ldap|rdp|postgres|mysql|mssql|xmpp|xmpp-server|nntp|managesieve|irc|lmtp|openvpn}
 protocol_name: What the service speaks, in words for you to read, such as "HTTPS (TLS)".
 protocol_detection: A sentence saying how Hordwise chose the protocol.
@@ -187,6 +187,7 @@ ssh: SSH scan results.
 ike: IKE (IPsec VPN) scan results.
 oracle: Oracle listener scan results.
 pptp: PPTP scan results.
+smb: SMB (file sharing) scan results.
 https_check: The server's answer to an HTTPS request, including redirects and HTTP/3.
 https_check_note: A sentence saying why Hordwise did or did not make the HTTPS check.
 redirect_scan: The scan of the server this one redirects to.
@@ -466,6 +467,11 @@ listener_reply: A sentence saying what the listener said.
 listener_error: The error number the listener gave, and its meaning, if it gave one.
 listener_version: The version the listener announced, if it did.
 encryption: The protection on connections to the port.
+
+== smbreport.Report: SMB (file sharing) scan results.
+server_detected: Whether the server answered in SMB.
+versions: The versions the server accepts, the newest first. Their primitives are the algorithms that can sign messages.
+ciphers: The ciphers the server accepts; empty if it cannot encrypt.
 
 == pptpreport.Report: PPTP scan results.
 server_detected: Whether the server answered like a PPTP server.

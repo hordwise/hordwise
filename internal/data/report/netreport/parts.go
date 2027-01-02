@@ -28,6 +28,9 @@ func (s *Service) Incomplete() []string {
 	if s.PPTP != nil {
 		add(s.PPTP.Incomplete)
 	}
+	if s.SMB != nil {
+		add(s.SMB.Incomplete)
+	}
 	return words
 }
 

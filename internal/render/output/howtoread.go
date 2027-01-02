@@ -64,6 +64,9 @@ func guide(of guideFor) []guidePart {
 		{levelBad, judgement.KeyEstablishmentNotReady, "key establishment is a security risk today, as any traffic recorded now could be decrypted later by a future quantum computer. Authentication may be a risk too"},
 		guideAnswer(judgement.Unknown, "at least one of the two answers could not be determined, and the result depends on it"),
 	}
+	if of.servers {
+		readiness = append(readiness, guideWord{levelUnknown, judgement.NotApplicable, "there is no key establishment to judge"})
+	}
 	if of.machines {
 		readiness = append(readiness, guideWord{levelUnknown, judgement.NoneFound, "the machine has no TLS, SSH or VPN software to judge"})
 	}
@@ -88,6 +91,7 @@ func guide(of guideFor) []guidePart {
 				guideAnswer(judgement.ClassicalPreferred, "classical key establishment is preferred over post-quantum"),
 				guideAnswer(judgement.EncryptionOptional, "unencrypted connections are accepted, which anyone can read today"),
 				guideAnswer(judgement.NoPQ, "post-quantum key establishment is not supported, only classical"),
+				{levelUnknown, judgement.NotApplicable, "the protocol has no public-key cryptography of its own, as with SMB file sharing"},
 				unknown,
 			}, "A machine or container image, which may contain many programs and libraries", []guideWord{
 				guideAnswer(judgement.PQInAll, "all TLS, SSH and VPN software supports post-quantum key establishment, and is set up to use it"),

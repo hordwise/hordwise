@@ -224,6 +224,7 @@ nav.contents a { color: inherit; }
 <tr><th scope="row"><span class="fair">Classical preferred</span></th><td>classical key establishment is preferred over post-quantum</td></tr>
 <tr><th scope="row"><span class="bad">Encryption optional</span></th><td>unencrypted connections are accepted, which anyone can read today</td></tr>
 <tr><th scope="row"><span class="bad">No PQ</span></th><td>post-quantum key establishment is not supported, only classical</td></tr>
+<tr><th scope="row"><span class="unknown">Not applicable</span></th><td>the protocol has no public-key cryptography of its own, as with SMB file sharing</td></tr>
 <tr><th scope="row"><span class="unknown">Unknown</span></th><td>could not be determined</td></tr>
 </table>
 <p class="label"><strong>Authentication</strong></p>
@@ -242,6 +243,7 @@ nav.contents a { color: inherit; }
 <tr><th scope="row"><span class="bad">Authentication not ready</span></th><td>post-quantum key establishment is used whenever both sides support it, but authentication is a future risk, as a quantum computer could forge a classical certificate or SSH key</td></tr>
 <tr><th scope="row"><span class="bad">Key establishment not ready</span></th><td>key establishment is a security risk today, as any traffic recorded now could be decrypted later by a future quantum computer. Authentication may be a risk too</td></tr>
 <tr><th scope="row"><span class="unknown">Unknown</span></th><td>at least one of the two answers could not be determined, and the result depends on it</td></tr>
+<tr><th scope="row"><span class="unknown">Not applicable</span></th><td>there is no key establishment to judge</td></tr>
 </table>
 <p class="label"><strong>Policy</strong></p>
 <p>A policy is the set of rules that decides which cryptography is acceptable. It covers key establishment, authentication, ciphers, hashes and protocol versions. Hordwise has two policies built in. The standard policy accepts the future risk of classical certificates and SSH keys for now, as post-quantum ones are not yet widely available. It also accepts TLS 1.2 as a fallback, but only where TLS 1.3 with post-quantum key establishment is used whenever both sides support it. The strict policy accepts neither. An organisation can also write its own, to match the risks it is willing to accept.</p>

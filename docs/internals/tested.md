@@ -380,6 +380,17 @@ PPTP is detected automatically on port 1723, or scanned with `--protocol pptp`. 
 - Its per-connection process exited after the Stop request.
 - A server that refuses the connection (it still counts as PPTP) is only tested with a stand-in.
 
+### SMB
+
+SMB is detected automatically on port 445, or scanned with `--protocol smb`. Each server was also asked by a separate script, which found the same.
+
+- Windows Server 2016 (2027-01-02), as installed: SMB 1, 2.0.2 to 3.1.1, and AES-128 ciphers only.
+- Windows Server 2019: the same without SMB 1.
+- Windows Server 2022, 2025 and the 2028 preview: no SMB 1, AES-128 and AES-256 with GCM and CCM, and a choice of three signing algorithms.
+- Samba 4.16.11 on FreeBSD 15.1, with five different settings: 2.0.2 to 3.1.1 by default, and the same ciphers and signing algorithms as Windows Server 2022. SMB 1 appeared with `server min protocol = NT1`. With SMB 3.1.1 and AES-256-GCM alone, nothing else was listed. With `server smb encrypt = off` no cipher was, and with SMB 3.0.2 as the newest version, AES-128-CCM alone.
+- Samba 4.23.13 on openSUSE Leap 16.1, with the same five settings: the same, but without AES-GMAC signing. It refused SMB 1 even with `server min protocol = NT1`.
+- Samba 4.23.6 on Ubuntu 26.04, with the same five settings: as on openSUSE, but it accepted SMB 1 when set to.
+
 ### OpenVPN
 
 - OpenVPN 2.6.14 on Linux over UDP and TCP, with identical results, and 2.7.5 in [OPNsense 26.7](#opnsense-267).

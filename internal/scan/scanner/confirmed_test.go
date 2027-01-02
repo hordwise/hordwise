@@ -8,6 +8,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/netreport"
 	"github.com/hordwise/hordwise/internal/data/report/oraclereport"
 	"github.com/hordwise/hordwise/internal/data/report/pptpreport"
+	"github.com/hordwise/hordwise/internal/data/report/smbreport"
 	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 	"github.com/hordwise/hordwise/internal/scan/protocols/starttls"
 )
@@ -23,6 +24,8 @@ func TestConfirmGuess(t *testing.T) {
 	}{
 		"PPTP answered":         {"pptp", netreport.Service{Protocol: "pptp", PPTP: &pptpreport.Report{ServerDetected: true}}, true},
 		"PPTP did not":          {"pptp", netreport.Service{Protocol: "pptp", PPTP: &pptpreport.Report{}}, false},
+		"SMB answered":          {"smb", netreport.Service{Protocol: "smb", SMB: &smbreport.Report{ServerDetected: true}}, true},
+		"SMB did not":           {"smb", netreport.Service{Protocol: "smb", SMB: &smbreport.Report{}}, false},
 		"Oracle answered":       {"oracle", netreport.Service{Protocol: "oracle", Oracle: &oraclereport.Report{ListenerDetected: true}}, true},
 		"Oracle did not":        {"oracle", netreport.Service{Protocol: "oracle", Oracle: &oraclereport.Report{}}, false},
 		"IKEv2":                 {"ike", netreport.Service{Protocol: "ike", IKE: &ikereport.Report{IKEv2Supported: true}}, true},

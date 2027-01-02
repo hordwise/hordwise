@@ -11,6 +11,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/oraclereport"
 	"github.com/hordwise/hordwise/internal/data/report/pptpreport"
 	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/smbreport"
 	"github.com/hordwise/hordwise/internal/data/report/sshreport"
 	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 	"github.com/hordwise/hordwise/internal/data/report/vncreport"
@@ -21,7 +22,7 @@ import (
 const HTTP3Service = "HTTP/3 (QUIC)"
 
 // Service is the complete result of scanning one server. Normally exactly
-// one of TLS, SSH, IKE, Oracle and PPTP is filled in, depending on
+// one of TLS, SSH, IKE, Oracle, PPTP and SMB is filled in, depending on
 // Protocol. StartTLS
 // names the plain-text protocol used before TLS, if any. Service is a
 // human-readable name for what was scanned, such as "LDAPS (TLS)" or
@@ -57,6 +58,7 @@ type Service struct {
 	IKE                 *ikereport.Report    `json:"ike"`
 	Oracle              *oraclereport.Report `json:"oracle"`
 	PPTP                *pptpreport.Report   `json:"pptp"`
+	SMB                 *smbreport.Report    `json:"smb"`
 	HTTPS               *httpreport.Report   `json:"https_check"`
 	HTTPSNote           string               `json:"https_check_note,omitempty"`
 	RedirectScan        *Service             `json:"redirect_scan"`

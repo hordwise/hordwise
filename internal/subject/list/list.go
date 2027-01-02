@@ -54,6 +54,7 @@ var servers = []subject.Server{
 	ike.Subject{},
 	oracle.Subject{},
 	pptp.Subject{},
+	smb.Server{},
 }
 
 // clients are the protocols that are subjects in listening mode, in report

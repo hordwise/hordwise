@@ -171,6 +171,9 @@ These are TLS carried over UDP.
   leaves the answer open, a second offers only the other kind of key establishment:
   classical if the server chose ML-KEM, and ML-KEM if it chose classical.
 - **RDP:** TLS after RDP's own short opening exchange.
+- **SMB:** the server's first reply names one version, one cipher and one
+  signing algorithm. Each question is a connection of its own, which leaves out
+  what was chosen before. There is no login.
 - **Oracle Net and PPTP** are only recognised. Each is classified as
   a whole, as neither has public-key cryptography to list.
 

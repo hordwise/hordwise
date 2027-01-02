@@ -25,6 +25,7 @@ computer exists. This attack is known as *Harvest Now, Decrypt Later (HNDL)*.
 | Classical preferred | Both are accepted, but classical is chosen first. |
 | Encryption optional | Connections without encryption are accepted, which anyone can read today. |
 | No PQ | Only classical is accepted. |
+| Not applicable | The protocol has no public-key cryptography to replace, as with SMB file sharing. |
 
 ## Authentication
 

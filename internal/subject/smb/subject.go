@@ -15,18 +15,13 @@ import (
 
 	"github.com/hordwise/hordwise/internal/data/report/judgement"
 	"github.com/hordwise/hordwise/internal/data/report/machinereport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
 	"github.com/hordwise/hordwise/internal/data/report/smbreport"
 	"github.com/hordwise/hordwise/internal/subject"
 )
 
 // Name is the subject's name.
 const Name = "smb"
-
-// The parts of the report that have verdicts.
-const (
-	partVersion = "smb_version"
-	partCipher  = "smb_cipher"
-)
 
 // What the findings call the two sides.
 const (
@@ -69,12 +64,12 @@ func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subje
 		}
 		for _, v := range side.Versions {
 			verdict := c.Classify(subject.ProtocolMachine, v.Name, v.Primitives)
-			f.Judge(partVersion, v.Name, verdict)
+			f.Judge(smbreport.PartVersion, v.Name, verdict)
 			f.NoteAbout(about, "allows "+v.Name, verdict)
 		}
 		for _, cipher := range side.Ciphers {
 			verdict := c.Classify(subject.ProtocolMachine, cipher.Name, cipher.Primitives)
-			f.Judge(partCipher, cipher.Name, verdict)
+			f.Judge(smbreport.PartCipher, cipher.Name, verdict)
 			f.NoteAbout(about, "allows cipher "+cipher.Name, verdict)
 		}
 	}
@@ -116,20 +111,28 @@ func draw(side smbreport.Side, title string, v *judgement.Report, d subject.Draw
 	}
 	d.Table(4, [][]string{{"Encryption:", encryption}})
 
-	rows := [][]string{}
-	for _, version := range side.Versions {
-		rows = append(rows, []string{version.Name, strings.Join(version.Primitives, ", "), d.VerdictCell(v.Of(partVersion, version.Name))})
+	drawVersions(4, side.Versions, v, d)
+	if len(side.Ciphers) > 0 {
+		drawCiphers(4, side.Ciphers, v, d)
 	}
-	d.NamedTable(4, []string{"VERSION", "SIGNS WITH", d.VerdictColumn()}, rows)
+}
 
-	if len(side.Ciphers) == 0 {
-		return
+// drawVersions and drawCiphers write the tables that both kinds of report have.
+
+func drawVersions(indent int, versions []settingreport.Algorithm, v *judgement.Report, d subject.Drawing) {
+	rows := [][]string{}
+	for _, version := range versions {
+		rows = append(rows, []string{version.Name, strings.Join(version.Primitives, ", "), d.VerdictCell(v.Of(smbreport.PartVersion, version.Name))})
 	}
-	rows = [][]string{}
-	for _, cipher := range side.Ciphers {
-		rows = append(rows, []string{cipher.Name, d.VerdictCell(v.Of(partCipher, cipher.Name))})
+	d.NamedTable(indent, []string{"VERSION", "SIGNS WITH", d.VerdictColumn()}, rows)
+}
+
+func drawCiphers(indent int, ciphers []settingreport.Algorithm, v *judgement.Report, d subject.Drawing) {
+	rows := [][]string{}
+	for _, cipher := range ciphers {
+		rows = append(rows, []string{cipher.Name, d.VerdictCell(v.Of(smbreport.PartCipher, cipher.Name))})
 	}
-	d.NamedTable(4, []string{"CIPHER", d.VerdictColumn()}, rows)
+	d.NamedTable(indent, []string{"CIPHER", d.VerdictColumn()}, rows)
 }
 
 // AddToCBOM adds a component for each side, which points at its algorithms.
@@ -139,25 +142,33 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		if side.Server {
 			ref, name = "protocol:smb:server", sharing
 		}
-		assets := []subject.Asset{}
-		properties := []subject.Property{{Name: "hordwise:source", Value: "Windows' registry"}}
-		signing := map[string]bool{}
-		for _, version := range side.Versions {
-			properties = append(properties, subject.Property{Name: "hordwise:smb-version", Value: version.Name})
-			for _, algorithm := range version.Primitives {
-				if !signing[algorithm] {
-					signing[algorithm] = true
-					role := subject.MAC
-					if algorithm == "MD5" {
-						role = subject.Hash // SMB 1 hashes its key and the message together
-					}
-					assets = append(assets, subject.Algorithm{Name: algorithm, Role: role, Primitives: []string{algorithm}})
-				}
-			}
-		}
-		for _, cipher := range side.Ciphers {
-			assets = append(assets, subject.Algorithm{Name: cipher.Name, Role: subject.Encryption, Primitives: cipher.Primitives})
-		}
-		b.AddProtocol(subject.ProtocolComponent{Ref: ref, Name: name, Kind: "other", Properties: properties, Assets: assets})
+		made := component(ref, name, side.Versions, side.Ciphers)
+		made.Properties = append(made.Properties, subject.Property{Name: "hordwise:source", Value: "Windows' registry"})
+		b.AddProtocol(made)
 	}
+}
+
+// component is the CBOM's component for SMB, with the versions as properties.
+func component(ref, name string, versions, ciphers []settingreport.Algorithm) subject.ProtocolComponent {
+	assets := []subject.Asset{}
+	properties := []subject.Property{}
+	signing := map[string]bool{}
+	for _, version := range versions {
+		properties = append(properties, subject.Property{Name: "hordwise:smb-version", Value: version.Name})
+		for _, algorithm := range version.Primitives {
+			if signing[algorithm] {
+				continue
+			}
+			signing[algorithm] = true
+			role := subject.MAC
+			if algorithm == "MD5" {
+				role = subject.Hash // SMB 1 hashes its key and the message together
+			}
+			assets = append(assets, subject.Algorithm{Name: algorithm, Role: role, Primitives: []string{algorithm}})
+		}
+	}
+	for _, cipher := range ciphers {
+		assets = append(assets, subject.Algorithm{Name: cipher.Name, Role: subject.Encryption, Primitives: cipher.Primitives})
+	}
+	return subject.ProtocolComponent{Ref: ref, Name: name, Kind: "other", Properties: properties, Assets: assets}
 }

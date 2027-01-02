@@ -372,7 +372,7 @@ func markedAnswer(answer, word string) string {
 // ---------------------------------------------------------------------------
 
 // summaryLevel is the level of a summary line's first words. "Not checked" and
-// "None found" have none: there is nothing to draw attention to. PQ with
+// "None found" have none, nor does "Not applicable": there is nothing to draw attention to. PQ with
 // fallback is as good as PQ only: the server has done its part, and whether
 // the fallback is used is up to its clients.
 func summaryLevel(word string) string {

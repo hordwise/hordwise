@@ -211,20 +211,22 @@ func (r *Report) Reports() []Item {
 // KeyEstablishmentWords, and a machine or container image one of MachineWords;
 // AllKeyEstablishmentWords is the two together, for sorting and filtering.
 var (
-	KeyEstablishmentWords    = []string{judgement.NoPQ, judgement.EncryptionOptional, judgement.ClassicalPreferred, judgement.Unknown, judgement.PQWithFallback, judgement.PQOnly}
+	KeyEstablishmentWords    = []string{judgement.NoPQ, judgement.EncryptionOptional, judgement.ClassicalPreferred, judgement.Unknown, judgement.PQWithFallback, judgement.PQOnly, judgement.NotApplicable}
 	MachineWords             = []string{judgement.NoPQ, judgement.PQInSome, judgement.Unknown, judgement.PQInAll, judgement.NoneFound}
 	AllKeyEstablishmentWords = []string{judgement.NoPQ, judgement.EncryptionOptional, judgement.ClassicalPreferred, judgement.PQInSome, judgement.Unknown,
-		judgement.PQWithFallback, judgement.PQInAll, judgement.PQOnly, judgement.NoneFound}
-	OverallWords = []string{judgement.KeyEstablishmentNotReady, judgement.Unknown, judgement.CertificateNotReady, judgement.Ready, judgement.NoneFound}
+		judgement.PQWithFallback, judgement.PQInAll, judgement.PQOnly, judgement.NotApplicable, judgement.NoneFound}
+	OverallWords = []string{judgement.KeyEstablishmentNotReady, judgement.Unknown, judgement.CertificateNotReady, judgement.Ready, judgement.NotApplicable, judgement.NoneFound}
 )
 
-// WordsFor leaves NoneFound out of the words if no item has it: only a machine or a
-// container image can, and few do.
+// rareWords are the answers of few items: NoneFound of a machine or a container image, and
+// NotApplicable of a service.
+var rareWords = []string{judgement.NoneFound, judgement.NotApplicable}
+
+// WordsFor leaves a rare word out of the words if no item has it.
 func WordsFor(items []Item, words []string, word func(Item) string) []string {
-	if slices.ContainsFunc(items, func(item Item) bool { return word(item) == judgement.NoneFound }) {
-		return words
-	}
-	return slices.DeleteFunc(slices.Clone(words), func(word string) bool { return word == judgement.NoneFound })
+	return slices.DeleteFunc(slices.Clone(words), func(listed string) bool {
+		return slices.Contains(rareWords, listed) && !slices.ContainsFunc(items, func(item Item) bool { return word(item) == listed })
+	})
 }
 
 // CountWords counts the items with each of the words (KeyEstablishmentWords or

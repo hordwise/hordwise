@@ -91,6 +91,7 @@ hordwise example.com 443 --protocol quic
 | OpenVPN (UDP or TCP) | `openvpn` | Port 1194 |
 | Oracle Net (detection only) | `oracle` | Port 1521 |
 | PPTP VPN (detection only) | `pptp` | Port 1723 |
+| SMB (Windows file sharing, Samba) | `smb` | Port 445 |
 
 Listening mode
 (`hordwise listen`) does not understand clients of `xmpp-server`, `nntp`,
@@ -146,6 +147,34 @@ the report says so.
 
 A scan often takes 10 to 15 seconds, as a server may refuse with silence. On a
 network that loses many packets, it can miss results.
+
+### SMB
+
+```sh
+hordwise fileserver.example.com 445
+```
+
+```text
+Key establishment:  Not applicable (SMB has no public-key cryptography of its own. Its keys come from the
+                    login)
+
+  VERSION          SIGNS WITH    POLICY COMPLIANCE
+  ---------------  ------------  ---------------------------
+  SMB 3.1.1        AES-CMAC      compliant
+  SMB 3.0          AES-CMAC      compliant
+  SMB 2.0 and 2.1  HMAC-SHA-256  compliant
+  SMB 1            MD5           non-compliant (MD5: broken)
+```
+
+The report lists the versions that a file server accepts, what signs the messages of each, and its ciphers. Hordwise
+sends only the first message of a connection, about 12 times, and never logs in.
+
+- **SMB 1** is the finding to look for. It signs with MD5, which is broken.
+- ***Not applicable*** means that there is no key establishment to judge. The keys come from the login, which uses a
+  password or Kerberos.
+- **Whether the server requires encryption** shows only after a login, and the report cannot say. A
+  [machine scan](machine-vpn-disk.md#file-sharing-on-windows-smb) of Windows shows it.
+- **SMB over QUIC** uses TLS. Scan UDP port 443 with `--protocol quic`.
 
 ### Other notes
 

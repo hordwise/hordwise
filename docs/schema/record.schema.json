@@ -1470,7 +1470,8 @@
             "partly",
             "no",
             "unknown",
-            "none"
+            "none",
+            "not applicable"
           ],
           "type": "string"
         },
@@ -2802,6 +2803,7 @@
             "Classical",
             "Not checked",
             "None found",
+            "Not applicable",
             "Key establishment not ready",
             "Authentication not ready",
             "Ready",
@@ -2911,6 +2913,7 @@
             "PQ in some software",
             "PQ in all software",
             "None found",
+            "Not applicable",
             "Unknown"
           ]
         },
@@ -2922,6 +2925,7 @@
             "Authentication not ready",
             "Ready",
             "None found",
+            "Not applicable",
             "Unknown"
           ]
         }
@@ -4502,6 +4506,7 @@
             "ike",
             "oracle",
             "pptp",
+            "smb",
             "vnc",
             "openvpn"
           ],
@@ -4545,6 +4550,17 @@
           "description": "When the scan began.",
           "format": "date-time",
           "type": "string"
+        },
+        "smb": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/smbreport.Report"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "SMB (file sharing) scan results."
         },
         "ssh": {
           "anyOf": [
@@ -4620,6 +4636,7 @@
         "redirect_scan",
         "scan_duration_seconds",
         "scan_started",
+        "smb",
         "ssh",
         "target",
         "tls",
@@ -6873,6 +6890,51 @@
         "past_not_after",
         "public_key",
         "variable"
+      ],
+      "type": "object"
+    },
+    "smbreport.Report": {
+      "description": "SMB (file sharing) scan results.",
+      "properties": {
+        "ciphers": {
+          "description": "The ciphers the server accepts; empty if it cannot encrypt.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        },
+        "notes": {
+          "description": "Sentences for you to read that help explain the results.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "problems": {
+          "description": "Sentences for you to read about anything that went wrong during the scan.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "server_detected": {
+          "description": "Whether the server answered in SMB.",
+          "type": "boolean"
+        },
+        "versions": {
+          "description": "The versions the server accepts, the newest first. Their primitives are the algorithms that can sign messages.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "ciphers",
+        "notes",
+        "problems",
+        "server_detected",
+        "versions"
       ],
       "type": "object"
     },

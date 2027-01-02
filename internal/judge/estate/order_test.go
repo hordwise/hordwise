@@ -12,6 +12,8 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 	"github.com/hordwise/hordwise/internal/data/report/netreport"
 	"github.com/hordwise/hordwise/internal/data/report/policyinfo"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/smbreport"
 	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 	"github.com/hordwise/hordwise/internal/data/results"
 	"github.com/hordwise/hordwise/internal/subject/list"
@@ -56,10 +58,10 @@ func TestWorstFirst(t *testing.T) {
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v", got)
 	}
-	if counts := CountWords(got, OverallWords, OverallOf); !reflect.DeepEqual(counts, []int{3, 1, 1, 5, 1}) {
+	if counts := CountWords(got, OverallWords, OverallOf); !reflect.DeepEqual(counts, []int{3, 1, 1, 5, 0, 1}) {
 		t.Errorf("the overall counts are %v", counts)
 	}
-	if counts := CountWords(got, KeyEstablishmentWords, KeyEstablishmentOf); !reflect.DeepEqual(counts, []int{1, 1, 1, 1, 4, 2}) {
+	if counts := CountWords(got, KeyEstablishmentWords, KeyEstablishmentOf); !reflect.DeepEqual(counts, []int{1, 1, 1, 1, 4, 2, 0}) {
 		t.Errorf("the key establishment counts are %v", counts)
 	}
 }
@@ -149,5 +151,30 @@ func TestJudgedWith(t *testing.T) {
 	client := results.Record{Kind: results.KindClient, Client: &netreport.Client{Verdicts: verdicts}}
 	if got := Build(list.All(), []results.Record{unjudged}, []results.Record{client}, nil, nil, "r").Policy; got != info {
 		t.Errorf("after a record with no verdicts: %v", got)
+	}
+}
+
+// TestNotApplicable: a service with no public-key cryptography is counted apart, last and under a
+// word of its own, and a list without one does not show the word.
+func TestNotApplicable(t *testing.T) {
+	smb := server("files.example", "", netreport.Service{SMB: &smbreport.Report{ServerDetected: true, Versions: []settingreport.Algorithm{{Name: smbreport.Version311, Primitives: []string{"AES-CMAC"}}}}})
+	report := Build(list.All(), []results.Record{smb, server("old.example", "", netreport.Service{TLS: tlsReport("TLS 1.2", "", "")})}, nil, nil, nil, "r")
+	item := report.Services[1]
+	if item.KeyEstablishment() != judgement.NotApplicable || item.Overall() != judgement.NotApplicable || item.Answer != machinereport.ReadyNotApplicable || len(item.ShortReasons()) != 1 {
+		t.Errorf("%+v", item)
+	}
+	if NoSoftware(report.Services) != 0 {
+		t.Error("counted as a machine without software")
+	}
+	for name, c := range map[string]struct {
+		words []string
+		of    func(Item) string
+	}{"key establishment": {KeyEstablishmentWords, KeyEstablishmentOf}, "overall": {OverallWords, OverallOf}} {
+		if words := WordsFor(report.Services, c.words, c.of); words[len(words)-1] != judgement.NotApplicable {
+			t.Errorf("%s: %q", name, words)
+		}
+		if words := WordsFor(report.Services[:1], c.words, c.of); slices.Contains(words, judgement.NotApplicable) {
+			t.Errorf("%s, without one: %q", name, words)
+		}
 	}
 }

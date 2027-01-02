@@ -233,7 +233,7 @@ means 1.
 ### Rules for one algorithm
 
 Add an `algorithms` section, keyed by protocol and then by the name in the
-report. The protocols are `tls`, `ssh`, `ike`, `oracle`, `pptp`, `vnc` and
+report. The protocols are `tls`, `ssh`, `ike`, `oracle`, `pptp`, `smb`, `vnc` and
 `machine` (libraries found by `hordwise host`):
 
 ```json

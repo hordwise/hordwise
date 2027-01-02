@@ -17,6 +17,9 @@ const (
 	ReadyNo      = "no"
 	ReadyUnknown = "unknown"
 	ReadyNone    = "none" // nothing of that kind was found
+
+	// ReadyNotApplicable is for a server whose protocol has no public-key cryptography (SMB).
+	ReadyNotApplicable = "not applicable"
 )
 
 // AnswerWord is how an answer reads in every readable report (the host
@@ -32,7 +35,7 @@ func AnswerWord(answer string) string {
 	case ReadyNone:
 		return "none found"
 	}
-	return answer // partly, unknown
+	return answer // partly, unknown, not applicable
 }
 
 // TopicWord is AnswerWord for a topic such as TLS, whose answer covers many programs:
