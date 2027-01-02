@@ -211,14 +211,14 @@ Settings often say more than versions do.
 
 ## Private key files
 
-For the list of key files, Hordwise reads a key file a byte at a time and
+Hordwise reads a key file a byte at a time and
 stops before the secret. It takes the kind of key from what comes first: the
 PEM label, the public modulus of an RSA or DSA key, the algorithm of a PKCS #8
 key, or the public key that OpenSSH and PuTTY files keep in clear. For an EC
 key in OpenSSL's own form, the curve follows from the key's length. An SSH key
 with its `.pub` file beside it is not opened. The operating system still caches
 whole disk blocks. In a file with certificates too, the
-key's lines are passed over, not decoded.
+key's lines are passed over, not decoded. An RSA modulus also identifies the key's certificate.
 
 Hordwise reads OpenPGP package-signing keys itself. It judges a composite one by
 its ML-DSA half.

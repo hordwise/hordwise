@@ -338,8 +338,8 @@ alone, as its size is not given.
 
 ## Limits
 
-- **Private keys on Linux and FreeBSD are matched by name.** A key
-  stored elsewhere is not linked to its certificate.
+- **Private keys on Linux and FreeBSD are matched by name.** Only
+  a certificate file's RSA key is found elsewhere.
 - **Issuers of certificate files are not looked for**, only those of machine
   certificates.
 - **Of users' Windows stores**, only [encryption keys](machine-encryption-keys.md) are read.
