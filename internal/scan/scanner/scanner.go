@@ -13,6 +13,7 @@
 //	pptp      - PPTP VPN servers
 //	smb       - file servers (SMB)
 //	spice     - SPICE, the screens of virtual machines
+//	rustdesk  - RustDesk, direct IP access and servers
 //	oracle    - Oracle Database's plain (non-TLS) Oracle Net port; Oracle's
 //	            TLS port (TCPS) is scanned by tlsscan
 //	quic, dtls, openvpn
@@ -260,6 +261,8 @@ func confirmGuess(report *netreport.Service) {
 		answered = report.SMB.ServerDetected
 	case report.Oracle != nil:
 		answered = report.Oracle.ListenerDetected
+	case report.RustDesk != nil:
+		answered = report.RustDesk.ServerDetected
 	case report.IKE != nil:
 		answered = report.IKE.IKEv2Supported || report.IKE.IKEv1Detected || report.IKE.IKEv2Refused
 	}

@@ -19,6 +19,7 @@ import (
 
 	"github.com/hordwise/hordwise/internal/data/report/netreport"
 	"github.com/hordwise/hordwise/internal/data/report/processreport"
+	"github.com/hordwise/hordwise/internal/data/report/rustdeskreport"
 	"github.com/hordwise/hordwise/internal/data/report/servicereport"
 	"github.com/hordwise/hordwise/internal/data/report/spicereport"
 	"github.com/hordwise/hordwise/internal/data/tlsport"
@@ -62,7 +63,8 @@ var tlsPrograms = map[string]string{
 	"caddy": protocolAuto, "traefik": protocolAuto, "envoy": protocolAuto, "haproxy": protocolAuto,
 	"dovecot": protocolAuto, "exim": protocolAuto, "exim4": protocolAuto, "slapd": protocolAuto,
 	"proftpd": protocolAuto, "vsftpd": protocolAuto, "pure-ftpd": protocolAuto,
-	"mysqld": protocolAuto, "mariadbd": protocolAuto, "postgres": starttls.Postgres,
+	"rustdesk": protocolAuto, // direct IP access, where it speaks first
+	"mysqld":   protocolAuto, "mariadbd": protocolAuto, "postgres": starttls.Postgres,
 }
 
 // forwarders are the programs that pass connections on to containers. Each container has its own
@@ -178,6 +180,10 @@ func (Collector) Targets(processes processreport.Result) []collecting.ProbeTarge
 			// The screen of a virtual machine. QEMU's other ports are left alone: connecting to
 			// one for debuggers stops the machine (see UsualPort).
 			target.Protocol = protocolAuto
+		case port == rustdeskreport.PortMain && slices.ContainsFunc(l.programs, func(program string) bool { return programName(program) == "hbbs" }):
+			// A RustDesk server. Its port for a network test is left alone, as it is a console for
+			// whoever connects from the machine itself.
+			target.Protocol = "rustdesk"
 		default:
 			if target.Protocol = programProtocol(l.paths); target.Protocol == "" {
 				target.NotChecked = servicereport.NotRecognised

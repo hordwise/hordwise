@@ -46,14 +46,14 @@ import (
 // the name ("AES-128") or below.
 var cipherFamilies = map[string]string{
 	"AES": "AES", "Camellia": "CAMELLIA", "ARIA": "ARIA", "3DES": "3DES",
-	"DES": "DES", "DES-40": "DES", "RC4": "RC4", "ChaCha20-Poly1305": "ChaCha20",
+	"DES": "DES", "DES-40": "DES", "RC4": "RC4", "ChaCha20-Poly1305": "ChaCha20", "XSalsa20-Poly1305": "Salsa20",
 	"SEED": "SEED", "IDEA": "IDEA", "Blowfish": "Blowfish", "Twofish": "Twofish",
 	"Serpent": "Serpent", "CAST-128": "CAST5",
 }
 
 // cipherLevels are the ciphers whose strength is not their name's size.
 var cipherLevels = map[string]int{
-	"3DES": 112, "DES": 56, "DES-40": 40, "ChaCha20-Poly1305": 256,
+	"3DES": 112, "DES": 56, "DES-40": 40, "ChaCha20-Poly1305": 256, "XSalsa20-Poly1305": 256,
 	"SEED": 128, "IDEA": 128, "CAST-128": 128,
 }
 

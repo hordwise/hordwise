@@ -11,6 +11,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/oraclereport"
 	"github.com/hordwise/hordwise/internal/data/report/pptpreport"
 	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
+	"github.com/hordwise/hordwise/internal/data/report/rustdeskreport"
 	"github.com/hordwise/hordwise/internal/data/report/scalar"
 	"github.com/hordwise/hordwise/internal/data/report/smbreport"
 	"github.com/hordwise/hordwise/internal/data/report/spicereport"
@@ -49,27 +50,28 @@ const HTTP3Service = "HTTP/3 (QUIC)"
 // QUICScan is the full report on the QUIC (HTTP/3) service the server
 // advertised in that answer, if it was scanned (see http3.go).
 type Service struct {
-	Target              Target               `json:"target"`
-	Protocol            string               `json:"protocol"`
-	StartTLS            string               `json:"starttls,omitempty"`
-	ProtocolName        string               `json:"protocol_name"`
-	ProtocolDetection   string               `json:"protocol_detection"`
-	ScanStarted         time.Time            `json:"scan_started"`
-	ScanDurationSeconds float64              `json:"scan_duration_seconds"`
-	TLS                 *tlsreport.Report    `json:"tls"`
-	VNC                 *vncreport.Report    `json:"vnc"`
-	MSSQLStrict         *tlsreport.Report    `json:"mssql_strict"`
-	SSH                 *sshreport.Report    `json:"ssh"`
-	IKE                 *ikereport.Report    `json:"ike"`
-	Oracle              *oraclereport.Report `json:"oracle"`
-	PPTP                *pptpreport.Report   `json:"pptp"`
-	SMB                 *smbreport.Report    `json:"smb"`
-	RDP                 *rdpreport.Report    `json:"rdp"`
-	SPICE               *spicereport.Report  `json:"spice"`
-	HTTPS               *httpreport.Report   `json:"https_check"`
-	HTTPSNote           string               `json:"https_check_note,omitempty"`
-	RedirectScan        *Service             `json:"redirect_scan"`
-	QUICScan            *Service             `json:"quic_scan"`
+	Target              Target                 `json:"target"`
+	Protocol            string                 `json:"protocol"`
+	StartTLS            string                 `json:"starttls,omitempty"`
+	ProtocolName        string                 `json:"protocol_name"`
+	ProtocolDetection   string                 `json:"protocol_detection"`
+	ScanStarted         time.Time              `json:"scan_started"`
+	ScanDurationSeconds float64                `json:"scan_duration_seconds"`
+	TLS                 *tlsreport.Report      `json:"tls"`
+	VNC                 *vncreport.Report      `json:"vnc"`
+	MSSQLStrict         *tlsreport.Report      `json:"mssql_strict"`
+	SSH                 *sshreport.Report      `json:"ssh"`
+	IKE                 *ikereport.Report      `json:"ike"`
+	Oracle              *oraclereport.Report   `json:"oracle"`
+	PPTP                *pptpreport.Report     `json:"pptp"`
+	SMB                 *smbreport.Report      `json:"smb"`
+	RDP                 *rdpreport.Report      `json:"rdp"`
+	SPICE               *spicereport.Report    `json:"spice"`
+	RustDesk            *rustdeskreport.Report `json:"rustdesk"`
+	HTTPS               *httpreport.Report     `json:"https_check"`
+	HTTPSNote           string                 `json:"https_check_note,omitempty"`
+	RedirectScan        *Service               `json:"redirect_scan"`
+	QUICScan            *Service               `json:"quic_scan"`
 
 	// Verdicts is what the policy says about this report. A redirect or QUIC
 	// scan has its own. It is no part of the report's facts, so the JSON has

@@ -37,6 +37,9 @@ func (s *Service) Incomplete() []string {
 	if s.SPICE != nil {
 		add(s.SPICE.Incomplete)
 	}
+	if s.RustDesk != nil {
+		add(s.RustDesk.Incomplete)
+	}
 	return words
 }
 

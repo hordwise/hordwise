@@ -93,6 +93,7 @@ hordwise example.com 443 --protocol quic
 | PPTP VPN (detection only) | `pptp` | Port 1723 |
 | SMB (Windows file sharing, Samba) | `smb` | Port 445 |
 | SPICE (screens of virtual machines) | `spice` | Yes without TLS. With TLS, on ports 5900 to 5999 and 61000 to 61999. |
+| [RustDesk](machine-remote-access.md#what-a-network-scan-shows) | `rustdesk` | Ports 21115 and 21116. Direct IP access, on any port. |
 
 Listening mode
 (`hordwise listen`) does not understand clients of `xmpp-server`, `nntp`,
@@ -192,12 +193,12 @@ A [machine scan](machine-remote-access.md) shows the same from the settings.
 
 ### SPICE
 
-QEMU uses SPICE to show the screen of a virtual machine, and Proxmox and libvirt use QEMU.
+QEMU, and with it Proxmox and libvirt, uses SPICE to show the screen of a virtual machine.
 
-- **Without TLS**, the report lists the connections that the server accepts, such as the screen and the keyboard.
+- **Without TLS**, the report lists the connections that the server accepts, such as the screen.
   Anyone on the way can read them, and key establishment is *No PQ*.
-- **The password** is encrypted with an RSA key of 1,024 bits, which is non-compliant.
-- **With TLS**, which has a port of its own, the report is that of any TLS service.
+- **The password** is encrypted with a 1,024-bit RSA key, which is non-compliant.
+- **With TLS**, on a port of its own, the report is any TLS service's.
 - **Proxmox** opens SPICE to its own machine only. A [machine scan](machine-services.md#connect-to-the-services) can
   reach it.
 

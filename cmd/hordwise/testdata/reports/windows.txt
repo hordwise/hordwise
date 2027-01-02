@@ -376,6 +376,50 @@ PLATFORMS
       Access:  refused, unless the user's own account allows it
       Login:   none
 
+  RUSTDESK
+  --------
+    RustDesk shows and controls the screen of a computer over the network, with encryption of its own.
+    This section shows what protects its sessions, and lists the private keys that it has on this
+    machine.
+
+      Program:          running
+      RustDesk server:  not seen running
+
+    Sessions through a RustDesk server
+    ----------------------------------
+
+      PURPOSE            ALGORITHM          POLICY COMPLIANCE
+      -----------------  -----------------  ------------------------------------------
+      Key establishment  X25519             non-compliant (X25519: quantum-vulnerable)
+      Encryption         XSalsa20-Poly1305  compliant
+
+      “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a
+      risk today, as traffic can be recorded now. Authentication is a future risk.
+
+    Direct IP access
+    ----------------
+
+      SETTINGS                                   DIRECT IP ACCESS
+      -----------------------------------------  --------------------------------
+      /root/.config/rustdesk/RustDesk2.toml      on, port 21118, not encrypted
+      /home/ann/.config/rustdesk/RustDesk2.toml  off
+      /home/bob/.config/rustdesk/RustDesk2.toml  not known: only root may read it
+
+      RustDesk does not encrypt direct IP access: anyone on the way can see the screen and what is typed.
+
+    RustDesk's keys
+    ---------------
+
+      FILE                                  PROVES           KEY      POLICY COMPLIANCE
+      ------------------------------------  ---------------  -------  -----------------------------------
+      /root/.config/rustdesk/RustDesk.toml  Computer         Ed25519  compliant (classical, accepted for
+                                                                      now)
+      /var/lib/rustdesk-server/id_ed25519   RustDesk server           not assessed (only root may read
+                                                                      it)
+
+      “Classical, accepted for now” means that a future quantum computer could break the key. The policy
+      accepts it for now, because post-quantum certificates and keys are not yet widely available.
+
   JAVA
   ----
     Java has its own TLS code and its own list of trusted root certificate authorities, which is why

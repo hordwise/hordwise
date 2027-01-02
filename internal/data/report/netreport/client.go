@@ -76,6 +76,8 @@ func ProtocolLabel(name string) string {
 		return "ManageSieve"
 	case "oracle":
 		return "Oracle"
+	case "rustdesk":
+		return "RustDesk"
 	case "xmpp-server":
 		return "XMPP server-to-server"
 	}

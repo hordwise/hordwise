@@ -97,6 +97,7 @@ var offered = map[string]map[string][]string{
 		"pptp":         {"OwnProtocol"},
 		"smb":          {"OwnProtocol"},
 		"spice":        {"OwnProtocol"},
+		"rustdesk":     {"OwnProtocol"},
 		"rdp":          {"Embedding", "OwnProtocol"},
 	},
 	"clients": {
@@ -122,6 +123,7 @@ var offered = map[string]map[string][]string{
 		"smb":                  {"Sectioned", "Showing"},
 		"rdp":                  {"Sectioned", "Showing"},
 		"radius":               {"Sectioned", "Showing"},
+		"rustdesk":             {"Sectioned", "Showing"},
 		"winhttp":              {"Stacked"},
 		"macos_tls":            {"Stacked"},
 		"services":             {"Sectioned", "Showing", "Concluding", "Tabled"},

@@ -22,6 +22,13 @@ func ServiceCommand(root, unit string) []string {
 	return command
 }
 
+// ServiceFolder gives the folder that a systemd service starts in: "/" if it names none, and "" if there
+// is no such service or its command is not known.
+func ServiceFolder(root, unit string) string {
+	_, folder := unitCommand(root, unit, "")
+	return folder
+}
+
 // SystemdStarts says whether systemd starts a program, or listens for it, when the machine
 // starts: opensshreport.StartsYes, StartsNo or "" if not known.
 func SystemdStarts(root, program string) string { return systemdStarts(root, program) }

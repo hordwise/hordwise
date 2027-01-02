@@ -44,6 +44,13 @@ type Scanning interface {
 	Scan(report *netreport.Service, target Target)
 }
 
+// Recognising is implemented by a Scanning whose servers speak first, with a message that does not
+// always start with the same bytes (RustDesk's starts with its length).
+type Recognising interface {
+	// Recognises says whether a server's first message, or the start of it, is this protocol's.
+	Recognises(greeting []byte) bool
+}
+
 // Target says what a protocol is to scan: where the server is, and the names the user
 // gave for it.
 type Target struct {

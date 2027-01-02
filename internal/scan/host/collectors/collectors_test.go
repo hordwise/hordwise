@@ -86,6 +86,7 @@ var offered = map[string][]string{
 	"smb":                  {"Collecting"},
 	"rdp":                  {"Collecting"},
 	"radius":               {"Collecting"},
+	"rustdesk":             {"Collecting", "AfterRunning"},
 	"winhttp":              {"Collecting"},
 	"machine_certificates": {"Collecting", "Needing", "AfterRunning", "Pathed"},
 	"certificate_files":    {"Collecting", "Needing", "Searcher"},

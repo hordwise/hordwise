@@ -190,6 +190,7 @@ pptp: PPTP scan results.
 smb: SMB (file sharing) scan results.
 rdp: What the server accepts of the encryption that Remote Desktop had before TLS; null if it refuses it.
 spice: What a SPICE server (the screen of a virtual machine) accepts without TLS. Its TLS port has a TLS report instead.
+rustdesk: What a RustDesk service is; null for any other.
 https_check: The server's answer to an HTTPS request, including redirects and HTTP/3.
 https_check_note: A sentence saying why Hordwise did or did not make the HTTPS check.
 redirect_scan: The scan of the server this one redirects to.
@@ -490,6 +491,10 @@ rsa_key_bits: The size of the RSA key that encrypts the password; 0 if there is 
 name: What it is for.
 unencrypted: Whether the server accepts it without TLS. If not, it insists on TLS.
 
+== rustdeskreport.Report: What a RustDesk service is.
+server_detected: Whether the service answered as RustDesk does.
+kind: computer (it accepts direct IP access, which is not encrypted) or server (computers find each other through it); empty if it did not answer.
+
 == pptpreport.Report: PPTP scan results.
 server_detected: Whether the server answered like a PPTP server.
 server_reply: A sentence saying what the server said.
@@ -549,6 +554,7 @@ kerberos: The encryption types that Kerberos's own settings name (krb5.conf, a s
 smb: The two sides of Windows' file sharing (SMB), or Samba's server, and the versions and ciphers that each allows. A side that is switched off is left out.
 remote_desktop: What a client can use to connect to Windows' Remote Desktop; null if it is off, and on other systems.
 radius: Windows' RADIUS server (Network Policy Server); null if there is none, or it is off or could not be read.
+rustdesk: What the machine has of RustDesk, which shares its screen; null if there is nothing.
 winhttp: WinHTTP's protocol settings, where set (Windows).
 service_check: Results from connecting to the machine's own services; null unless you asked.
 service_settings: The TLS settings of installed services.
@@ -1056,6 +1062,25 @@ name: Its name.
 allows: Whether it lets in people who log in well. One that does not refuses everyone but a user whose own account allows it.
 methods: The ways of logging in that it accepts. Their primitives are the cryptography of their own; empty for one that works inside TLS.
 certificates: The SHA-1 thumbprints of the certificates chosen for the methods that use TLS.
+
+== rustdeskreport.Machine: What a machine has of RustDesk.
+computers: The settings of the program, for each user and for its service.
+session: What protects a session through a RustDesk server: the key establishment, then the cipher. Empty if the machine has only the server.
+keys: The private keys of the program and of the server. Nothing of them is kept but where they are.
+program_use: running or not seen, for the program that shares the screen; empty if not known, or not there.
+server_use: The same for the RustDesk server.
+
+== rustdeskreport.Settings: The settings of RustDesk for one user, or for its service.
+file: The file of its options. It may not be there, which means that every option has its usual value.
+not_read: Why the file could not be read; empty if it was.
+direct_access: Whether other computers can connect straight to this one's address. RustDesk does not encrypt that.
+port: The port for it; 0 if it is off.
+
+== rustdeskreport.Key: A private key of RustDesk.
+file: The file it is in.
+owner: computer or server: what the key proves.
+algorithm: Ed25519; empty if the key could not be read.
+not_read: Why it could not be read; empty if it was.
 
 == kerberosreport.Setting: A setting of Kerberos that names encryption types.
 name: Its name in the file or the registry, such as permitted_enctypes.

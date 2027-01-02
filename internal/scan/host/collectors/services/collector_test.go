@@ -209,3 +209,24 @@ func TestSeveralProgramsOnOnePort(t *testing.T) {
 		t.Errorf("a database on one address: %+v", open)
 	}
 }
+
+// Of a RustDesk server's ports, only the main one is connected to: the one for a network test is a
+// console for whoever connects from the machine itself. The program's own port is for direct IP access.
+func TestTargetsOfRustDesk(t *testing.T) {
+	for _, target := range (Collector{}).Targets(processreport.Result{Processes: []processreport.Process{
+		{Program: "/usr/bin/hbbs", Ports: []int{21115, 21116, 21118}},
+		{Program: "/usr/share/rustdesk/rustdesk", Ports: []int{21120}},
+		{Program: "/opt/other", Ports: []int{21116}, Addresses: map[int]string{21116: "192.0.2.1"}},
+	}}) {
+		want := ""
+		switch {
+		case target.Programs[0] == "hbbs" && target.Port == 21116:
+			want = "rustdesk"
+		case target.Programs[0] == "rustdesk":
+			want = protocolAuto
+		}
+		if target.Protocol != want || (want == "") != (target.NotChecked == servicereport.NotRecognised) {
+			t.Errorf("%s on %d: protocol %q, %q", target.Programs[0], target.Port, target.Protocol, target.NotChecked)
+		}
+	}
+}

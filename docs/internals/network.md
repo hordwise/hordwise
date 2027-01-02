@@ -176,6 +176,9 @@ These are TLS carried over UDP.
 - **SPICE:** one connection for each part of the virtual machine asks whether the
   server accepts it without TLS. The answer also has the key for the password, and
   there is no login. TLS has a port of its own, which is scanned as usual.
+- **RustDesk:** a computer with direct IP access speaks first, and its message is enough to
+  recognise it. A server is asked what RustDesk programs ask to learn about their network.
+  There is no login.
 - **SMB:** the server's first reply names one version, one cipher and one
   signing algorithm. Each question is a connection of its own, which leaves out
   what was chosen before. There is no login.

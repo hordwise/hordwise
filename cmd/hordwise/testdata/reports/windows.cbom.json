@@ -1198,6 +1198,147 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "algorithm:X25519",
+      "name": "X25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.110",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "other/Curve25519",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "X25519"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:XSalsa20-Poly1305",
+      "name": "XSalsa20-Poly1305",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "Salsa20",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "classicalSecurityLevel": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "XSalsa20-Poly1305"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:rustdesk",
+      "name": "RustDesk",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:X25519"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:XSalsa20-Poly1305"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:source",
+          "value": "/root/.config/rustdesk/RustDesk2.toml"
+        },
+        {
+          "name": "hordwise:rustdesk-direct-access",
+          "value": "port 21118, not encrypted"
+        },
+        {
+          "name": "hordwise:source",
+          "value": "/home/ann/.config/rustdesk/RustDesk2.toml"
+        },
+        {
+          "name": "hordwise:source",
+          "value": "/home/bob/.config/rustdesk/RustDesk2.toml"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:Ed25519",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.3.101.112",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "EdDSA",
+          "ellipticCurve": "other/Ed25519",
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "Ed25519"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "private-key:/root/.config/rustdesk/RustDesk.toml",
+      "name": "/root/.config/rustdesk/RustDesk.toml",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "oid": "1.3.101.112",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:Ed25519"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:note",
+          "value": "RustDesk: the key of the computer"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "/root/.config/rustdesk/RustDesk.toml"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "algorithm:RSA-2048",
       "name": "RSA-2048",
       "cryptoProperties": {

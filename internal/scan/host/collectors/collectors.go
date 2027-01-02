@@ -34,6 +34,7 @@ import (
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/opensslsettings"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/radius"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/rdp"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/rustdesk"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/schannel"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/services"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/servicesettings"
@@ -76,6 +77,7 @@ var parts = []collecting.Reader{
 	{Name: "smb", Collector: smb.Collector{}},
 	{Name: "rdp", Collector: rdp.Collector{}},
 	{Name: "radius", Collector: radius.Collector{}},
+	{Name: "rustdesk", Collector: rustdesk.Collector{}},
 	{Name: "winhttp", Collector: winhttp.Collector{}},
 	{Name: collecting.MachineCertificates, Collector: machinecerts.Collector{}},
 	{Name: "certificate_files", Collector: certfiles.Collector{}},

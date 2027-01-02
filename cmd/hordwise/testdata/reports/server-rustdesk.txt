@@ -1,0 +1,143 @@
+Share with care. This report describes weaknesses in the systems it covers. Think before you share or
+save it.
+
+=========================================================================================================
+HORDWISE SERVICE REPORT
+=========================================================================================================
+
+Target:     host.example port 1 (IP address 192.0.2.1)
+Protocol:
+Detection:
+Scanned:    2026-01-02 03:04:05 UTC, took 0.0 seconds
+Policy:     Hordwise standard policy, version (date) (built-in)
+
+Key establishment:  No PQ (direct IP access is not encrypted)
+PQ readiness:       Key establishment not ready
+
+
+COMPLIANT FINDINGS
+=========================================================================================================
+
+  This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
+  a reason is given, the policy accepts it but would prefer something better.
+
+  None were found, but the scan had problems and may have missed some. See the PROBLEMS section below.
+
+
+NON-COMPLIANT FINDINGS
+=========================================================================================================
+
+  This section lists everything that the policy does not accept, with the reason. Each is a security risk
+  that should be assessed.
+
+  None were found, but the scan had problems and may have missed some. See the PROBLEMS section below.
+
+
+RUSTDESK
+=========================================================================================================
+
+  This computer accepts RustDesk connections straight to its address (direct IP access). RustDesk does
+  not encrypt them, which means that anyone on the way can see the screen and what is typed. Its sessions
+  through a RustDesk server are encrypted, and a network scan cannot see them.
+
+
+PROBLEMS
+=========================================================================================================
+
+  This section lists anything the scan could not do, which may leave the report incomplete.
+
+  * A problem.
+
+
+NOTES
+=========================================================================================================
+
+  This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+
+  * A note.
+
+=== VERDICTS ===
+{
+  "Policy": {
+    "name": "Hordwise standard policy",
+    "version": "2027-01-02",
+    "description": "Is this as good as a well-run public system can be today? Key establishment must be post-quantum for every client that supports it. Classical key establishment for the others, TLS 1.2 as a fallback, and classical certificates, are accepted until everyone can replace them. Anything deprecated is non-compliant (RFC 8996 for TLS 1.0 and 1.1, RFC 8247 and RFC 9395 for IKE). Review it against your organisation's own standard.",
+    "source": "built-in",
+    "do_not_trust": []
+  },
+  "Subjects": {
+    "rustdesk": {
+      "items": null,
+      "compliant": [],
+      "non_compliant": [],
+      "not_covered": [],
+      "not_judged": [],
+      "notes": null
+    }
+  }
+}
+
+=== CBOM ===
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:(different every time)",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-02T03:04:05Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "hordwise",
+          "version": "dev",
+          "description": "Reports the cryptography of services, clients and machines"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "target",
+      "name": "host.example:1",
+      "properties": [
+        {
+          "name": "hordwise:ip-address",
+          "value": "192.0.2.1"
+        },
+        {
+          "name": "hordwise:protocol-detection",
+          "value": ""
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "hordwise:note",
+        "value": "A note."
+      },
+      {
+        "name": "hordwise:problem",
+        "value": "A problem."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:rustdesk",
+      "name": "RustDesk direct IP access",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other"
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:rustdesk-direct-access",
+          "value": "not encrypted"
+        }
+      ]
+    }
+  ]
+}

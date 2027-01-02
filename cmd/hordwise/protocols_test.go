@@ -24,6 +24,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/oraclereport"
 	"github.com/hordwise/hordwise/internal/data/report/pptpreport"
 	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
+	"github.com/hordwise/hordwise/internal/data/report/rustdeskreport"
 	"github.com/hordwise/hordwise/internal/data/report/settingreport"
 	"github.com/hordwise/hordwise/internal/data/report/smbreport"
 	"github.com/hordwise/hordwise/internal/data/report/spicereport"
@@ -87,6 +88,9 @@ var serverSamples = []serverSample{
 	{"SPICE", "Screen", func(r *netreport.Service) {
 		r.SPICE = &spicereport.Report{ServerDetected: true, Channels: []spicereport.Channel{{Name: "Screen", Unencrypted: true}}, Logins: []settingreport.Algorithm{spicereport.PasswordLogin(1024)}, RSAKeyBits: 1024}
 	}},
+	{"RustDesk", "direct IP access", func(r *netreport.Service) {
+		r.RustDesk = &rustdeskreport.Report{ServerDetected: true, Kind: rustdeskreport.KindComputer}
+	}},
 	{"SMB", smbreport.Version1, func(r *netreport.Service) {
 		r.SMB = &smbreport.Report{ServerDetected: true, Versions: []settingreport.Algorithm{{Name: smbreport.Version1, Primitives: []string{"MD5"}}}}
 	}},
@@ -102,6 +106,10 @@ var notProtocols = map[string]bool{
 	"Verdicts":     true, // the policy's judgement of the others
 	"Coverage":     true, // how much the scan covered
 }
+
+// unjudgedProtocols are the parts that have nothing for the policy to judge: RustDesk shows a network
+// scan no cryptography, and its summary says so.
+var unjudgedProtocols = map[string]bool{"RustDesk": true}
 
 func oldTLS() *tlsreport.Report {
 	return &tlsreport.Report{ProtocolVersions: []tlsreport.VersionReport{
@@ -174,8 +182,8 @@ func TestServerProtocolsReachEveryReport(t *testing.T) {
 
 			// Judging it (as policy check does) gives it a verdict.
 			judge.Server(policy.Default(list.All()), report)
-			if !strings.Contains(asJSON(t, report.Verdicts), `classification":"`) {
-				t.Error("judge.Server: nothing was judged")
+			if judged := strings.Contains(asJSON(t, report.Verdicts), `classification":"`); judged == unjudgedProtocols[sample.field] {
+				t.Errorf("judge.Server: judged is %v", judged)
 			}
 
 			// Readiness report.

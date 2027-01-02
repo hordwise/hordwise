@@ -35,7 +35,7 @@ This page covers running the scan. Six more explain what it finds:
 | Services' settings, and listening services | [Services](machine-services.md) |
 | Certificates, trusted authorities and signing keys | [Certificates and keys](machine-certificates.md) |
 | VPN, file sharing (SMB), disk encryption and the security chip (TPM) | [VPN, file sharing and disks](machine-vpn-disk.md) |
-| Remote Desktop, and Windows' RADIUS server | [Remote Desktop and RADIUS](machine-remote-access.md) |
+| Remote Desktop, Windows' RADIUS server, and RustDesk | [Remote Desktop, RADIUS and RustDesk](machine-remote-access.md) |
 
 ## Run it as administrator
 

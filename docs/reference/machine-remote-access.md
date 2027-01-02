@@ -1,12 +1,13 @@
-# Remote Desktop and RADIUS on Windows
+# Remote Desktop, RADIUS and RustDesk
 
-How `hordwise host` judges two ways in to a Windows machine or its network: Remote Desktop, and Windows' RADIUS server.
-RADIUS needs administrator rights.
+How `hordwise host` judges three ways in to a machine or its network: Windows' Remote Desktop, Windows' RADIUS server, and
+RustDesk on any system. Run it as root or administrator, as RADIUS and most of RustDesk's settings need that.
 
 ## Contents
 
 - [Remote Desktop](#remote-desktop)
 - [RADIUS server](#radius-server)
+- [RustDesk](#rustdesk)
 - [Limits](#limits)
 - [Next](#next)
 
@@ -86,13 +87,67 @@ RADIUS SERVER (NETWORK POLICY SERVER)
 Hordwise reads the settings file, `C:\Windows\System32\ias\ias.xml`. It never keeps or shows the secrets that the server
 shares with network equipment.
 
+## RustDesk
+
+RustDesk shows and controls the screen of a computer, with encryption of its own. How well a session is protected depends on
+how the other computer connects:
+
+```text
+RUSTDESK
+--------
+  Program:          running
+  RustDesk server:  running
+
+  Sessions through a RustDesk server
+  ----------------------------------
+
+    PURPOSE            ALGORITHM          POLICY COMPLIANCE
+    -----------------  -----------------  ------------------------------------------
+    Key establishment  X25519             non-compliant (X25519: quantum-vulnerable)
+    Encryption         XSalsa20-Poly1305  compliant
+
+  Direct IP access
+  ----------------
+
+    SETTINGS                               DIRECT IP ACCESS
+    -------------------------------------  -----------------------------
+    /root/.config/rustdesk/RustDesk2.toml  on, port 21118, not encrypted
+
+  RustDesk's keys
+  ---------------
+
+    FILE                                  PROVES           KEY      POLICY COMPLIANCE
+    ------------------------------------  ---------------  -------  ----------------------------------------
+    /root/.config/rustdesk/RustDesk.toml  Computer         Ed25519  compliant (classical, accepted for now)
+    /var/lib/rustdesk-server/id_ed25519   RustDesk server  Ed25519  compliant (classical, accepted for now)
+```
+
+- **Through a RustDesk server**, a session is encrypted. Its algorithms are fixed in the program, and none is post-quantum:
+  someone who records a session today may be able to read it later.
+- **Direct IP access** lets another computer connect straight to this one's address. RustDesk **does not encrypt it**. It is
+  off unless somebody turned it on. Each user has settings of their own, as does RustDesk's service.
+- **The keys** prove to others which computer or server they have reached. Hordwise never keeps or shows a private key, the
+  computer's ID or its password.
+
+### What a network scan shows
+
+| What you scan | What the report says |
+| --- | --- |
+| A computer with direct IP access on | That it is not encrypted. Key establishment is *No PQ*. The port is usually 21118. |
+| A RustDesk server, on port 21115 or 21116 | That it is one. Key establishment is *Not applicable*, as the two computers of a session agree the encryption between themselves. |
+| The server's other ports, 21117 to 21119 | Nothing about RustDesk, as they do not say what they are. |
+
 ## Limits
 
 - **The RADIUS protocol itself** protects its messages with MD5, whatever the policies say. Hordwise does not report this.
 - **The login inside PEAP** is not listed for the policy. It is often MS-CHAP v2, which TLS then protects.
 - **Connection request policies**, which can pass logins to another server, are not read.
 - **Other RADIUS servers**, such as FreeRADIUS, are not looked at.
-- **Remote Desktop's answer is not part of the machine's readiness.** Look for it under **Non-compliant findings**.
+- **A RustDesk server's key** is found in the folder that its service names, and in the usual ones. On Windows, or if you
+  start the server yourself, it is not found.
+- **RustDesk in a container** is not looked at, and RustDesk Server Pro was not tried.
+- **Remote Desktop's and RustDesk's answers are not part of the machine's readiness.** Look for them under
+  **Non-compliant findings**.
 
 ## Next
 
