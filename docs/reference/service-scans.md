@@ -94,6 +94,7 @@ hordwise example.com 443 --protocol quic
 | SMB (Windows file sharing, Samba) | `smb` | Port 445 |
 | SPICE (screens of virtual machines) | `spice` | Yes without TLS. With TLS, on ports 5900 to 5999 and 61000 to 61999. |
 | [RustDesk](machine-remote-access.md#what-a-network-scan-shows) | `rustdesk` | Ports 21115 and 21116. Direct IP access, on any port. |
+| [Citrix desktops](machine-remote-access.md#citrix) | `citrix` | Yes without TLS |
 
 Listening mode
 (`hordwise listen`) does not understand clients of `xmpp-server`, `nntp`,
@@ -193,7 +194,7 @@ A [machine scan](machine-remote-access.md) shows the same from the settings.
 
 ### SPICE
 
-QEMU, and with it Proxmox and libvirt, uses SPICE to show the screen of a virtual machine.
+QEMU, Proxmox and libvirt use SPICE for virtual machines' screens.
 
 - **Without TLS**, the report lists the connections that the server accepts, such as the screen.
   Anyone on the way can read them, and key establishment is *No PQ*.

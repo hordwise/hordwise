@@ -151,11 +151,9 @@ is run by its one fixed path. None is run on macOS.
 
 ## System settings
 
-Settings say more than versions.
-
 - **FIPS mode**, and **Red Hat's crypto policy**: its name, and the groups,
   signature schemes and SSH algorithms for each library. Kerberos's encryption types
-  come from the policy or `krb5.conf` (whichever is first), or Windows' registry (SMB's and Remote Desktop's too; Samba's and RustDesk's files).
+  come from the policy or `krb5.conf` (whichever is first), or Windows' registry (and SMB's, Remote Desktop's and Citrix's; Samba's and RustDesk's files).
 - **`openssl.cnf`**: which providers are on (one can give ML-KEM to an OpenSSL
   before 3.5, and an old FIPS one remove it), whether the crypto policy is included, and TLS settings for
   every connection. Files and folders it includes are read as though they
@@ -201,7 +199,7 @@ Settings say more than versions.
 - **The machine's own certificates:** those in the usual certificate folders
   and those in the settings of common services (nginx, Apache,
   Postfix and others), and on Windows the machine's certificate
-  stores, Remote Desktop's, IIS's and RADIUS's. For each certificate the report gives
+  stores, Remote Desktop's, Citrix's, IIS's and RADIUS's. For each certificate the report gives
   the key, the signature, the chain and **where the private key is** (a
   file, the TPM, a smart card). Private keys are never opened: a key file
   is only checked to exist.

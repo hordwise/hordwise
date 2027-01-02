@@ -16,6 +16,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"flag"
+	"github.com/hordwise/hordwise/internal/data/report/citrixreport"
 	"github.com/hordwise/hordwise/internal/data/report/radiusreport"
 	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
 	"github.com/hordwise/hordwise/internal/data/report/rustdeskreport"
@@ -293,6 +294,10 @@ func windowsMachine() *machinereport.Report {
 			{Software: smbreport.Windows, Server: true, EncryptionRequired: true, Versions: []settingreport.Algorithm{{Name: smbreport.Version311, Primitives: []string{"AES-GMAC", "AES-CMAC", "HMAC-SHA-256"}}, {Name: smbreport.Version1, Primitives: []string{"MD5"}}}, Ciphers: []settingreport.Algorithm{{Name: "AES-256-GCM", Primitives: []string{"AES-256", "GCM"}}}},
 			{Software: smbreport.Windows, Versions: []settingreport.Algorithm{{Name: smbreport.Version2, Primitives: []string{"HMAC-SHA-256"}}}, Ciphers: []settingreport.Algorithm{}}},
 		RemoteDesktop: &rdpreport.Settings{Port: 3389, TLS: true, Ciphers: []settingreport.Algorithm{rdpreport.TripleDES, rdpreport.RC4With128}},
+		Citrix: &citrixreport.Settings{TLS: true, Port: 443, Oldest: "TLS 1.0", SuiteSet: "ALL",
+			Versions: []settingreport.Algorithm{{Name: "TLS 1.0", Primitives: []string{"TLS-1.0"}}, {Name: "TLS 1.2", Primitives: []string{"TLS-1.2"}}, {Name: "TLS 1.3", Primitives: []string{"TLS-1.3"}}},
+			CipherSuites: []settingreport.Algorithm{{Name: "TLS_AES_256_GCM_SHA384", Primitives: []string{"AES-256", "GCM", "SHA-384"}},
+				{Name: "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA", Primitives: []string{"ECDHE", "RSA", "AES-128", "CBC", "HMAC-SHA-1"}}}},
 		RADIUS: &radiusreport.Server{File: `C:\Windows\System32\ias\ias.xml`, Policies: []radiusreport.Policy{
 			{Name: "Wi-Fi", Allows: true, Methods: []settingreport.Algorithm{radiusreport.EAPMethod(25), radiusreport.EAPMethod(26), radiusreport.EAPMethod(99)}, Certificates: []string{"0102030405060708090A0B0C0D0E0F1011121314"}},
 			{Name: "Switches", Allows: true, Methods: []settingreport.Algorithm{radiusreport.Method(1), radiusreport.Method(4), radiusreport.Method(7)}},

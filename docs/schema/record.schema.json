@@ -738,6 +738,79 @@
       ],
       "type": "object"
     },
+    "citrixreport.Report": {
+      "description": "A Citrix desktop that answered without TLS.",
+      "properties": {
+        "notes": {
+          "description": "Sentences for you to read that help explain the results.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "problems": {
+          "description": "Sentences for you to read about anything that went wrong during the scan.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "server_detected": {
+          "description": "Whether the service greeted as Citrix does.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "notes",
+        "problems",
+        "server_detected"
+      ],
+      "type": "object"
+    },
+    "citrixreport.Settings": {
+      "description": "What Citrix's settings say about TLS on a Windows machine.",
+      "properties": {
+        "cipher_suites": {
+          "description": "The cipher suites of the set that Windows' settings allow as well.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        },
+        "oldest": {
+          "description": "The oldest version that Citrix's settings allow.",
+          "type": "string"
+        },
+        "port": {
+          "description": "The port for TLS.",
+          "type": "integer"
+        },
+        "suite_set": {
+          "description": "The set of cipher suites that Citrix's settings choose: GOV, COM or ALL.",
+          "type": "string"
+        },
+        "tls": {
+          "description": "Whether Citrix accepts TLS. If not, the rest is empty.",
+          "type": "boolean"
+        },
+        "versions": {
+          "description": "The versions that Windows' settings allow as well, the oldest first.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "cipher_suites",
+        "oldest",
+        "port",
+        "suite_set",
+        "tls",
+        "versions"
+      ],
+      "type": "object"
+    },
     "coverage.Client": {
       "description": "A listening client's coverage.",
       "properties": {
@@ -3649,6 +3722,17 @@
           },
           "type": "array"
         },
+        "citrix": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/citrixreport.Settings"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the settings of Citrix's agent (VDA) say about TLS; null if it is not there, and on other systems."
+        },
         "container_crypto_policies": {
           "description": "The crypto policies of images, and of containers whose policy is not their image's.",
           "items": {
@@ -4150,6 +4234,7 @@
         "certificate_files",
         "certificate_files_left_out",
         "certificates",
+        "citrix",
         "container_crypto_policies",
         "container_folders",
         "container_gnutls_configs",
@@ -4467,6 +4552,17 @@
     "netreport.Service": {
       "description": "A scan of one server over the network.",
       "properties": {
+        "citrix": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/citrixreport.Report"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whether a Citrix desktop answered, without TLS; null for any other service. Its TLS port has a TLS report instead."
+        },
         "coverage": {
           "anyOf": [
             {
@@ -4697,6 +4793,7 @@
         }
       },
       "required": [
+        "citrix",
         "coverage",
         "https_check",
         "ike",

@@ -18,6 +18,7 @@ package collectors
 import (
 	"github.com/hordwise/hordwise/internal/scan/host/collecting"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/certfiles"
+	"github.com/hordwise/hordwise/internal/scan/host/collectors/citrix"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/cryptopolicy"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/disk"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/dotnet"
@@ -70,12 +71,13 @@ var parts = []collecting.Reader{
 	{Name: "openssh_server", Collector: openssh.Server{}},
 	{Name: "openssh_client", Collector: openssh.Client{}},
 	{Name: "vpn", Collector: vpn.Collector{}},
-	{Name: "schannel", Collector: schannel.Collector{}},
+	{Name: collecting.SChannel, Collector: schannel.Collector{}},
 	{Name: "windows_crypto", Collector: wincrypto.Collector{}},
 	{Name: collecting.DotNetFramework, Collector: dotnet.Collector{}},
 	{Name: "kerberos", Collector: kerberos.Collector{}},
 	{Name: "smb", Collector: smb.Collector{}},
 	{Name: "rdp", Collector: rdp.Collector{}},
+	{Name: "citrix", Collector: citrix.Collector{}},
 	{Name: "radius", Collector: radius.Collector{}},
 	{Name: "rustdesk", Collector: rustdesk.Collector{}},
 	{Name: "winhttp", Collector: winhttp.Collector{}},

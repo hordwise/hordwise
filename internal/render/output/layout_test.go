@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hordwise/hordwise/internal/data/report/citrixreport"
 	"github.com/hordwise/hordwise/internal/data/report/ikereport"
 	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 	"github.com/hordwise/hordwise/internal/data/report/netreport"
@@ -75,6 +76,7 @@ func TestEveryReportSharesTheLayout(t *testing.T) {
 		"Oracle Net": server(netreport.Service{Oracle: &oraclereport.Report{ListenerDetected: true}}),
 		"PPTP":       server(netreport.Service{PPTP: &pptpreport.Report{ServerDetected: true}}),
 		"RustDesk":   server(netreport.Service{RustDesk: &rustdeskreport.Report{ServerDetected: true}}),
+		"Citrix":     server(netreport.Service{Citrix: &citrixreport.Report{ServerDetected: true}}),
 		"SPICE":      server(netreport.Service{SPICE: &spicereport.Report{ServerDetected: true}}),
 		"SMB":        server(netreport.Service{SMB: &smbreport.Report{ServerDetected: true}}),
 		"TLS client": client(tlsClient),

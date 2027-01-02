@@ -182,6 +182,7 @@ These are TLS carried over UDP.
 - **RustDesk:** a computer with direct IP access speaks first, and its message is enough to
   recognise it. A server is asked what RustDesk programs ask to learn about their network.
   There is no login.
+- **Citrix:** a desktop speaks first, with the name of its protocol (ICA). Hordwise reads that and hangs up.
 - **SMB:** the server's first reply names one version, one cipher and one
   signing algorithm. Each question is a connection of its own, which leaves out
   what was chosen before. There is no login.

@@ -1,7 +1,7 @@
 package certificates
 
-// Which certificates Windows services use. Two places in the registry name
-// them (IIS's FTP is a third, in a file: see iis_ftp.go), both by the certificate's SHA-1 thumbprint:
+// Which certificates Windows services use. Three places in the registry name
+// them (IIS's FTP is a fourth, in a file: see iis_ftp.go), both by the certificate's SHA-1 thumbprint:
 //
 //   - Remote Desktop: HKLM\SYSTEM\CurrentControlSet\Control\Terminal
 //     Server\WinStations\RDP-Tcp, value SSLCertificateSHA1Hash. Without it
@@ -14,9 +14,12 @@ package certificates
 //     certificate's hash in SslCertHash and the program's identifier in
 //     AppId; those of IIS, SSTP and WinRM are known.
 //
+// Citrix's agent names its certificate in the same way, beside its other settings for TLS (see package
+// collectors/citrix).
+//
 // RD Gateway, which passes Remote Desktop on from the internet, has no identifier of its own: it is a
 // part of IIS. Its settings say which port it uses, and that it also listens on UDP, where it uses the
-// same certificate for DTLS. (Windows' RADIUS server is a third place: see package npsconf.)
+// same certificate for DTLS. (Windows' RADIUS server is another: see package npsconf.)
 //
 // In the registry, only these values are read. Whether a service is running is told in
 // hostscan by the port it listens on.
@@ -54,9 +57,11 @@ type WindowsBinding struct {
 const (
 	// The services' names in the report.
 	remoteDesktop = "Remote Desktop"
+	citrixDesktop = "Citrix desktop"
 	iisService    = "IIS (HTTP.sys)"
 
 	rdpKey       = `SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp`
+	citrixKey    = `SYSTEM\CurrentControlSet\Control\Terminal Server\Wds\icawd`
 	httpKey      = `SYSTEM\CurrentControlSet\Services\HTTP\Parameters`
 	gatewayKey   = `SOFTWARE\Microsoft\Windows NT\CurrentVersion\TerminalServerGateway\Config\Core`
 	gatewayStart = `SYSTEM\CurrentControlSet\Services\TSGateway`
@@ -86,6 +91,10 @@ func ReadWindowsServices(registry ServiceRegistry) []WindowsBinding {
 			rdp.Thumbprint = strings.ToUpper(hex.EncodeToString(hash))
 		}
 		bindings = append(bindings, rdp)
+	}
+
+	if binding, found := readCitrix(registry); found {
+		bindings = append(bindings, binding)
 	}
 
 	gateway := readGateway(registry)
@@ -124,6 +133,20 @@ func ReadWindowsServices(registry ServiceRegistry) []WindowsBinding {
 		}
 	}
 	return bindings
+}
+
+// readCitrix reads the certificate of Citrix's agent, if its TLS is on.
+func readCitrix(registry ServiceRegistry) (binding WindowsBinding, found bool) {
+	on, _ := registry.Number(citrixKey, "SSLEnabled")
+	hash, _ := registry.Binary(citrixKey, "SSL Thumbprint")
+	if on == 0 || len(hash) != sha1HashSize {
+		return WindowsBinding{}, false
+	}
+	binding = WindowsBinding{Service: citrixDesktop, Where: `HKLM\` + citrixKey, Thumbprint: strings.ToUpper(hex.EncodeToString(hash)), Port: 443}
+	if port, set := registry.Number(citrixKey, "SSLPort"); set {
+		binding.Port = int(port)
+	}
+	return binding, true
 }
 
 // gateway is what RD Gateway's settings say.

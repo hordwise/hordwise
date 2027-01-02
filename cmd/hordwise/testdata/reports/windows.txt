@@ -337,6 +337,32 @@ PLATFORMS
       RC4 with 128-bit keys  non-compliant (RC4: broken, and deprecated by the standards for TLS, SSH and
                              Kerberos; MD5: broken)
 
+  CITRIX
+  ------
+    This machine has Citrix's agent (the Virtual Delivery Agent), which shows its desktop or its programs
+    to other computers. This section shows whether the agent accepts TLS. Citrix's TLS is Windows' own
+    (SChannel), which has a section in this report.
+
+      TLS:                 on
+      Port:                443
+      Oldest version set:  TLS 1.0
+      Cipher suites set:   ALL
+
+    What Citrix can use
+    -------------------
+      These are the versions and cipher suites that both Citrix's settings and Windows' allow.
+
+      VERSION  POLICY COMPLIANCE
+      -------  --------------------------------------
+      TLS 1.0  non-compliant (deprecated by RFC 8996)
+      TLS 1.2  compliant (TLS 1.2 fallback)
+      TLS 1.3  compliant
+
+      CIPHER SUITE                        POLICY COMPLIANCE
+      ----------------------------------  --------------------------------------------
+      TLS_AES_256_GCM_SHA384              compliant
+      TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA  non-compliant (HMAC-SHA-1: being phased out)
+
   RADIUS SERVER (NETWORK POLICY SERVER)
   -------------------------------------
     A RADIUS server decides who may log in to Wi-Fi, VPNs and network equipment. This section lists the

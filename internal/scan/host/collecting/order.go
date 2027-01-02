@@ -15,6 +15,7 @@ const (
 	MachineCertificates = "machine_certificates"
 	EncryptionKeys      = "encryption_keys"
 	DotNetFramework     = "dotnet_framework"
+	SChannel            = "schannel"
 )
 
 // Reader is a collector and its name.

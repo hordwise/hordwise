@@ -160,17 +160,7 @@ func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subje
 	if s == nil {
 		return
 	}
-	// Windows' own order of the groups decides, for what is switched on.
-	enabled := []subject.Exchange{}
-	for _, group := range s.Groups {
-		if group.Status == windowsreport.StatusEnabled {
-			enabled = append(enabled, subject.Exchange{Name: group.Name, Primitives: group.Primitives})
-		}
-	}
-	fallback := subject.FallbackInOrder(c, subject.ProtocolTLS, enabled)
-	if statuses, _ := withoutTLS13(s); len(statuses) > 0 {
-		fallback = subject.NotFallback // the post-quantum groups cannot be used
-	}
+	fallback := FallbackOf(s, c)
 	for i := range s.Protocols {
 		version := &s.Protocols[i]
 		fallback, use := fallback, ""
@@ -206,6 +196,21 @@ func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subje
 		f.Judge(windowsreport.PartSChannelKeySize, windowsreport.KeySizeItem(k.Name, k.Bits), verdict)
 		f.NoteAbout(findingsName, "accepts keys down to "+strconv.Itoa(k.Bits)+" bits for "+k.Name+" ("+k.Setting+")", verdict)
 	}
+}
+
+// FallbackOf says whether what is classical is a fallback. Windows' own order of the groups decides, for what
+// is switched on.
+func FallbackOf(s *windowsreport.SChannel, c subject.Classifier) subject.Fallback {
+	enabled := []subject.Exchange{}
+	for _, group := range s.Groups {
+		if group.Status == windowsreport.StatusEnabled {
+			enabled = append(enabled, subject.Exchange{Name: group.Name, Primitives: group.Primitives})
+		}
+	}
+	if statuses, _ := withoutTLS13(s); len(statuses) > 0 {
+		return subject.NotFallback // the post-quantum groups cannot be used
+	}
+	return subject.FallbackInOrder(c, subject.ProtocolTLS, enabled)
 }
 
 // judgeEntry classifies one SChannel entry that can be used: enabled, or

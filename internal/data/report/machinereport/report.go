@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/hordwise/hordwise/internal/data/report/certreport"
+	"github.com/hordwise/hordwise/internal/data/report/citrixreport"
 	"github.com/hordwise/hordwise/internal/data/report/coverage"
 	"github.com/hordwise/hordwise/internal/data/report/cryptopolicyreport"
 	"github.com/hordwise/hordwise/internal/data/report/diskreport"
@@ -172,6 +173,9 @@ type Report struct {
 	// RemoteDesktop is what a client can use to connect to Windows' Remote Desktop. nil if it is off,
 	// and on other systems.
 	RemoteDesktop *rdpreport.Settings `json:"remote_desktop"`
+
+	// Citrix is what the settings of Citrix's agent say about TLS (Windows). nil if it is not there.
+	Citrix *citrixreport.Settings `json:"citrix"`
 
 	// RADIUS is Windows' RADIUS server. nil if there is none, or it is off or could not be read.
 	RADIUS *radiusreport.Server `json:"radius"`

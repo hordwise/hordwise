@@ -191,6 +191,7 @@ smb: SMB (file sharing) scan results.
 rdp: What the server accepts of the encryption that Remote Desktop had before TLS; null if it refuses it.
 spice: What a SPICE server (the screen of a virtual machine) accepts without TLS. Its TLS port has a TLS report instead.
 rustdesk: What a RustDesk service is; null for any other.
+citrix: Whether a Citrix desktop answered, without TLS; null for any other service. Its TLS port has a TLS report instead.
 https_check: The server's answer to an HTTPS request, including redirects and HTTP/3.
 https_check_note: A sentence saying why Hordwise did or did not make the HTTPS check.
 redirect_scan: The scan of the server this one redirects to.
@@ -495,6 +496,9 @@ unencrypted: Whether the server accepts it without TLS. If not, it insists on TL
 server_detected: Whether the service answered as RustDesk does.
 kind: computer (it accepts direct IP access, which is not encrypted) or server (computers find each other through it); empty if it did not answer.
 
+== citrixreport.Report: A Citrix desktop that answered without TLS.
+server_detected: Whether the service greeted as Citrix does.
+
 == pptpreport.Report: PPTP scan results.
 server_detected: Whether the server answered like a PPTP server.
 server_reply: A sentence saying what the server said.
@@ -555,6 +559,7 @@ smb: The two sides of Windows' file sharing (SMB), or Samba's server, and the ve
 remote_desktop: What a client can use to connect to Windows' Remote Desktop; null if it is off, and on other systems.
 radius: Windows' RADIUS server (Network Policy Server); null if there is none, or it is off or could not be read.
 rustdesk: What the machine has of RustDesk, which shares its screen; null if there is nothing.
+citrix: What the settings of Citrix's agent (VDA) say about TLS; null if it is not there, and on other systems.
 winhttp: WinHTTP's protocol settings, where set (Windows).
 service_check: Results from connecting to the machine's own services; null unless you asked.
 service_settings: The TLS settings of installed services.
@@ -1062,6 +1067,14 @@ name: Its name.
 allows: Whether it lets in people who log in well. One that does not refuses everyone but a user whose own account allows it.
 methods: The ways of logging in that it accepts. Their primitives are the cryptography of their own; empty for one that works inside TLS.
 certificates: The SHA-1 thumbprints of the certificates chosen for the methods that use TLS.
+
+== citrixreport.Settings: What Citrix's settings say about TLS on a Windows machine.
+tls: Whether Citrix accepts TLS. If not, the rest is empty.
+port: The port for TLS.
+oldest: The oldest version that Citrix's settings allow.
+suite_set: The set of cipher suites that Citrix's settings choose: GOV, COM or ALL.
+versions: The versions that Windows' settings allow as well, the oldest first.
+cipher_suites: The cipher suites of the set that Windows' settings allow as well.
 
 == rustdeskreport.Machine: What a machine has of RustDesk.
 computers: The settings of the program, for each user and for its service.

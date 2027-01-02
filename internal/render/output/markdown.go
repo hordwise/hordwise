@@ -95,7 +95,7 @@ func mdContents(sections, anchors []string) string {
 // headingWords are the words of the headings that keep capitals of their
 // own in sentence case: abbreviations, and names with their own spelling.
 var headingWords = map[string]string{
-	"TLS": "TLS", "SSH": "SSH", "IKE": "IKE", "PPTP": "PPTP", "VPN": "VPN", "RADIUS": "RADIUS", "RUSTDESK": "RustDesk",
+	"TLS": "TLS", "SSH": "SSH", "IKE": "IKE", "PPTP": "PPTP", "VPN": "VPN", "RADIUS": "RADIUS", "RUSTDESK": "RustDesk", "CITRIX": "Citrix",
 	"HTTPS": "HTTPS", "PRF": "PRF", "CNG": "CNG", "IDS": "IDs",
 	".NET": ".NET", "NET": "Net", "ORACLE": "Oracle", "OPENSSL": "OpenSSL",
 	"SCHANNEL": "SChannel", "JAVA": "Java", "WINDOWS": "Windows", "QUIC": "QUIC",

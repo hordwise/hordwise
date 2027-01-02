@@ -7,6 +7,7 @@ package list
 import (
 	"github.com/hordwise/hordwise/internal/subject"
 	"github.com/hordwise/hordwise/internal/subject/certfiles"
+	"github.com/hordwise/hordwise/internal/subject/citrix"
 	"github.com/hordwise/hordwise/internal/subject/cryptopolicy"
 	"github.com/hordwise/hordwise/internal/subject/disk"
 	"github.com/hordwise/hordwise/internal/subject/dotnet"
@@ -62,6 +63,7 @@ var servers = []subject.Server{
 	smb.Server{},
 	spice.Subject{},
 	rustdesk.Server{},
+	citrix.Server{},
 }
 
 // clients are the protocols that are subjects in listening mode, in report
@@ -105,6 +107,7 @@ var hosts = []subject.Host{
 	kerberos.Subject{},
 	smb.Subject{},
 	rdp.Machine{},
+	citrix.Machine{},
 	radius.Subject{},
 	rustdesk.Machine{},
 	winhttp.Subject{},

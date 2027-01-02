@@ -4,6 +4,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/hordwise/hordwise/internal/data/report/citrixreport"
 	"github.com/hordwise/hordwise/internal/data/report/coverage"
 	"github.com/hordwise/hordwise/internal/data/report/httpreport"
 	"github.com/hordwise/hordwise/internal/data/report/ikereport"
@@ -68,6 +69,7 @@ type Service struct {
 	RDP                 *rdpreport.Report      `json:"rdp"`
 	SPICE               *spicereport.Report    `json:"spice"`
 	RustDesk            *rustdeskreport.Report `json:"rustdesk"`
+	Citrix              *citrixreport.Report   `json:"citrix"`
 	HTTPS               *httpreport.Report     `json:"https_check"`
 	HTTPSNote           string                 `json:"https_check_note,omitempty"`
 	RedirectScan        *Service               `json:"redirect_scan"`
