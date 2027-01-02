@@ -48,3 +48,13 @@ func TestReplyInWords(t *testing.T) {
 		}
 	}
 }
+
+// TestWindowsAnswersAnyway: a Windows server has a note of its own, as its answer does not mean that
+// PPTP is on.
+func TestWindowsAnswersAnyway(t *testing.T) {
+	address, _ := startServer(t, startReplyMessage(1, "", "Microsoft"))
+	report := (&Scanner{Address: address, Timeout: time.Second}).Scan()
+	if len(report.Notes) != 3 || !strings.Contains(report.Notes[2], "even if PPTP is turned off") {
+		t.Errorf("notes %q", report.Notes)
+	}
+}

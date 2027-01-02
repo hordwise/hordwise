@@ -50,7 +50,7 @@ see [when you need to](service-scans.md#protocols).
 | OpenVPN | Full TLS scan. Tried with 2.6 and OPNsense. | 1194 | `openvpn` |
 | SSTP and SSL VPN portals | Scanned as TLS (below). | 443 | `tls` |
 | SSL VPN data channels (DTLS) | ocserv stays silent before login; others not tried. | UDP 443 | `dtls` |
-| PPTP | Detected, non-compliant: no public-key cryptography. | 1723 | `pptp` |
+| PPTP | Detected, non-compliant: no public-key cryptography. Windows can answer even if PPTP is off. | 1723 | `pptp` |
 | WireGuard | **Not scanned**. | UDP 51820 | |
 
 **WireGuard** always uses X25519, and there is nothing to list. It ignores
