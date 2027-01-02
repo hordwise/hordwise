@@ -23,19 +23,22 @@ import (
 
 // TLS protocol version numbers, as they appear in TLS messages.
 const (
-	VersionSSL30 uint16 = 0x0300 // only seen from old clients (listening mode)
+	VersionSSL30 uint16 = 0x0300
 	VersionTLS10 uint16 = 0x0301
 	VersionTLS11 uint16 = 0x0302
 	VersionTLS12 uint16 = 0x0303
 	VersionTLS13 uint16 = 0x0304
 )
 
-// AllVersions lists the versions we test, oldest first.
+// AllVersions lists the versions of TLS, oldest first. SSL 3.0 is apart from them: the scan of a server
+// asks only whether it is accepted, and no part of the scan uses it.
 var AllVersions = []uint16{VersionTLS10, VersionTLS11, VersionTLS12, VersionTLS13}
 
 // VersionName turns a version number into its everyday name.
 func VersionName(version uint16) string {
 	switch version {
+	case VersionSSL30:
+		return "SSL 3.0"
 	case VersionTLS10:
 		return "TLS 1.0"
 	case VersionTLS11:
@@ -744,7 +747,7 @@ var dtlsPrimitives = []string{"DTLS-1.0", "DTLS-1.2", "DTLS-1.3"}
 // AllPrimitives lists every building block any TLS algorithm we test can
 // be made of. The tests use it to check the built-in policy covers them all.
 func AllPrimitives() []string {
-	all := append([]string{"SSL-3.0"}, dtlsPrimitives...) // SSL 3.0 only from clients: see describeOfferedVersion
+	all := append([]string{"SSL-3.0"}, dtlsPrimitives...)
 	for _, version := range AllVersions {
 		all = append(all, VersionPrimitives(version)...)
 	}
@@ -774,7 +777,7 @@ func AllPrimitives() []string {
 // "algorithms" rules are matched against these names, so the policy package
 // uses the list to catch a misspelt one.
 func AllAlgorithmNames() []string {
-	names := []string{"SSL 3.0", "DTLS 1.0", "DTLS 1.2", "DTLS 1.3"} // SSL 3.0 only from clients
+	names := []string{"SSL 3.0", "DTLS 1.0", "DTLS 1.2", "DTLS 1.3"}
 	for _, version := range AllVersions {
 		names = append(names, VersionName(version))
 	}

@@ -333,6 +333,7 @@ nav.contents a { color: inherit; }
 <tr><td class="ref">3.2</td><td>TLS 1.2</td><td>yes</td><td><span class="fair">compliant</span><ul><li>TLS 1.2 fallback<button type="button" class="help" popovertarget="list-24" aria-label="Explain: TLS 1.2 fallback" title="The policy accepts this so that connections still work when the other side does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future quantum computer could decrypt recorded traffic from those connections.">?</button><div popover id="list-24" class="popup tip"><p>The policy accepts this so that connections still work when the other side does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future quantum computer could decrypt recorded traffic from those connections.</p><button type="button" class="close" popovertarget="list-24" popovertargetaction="hide">Close</button></div></li></ul></td></tr>
 <tr><td class="ref">3.3</td><td>TLS 1.1</td><td>no</td><td></td></tr>
 <tr><td class="ref">3.4</td><td>TLS 1.0</td><td>no</td><td></td></tr>
+<tr><td class="ref">3.5</td><td>SSL 3.0</td><td>no</td><td></td></tr>
 </tbody>
 </table>
 </div>
@@ -502,7 +503,7 @@ nav.contents a { color: inherit; }
 <tbody>
 <tr><td class="ref">10.1</td><td>The TLS 1.3 signature schemes listed are those the server accepted when Hordwise offered them. TLS 1.3 encrypts the signature itself, so Hordwise did not check it.</td></tr>
 <tr><td class="ref">10.2</td><td>Hordwise tests only the cipher suites, key establishment methods and signature schemes it knows about. The server may support others.</td></tr>
-<tr><td class="ref">10.3</td><td>Hordwise does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show it.</td></tr>
+<tr><td class="ref">10.3</td><td>Hordwise does not test SSL 2.0. If the server accepts it, this report does not show it.</td></tr>
 </tbody>
 </table>
 </div>

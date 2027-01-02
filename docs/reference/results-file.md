@@ -180,7 +180,7 @@ The report's `problems` and `notes` explain, in sentences, what happened.
 
 - **A host scan run without administrator (root) rights is never complete.**
 - **`complete` is about this scan's own checks.** Some things are never
-  checked, such as SSL 2.0 and SSL 3.0.
+  checked, such as SSL 2.0.
 - **A redirect or QUIC scan** inside a service report has its own `coverage`.
 - **An `error` record** has none: the scan did not happen.
 - **Records from older releases** have `"coverage": null`, or no such field.

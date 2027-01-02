@@ -263,7 +263,14 @@ func (s *Scanner) Scan() *tlsreport.Report {
 		})
 	}
 
-	if !supported[tlsreport.VersionTLS10] && !supported[tlsreport.VersionTLS11] && !supported[tlsreport.VersionTLS12] && !supported[tlsreport.VersionTLS13] && s.blocked == nil {
+	// SSL 3.0 is asked about last (see ssl3.go), unless it may be all the server has.
+	var ssl30 *tlsreport.VersionReport
+	if len(supported) == 0 && s.canTestSSL30() && s.spokeTLS() {
+		ssl30 = s.scanSSL30(certificates)
+	}
+	onlySSL30 := ssl30 != nil && ssl30.Supported
+
+	if len(supported) == 0 && !onlySSL30 && s.blocked == nil {
 		s.incomplete = coverage.Add(s.incomplete, coverage.NoHandshake)
 		for _, problem := range s.noHandshakeProblems() {
 			s.addProblem(problem)
@@ -364,9 +371,11 @@ func (s *Scanner) Scan() *tlsreport.Report {
 		report.Notes = append(report.Notes,
 			"Hordwise tests only the cipher suites, key establishment methods and signature schemes it knows about. The server may support others.")
 	}
-	if accepted || s.blocked == nil {
-		report.Notes = append(report.Notes,
-			"Hordwise does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show it.")
+	if accepted && s.canTestSSL30() {
+		ssl30 = s.scanSSL30(certificates)
+	}
+	if !s.Datagram && (accepted || onlySSL30 || s.blocked == nil) { // DTLS has no such versions
+		reportSSL30(report, ssl30)
 	}
 
 	if s.refusesInSilence() {

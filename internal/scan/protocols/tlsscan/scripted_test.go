@@ -78,6 +78,9 @@ func readOffer(conn net.Conn) (*clientOffer, bool) {
 	reader.bytes(reader.uint8())
 	offer.suites = readNumbers(&byteReader{data: reader.bytes(int(reader.uint16()))})
 	offer.compression = reader.bytes(reader.uint8())
+	if offer.version == tlsreport.VersionSSL30 { // it has no extensions
+		return offer, !reader.failed && reader.remaining() == 0 && header[2] == 0
+	}
 	extensions := &byteReader{data: reader.bytes(int(reader.uint16()))}
 	for extensions.remaining() > 0 && !extensions.failed {
 		id := extensions.uint16()

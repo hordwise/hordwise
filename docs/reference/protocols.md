@@ -160,7 +160,8 @@ QUIC clients are not read.
 | Kerberos / PKINIT | Not TLS, and probing needs credentials. |
 | SNMP v1, v2c and v3 | No TLS or certificates. |
 | IKE authentication (certificate or pre-shared key) | Sent encrypted. |
-| SSL 2.0 and 3.0, SSH version 1 | Not tested on servers; a client offering SSL 3.0 is reported. |
+| SSL 2.0, SSH version 1 | Not tested. |
+| The cipher suites of SSL 3.0 | The report says whether a TLS service accepts SSL 3.0, which is a finding by itself. OpenVPN and VNC are not asked. |
 | PostgreSQL or MySQL with TLS off | The server offers none, and the report says so. |
 
 ## Next

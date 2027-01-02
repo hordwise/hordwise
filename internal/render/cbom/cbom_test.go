@@ -137,6 +137,7 @@ func TestTLS(t *testing.T) {
 			{Version: "TLS 1.3", Supported: true},
 			{Version: "TLS 1.2", Supported: true},
 			{Version: "TLS 1.0", Supported: false},
+			{Version: "SSL 3.0", Supported: true},
 		},
 		KeyEstablishment: tlsreport.KeyEstablishmentReport{
 			TLS13Groups: []tlsreport.GroupReport{
@@ -195,6 +196,16 @@ func TestTLS(t *testing.T) {
 	// Only supported versions become protocol components.
 	if _, found := byRef["protocol:TLS 1.0"]; found {
 		t.Error("unsupported TLS 1.0 should not be listed")
+	}
+	// The scan does not know what SSL 3.0 is used with, only which certificate it was sent.
+	ssl30 := byRef["protocol:SSL 3.0"]
+	if ssl30.CryptoProperties == nil || len(ssl30.CryptoProperties.ProtocolProperties.CipherSuites) != 0 {
+		t.Fatalf("SSL 3.0: %+v", ssl30)
+	}
+	for _, asset := range ssl30.CryptoProperties.ProtocolProperties.RelatedCryptographicAssets {
+		if asset.Type != "certificate" {
+			t.Errorf("SSL 3.0 is said to use %+v", asset)
+		}
 	}
 	tls12 := byRef["protocol:TLS 1.2"]
 	if tls12.CryptoProperties == nil || tls12.CryptoProperties.ProtocolProperties.Version != "1.2" {

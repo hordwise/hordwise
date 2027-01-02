@@ -408,9 +408,11 @@ func (b *builder) addTLS(report *tlsreport.Report, mode tlsMode) {
 
 		// The algorithms and certificates this version uses.
 		refs := []string{}
-		if version.Version == "TLS 1.3" || version.Version == "DTLS 1.3" {
+		switch version.Version {
+		case "TLS 1.3", "DTLS 1.3":
 			refs = append(refs, tls13...)
-		} else {
+		case "SSL 3.0": // the scan does not list what it is used with
+		default:
 			refs = append(refs, older...)
 		}
 		refs = append(refs, certificates...)

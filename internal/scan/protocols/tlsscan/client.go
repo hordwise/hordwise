@@ -343,15 +343,8 @@ func unknownName(id uint16) string {
 // describeOfferedVersion describes a TLS version a client offered.
 func describeOfferedVersion(id uint16) tlsreport.VersionReport {
 	report := tlsreport.VersionReport{Version: tlsreport.VersionName(id), Supported: true}
-	for _, known := range tlsreport.AllVersions {
-		if id == known {
-			report.Primitives = tlsreport.VersionPrimitives(id)
-		}
-	}
-	// SSL 3.0 is never probed on servers, but an old client may still
-	// offer it.
-	if id == tlsreport.VersionSSL30 {
-		report.Version, report.Primitives = "SSL 3.0", []string{"SSL-3.0"}
+	if id == tlsreport.VersionSSL30 || slices.Contains(tlsreport.AllVersions, id) {
+		report.Primitives = tlsreport.VersionPrimitives(id)
 	}
 	return report
 }
