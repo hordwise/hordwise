@@ -3994,7 +3994,7 @@
           "type": "array"
         },
         "smb": {
-          "description": "The two sides of Windows' file sharing (SMB), and the versions and ciphers that each allows. A side that is switched off is left out.",
+          "description": "The two sides of Windows' file sharing (SMB), or Samba's server, and the versions and ciphers that each allows. A side that is switched off is left out.",
           "items": {
             "$ref": "#/$defs/smbreport.Side"
           },
@@ -6939,7 +6939,7 @@
       "type": "object"
     },
     "smbreport.Side": {
-      "description": "One side of Windows' file sharing (SMB).",
+      "description": "One side of file sharing (SMB).",
       "properties": {
         "ciphers": {
           "description": "The ciphers that can encrypt a connection, the preferred first; empty if no version allowed can encrypt.",
@@ -6952,9 +6952,21 @@
           "description": "Whether every connection must be encrypted. A setting of one share alone is not reported.",
           "type": "boolean"
         },
+        "file": {
+          "description": "Samba's settings file.",
+          "type": "string"
+        },
         "server": {
           "description": "Whether it is the side that shares this machine's files. The other uses files that other machines share.",
           "type": "boolean"
+        },
+        "software": {
+          "description": "What shares the files.",
+          "examples": [
+            "Windows",
+            "Samba"
+          ],
+          "type": "string"
         },
         "versions": {
           "description": "The versions allowed, the newest first. Their primitives are the algorithms that can sign messages.",
@@ -6968,6 +6980,7 @@
         "ciphers",
         "encryption_required",
         "server",
+        "software",
         "versions"
       ],
       "type": "object"

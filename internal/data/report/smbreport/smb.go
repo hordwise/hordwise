@@ -1,4 +1,4 @@
-// Package smbreport is what the reports hold about SMB, which is how Windows shares files: the
+// Package smbreport is what the reports hold about SMB, which is how Windows and Samba share files: the
 // versions and ciphers that a machine's settings allow (Side), and those that a server accepted
 // (Report).
 package smbreport
@@ -14,9 +14,19 @@ const (
 	Version311 = "SMB 3.1.1"
 )
 
+// The software that shares files.
+const (
+	Windows = "Windows"
+	Samba   = "Samba"
+)
+
 // Side is one side of file sharing. A Windows machine has two: it shares its own files, and uses
-// those that other machines share. Each has its own settings.
+// those that other machines share. Each has its own settings. Of Samba only the first is read.
 type Side struct {
+	// Software is Windows or Samba.
+	Software string `json:"software"`
+	// File is Samba's settings file. Windows' settings are in the registry, and have none.
+	File string `json:"file,omitempty"`
 	// Server is true for the side that shares this machine's files.
 	Server bool `json:"server"`
 	// Versions are those allowed, the newest first, each with the algorithms that can sign its

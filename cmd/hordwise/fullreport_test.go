@@ -286,8 +286,9 @@ func windowsMachine() *machinereport.Report {
 			{Name: kerberosreport.WindowsAllowed, Default: true, Types: []settingreport.Algorithm{{Name: "aes256-cts-hmac-sha1-96", Primitives: []string{"AES-256", "HMAC-SHA-1"}}, {Name: "arcfour-hmac", Primitives: []string{"RC4", "HMAC-MD5"}}}},
 			{Name: kerberosreport.WindowsAssumed, Server: true, Default: true, Types: []settingreport.Algorithm{}}},
 		SMB: []smbreport.Side{
-			{Server: true, EncryptionRequired: true, Versions: []settingreport.Algorithm{{Name: smbreport.Version311, Primitives: []string{"AES-GMAC", "AES-CMAC", "HMAC-SHA-256"}}, {Name: smbreport.Version1, Primitives: []string{"MD5"}}}, Ciphers: []settingreport.Algorithm{{Name: "AES-256-GCM", Primitives: []string{"AES-256", "GCM"}}}},
-			{Versions: []settingreport.Algorithm{{Name: smbreport.Version2, Primitives: []string{"HMAC-SHA-256"}}}, Ciphers: []settingreport.Algorithm{}}},
+			{Software: smbreport.Samba, File: "/etc/samba/smb.conf", Server: true, Versions: []settingreport.Algorithm{{Name: smbreport.Version1, Primitives: []string{"MD5"}}}, Ciphers: []settingreport.Algorithm{}},
+			{Software: smbreport.Windows, Server: true, EncryptionRequired: true, Versions: []settingreport.Algorithm{{Name: smbreport.Version311, Primitives: []string{"AES-GMAC", "AES-CMAC", "HMAC-SHA-256"}}, {Name: smbreport.Version1, Primitives: []string{"MD5"}}}, Ciphers: []settingreport.Algorithm{{Name: "AES-256-GCM", Primitives: []string{"AES-256", "GCM"}}}},
+			{Software: smbreport.Windows, Versions: []settingreport.Algorithm{{Name: smbreport.Version2, Primitives: []string{"HMAC-SHA-256"}}}, Ciphers: []settingreport.Algorithm{}}},
 		WinHTTP: []windowsreport.WinHTTPSetting{{Programs: "64-bit", Protocols: []string{"TLS 1.2", "TLS 1.3"}, AllowsTLS13: true}, {Programs: "32-bit", Protocols: []string{"TLS 1.0"}}},
 		DiskEncryption: &diskreport.Encryption{DisksNotReadable: 1, Volumes: []diskreport.Volume{{Device: "C:", Format: "BitLocker", Unprotected: true, Cipher: "XTS-AES 128", KeyBits: 256, Algorithm: aes, Primitives: aesPrimitives,
 			Unlock: []diskreport.UnlockMethod{{Type: "clear key", PublicKey: scalar.No}}}}},
