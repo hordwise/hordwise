@@ -70,6 +70,9 @@ func ReadSystem() *Result {
 	bindings = append(bindings, result.readIISFTP(folder, shown)...)
 	bindings = append(bindings, readRADIUS()...)
 	result.AttachWindowsServices(bindings)
+	if programData := os.Getenv("ProgramData"); programData != "" {
+		result.addAnyDesk("", anyDeskWindowsFolders(programData))
+	}
 	return result
 }
 

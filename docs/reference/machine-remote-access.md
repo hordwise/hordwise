@@ -1,13 +1,14 @@
-# Remote Desktop, RADIUS and RustDesk
+# Remote Desktop, RADIUS, RustDesk and AnyDesk
 
-How `hordwise host` judges three ways in to a machine or its network: Windows' Remote Desktop, Windows' RADIUS server, and
-RustDesk on any system. Run it as root or administrator, as RADIUS and most of RustDesk's settings need that.
+How `hordwise host` judges four ways in to a machine or its network: Windows' Remote Desktop, Windows' RADIUS server, and
+RustDesk and AnyDesk on any system. Run it as root or administrator, as RADIUS and most of RustDesk's settings need that.
 
 ## Contents
 
 - [Remote Desktop](#remote-desktop)
 - [RADIUS server](#radius-server)
 - [RustDesk](#rustdesk)
+- [AnyDesk](#anydesk)
 - [Limits](#limits)
 - [Next](#next)
 
@@ -137,6 +138,25 @@ RUSTDESK
 | A RustDesk server, on port 21115 or 21116 | That it is one. Key establishment is *Not applicable*, as the two computers of a session agree the encryption between themselves. |
 | The server's other ports, 21117 to 21119 | Nothing about RustDesk, as they do not say what they are. |
 
+## AnyDesk
+
+AnyDesk accepts connections straight to the computer, on TCP port 7070 unless another is chosen. They use ordinary TLS, and
+AnyDesk makes its own certificate for them when it first starts. The report has no section for AnyDesk alone:
+
+| Where to look | What it shows |
+| --- | --- |
+| **Machine certificates** | The certificate, and that its private key is in the same file. |
+| **Listening services**, with [`--probe-services`](machine-services.md#connect-to-the-services) | The TLS versions and key establishment that AnyDesk accepts. |
+| A network scan of the port | The same, and every cipher suite. The service is named *AnyDesk (TLS)*. |
+
+AnyDesk 8.1.1 on Linux offers nothing post-quantum, which means that someone who records a session today may be able to read
+it later. It also accepts RSA key transport in TLS 1.2. Recorded sessions that used it can be read by anyone who later obtains
+the private key. **On the computer we tried, every user could read that key**, in `/etc/anydesk/service.conf`. To check yours:
+
+```sh
+ls -l /etc/anydesk/service.conf
+```
+
 ## Limits
 
 - **The RADIUS protocol itself** protects its messages with MD5, whatever the policies say. Hordwise does not report this.
@@ -146,6 +166,10 @@ RUSTDESK
 - **A RustDesk server's key** is found in the folder that its service names, and in the usual ones. On Windows, or if you
   start the server yourself, it is not found.
 - **RustDesk in a container** is not looked at, and RustDesk Server Pro was not tried.
+- **AnyDesk sessions through its maker's servers** cannot be seen by a scan.
+- **AnyDesk that somebody runs without installing it** keeps its certificate in their home folder, where Hordwise does not
+  look for it. A network scan still names it.
+- **AnyDesk on Windows and macOS** was not tried. Its folders there are from AnyDesk's documentation.
 - **Remote Desktop's and RustDesk's answers are not part of the machine's readiness.** Look for them under
   **Non-compliant findings**.
 
