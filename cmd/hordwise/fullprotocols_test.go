@@ -102,6 +102,13 @@ func protocolServers() map[string]func(r *netreport.Service) {
 			r.VNC = &vncreport.Report{ProtocolVersion: "3.8", Offered: "list", SecurityTypes: []vncreport.TypeReport{vncreport.DescribeType(1), vncreport.DescribeType(2), vncreport.DescribeType(5), vncreport.DescribeType(19), vncreport.DescribeSubtype(260)},
 				Notes: []string{"A note."}, Problems: []string{"A problem."}}
 		},
+		"vnc-mac": func(r *netreport.Service) {
+			dh, rsa := vncreport.DescribeType(30), vncreport.DescribeType(33)
+			dh.KeyBits, dh.Primitives = 4096, append([]string{"FFDH-4096"}, dh.Primitives...)
+			rsa.KeyBits, rsa.Primitives = 2048, append([]string{"RSA-2048"}, rsa.Primitives...)
+			r.VNC = &vncreport.Report{ProtocolVersion: vncreport.AppleVersion, Offered: "list", SecurityTypes: []vncreport.TypeReport{dh, rsa, vncreport.DescribeType(36), vncreport.DescribeType(35)},
+				Notes: []string{vncreport.AppleSessionNote}, Problems: []string{}}
+		},
 		"vnc-tls": func(r *netreport.Service) {
 			apple := vncreport.DescribeType(30)
 			apple.KeyBits, apple.Primitives = 1024, append([]string{"FFDH-1024"}, apple.Primitives...)

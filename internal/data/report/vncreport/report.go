@@ -18,6 +18,12 @@ type Report struct {
 	Incomplete []string `json:"-"`
 }
 
+// AppleVersion is the protocol version that macOS Screen Sharing gives. It is no version of RFB's.
+const AppleVersion = "3.889"
+
+// AppleSessionNote says what is known of a session with a Mac, which depends on the viewer.
+const AppleSessionNote = "After the login, macOS encrypts the screen, keyboard and mouse only if the viewer asks for it, with AES-128. A scan cannot tell whether viewers ask."
+
 // TypeReport describes one security type, or one VeNCrypt subtype.
 type TypeReport struct {
 	ID      int    `json:"id"`
@@ -36,7 +42,7 @@ func (t TypeReport) HasKey() bool {
 		return false
 	}
 	switch t.ID {
-	case int(TypeRSAAES), int(TypeRSAAESne), int(TypeRSAAES256), int(TypeRSAAES256ne), int(TypeApple):
+	case int(TypeRSAAES), int(TypeRSAAESne), int(TypeRSAAES256), int(TypeRSAAES256ne), int(TypeApple), int(TypeAppleRSA):
 		return true
 	}
 	return false

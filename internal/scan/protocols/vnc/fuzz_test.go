@@ -31,7 +31,11 @@ func FuzzServerReply(f *testing.F) {
 		if _, err := veNCryptSubtypes(conn); err != nil {
 			_, _ = rest.Seek(0, 0)
 		}
+		at, _ := rest.Seek(0, 1)
 		_, _ = readAppleLength(conn)
+		_, _ = rest.Seek(at, 0)
+		_, _ = readAppleKey(conn)
+		_, _ = rest.Seek(at, 0)
 		readReason(conn)
 	})
 }

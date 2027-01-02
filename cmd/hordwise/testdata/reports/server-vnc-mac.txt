@@ -1,0 +1,317 @@
+Share with care. This report describes weaknesses in the systems it covers. Think before you share or
+save it.
+
+=========================================================================================================
+HORDWISE SERVICE REPORT
+=========================================================================================================
+
+Target:     host.example port 1 (IP address 192.0.2.1)
+Protocol:
+Detection:
+Scanned:    2026-01-02 03:04:05 UTC, took 0.0 seconds
+Policy:     Hordwise standard policy, version (date) (built-in)
+
+VNC protocol version:  RFB 3.889
+
+Key establishment:  No PQ (no post-quantum key establishment)
+PQ readiness:       Key establishment not ready
+
+
+COMPLIANT FINDINGS
+=========================================================================================================
+
+  This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
+  a reason is given, the policy accepts it but would prefer something better.
+
+  None were found.
+
+
+NON-COMPLIANT FINDINGS
+=========================================================================================================
+
+  This section lists everything that the policy does not accept, with the reason. Each is a security risk
+  that should be assessed.
+
+  Weaknesses that do not need a quantum computer are listed first.
+
+  * Security type: Apple Diffie-Hellman
+    - FFDH-4096, DHE: quantum-vulnerable
+    - MD5: broken
+
+  * Security type: Apple RSA
+    - RSA key transport: recorded traffic is at risk
+
+  * Security type: Apple SRP
+    - DHE: quantum-vulnerable
+
+
+SECURITY TYPES
+=========================================================================================================
+
+  This section lists the ways the server offers to log in and protect the session.
+
+  NAME                  KEY SIZE   POLICY COMPLIANCE
+  --------------------  ---------  ---------------------------------------------------------------
+  Apple Diffie-Hellman  4096 bits  non-compliant (FFDH-4096, DHE: quantum-vulnerable; MD5: broken)
+  Apple RSA             2048 bits  non-compliant (RSA key transport: recorded traffic is at risk)
+  Apple SRP                        non-compliant (DHE: quantum-vulnerable)
+  Apple Kerberos                   not assessed
+
+  “Quantum-vulnerable” means that a future quantum computer could break it. Key establishment is a risk
+  today, as traffic can be recorded now. Authentication is a future risk.
+
+  “Recorded traffic is at risk” means that anyone who obtains the private key, by theft or with a future
+  quantum computer, can decrypt recorded traffic.
+
+
+PROBLEMS
+=========================================================================================================
+
+  This section lists anything the scan could not do, which may leave the report incomplete.
+
+  None were found.
+
+
+NOTES
+=========================================================================================================
+
+  This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+
+  * After the login, macOS encrypts the screen, keyboard and mouse only if the viewer asks for it, with
+    AES-128. A scan cannot tell whether viewers ask.
+
+=== VERDICTS ===
+{
+  "Policy": {
+    "name": "Hordwise standard policy",
+    "version": "2027-01-02",
+    "description": "Is this as good as a well-run public system can be today? Key establishment must be post-quantum for every client that supports it. Classical key establishment for the others, TLS 1.2 as a fallback, and classical certificates, are accepted until everyone can replace them. Anything deprecated is non-compliant (RFC 8996 for TLS 1.0 and 1.1, RFC 8247 and RFC 9395 for IKE). Review it against your organisation's own standard.",
+    "source": "built-in",
+    "do_not_trust": []
+  },
+  "Subjects": {
+    "vnc": {
+      "items": [
+        {
+          "part": "security_type",
+          "item": "Apple Diffie-Hellman",
+          "classification": "non-compliant",
+          "reasons": [
+            {
+              "primitives": [
+                "FFDH-4096",
+                "DHE"
+              ],
+              "text": "quantum-vulnerable"
+            },
+            {
+              "primitives": [
+                "MD5"
+              ],
+              "text": "broken"
+            }
+          ]
+        },
+        {
+          "part": "security_type",
+          "item": "Apple RSA",
+          "classification": "non-compliant",
+          "reasons": [
+            {
+              "primitives": [
+                "RSA-2048"
+              ],
+              "text": "quantum-vulnerable"
+            },
+            {
+              "primitives": [
+                "RSA-key-transport"
+              ],
+              "text": "recorded traffic is at risk"
+            }
+          ]
+        },
+        {
+          "part": "security_type",
+          "item": "Apple SRP",
+          "classification": "non-compliant",
+          "reasons": [
+            {
+              "primitives": [
+                "DHE"
+              ],
+              "text": "quantum-vulnerable"
+            }
+          ]
+        }
+      ],
+      "compliant": [],
+      "non_compliant": [
+        "Security type: Apple Diffie-Hellman (FFDH-4096, DHE: quantum-vulnerable; MD5: broken)",
+        "Security type: Apple RSA (RSA key transport: recorded traffic is at risk)",
+        "Security type: Apple SRP (DHE: quantum-vulnerable)"
+      ],
+      "not_covered": [],
+      "not_judged": [],
+      "notes": [
+        "quantum-vulnerable: a future quantum computer could break it. The post-quantum replacements are ML-KEM for key establishment, and ML-DSA or SLH-DSA for signatures and certificates."
+      ]
+    }
+  }
+}
+
+=== CBOM ===
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:(different every time)",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-02T03:04:05Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "hordwise",
+          "version": "dev",
+          "description": "Reports the cryptography of services, clients and machines"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "target",
+      "name": "host.example:1",
+      "properties": [
+        {
+          "name": "hordwise:ip-address",
+          "value": "192.0.2.1"
+        },
+        {
+          "name": "hordwise:protocol-detection",
+          "value": ""
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "hordwise:note",
+        "value": "After the login, macOS encrypts the screen, keyboard and mouse only if the viewer asks for it, with AES-128. A scan cannot tell whether viewers ask."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:vnc:Diffie-Hellman 4096 bits (VNC)",
+      "name": "Diffie-Hellman 4096 bits (VNC)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "FFDH",
+          "parameterSetIdentifier": "4096",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "FFDH-4096, DHE, MD5, AES-128"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:vnc:RSA-2048 (VNC Apple RSA)",
+      "name": "RSA-2048 (VNC Apple RSA)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "RSA-2048, RSA-key-transport"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:vnc:SRP (VNC Apple SRP)",
+      "name": "SRP (VNC Apple SRP)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "cryptoFunctions": [
+            "keygen",
+            "keyderive"
+          ],
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "DHE, SHA-512"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:VNC",
+      "name": "VNC (RFB 3.889)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:vnc:Diffie-Hellman 4096 bits (VNC)"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:vnc:RSA-2048 (VNC Apple RSA)"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:vnc:SRP (VNC Apple SRP)"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:vnc-security-type",
+          "value": "Apple Diffie-Hellman"
+        },
+        {
+          "name": "hordwise:vnc-security-type",
+          "value": "Apple RSA"
+        },
+        {
+          "name": "hordwise:vnc-security-type",
+          "value": "Apple SRP"
+        },
+        {
+          "name": "hordwise:vnc-security-type",
+          "value": "Apple Kerberos"
+        }
+      ]
+    }
+  ]
+}
