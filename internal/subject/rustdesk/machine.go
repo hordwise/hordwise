@@ -131,7 +131,7 @@ func drawSessions(found *rustdeskreport.Machine, v *judgement.Report, d subject.
 		}
 		rows = append(rows, []string{settings.File, access})
 	}
-	d.NamedTable(4, []string{"SETTINGS", "DIRECT IP ACCESS"}, rows)
+	d.NamedTable(4, []string{"SETTINGS", "STATE"}, rows)
 	if on {
 		d.NoteAt(4, "RustDesk does not encrypt direct IP access: anyone on the way can see the screen and what is typed.")
 	}
