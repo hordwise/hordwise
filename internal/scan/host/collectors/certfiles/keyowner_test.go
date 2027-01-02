@@ -1,6 +1,7 @@
 package certfiles
 
 import (
+	"bytes"
 	"crypto"
 	"crypto/ecdsa"
 	"crypto/ed25519"
@@ -80,6 +81,14 @@ func TestKeyOwner(t *testing.T) {
 	other := issue(t, "other", newRSA(2048), &root)
 	small := issue(t, "small", curve, &root)
 	ed := issue(t, "ed", edwards, nil)
+	curve2, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	otherCurve := issue(t, "other curve", curve2, &root)
+	// A certificate that Go refuses: the version that it gives does not exist.
+	broken := bytes.Replace(server.certificate.Raw, []byte{0xa0, 3, 2, 1, 2}, []byte{0xa0, 3, 2, 1, 9}, 1)
+	damaged := string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: broken}))
 
 	for name, test := range map[string]struct {
 		files map[string]string // in /srv
@@ -103,6 +112,12 @@ func TestKeyOwner(t *testing.T) {
 		"another kind of key":      {map[string]string{"a.crt": server.certPEM, "a.key": small.keyPEM}, ""},
 		"an authority's own":       {map[string]string{"a.crt": root.certPEM, "a.key": root.keyPEM}, "root /srv/a.key"},
 		"Ed25519":                  {map[string]string{"a.crt": ed.certPEM, "a.key": ed.keyPEM}, "ed /srv/a.key"},
+		"named like a key":         {map[string]string{"a.crt": server.certPEM, "a.key": "licence 1234\n"}, ""},
+		"an empty key file":        {map[string]string{"a.crt": server.certPEM, "a.key": ""}, ""},
+		"one cannot be read":       {map[string]string{"a.crt": damaged + root.certPEM, "a.key": server.encryptedPrivateKey}, ""},
+		"one cannot be read, RSA":  {map[string]string{"a.crt": damaged + root.certPEM, "a.key": root.keyPEM}, "root /srv/a.key"},
+		"its own cannot be read":   {map[string]string{"a.pem": damaged + root.certPEM + server.keyPEM}, ""},
+		"nor of the same curve":    {map[string]string{"a.pem": damaged + small.certPEM + otherCurve.keyPEM}, ""},
 		"no key":                   {map[string]string{"a.crt": server.certPEM}, ""},
 	} {
 		folder := t.TempDir()

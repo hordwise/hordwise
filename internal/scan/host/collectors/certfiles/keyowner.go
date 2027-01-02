@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"crypto/rsa"
 	"crypto/x509"
+	"errors"
 	"slices"
 
 	"github.com/hordwise/hordwise/internal/data/certinfo"
@@ -44,9 +45,15 @@ func keyHolder(root, path string, inFile *keyfiles.Key, file certificates.DiskFi
 	case file.PrivateKeys == 0 && beside != "":
 		owner.keyFile = beside
 		// One that cannot be read, or whose password hides its kind, is known by its name alone.
-		kind, _ = keyfiles.Describe(inRoot(root, beside))
+		var err error
+		if kind, err = keyfiles.Describe(inRoot(root, beside)); errors.Is(err, keyfiles.ErrNotKey) {
+			return none // it only has the name of a key
+		}
 	default:
 		return none
+	}
+	if file.Unread != "" && kind.RSAIdentity == "" {
+		return none // it can be the key of the certificate that could not be read
 	}
 	for i, c := range file.Certificates {
 		if !isOfKind(c, kind) || kind.RSAIdentity == "" && signedAnother(c, file.Certificates) {
