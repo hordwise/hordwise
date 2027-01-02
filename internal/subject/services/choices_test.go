@@ -56,7 +56,7 @@ func (p *page) AnswerText(answer string) string { return "answer " + answer }
 func (p *page) LongList(label string, items []string) string {
 	return label + ": " + strings.Join(items, ", ")
 }
-func (p *page) Finding(about string, problems []string) {
+func (p *page) Finding(_, about string, problems []string) {
 	p.add(about + " > " + strings.Join(problems, " > "))
 }
 func (p *page) List(heading string, l []string) { p.add(heading + " " + strings.Join(l, "; ")) }

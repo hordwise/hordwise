@@ -67,6 +67,8 @@ TLS
                               version, as it could not search its files
           In use by:          java.exe; listening on 8443
 
+      The reasons for non-compliance are listed under “Non-compliant findings”.
+
   LISTENING SERVICES
   ------------------
     This table shows what each service accepted when Hordwise connected to it from this machine. The

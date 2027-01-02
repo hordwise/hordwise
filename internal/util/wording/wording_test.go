@@ -2,6 +2,7 @@ package wording
 
 import (
 	"cmp"
+	"strings"
 	"testing"
 )
 
@@ -62,6 +63,23 @@ func TestCode(t *testing.T) {
 	for value, want := range map[string]string{"a b": "`a b`", "a`b": "`a'b`"} {
 		if got := Code(value); got != want {
 			t.Errorf("%q: got %q, want %q", value, got, want)
+		}
+	}
+}
+
+func TestRuns(t *testing.T) {
+	for want, numbers := range map[string][]int{
+		"":                            nil,
+		"443":                         {443},
+		"110, 143":                    {143, 110, 143},
+		"80, 81":                      {80, 81}, // two in a row are as short written out
+		"80 to 82":                    {82, 80, 81},
+		"22, 80, 81, 90 to 93, 61000": {61000, 93, 92, 91, 90, 81, 80, 22, 22},
+		"65533 to 65535":              {65533, 65534, 65535},
+		"1 to 3, 5 to 7, 9":           {1, 2, 3, 5, 6, 7, 9},
+	} {
+		if got := strings.Join(Runs(numbers), ", "); got != want {
+			t.Errorf("%v: got %q, want %q", numbers, got, want)
 		}
 	}
 }

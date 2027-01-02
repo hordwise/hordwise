@@ -82,6 +82,19 @@ func TestCauseOfJavaServer(t *testing.T) {
 	}
 }
 
+// Proxmox goes by its own name too, as its program is Perl, but is no Java server.
+func TestCauseOfProxmox(t *testing.T) {
+	parts := []machinereport.PQPart{{Protocol: machinereport.AnswerTLS, Name: "OpenSSL", What: "OpenSSL 3.0.17", Path: "/lib/libssl.so", PostQuantum: machinereport.ReadyNo, Why: "ML-KEM needs OpenSSL 3.5"}}
+	report := &machinereport.Report{
+		ReadinessFacts: &machinereport.ReadinessFacts{Files: []machinereport.FileUse{{Path: "/lib/libssl.so", Programs: []string{"perl"}}}},
+		ServiceCheck: &servicereport.Check{Services: []servicereport.Service{
+			{Port: 8006, Programs: []string{"perl"}, Application: "Proxmox VE", TLS: accepting("x25519", "X25519")}}}}
+	got := Subject{}.Conclude(report, parts)
+	if len(got) != 1 || got[0].Title() != "Proxmox VE on port 8006" || !strings.Contains(got[0].Why, "The cause is the library (OpenSSL 3.0.17 cannot do ML-KEM here)") {
+		t.Errorf("got %+v", got)
+	}
+}
+
 // On Windows, a service with no library of its own uses SChannel.
 func TestCauseOnWindows(t *testing.T) {
 	report := &machinereport.Report{Machine: machinereport.Machine{OS: "windows"},

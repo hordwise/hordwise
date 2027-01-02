@@ -4,6 +4,7 @@ package wording
 
 import (
 	"cmp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -58,6 +59,32 @@ func List(names []string) string {
 	}
 	last := len(names) - 1
 	return strings.Join(names[:last], ", ") + " and " + names[last]
+}
+
+// minRun is how many numbers in a row are written as a run. Two are as short written out.
+const minRun = 3
+
+// Runs writes numbers in order, each once, with those that follow one another as one item:
+// "22", "443", "61000 to 61027".
+func Runs(numbers []int) []string {
+	sorted := slices.Clone(numbers)
+	slices.Sort(sorted)
+	sorted = slices.Compact(sorted)
+	items := []string{}
+	for from := 0; from < len(sorted); {
+		to := from
+		for to+1 < len(sorted) && sorted[to+1] == sorted[to]+1 {
+			to++
+		}
+		if to-from+1 < minRun {
+			to = from // on its own, and the next one after it
+			items = append(items, strconv.Itoa(sorted[from]))
+		} else {
+			items = append(items, strconv.Itoa(sorted[from])+" to "+strconv.Itoa(sorted[to]))
+		}
+		from = to + 1
+	}
+	return items
 }
 
 // ListOr is List with "or": "a, b or c".

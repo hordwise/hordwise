@@ -108,6 +108,8 @@ details.section > summary { cursor: pointer; padding: 0.55rem 0; }
 details.section > summary h2 { display: inline; margin: 0; padding: 0; border: 0; font-size: 1.15rem; }
 div.cell.clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
 [popover].popup div.cell { margin: 0 0 1rem; font-size: 0.9rem; }
+tr[id] { scroll-margin-top: 6rem; }
+tr:target { outline: 2px solid #8c959f; outline-offset: -2px; }
 div.section-body { padding: 0 0 0.8rem 1.3rem; }
 div.section-body > :first-child { margin-top: 0; }
 details.inner { border-top: 1px solid #e3e5e8; }
@@ -230,7 +232,7 @@ func writeHTMLPage(w io.Writer, text *document) error {
 		}
 	}
 	start := strings.Replace(fmt.Sprintf(pageStart, scriptHash, html.EscapeString(title)), "/* overview */", overviewCSS, 1)
-	page := start + numberPopups(body) + pageEnd
+	page := start + numberPopups(linkFindings(text, body)) + pageEnd
 	_, err := io.WriteString(w, printable(page))
 	return err
 }
@@ -297,6 +299,9 @@ func htmlCell(value string) string { return htmlCellIn(value, false) }
 // htmlCellIn is htmlCell; in a column of paths (monospace) prose is true, and
 // the messages Hordwise adds beside a path are drawn in the ordinary font.
 func htmlCellIn(value string, prose bool) string {
+	if before, mark, found := cutSeeFinding(value); found {
+		return htmlCellIn(before, prose) + mark
+	}
 	if list, listed := htmlItems(value, func(item string) string { return htmlCellIn(item, prose) }); listed {
 		return list
 	}
@@ -722,7 +727,8 @@ func htmlFindingBullet(text *document, level, line string, reasons []string) {
 	if under != "" {
 		under = "<ul>" + under + "</ul>"
 	}
-	fmt.Fprintf(text, "<tr><td class=\"ref mark-%s\">%s</td><td>%s%s</td></tr>\n", htmlClasses[level], nextRef(text), htmlText(line), under)
+	ref := nextRef(text)
+	fmt.Fprintf(text, "<tr%s><td class=\"ref mark-%s\">%s</td><td>%s%s</td></tr>\n", findingID(text, ref), htmlClasses[level], ref, htmlText(line), under)
 }
 
 // codeColumns are the columns of a table whose cells are paths, files or

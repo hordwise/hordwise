@@ -308,8 +308,8 @@ func TestFindingsSections(t *testing.T) {
 }
 
 func TestPrintableRemovesOnlyMarks(t *testing.T) {
-	in := "a" + string(rune(0xE000)) + string(rune(0xE00C)) + "b" + string(rune(0xE00D)) + string(rune(0xD7FF)) + "é"
-	if got, want := printable(in), "ab"+string(rune(0xE00D))+string(rune(0xD7FF))+"é"; got != want {
+	in := "a" + string(rune(0xE000)) + string(rune(0xE00E)) + "b" + string(rune(0xE00F)) + string(rune(0xD7FF)) + "é"
+	if got, want := printable(in), "ab"+string(rune(0xE00F))+string(rune(0xD7FF))+"é"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }

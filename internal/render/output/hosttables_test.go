@@ -80,7 +80,7 @@ func TestUsedByUnusedLibrary(t *testing.T) {
 func numbers(n int) []int {
 	all := []int{}
 	for i := range n {
-		all = append(all, n-i) // the highest first, to be sorted
+		all = append(all, 2*(n-i)) // the highest first, to be sorted, and none in a row
 	}
 	return all
 }
@@ -97,8 +97,8 @@ func TestRunningBy(t *testing.T) {
 	page, text := &document{html: true}, &document{}
 	cell := func(d *document, part machinereport.PQPart) string { return runningByText(d, part) }
 	short := machinereport.PQPart{Programs: names(5), Ports: []int{443, 25}}
-	if got := cell(page, short); got != "pa, pb, pc, pd, pe; listening on 443, 25" {
-		t.Errorf("a short list is changed: %q", got)
+	if got := cell(page, short); got != "pa, pb, pc, pd, pe; listening on 25, 443" {
+		t.Errorf("a short list has a button: %q", got)
 	}
 	if got := cell(page, machinereport.PQPart{Programs: names(2)}); got != "pa, pb" {
 		t.Errorf("no ports: %q", got)
@@ -108,12 +108,20 @@ func TestRunningBy(t *testing.T) {
 	}
 	// Few programs with many ports: only the ports are behind a button.
 	got := cell(page, machinereport.PQPart{Programs: names(2), Ports: numbers(machinereport.MaxPorts + 1)})
-	if want := "pa, pb; listening on " + popupStart + "9 ports" + popupSplit + "1" + popupSplit + "2" + popupSplit; !strings.HasPrefix(got, want) {
+	if want := "pa, pb; listening on " + popupStart + "9 ports" + popupSplit + "2" + popupSplit + "4" + popupSplit; !strings.HasPrefix(got, want) {
 		t.Errorf("many ports: %q", got)
 	}
 	// Eight ports are written out.
 	if got := cell(page, machinereport.PQPart{Programs: names(2), Ports: numbers(machinereport.MaxPorts)}); strings.Contains(got, popupStart) {
 		t.Errorf("eight ports have a button: %q", got)
+	}
+	// Ports in a row are one item, and the button still counts the ports.
+	row := []int{61000, 61001, 61002, 22}
+	if got := cell(page, machinereport.PQPart{Programs: names(2), Ports: row}); got != "pa, pb; listening on 22, 61000 to 61002" {
+		t.Errorf("ports in a row: %q", got)
+	}
+	if got := cell(page, machinereport.PQPart{Programs: names(2), Ports: append(numbers(machinereport.MaxPorts), row...)}); !strings.Contains(got, popupStart+"12 ports"+popupSplit) {
+		t.Errorf("many ports, some in a row: %q", got)
 	}
 	// Many of both share a button; text cuts both short.
 	both := machinereport.PQPart{Programs: names(6), Ports: numbers(9)}
@@ -127,18 +135,15 @@ func TestRunningBy(t *testing.T) {
 	own := func(ports int) machinereport.PQPart {
 		return machinereport.PQPart{Programs: names(2), ProgramPorts: []machinereport.ProgramPorts{{Program: "pa", Ports: numbers(ports), UDPPorts: []int{53, 53}}}}
 	}
-	if got := cell(page, own(2)); got != "pa (1, 2, UDP 53), pb" {
+	if got := cell(page, own(2)); got != "pa (2, 4, UDP 53), pb" {
 		t.Errorf("got %q", got)
 	}
-	if got := cell(page, own(8)); !strings.HasPrefix(got, popupStart+"2 programs"+popupSplit+"pa (1, 2, 3") {
+	if got := cell(page, own(8)); !strings.HasPrefix(got, popupStart+"2 programs"+popupSplit+"pa (2, 4, 6") {
 		t.Errorf("got %q", got)
 	}
 }
 
 func TestSortedLists(t *testing.T) {
-	if got := sortedInts([]int{3, 1, 3, 2}); len(got) != 3 || got[0] != 1 || got[2] != 3 {
-		t.Errorf("got %v", got)
-	}
 	if got := uniqueSorted([]string{"b", "a", "b"}); strings.Join(got, "") != "ab" {
 		t.Errorf("got %v", got)
 	}
@@ -276,8 +281,8 @@ func TestOtherLibraryRow(t *testing.T) {
 // and a report with no readiness answers draws none.
 func TestSoftwareTablesApart(t *testing.T) {
 	sw := &software{rows: []softwareRow{
-		{machinereport.ReadyYes, 0, []string{"lib", "TLS", "ready", "", "", "", "/l"}, ""},
-		{machinereport.ReadyYes, 1, []string{"prog", "TLS", "ready", "", "", "", "/p"}, ""},
+		{machinereport.ReadyYes, 0, []string{"lib", "TLS", "ready", "", "", "", "/l"}, "", false},
+		{machinereport.ReadyYes, 1, []string{"prog", "TLS", "ready", "", "", "", "/p"}, "", false},
 	}}
 	draw := func(kind document) string {
 		return drawn(kind, func(d *document) { sw.write(d, &machinereport.Report{}, subject.SectionTLS) })

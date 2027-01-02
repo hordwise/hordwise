@@ -123,7 +123,7 @@ type Drawing interface {
 
 	// Finding writes one non-compliant finding as Findings does: what it is about, and
 	// each problem on a line of its own under it.
-	Finding(about string, problems []string)
+	Finding(name, about string, problems []string)
 
 	// Summary writes the two lines at the top of a server's report, and
 	// Findings the policy's summary lists below them with the scan's own

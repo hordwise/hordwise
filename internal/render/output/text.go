@@ -73,6 +73,9 @@ type document struct {
 	// the section's, and refItem the last row's within the section.
 	refPart, refSection, refItem int
 
+	// For a web page: the findings that a verdict elsewhere links to (seefinding.go).
+	seen findingLinks
+
 	// For Markdown with a table of contents (the long host report):
 	// contents asks for one, contentsAt is where it goes (just before the
 	// first section, or -1 until that is written) and sections are the
@@ -843,8 +846,8 @@ func compliantLevel(finding judgement.Finding) string {
 // (package showtext).
 func printable(text string) string {
 	return showtext.Direction(strings.Map(func(r rune) rune {
-		if r >= 0xE000 && r <= 0xE00C {
-			return -1 // a verdict mark (verdictStart, reasonSplit, ...) or a popup mark (popup.go)
+		if r >= 0xE000 && r <= 0xE00E {
+			return -1 // a verdict mark (verdictStart, reasonSplit, ...), a popup mark (popup.go) or a link to a finding (seefinding.go)
 		}
 		if r != '\n' && (r < ' ' || (r >= 0x7f && r < 0xa0)) {
 			return ' '
