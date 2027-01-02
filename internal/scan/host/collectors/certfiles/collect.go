@@ -250,6 +250,13 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 	sort.Strings(paths)
 	pairs := keyPairs(paths)
 	copies := unreadCopies{}
+	lone := loneKeys{identity: map[string]string{}, certificates: map[string][]int{}}
+	listKey := func(path, owner string, key keyfiles.Key) {
+		report.KeyFiles = append(report.KeyFiles, keyFileFrom(path, owner, key))
+		if key.RSAIdentity != "" {
+			lone.identity[path] = key.RSAIdentity
+		}
+	}
 	listedKeys, backupKeys, eyamlKeys := work.Notes(ListedKeyTopic), work.Notes(BackupKeyTopic), work.Notes(EyamlKeyTopic)
 
 	readEach(report, paths, func(path string) {
@@ -291,7 +298,7 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 		// A .key may have them before it, already read (see keyfiles.Key).
 		before := key != nil && key.Before != ""
 		if key != nil && !before && (keyfiles.MayBeKey(path) || !key.PEM) {
-			report.KeyFiles = append(report.KeyFiles, keyFileFrom(path, owner, *key))
+			listKey(path, owner, *key)
 			return
 		}
 
@@ -305,7 +312,7 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 		}
 		if key != nil && (err != nil || len(file.Certificates) == 0 && file.Unread == "") && !file.Bundle {
 			// No certificate after the key.
-			report.KeyFiles = append(report.KeyFiles, keyFileFrom(path, owner, *key))
+			listKey(path, owner, *key)
 			return
 		}
 		switch {
@@ -368,6 +375,9 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 			if protectsNobodysData(path) {
 				entry.DataUses = nil // still listed, and judged as any other certificate
 			}
+			if identity := rsaIdentity(c); identity != "" {
+				lone.certificates[identity] = append(lone.certificates[identity], len(report.CertificateFiles))
+			}
 			report.CertificateFiles = append(report.CertificateFiles, entry)
 			listed++
 		}
@@ -384,6 +394,8 @@ func collectCertificateFiles(report *machinereport.Report, work *collecting.Work
 			}
 		}
 	})
+
+	lone.showWithCertificates(report)
 
 	for _, reason := range leftOutOrder {
 		if count := left[reason]; count > 0 {

@@ -90,7 +90,13 @@ func TestKeyOwner(t *testing.T) {
 		"a chain, authority first": {map[string]string{"a.pem": root.certPEM + server.certPEM + server.keyPEM}, "server /srv/a.pem"},
 		"a key beside a chain":     {map[string]string{"a.crt": server.certPEM + root.certPEM, "a.key": server.keyPEM}, "server /srv/a.key"},
 		"its kind hidden":          {map[string]string{"a.crt": server.certPEM + root.certPEM, "a.key": server.encryptedPrivateKey}, "server /srv/a.key"},
-		"two servers":              {map[string]string{"a.pem": server.certPEM + other.certPEM + server.keyPEM}, ""},
+		"two servers":              {map[string]string{"a.pem": server.certPEM + other.certPEM + other.keyPEM}, "other /srv/a.pem"},
+		"two servers, no number":   {map[string]string{"a.crt": server.certPEM + other.certPEM, "a.key": server.encryptedPrivateKey}, ""},
+		"another RSA key":          {map[string]string{"a.crt": server.certPEM, "a.key": other.keyPEM}, ""},
+		"an authority with others": {map[string]string{"a.crt": server.certPEM + root.certPEM, "a.key": root.keyPEM}, "root /srv/a.key"},
+		"unlike names":             {map[string]string{"a.crt": server.certPEM + root.certPEM, "secret.pem": server.keyPEM}, "server /srv/secret.pem"},
+		"unlike names, two copies": {map[string]string{"a.crt": server.certPEM, "b.crt": server.certPEM, "my.key": server.keyPEM}, "server /srv/my.key, server /srv/my.key"},
+		"nobody's key":             {map[string]string{"a.crt": server.certPEM, "my.key": other.keyPEM}, ""},
 		"two kinds":                {map[string]string{"a.pem": server.certPEM + small.certPEM + small.keyPEM}, "small /srv/a.pem"},
 		"the certificate twice":    {map[string]string{"a.pem": server.certPEM + server.certPEM + server.keyPEM}, "server /srv/a.pem"},
 		"two keys":                 {map[string]string{"a.pem": server.certPEM + server.keyPEM + other.keyPEM}, ""},
@@ -116,6 +122,10 @@ func TestKeyOwner(t *testing.T) {
 			if c.KeyLocation != "" {
 				got = append(got, strings.TrimPrefix(c.Subject, "CN=")+" "+c.KeyProvider)
 			}
+		}
+		// A key file is listed on its own if it is nobody's, and only then.
+		if alone := name == "nobody's key"; len(report.KeyFiles) > 0 != alone {
+			t.Errorf("%s: key files %+v", name, report.KeyFiles)
 		}
 		if len(report.CertificateFiles) == 0 || strings.Join(got, ", ") != test.want {
 			t.Errorf("%s: got %q of %d certificates, want %q", name, got, len(report.CertificateFiles), test.want)
