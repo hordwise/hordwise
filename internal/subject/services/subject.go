@@ -29,6 +29,7 @@ import (
 	"github.com/hordwise/hordwise/internal/subject"
 	"github.com/hordwise/hordwise/internal/subject/servicesettings"
 	"github.com/hordwise/hordwise/internal/subject/tls"
+	"github.com/hordwise/hordwise/internal/subject/vnc"
 	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
@@ -143,15 +144,18 @@ func (Subject) Conclude(report *machinereport.Report, parts []machinereport.PQPa
 	}
 	found := []machinereport.PQPart{}
 	for _, s := range entries(report.ServiceCheck) {
-		if s.TLS == nil {
+		if !countsForTLS(s.service) {
 			continue
 		}
-		answer := tlsanswer.Answer(report.Trust, s.TLS)
+		answer := answerOf(s.service, report.Trust)
 		why, causes := answer.Why, []machinereport.Cause(nil)
 		if rest, found := strings.CutPrefix(why, tlsanswer.NoGroup); found {
 			why = "accepts TLS 1.3, but no ML-KEM group" + rest
 		}
-		if answer.Answer == machinereport.ReadyNo && !report.Trust.HasKEM(catalogue.TLSDefault) {
+		if s.TLS == nil {
+			// A VNC server whose TLS was not read, or has no certificate: what it offers is
+			// the cause, not a library.
+		} else if answer.Answer == machinereport.ReadyNo && !report.Trust.HasKEM(catalogue.TLSDefault) {
 			// The policy file does not trust what the library and the
 			// settings could offer, so they are not the cause, and changing
 			// them would not help.
@@ -376,10 +380,18 @@ func librariesOf(report *machinereport.Report, s servicereport.Service, parts []
 // each one once.
 func (Subject) Judge(report *machinereport.Report, c subject.Classifier, f subject.HostFindings) {
 	for _, s := range entries(report.ServiceCheck) {
-		if s.TLS == nil {
+		if !s.Answered() {
 			continue
 		}
-		found, fallback := &serviceFindings{service: title(s), host: f}, tls.FallbackOf(s.TLS.KeyEstablishment, c)
+		found := &serviceFindings{service: title(s), host: f}
+		if s.VNC != nil {
+			vnc.Subject{}.Judge(asScanned(s.service, report.Trust), c, judgingTypes{found, s})
+		}
+		if s.TLS == nil {
+			found.write()
+			continue
+		}
+		fallback := tls.FallbackOf(s.TLS.KeyEstablishment, c)
 		accepted := tlsreport.Report{ProtocolVersions: s.TLS.ProtocolVersions, CipherSuites: s.TLS.CipherSuites}
 		tls.JudgeWith(&accepted, fallback, c, recording{found})
 		methods := tlsreport.Report{KeyEstablishment: s.TLS.KeyEstablishment, SignatureSchemes: s.TLS.SignatureSchemes}
@@ -418,6 +430,14 @@ type itemKind struct {
 	items []string
 }
 
+// plural names several of the kind.
+func (k *itemKind) plural() string {
+	if k.name == loginKind {
+		return "ways to log in"
+	}
+	return k.name + "s"
+}
+
 // Judge records nothing: the verdicts are kept by the method's name, and another
 // service may use the same method differently.
 func (*serviceFindings) Judge(_, _ string, _ judgement.Verdict) {}
@@ -431,6 +451,8 @@ func (f *serviceFindings) Note(category, name string, verdict judgement.Verdict)
 	switch {
 	case category == "Protocol version":
 		kind = ""
+	case category == "Security type":
+		kind = loginKind
 	case strings.Contains(category, "signature scheme"):
 		kind = "signature scheme"
 	case !strings.Contains(category, "cipher suite"): // groups, curves and DHE primes
@@ -448,8 +470,11 @@ func (f *serviceFindings) Note(category, name string, verdict judgement.Verdict)
 	}
 }
 
-// methodKind names what a service can agree keys with.
-const methodKind = "key establishment method"
+// The names of two kinds: what a service can agree keys with, and a VNC server's security types.
+const (
+	methodKind = "key establishment method"
+	loginKind  = "way to log in"
+)
 
 // NoteLine records a sentence of its own, which has its reason in it.
 func (f *serviceFindings) NoteLine(_, _, line string) {
@@ -494,7 +519,7 @@ func (g *reasonGroup) String() string {
 		case len(k.items) == 1:
 			parts = append(parts, k.name+" "+k.items[0])
 		default:
-			parts = append(parts, strconv.Itoa(len(k.items))+" "+k.name+"s, such as "+k.items[0])
+			parts = append(parts, strconv.Itoa(len(k.items))+" "+k.plural()+", such as "+k.items[0])
 			last = ", and " // the comma ends "such as"
 		}
 	}
@@ -527,7 +552,7 @@ func (Subject) Rows(report *machinereport.Report, v *judgement.Report, d subject
 			}
 		}
 		for _, s := range entries(report.ServiceCheck) {
-			if s.TLS == nil {
+			if !countsForTLS(s.service) {
 				continue // it has no row
 			}
 			about := func(line string) bool { return strings.HasPrefix(line, title(s)+": ") }
@@ -541,6 +566,8 @@ func (Subject) Rows(report *machinereport.Report, v *judgement.Report, d subject
 				verdict = judgement.NotJudged
 			case slices.ContainsFunc(v.NotCovered, about):
 				verdict = judgement.NotCovered
+			case s.TLS == nil:
+				continue // a VNC server whose TLS was not read
 			}
 			compliance[subject.RowKey(label(s), "", "")] = d.ClassCell(verdict, nil)
 		}
@@ -561,21 +588,26 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 	rows := [][]string{{"PORT", "PROGRAM", "PROTOCOL", "TLS VERSIONS", "TLS 1.3 KEY ESTABLISHMENT", "POST-QUANTUM"}}
 	reasons, skipped := []string{}, map[string][]string{}
 	for _, s := range entries(check) {
-		if s.TLS == nil {
+		if !s.Answered() {
 			if _, seen := skipped[s.NotChecked]; !seen {
 				reasons = append(reasons, s.NotChecked)
 			}
 			skipped[s.NotChecked] = append(skipped[s.NotChecked], portText(s))
 			continue
 		}
-		versions := []string{}
-		for _, v := range s.TLS.ProtocolVersions {
-			if v.Supported {
-				versions = append(versions, v.Version)
+		versions, groups := []string{}, ""
+		if s.TLS != nil {
+			for _, v := range s.TLS.ProtocolVersions {
+				if v.Supported {
+					versions = append(versions, v.Version)
+				}
 			}
+			groups = groupsCell(s.TLS.KeyEstablishment.TLS13Groups, report.Trust, d)
+		} else if !countsForTLS(s.service) {
+			versions = append(versions, "none")
 		}
 		rows = append(rows, []string{where(s), programs(s.service), s.ProtocolName, strings.Join(versions, ", "),
-			groupsCell(s.TLS.KeyEstablishment.TLS13Groups, report.Trust, d), d.AnswerText(tlsanswer.Answer(report.Trust, s.TLS).Answer)})
+			groups, d.AnswerText(answerOf(s.service, report.Trust).Answer)})
 	}
 	// What the table leaves out is said above it, to be read before it.
 	for _, s := range check.Services {
@@ -594,6 +626,7 @@ func (Subject) Draw(report *machinereport.Report, v *judgement.Report, _ *machin
 	} else {
 		d.Note("(no service answered with TLS)")
 	}
+	drawVNC(entries(check), v, d)
 	drawFindings(entries(check), v.NonCompliant, d)
 	listFindings(d, "Could not be judged", v.NotJudged)
 	listFindings(d, "Not covered by the policy", v.NotCovered)
@@ -759,7 +792,7 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 	for _, s := range entries(report.ServiceCheck) {
 		port := strconv.Itoa(s.Port)
 		program := programs(s.service)
-		if s.TLS == nil {
+		if !s.Answered() {
 			b.AddMachineProperty(subject.Property{Name: "hordwise:listening-port-not-checked", Value: where(s) + " (" + program + "): " + s.NotChecked})
 			continue
 		}
@@ -771,6 +804,15 @@ func (Subject) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		if s.site != "" {
 			label += " for " + s.site
 			ref += ":" + s.site
+		}
+		if s.VNC != nil {
+			server := vnc.Component(s.VNC)
+			server.Ref, server.Name = "protocol:"+ref+":VNC", server.Name+" ("+label+")"
+			b.AddProtocol(server)
+			b.AddNotes(labelled(label, s.VNC.Notes), labelled(label, s.VNC.Problems))
+		}
+		if s.TLS == nil {
+			continue
 		}
 		b.AddTLS(s.TLS, subject.TLSMode{RefPart: ref, Label: label})
 		b.AddNotes(labelled(label, s.TLS.Notes), labelled(label, s.TLS.Problems))

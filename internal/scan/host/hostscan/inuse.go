@@ -46,7 +46,7 @@ func collectRunning(report *machinereport.Report, probing bool) *running.Result 
 		if errors.Is(err, running.ErrNotSupported) { // only macOS, of the systems Hordwise is built for
 			what = "Hordwise cannot yet check which programs are running on macOS"
 			if probing {
-				what += ", or the services that they provide"
+				what += ", or the services that they provide, apart from Screen Sharing"
 			}
 		}
 		report.Problems = append(report.Problems, what+". All the software found therefore counts towards the PQ readiness answer.")

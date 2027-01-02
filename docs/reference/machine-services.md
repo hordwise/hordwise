@@ -1,8 +1,7 @@
 # Services on a machine
 
 A machine's libraries show what its services **can** do. A service's own settings can still switch
-post-quantum key establishment off. This page covers how `hordwise host` checks both the settings and the
-services themselves.
+post-quantum key establishment off. `hordwise host` checks both the settings and the services.
 
 ## Contents
 
@@ -19,17 +18,16 @@ services themselves.
 | | Reading settings | Connecting (`--probe-services`) |
 | --- | --- | --- |
 | Happens | Always | Only when you ask |
-| Systems | Linux, FreeBSD | Linux, FreeBSD, Windows |
+| Systems | Linux, FreeBSD | Linux, FreeBSD, Windows; on macOS, only Screen Sharing |
 | Sees | What the settings say | What the service accepts |
 | Stopped services | Yes | No |
 
 ## Connect to the services
 
-Hordwise connects to the services listening on the
-machine, from the machine itself. Run it as administrator: otherwise Linux does
+Hordwise connects from the machine itself. Run it as root or administrator: otherwise Linux does
 not name other users' programs, and those are tried only on well-known ports.
 
-It is off by default. Its many short connections appear in logs, and tools such
+It is off by default, as its connections appear in logs, and tools such
 as fail2ban could block the machine.
 
 ### What the report shows
@@ -42,26 +40,29 @@ The **listening services** table has a row for each service that answered:
 | 443 | httpd | HTTPS (TLS) | TLS 1.2, TLS 1.3 | Ready |
 | 3389 | Unknown program | RDP (TLS) | TLS 1.2, TLS 1.3 | Ready |
 
-The full table also lists the key establishment groups accepted. If a service
-accepted something the policy does not, such as TLS 1.0, the software tables mark it
+If a service
+accepted something the policy does not, the software tables mark it
 *non-compliant*. On a web page, *see 2.60* links to the reason.
 
 ### What is connected to
 
-Hordwise connects only to ports and programs known to speak TLS: web, mail, directory, database,
+Hordwise connects only to ports and programs known to speak TLS or VNC: web, mail, directory, database,
 file transfer and messaging services, RustDesk, AnyDesk, NoMachine, Proxmox and Windows' Remote Desktop and HTTPS.
 Other ports are listed as not checked.
+
+VNC servers are checked on ports 5900 to 5909, and known ones up to 5999. A table lists their ways to
+log in. **Some block an address after five connections without a login.**
 
 SSH is judged from [its settings](machine-ssh.md). Services that listen only on
 this machine (`127.0.0.1`), and UDP services, are not checked.
 
 QEMU's virtual machine screens (SPICE) are checked on ports 5900 to 5999, and on 61000 to 61999, where Proxmox has them
-even on `127.0.0.1`. Its other ports are left alone, as connecting to one for debuggers pauses the virtual machine.
+even on `127.0.0.1`. Its other ports are left alone, as one for debuggers pauses the virtual machine.
 
 ### Care with databases
 
-MySQL and MariaDB block an address after many broken-off connections, by
-default 100. Two scans can reach that.
+MySQL and MariaDB block an address after 100 broken-off connections by
+default. Two scans can reach that.
 
 | Database | What happens |
 | --- | --- |
@@ -69,17 +70,17 @@ default 100. Two scans can reach that.
 | Bound to one network address | Left alone. |
 | Port 3306 used by anything else, such as Docker | Left alone. |
 
-On every other port, Hordwise first connects once and waits up to two seconds
+On other ports, Hordwise first waits two seconds
 for a greeting. A database behind a proxy, or on an unusual port, greets first
-and is then left alone.
+and is left alone.
 
 ## Sites, containers and Java
 
 ### Several sites on one port
 
-One web server port can serve many sites, each with its own settings. The
-client picks one by sending its name. Hordwise tries the machine's own name,
-then the other names it can find:
+One port can serve many sites, each with its own settings. The
+client sends the name of one. Hordwise tries the machine's own name,
+then others it can find:
 
 | Found in | Names used |
 | --- | --- |
@@ -293,7 +294,7 @@ In Postfix from 3.6.17, 3.7.13, 3.8.8 and 3.9.2, both lists empty also work.
 
 ## Reading the results
 
-Each service counts towards the machine's TLS answer. For one not
+Each service with TLS counts towards the machine's TLS answer. For one not
 ready, the report names the cause:
 
 | Cause | What to do |
@@ -323,8 +324,7 @@ FIPS mode. All that a service accepts is judged by your
 - **Connecting stops after 20 minutes.** Services left then are listed as not checked.
 - **Settings of a program that an ordinary user started** replace nothing.
 
-To check from another machine, scan it over the network, giving the
-site's name with `--sni NAME`.
+From another machine, scan it over the network, with the site's name in `--sni NAME`.
 
 ## Next
 

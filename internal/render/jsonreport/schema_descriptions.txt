@@ -1218,7 +1218,8 @@ application: The kind of Java server, where Hordwise could tell.
 protocol: The protocol Hordwise assumed for the port; "auto" means it looked.
 protocol_name: What the service speaks, in words for you to read.
 not_checked: A sentence saying why there is no result.
-tls: The service's TLS scan results; null if none.
+tls: The service's TLS scan results; null if none. For a VNC server, the TLS inside VNC.
+vnc: What a VNC server offers; null for any other service.
 sites: Other host names on the port that answer differently.
 names_skipped: Sentences saying why Hordwise did not try some host names.
 

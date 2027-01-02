@@ -397,6 +397,7 @@ VNC is scanned with `--protocol vnc`.
 - TightVNC 4.1.0 with the free licence accepted no connections.
 - TigerVNC 1.16.2 with GnuTLS 3.8.14 (Fedora 45, 2026-12-22), certificate TLS with X25519MLKEM768: *PQ with fallback* beside RSA-AES, and *Encryption optional* beside a password only or no login.
 - macOS 26.7.3 Screen Sharing (2027-01-02): Apple's Diffie-Hellman (4096 bits), RSA (2048 bits), SRP and Kerberos logins, as the Mac listed them. Its two logins that ask the Mac's user for permission were not switched on, and older versions of macOS were not tried.
+- `hordwise host --probe-services` (2027-01-02): on FreeBSD 15.1, TigerVNC 1.16.2 and x11vnc with a password, with certificate TLS and with no login were each found, and agreed with their settings. TigerVNC refused the scans that followed soon after, and the report said so. On macOS 26.7.3, Screen Sharing was found with the same logins as over the network.
 - RealVNC and UltraVNC's encryption plugin have not been tried (RSA-AES with other servers is tested only with a stand-in)
 
 ### IKEv2 and IPsec

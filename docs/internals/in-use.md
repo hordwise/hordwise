@@ -132,6 +132,10 @@ address is reached on the loopback address. Only well-known ports and
 programs are connected to, as probes sent to an unknown program could upset
 it.
 
+A VNC server is asked once, and never again for another name, as some block an address after five
+connections that do not log in. Hordwise cannot yet list the running programs of a Mac. It looks there for
+Screen Sharing alone, whose port is always 5900.
+
 A web server may answer differently by host name. For nginx, Apache, Caddy, HAProxy, Traefik and Envoy,
 `serviceconf.WebHosts` reads the names each TLS port answers to, from the
 server blocks and virtual hosts (the configuration reader tells each setting

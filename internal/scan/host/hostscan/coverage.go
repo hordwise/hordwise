@@ -46,8 +46,9 @@ func hostCoverage(report *machinereport.Report, options Options) *coverage.Host 
 	}
 	incomplete(options.ProbeServices && report.ServiceCheck == nil, coverage.ServiceCheckFailed)
 	if report.ServiceCheck != nil {
+		incomplete(runtime.GOOS == "darwin", coverage.ServiceCheckIncomplete) // only Screen Sharing is looked for
 		for _, service := range report.ServiceCheck.Services {
-			incomplete(service.TLS != nil && len(service.TLS.Incomplete) > 0 || service.NotChecked == servicereport.NoTimeLeft, coverage.ServiceCheckIncomplete)
+			incomplete(service.TLS != nil && len(service.TLS.Incomplete) > 0 || service.VNC != nil && len(service.VNC.Incomplete) > 0 || service.NotChecked == servicereport.NoTimeLeft, coverage.ServiceCheckIncomplete)
 			for _, site := range service.Sites {
 				incomplete(site.TLS != nil && len(site.TLS.Incomplete) > 0, coverage.ServiceCheckIncomplete)
 			}
