@@ -127,9 +127,10 @@ type Scanner struct {
 	// plainStart is what the server's text answer began with.
 	plainStart []byte
 
-	// neverGreeted is set once a greeting did not come in all the time it is given: later
-	// ones are not waited for longer than any other reply.
-	neverGreeted bool
+	// greeted is set once a greeting has come, and ungreeted counts those in a row that did not
+	// come in all the time they were given (see expectsGreeting).
+	greeted   bool
+	ungreeted int
 
 	// slowNote is a note for the report when a slow server was waited for.
 	slowNote string
@@ -663,7 +664,7 @@ func (s *Scanner) slowTimeout() time.Duration {
 func (s *Scanner) trySlow() bool {
 	usual := s.Timeout
 	slow := s.slowTimeout()
-	if slow <= usual || s.neverGreeted {
+	if slow <= usual || s.ungreeted > 0 && !s.expectsGreeting() {
 		return false
 	}
 	problemsBefore := len(s.problems)

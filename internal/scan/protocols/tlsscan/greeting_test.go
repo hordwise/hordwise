@@ -3,6 +3,8 @@ package tlsscan
 import (
 	"bufio"
 	"crypto/tls"
+	"errors"
+	"io"
 	"net"
 	"strings"
 	"sync/atomic"
@@ -77,6 +79,65 @@ func TestSlowGreetings(t *testing.T) {
 	}
 }
 
+// TestOneGreetingLost: one greeting that never comes costs a server that always greets late no
+// more than that connection.
+func TestOneGreetingLost(t *testing.T) {
+	quick, _ := startMailServer(t, func(int32) time.Duration { return 0 })
+	want := mailScanner(quick, 2*time.Second).Scan()
+	address, _ := startMailServer(t, func(connection int32) time.Duration {
+		if connection == 6 {
+			return 4 * time.Second
+		}
+		return 400 * time.Millisecond
+	})
+	got := mailScanner(address, 300*time.Millisecond).Scan()
+	if len(got.KeyEstablishment.TLS13Groups) != len(want.KeyEstablishment.TLS13Groups) || len(got.CipherSuites) != len(want.CipherSuites) {
+		t.Errorf("%d groups and %d lists of suites, want %d and %d: %q", len(got.KeyEstablishment.TLS13Groups), len(got.CipherSuites),
+			len(want.KeyEstablishment.TLS13Groups), len(want.CipherSuites), got.Problems)
+	}
+}
+
+// TestExpectsGreeting: when the longer wait stops.
+func TestExpectsGreeting(t *testing.T) {
+	for _, c := range []struct {
+		greeted   bool
+		ungreeted int
+		want      bool
+	}{{false, 0, true}, {false, 1, false}, {true, 0, true}, {true, 2, true}, {true, 3, false}} {
+		if got := (&Scanner{greeted: c.greeted, ungreeted: c.ungreeted}).expectsGreeting(); got != c.want {
+			t.Errorf("%+v: %v", c, got)
+		}
+	}
+}
+
+// TestResetBeforeGreeting: the reason the connection gave is kept, not what a second read says.
+func TestResetBeforeGreeting(t *testing.T) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	connected := make(chan struct{})
+	go func() {
+		if conn, err := listener.Accept(); err == nil {
+			<-connected
+			_ = conn.(*net.TCPConn).SetLinger(0) // closing then resets the connection
+			conn.Close()
+		}
+	}()
+	conn, err := net.Dial("tcp", listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	close(connected)
+	s := &Scanner{Timeout: time.Second}
+	_, err = s.awaitGreeting(conn).Read(make([]byte, 1))
+	if err == nil || errors.Is(err, io.EOF) || !s.expectsGreeting() {
+		t.Errorf("error %v, still expected %v", err, s.expectsGreeting())
+	}
+}
+
 // TestNoGreeting: a server that never greets costs the long wait once.
 func TestNoGreeting(t *testing.T) {
 	address, connections := startMailServer(t, func(int32) time.Duration { return time.Minute })
@@ -87,8 +148,8 @@ func TestNoGreeting(t *testing.T) {
 	if most := 600*time.Millisecond + time.Duration(connections.Load())*300*time.Millisecond; time.Since(started) > most {
 		t.Errorf("took %v for %d connections", time.Since(started), connections.Load())
 	}
-	if !s.neverGreeted || len(report.Problems) == 0 || connections.Load() > 13 {
-		t.Errorf("never greeted: %v, problems %q, %d connections", s.neverGreeted, report.Problems, connections.Load())
+	if s.expectsGreeting() || len(report.Problems) == 0 || connections.Load() > 13 {
+		t.Errorf("still expected: %v, problems %q, %d connections", s.expectsGreeting(), report.Problems, connections.Load())
 	}
 }
 
