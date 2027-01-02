@@ -31,7 +31,6 @@ import (
 	"maps"
 	"slices"
 	"sort"
-	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -76,6 +75,9 @@ type softwareRow struct {
 	group  int // which table: an index into stackGroups
 	cells  []string
 	key    string // subject.RowKey
+
+	// explained says that a finding further down has the reasons for its verdict.
+	explained bool
 }
 
 // software is the TLS and SSH software found, gathered once and written in
@@ -105,6 +107,7 @@ func gatherSoftware(text *document, report *machinereport.Report) *software {
 	// Each thing's verdict, found by its path, for the COMPLIANCE column.
 	verdicts := map[string]string{}
 	rowVerdicts := map[string]string{} // the same by subject.RowKey
+	explained := map[string]string{}   // the finding that has the reasons, by subject.RowKey
 	added := []subject.TableRows{}     // what the Go programs, the OpenSSH server and client ... have to add
 	findings := []string{}
 	v := report.Verdicts
@@ -113,6 +116,7 @@ func gatherSoftware(text *document, report *machinereport.Report) *software {
 		added = append(added, more)
 		maps.Copy(verdicts, more.Compliance)
 		maps.Copy(rowVerdicts, more.RowCompliance)
+		maps.Copy(explained, more.Explained)
 		findings = append(findings, more.Findings...)
 		for _, path := range more.NotFromPackage {
 			notFromPackage[path] = true
@@ -149,7 +153,7 @@ func gatherSoftware(text *document, report *machinereport.Report) *software {
 		for _, part := range machinereport.GroupParts(shown) {
 			key := subject.RowKey(part.Title(), part.Path, part.Item)
 			rows = append(rows, softwareRow{part.PostQuantum, stackGroupOf(part.PQPart), []string{part.Title(), machinereport.AnswerLabel(part.Protocol), answerText(part.PostQuantum), capitalReason(part.Why),
-				classification(part.Path, key), usedByText(text, report, part.PQPart), placeText(text, part) + markIf(notFromPackage[part.Path])}, key})
+				classification(part.Path, key), usedByText(text, report, part.PQPart), placeText(text, part) + markIf(notFromPackage[part.Path])}, key, false})
 		}
 	}
 
@@ -169,7 +173,7 @@ func gatherSoftware(text *document, report *machinereport.Report) *software {
 				answer, shown, verdict = sharesAnswer, answerText(row.Ready), ""
 			}
 			rows = append(rows, softwareRow{answer, group, []string{row.Name, "TLS", shown, capitalReason(row.Reason),
-				verdict, row.Use, pathText(machinereport.AtLine(row.Path, row.Line))}, key})
+				verdict, row.Use, pathText(machinereport.AtLine(row.Path, row.Line))}, key, false})
 		}
 		for _, other := range more.Others {
 			if counted[other.Where] {
@@ -177,6 +181,13 @@ func gatherSoftware(text *document, report *machinereport.Report) *software {
 			}
 			others = append(others, otherLibraryRow(other, v.Of(other.Part, other.Item),
 				placeText(text, machinereport.PartGroup{PQPart: machinereport.PQPart{Path: other.Where, In: readiness.WhereUsed(report, other.Where), OtherPaths: other.OtherPaths}})+markIf(notFromPackage[other.Where])))
+		}
+	}
+
+	for i, row := range rows {
+		if finding := explained[row.key]; finding != "" {
+			rows[i].explained = true
+			rows[i].cells[4] += seeFinding(text, finding)
 		}
 	}
 
@@ -273,6 +284,9 @@ func (sw *software) write(text *document, report *machinereport.Report, section 
 			note(text, "This table lists the TLS settings found in the configuration of each installed service. If a setting is not listed, the service uses its TLS library's default, unless a row says that it has its own.")
 		}
 		briefTable(text, 2, columns, table, func(row []string) bool { return row[2] == ready })
+		if !text.html && slices.ContainsFunc(sw.rows, func(r softwareRow) bool { return r.explained && r.group == group && mine(r) }) {
+			note(text, "The reasons for non-compliance are listed under \u201cNon-compliant findings\u201d.")
+		}
 	}
 	if !any {
 		return
@@ -533,13 +547,13 @@ func runningByText(text *document, part machinereport.PQPart) string {
 		both := append([]string{popupHead + "Programs:"}, names...)
 		both = append(both, popupHead+"Listening on:")
 		both = append(both, items...)
-		return popupList(text, wording.Count(len(names), "program")+", "+wording.Count(len(items), "port"), both, true, "")
+		return popupList(text, wording.Count(len(names), "program")+", "+wording.Count(countPorts(part), "port"), both, true, "")
 	}
 	programs := popupList(text, wording.Count(len(names), "program"), names, false, part.UsedByPrograms())
 	if len(items) == 0 {
 		return programs
 	}
-	return programs + "; listening on " + portsText(text, items, part.ListeningOn())
+	return programs + "; listening on " + portsText(text, items, countPorts(part), part.ListeningOn())
 }
 
 // programsWithPorts is the IN USE BY cell when the scan recorded which
@@ -563,14 +577,11 @@ func programsWithPorts(text *document, names []string, listening []machinereport
 }
 
 // portItems are the ports a program listens on, the TCP ports in order and
-// then the UDP ones ("UDP 500").
+// then the UDP ones ("UDP 500"). Ports in a row are one item ("61000 to 61027").
 func portItems(tcp, udp []int) []string {
-	items := []string{}
-	for _, port := range sortedInts(tcp) {
-		items = append(items, strconv.Itoa(port))
-	}
-	for _, port := range sortedInts(udp) {
-		items = append(items, "UDP "+strconv.Itoa(port))
+	items := wording.Runs(tcp)
+	for _, run := range wording.Runs(udp) {
+		items = append(items, "UDP "+run)
 	}
 	return items
 }
@@ -578,18 +589,23 @@ func portItems(tcp, udp []int) []string {
 // portsText is the ports a program listens on. The saved text gives the
 // first eight, then "..."; if there are more a web page has all of them
 // behind a button.
-func portsText(text *document, items []string, saved string) string {
+func portsText(text *document, items []string, count int, saved string) string {
 	if len(items) <= machinereport.MaxPorts {
 		return saved
 	}
-	return popupList(text, wording.Count(len(items), "port"), items, false, saved)
+	return popupList(text, wording.Count(count, "port"), items, false, saved)
 }
 
-// sortedInts is the numbers without repeats, in order.
-func sortedInts(numbers []int) []int {
-	sorted := slices.Clone(numbers)
-	slices.Sort(sorted)
-	return slices.Compact(sorted)
+// countPorts is how many ports the programs of a part listen on. Their items can be fewer, as
+// ports in a row are one.
+func countPorts(part machinereport.PQPart) int {
+	count := 0
+	for _, ports := range [][]int{part.Ports, part.UDPPorts} {
+		ports = slices.Clone(ports)
+		slices.Sort(ports)
+		count += len(slices.Compact(ports))
+	}
+	return count
 }
 
 // uniqueSorted is the names without repeats, in order.

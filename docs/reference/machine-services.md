@@ -42,14 +42,14 @@ The **listening services** table has a row for each service that answered:
 | 443 | httpd | HTTPS (TLS) | TLS 1.2, TLS 1.3 | Ready |
 | 3389 | Unknown program | RDP (TLS) | TLS 1.2, TLS 1.3 | Ready |
 
-The full table also lists the key establishment groups each accepted. If a service
-accepted something the policy does not, such as TLS 1.0, the findings under the
-table say what and why, and the software tables mark it *non-compliant*.
+The full table also lists the key establishment groups accepted. If a service
+accepted something the policy does not, such as TLS 1.0, the software tables mark it
+*non-compliant*. On a web page, *see 2.60* links to the reason.
 
 ### What is connected to
 
 Hordwise connects only to ports and programs known to speak TLS: web, mail, directory, database,
-file transfer and messaging services, RustDesk, AnyDesk, NoMachine, and Windows' Remote Desktop and HTTPS.
+file transfer and messaging services, RustDesk, AnyDesk, NoMachine, Proxmox and Windows' Remote Desktop and HTTPS.
 Other ports are listed as not checked.
 
 SSH is judged from [its settings](machine-ssh.md). Services that listen only on

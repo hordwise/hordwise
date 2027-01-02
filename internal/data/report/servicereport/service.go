@@ -27,7 +27,8 @@ type Service struct {
 	Container string `json:"container,omitempty"`
 
 	// Application is the kind of Java server the program is ("Tomcat"), where
-	// it could be told.
+	// it could be told, or the product ("Proxmox VE") if the program is only the
+	// language it is written in.
 	Application string `json:"application,omitempty"`
 
 	// Protocol is what the port was taken to speak: "auto" (looked at),

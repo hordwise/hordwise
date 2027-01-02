@@ -64,7 +64,7 @@ func (Subject) Readiness(*machinereport.Report) []machinereport.PQPart { return 
 func title(s entry) string { return titleStart + label(s) }
 
 // label names a service in the tables and the reasons: "nginx on port 443". A Java
-// server goes by its own name: "Tomcat on port 8443". A site other than the port's
+// server goes by its own name: "Tomcat on port 8443", and so does Proxmox, whose program is Perl. A site other than the port's
 // default says so, so that its answer and findings stay apart.
 func label(s entry) string {
 	return named(s.service) + " on port " + where(s)
@@ -249,7 +249,7 @@ func libraryCause(s servicereport.Service, used []machinereport.PQPart, list str
 	switch {
 	case settings == len(used):
 		return "The cause is the library's settings (" + list + " does not offer ML-KEM as set up)"
-	case notReady == len(used) && s.Application != "" && len(used) == 1 && used[0].Why != "":
+	case notReady == len(used) && len(used) == 1 && s.Application != "" && used[0].Name == javareport.NameJava && used[0].Why != "":
 		// A Java installation says why in its own words (too old, FIPS mode).
 		return "The cause is its Java installation, " + list + ". " + strings.ToUpper(used[0].Why[:1]) + used[0].Why[1:]
 	case notReady == len(used):
@@ -519,8 +519,13 @@ func (f *serviceFindings) write() {
 // Rows is what the services add to the software tables: whether everything that
 // each accepted meets the policy. The LISTENING SERVICES section lists what does not.
 func (Subject) Rows(report *machinereport.Report, v *judgement.Report, d subject.Drawing) subject.TableRows {
-	compliance := map[string]string{}
+	compliance, explained := map[string]string{}, map[string]string{}
 	if report.ServiceCheck != nil {
+		for _, group := range groupFindings(entries(report.ServiceCheck), v.NonCompliant) {
+			for _, s := range group.services {
+				explained[subject.RowKey(label(s), "", "")] = group.name()
+			}
+		}
 		for _, s := range entries(report.ServiceCheck) {
 			if s.TLS == nil {
 				continue // it has no row
@@ -540,7 +545,7 @@ func (Subject) Rows(report *machinereport.Report, v *judgement.Report, d subject
 			compliance[subject.RowKey(label(s), "", "")] = d.ClassCell(verdict, nil)
 		}
 	}
-	return subject.TableRows{RowCompliance: compliance}
+	return subject.TableRows{RowCompliance: compliance, Explained: explained}
 }
 
 // Draw writes a row for each service that answered, and lists the ports
@@ -654,26 +659,38 @@ func noResult(reason string, ports []string) string {
 	return strings.Replace(which, "Port", "There is no result for port", 1) + ": " + reason + "."
 }
 
-// drawFindings lists what each service accepted that the policy does not, each reason on
-// a line of its own. Services with the same findings are one entry.
-func drawFindings(services []entry, findings judgement.Findings, d subject.Drawing) {
-	type group struct {
-		services []entry
-		problems []string
-	}
-	groups := []*group{}
+// findingGroup is the services that have exactly the same findings, which are one entry of
+// the list.
+type findingGroup struct {
+	services []entry
+	problems []string
+}
+
+// name tells the group from the others of the report: a service is in one group only.
+func (g *findingGroup) name() string { return title(g.services[0]) }
+
+// groupFindings puts the services with the same findings together, in the order of the findings.
+func groupFindings(services []entry, findings judgement.Findings) []*findingGroup {
+	groups := []*findingGroup{}
 	for _, finding := range findings {
 		at := slices.IndexFunc(services, func(s entry) bool { return title(s) == finding.Item })
 		if at < 0 {
 			continue
 		}
-		same := slices.IndexFunc(groups, func(g *group) bool { return slices.Equal(g.problems, finding.Problems) })
+		same := slices.IndexFunc(groups, func(g *findingGroup) bool { return slices.Equal(g.problems, finding.Problems) })
 		if same < 0 {
 			same = len(groups)
-			groups = append(groups, &group{problems: finding.Problems})
+			groups = append(groups, &findingGroup{problems: finding.Problems})
 		}
 		groups[same].services = append(groups[same].services, services[at])
 	}
+	return groups
+}
+
+// drawFindings lists what each service accepted that the policy does not, each reason on
+// a line of its own. Services with the same findings are one entry.
+func drawFindings(services []entry, findings judgement.Findings, d subject.Drawing) {
+	groups := groupFindings(services, findings)
 	if len(groups) == 0 {
 		return
 	}
@@ -681,19 +698,19 @@ func drawFindings(services []entry, findings judgement.Findings, d subject.Drawi
 	d.Explain("This list shows what the policy does not accept, with the reason. Each is a security risk that should be assessed. " +
 		"To see every cipher suite and method, scan the service directly.")
 	for _, g := range groups {
-		d.Finding(together(g.services), g.problems)
+		d.Finding(g.name(), together(g.services), g.problems)
 	}
 }
 
 // together names several services, each program once: "dovecot on ports 110 and 143 and
 // slapd on port 389". One in a container, or of a site, is named by itself.
 func together(services []entry) string {
-	names, ports := []string{}, map[string][]string{}
+	names, ports := []string{}, map[string][]int{}
 	for _, s := range services {
 		name := label(s)
 		if s.Container == "" && s.site == "" {
 			name = named(s.service)
-			ports[name] = append(ports[name], strconv.Itoa(s.Port))
+			ports[name] = append(ports[name], s.Port)
 		}
 		if !slices.Contains(names, name) {
 			names = append(names, name)
@@ -703,9 +720,9 @@ func together(services []entry) string {
 		switch list := ports[name]; len(list) {
 		case 0:
 		case 1:
-			names[i] += " on port " + list[0]
+			names[i] += " on port " + strconv.Itoa(list[0])
 		default:
-			names[i] += " on ports " + wording.List(list)
+			names[i] += " on ports " + wording.List(wording.Runs(list))
 		}
 	}
 	if len(names) > 1 { // a list of lists, which semicolons keep apart

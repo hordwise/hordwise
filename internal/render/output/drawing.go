@@ -87,7 +87,8 @@ func (d drawing) Gap() {
 	blankLine(d.text)
 }
 
-func (d drawing) Finding(about string, problems []string) {
+func (d drawing) Finding(name, about string, problems []string) {
+	nameNextFinding(d.text, name)
 	findingBullet(d.text, levelBad, judgement.Finding{Text: about, Reasons: problems})
 }
 

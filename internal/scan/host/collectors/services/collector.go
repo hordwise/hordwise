@@ -38,6 +38,12 @@ const (
 
 const (
 	mySQLPort = 3306
+
+	// The web pages of Proxmox VE. The program is Perl, which says nothing by itself, so that the
+	// service has the name of the product.
+	proxmoxPort    = 8006
+	proxmoxProgram = "perl"
+	proxmoxName    = "Proxmox VE"
 )
 
 // portProtocols says what is spoken on well-known ports.
@@ -69,7 +75,8 @@ var tlsPrograms = map[string]string{
 	"anydesk":  protocolAuto,                                                         // direct connections, with TLS
 	"rustdesk": protocolAuto,                                                         // direct IP access, where it speaks first
 	"nxd":      starttls.NoMachine, "nxhtd": protocolAuto, "nxhtd.bin": protocolAuto, // NoMachine, and its web pages
-	"mysqld": protocolAuto, "mariadbd": protocolAuto, "postgres": starttls.Postgres,
+	"proxmox-backup-proxy": protocolTLS, // Proxmox Backup Server's web pages and API
+	"mysqld":               protocolAuto, "mariadbd": protocolAuto, "postgres": starttls.Postgres,
 }
 
 // forwarders are the programs that pass connections on to containers. Each container has its own
@@ -177,6 +184,8 @@ func (Collector) Targets(processes processreport.Result) []collecting.ProbeTarge
 			target.NotChecked = servicereport.WouldBeBanned
 		case known:
 			target.Protocol = protocol
+		case port == proxmoxPort && slices.ContainsFunc(l.programs, func(program string) bool { return programName(program) == proxmoxProgram }):
+			target.Protocol, target.Application = protocolTLS, proxmoxName
 		case l.application != "":
 			// A Java program known to be a web server, not any Java program:
 			// the others (Kafka's, JMX's) are left alone.

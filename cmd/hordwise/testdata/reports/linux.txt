@@ -85,6 +85,8 @@ TLS
                               container, whose libraries and settings are not compared
           In use by:          java; listening on 8443
 
+      The reasons for non-compliance are listed under “Non-compliant findings”.
+
     Settings (5 holding back post-quantum key establishment, 4 with no effect seen)
     -------------------------------------------------------------------------------
       This table lists the TLS settings found in the configuration of each installed service. If a

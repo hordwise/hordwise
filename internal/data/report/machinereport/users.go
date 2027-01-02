@@ -6,12 +6,14 @@ package machinereport
 import (
 	"strconv"
 	"strings"
+
+	"github.com/hordwise/hordwise/internal/util/wording"
 )
 
 const (
 	maxNamed = 5 // how many programs UsedBy names before "and N more"
 
-	// MaxPorts is how many ports of a kind UsedBy gives before "...".
+	// MaxPorts is how many ports, or runs of them, of a kind UsedBy gives before "...".
 	MaxPorts = 8
 )
 
@@ -56,15 +58,12 @@ func (p PQPart) ListeningOn() string {
 	return strings.Join(where, " and on ")
 }
 
-// portList is the ports as text, "25, 443", the first MaxPorts if there are
-// more.
+// portList is the ports as text, "25, 443, 61000 to 61027", the first MaxPorts items if
+// there are more.
 func portList(ports []int) string {
-	list := []string{}
-	for _, port := range ports[:min(len(ports), MaxPorts)] {
-		list = append(list, strconv.Itoa(port))
-	}
-	if len(ports) > MaxPorts {
-		list = append(list, "...")
+	list := wording.Runs(ports)
+	if len(list) > MaxPorts {
+		list = append(list[:MaxPorts], "...")
 	}
 	return strings.Join(list, ", ")
 }

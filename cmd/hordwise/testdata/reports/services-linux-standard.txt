@@ -118,6 +118,8 @@ TLS
           In use by:          postgres; listening on 5432
           Path:               /etc/postgresql/16/main
 
+      The reasons for non-compliance are listed under “Non-compliant findings”.
+
     Settings (6 holding back post-quantum key establishment, 7 with no effect seen)
     -------------------------------------------------------------------------------
       This table lists the TLS settings found in the configuration of each installed service. If a

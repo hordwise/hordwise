@@ -504,6 +504,11 @@ type TableRows struct {
 	// own (a listening service).
 	RowCompliance map[string]string
 
+	// Explained says where the reasons for a row's verdict are, by RowKey: the name that
+	// Drawing.Finding is given for the finding that has them. A web page links the verdict
+	// to it, and the other formats, whose findings have no numbers, say so under the table.
+	Explained map[string]string
+
 	// Reasons are sentences to add to a row's REASON cell, by RowKey, for
 	// what the policy finds (the readiness parts, which the reasons come
 	// from, do not depend on the policy).
