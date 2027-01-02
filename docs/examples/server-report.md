@@ -77,6 +77,7 @@ This section lists the versions of TLS that the scan looked for. Only TLS 1.3 su
 | TLS 1.2 | yes | ⚠️ compliant (TLS 1.2 fallback) |
 | TLS 1.1 | no |  |
 | TLS 1.0 | no |  |
+| SSL 3.0 | no |  |
 
 “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future quantum computer could decrypt recorded traffic from those connections.
 
@@ -249,4 +250,4 @@ This section lists how the scan was done, what it does not cover, and anything e
 
 - The TLS 1.3 signature schemes listed are those the server accepted when Hordwise offered them. TLS 1.3 encrypts the signature itself, so Hordwise did not check it.
 - Hordwise tests only the cipher suites, key establishment methods and signature schemes it knows about. The server may support others.
-- Hordwise does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show it.
+- Hordwise does not test SSL 2.0. If the server accepts it, this report does not show it.

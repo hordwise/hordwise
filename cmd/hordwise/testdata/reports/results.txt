@@ -384,6 +384,7 @@ PROTOCOL VERSIONS
   TLS 1.2  yes       compliant (TLS 1.2 fallback)
   TLS 1.1  no
   TLS 1.0  no
+  SSL 3.0  no
 
   “TLS 1.2 fallback” marks what the policy accepts so that connections still work when the other side
   does not support TLS 1.3. TLS 1.2 has no post-quantum key establishment, which means that a future
@@ -615,8 +616,7 @@ NOTES
   * Hordwise tests only the cipher suites, key establishment methods and signature schemes it knows
     about. The server may support others.
 
-  * Hordwise does not test SSL 2.0 or SSL 3.0. If the server accepts either, this report does not show
-    it.
+  * Hordwise does not test SSL 2.0. If the server accepts it, this report does not show it.
 
 
 #############################################

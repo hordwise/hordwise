@@ -128,8 +128,11 @@ func buildClientHello(options clientHelloOptions) []byte {
 		body = append(body, withLength8([]byte{0})...)
 	}
 
-	// The extensions.
-	body = append(body, withLength16(buildExtensions(options))...)
+	// The extensions, which SSL 3.0 does not have.
+	isSSL30 := options.Version == tlsreport.VersionSSL30
+	if !isSSL30 {
+		body = append(body, withLength16(buildExtensions(options))...)
+	}
 
 	// --- Wrap the body in a handshake header and a record header ---------
 
@@ -138,8 +141,12 @@ func buildClientHello(options clientHelloOptions) []byte {
 
 	record := []byte{22} // record type 22 = handshake
 	// Record version: "TLS 1.0" is the most widely accepted value here,
-	// whatever version we are really asking for.
-	record = append(record, uint16Bytes(tlsreport.VersionTLS10)...)
+	// whatever version we are really asking for, except SSL 3.0.
+	recordVersion := tlsreport.VersionTLS10
+	if isSSL30 {
+		recordVersion = tlsreport.VersionSSL30
+	}
+	record = append(record, uint16Bytes(recordVersion)...)
 	record = append(record, withLength16(handshake)...)
 
 	return record

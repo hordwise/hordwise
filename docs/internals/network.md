@@ -51,6 +51,8 @@ is happening.
 - **Versions, cipher suites, groups and signature schemes** are found by
   offering a list, noting what the server picks, removing that and asking
   again. This finds everything with few connections.
+- **SSL 3.0** has one connection of its own, which comes last, in case a
+  firewall blocks whoever asks for it. What it is used with is not listed.
 - **Refused, or turned away?** Some servers refuse an offer by hanging up;
   others hang up on an address that connects too quickly. When a server hangs up,
   Hordwise waits a second and asks again. If it hangs up again, an offer it

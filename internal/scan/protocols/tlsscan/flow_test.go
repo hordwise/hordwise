@@ -126,8 +126,12 @@ func TestRefusingServer(t *testing.T) {
 			t.Errorf("%s: alert %v, incomplete %v, features %+v", name, report.AnsweredWithAlert, report.Incomplete, report.SessionFeatures)
 		}
 		// Each is made again with application protocols, in case that was
-		// why; the last is the ordinary connection's.
-		if named.Load() == 0 || offers.Load() != 2*named.Load()+1 {
+		// why. Then come SSL 3.0, if the server speaks TLS at all, and the ordinary connection.
+		others := int64(1)
+		if c.alert {
+			others++
+		}
+		if named.Load() == 0 || offers.Load() != 2*named.Load()+others {
 			t.Errorf("%s: %d offers, %d with application protocols", name, offers.Load(), named.Load())
 		}
 		if hasNote(report, alpnNote) || hasNote(report, "TLS 1.3 signature schemes") {
@@ -241,7 +245,7 @@ func TestSchemesNotFound(t *testing.T) {
 	if hasProblem(report, undetermined) || slices.Contains(report.Incomplete, coverage.NotTested) {
 		t.Errorf("schemes found: problems %q, incomplete %v", report.Problems, report.Incomplete)
 	}
-	if !hasNote(report, "The TLS 1.3 signature schemes listed") || !hasNote(report, "does not test SSL 2.0") {
+	if !hasNote(report, "The TLS 1.3 signature schemes listed") || !hasNote(report, ssl2Note) {
 		t.Errorf("notes %q", report.Notes)
 	}
 

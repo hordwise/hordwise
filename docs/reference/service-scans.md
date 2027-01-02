@@ -400,7 +400,7 @@ scan.
 
 - **Only what Hordwise knows about is tested.** A server may accept other
   algorithms.
-- **SSL 2.0 and SSL 3.0 are not tested.**
+- **SSL 2.0 is not tested.**
 - **A scan sees one moment, from one place.** A load balancer or firewall may
   answer differently elsewhere.
 - **Some servers block repeated connections**, especially VNC.

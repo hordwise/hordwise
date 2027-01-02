@@ -306,6 +306,18 @@ Oracle Net without TLS is detected automatically on port 1521, or scanned with `
 - RustDesk server 1.1.16: recognised on ports 21115 and 21116. Ports 21117 to 21119 said nothing that names them. The machine scan found the server's key and the program's.
 - RustDesk on Windows and macOS, and the server on FreeBSD, were not run: where their files are is from RustDesk's source and FreeBSD's package. On Windows Server 2022, sample settings in both places were found and read.
 
+### Citrix NetScaler
+
+- NetScaler CPX 14.1-73.30 in Docker (2027-01-02), with TLS and DTLS services: as they come, with TLS 1.3 with and without X25519MLKEM768, with an ECDSA certificate, and with DTLS 1.0 and 1.2. The versions, cipher suites and groups that Hordwise reported matched NetScaler's settings and OpenSSL's client. NetScaler refused X25519 in TLS 1.2, although its settings list it.
+- As they come, the TLS services accept SSL 3.0 and TLS 1.0 to 1.2, but not TLS 1.3. Hordwise reported each one.
+- NetScaler Gateway itself, which needs a licence of its own, was not tried.
+
+### SSL 3.0
+
+- OpenSSL 1.0.1t `s_server` on Debian 7 (2027-01-02), with SSL 3.0 beside TLS 1.0 to 1.2, with SSL 3.0 turned off, and with SSL 3.0 alone: each was reported correctly. With SSL 3.0 alone, the report has the certificate too.
+- Citrix NetScaler as it comes accepts it.
+- Remote Desktop on Windows Server 2016, 2019 and 2022, and LDAP over TLS on a Windows domain controller, refused it.
+
 ### AnyDesk
 
 - AnyDesk 8.1.1 on Ubuntu 26.04 (2027-01-02), without internet access: port 7070 accepted TLS 1.2 and 1.3, with no post-quantum group. The network scan named it, and the machine scan found its certificate and key, and checked its port.
