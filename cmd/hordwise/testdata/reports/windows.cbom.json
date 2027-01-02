@@ -946,16 +946,16 @@
       },
       "properties": [
         {
-          "name": "hordwise:source",
-          "value": "Windows' registry"
-        },
-        {
           "name": "hordwise:smb-version",
           "value": "SMB 3.1.1"
         },
         {
           "name": "hordwise:smb-version",
           "value": "SMB 1"
+        },
+        {
+          "name": "hordwise:source",
+          "value": "Windows' registry"
         }
       ]
     },
@@ -977,12 +977,12 @@
       },
       "properties": [
         {
-          "name": "hordwise:source",
-          "value": "Windows' registry"
-        },
-        {
           "name": "hordwise:smb-version",
           "value": "SMB 2.0 and 2.1"
+        },
+        {
+          "name": "hordwise:source",
+          "value": "Windows' registry"
         }
       ]
     },

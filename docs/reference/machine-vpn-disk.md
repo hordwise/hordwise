@@ -153,7 +153,7 @@ this machine shares and for those it uses on other machines:
   TLS, which a [network scan](service-scans.md) of UDP port 443 shows.
 - **A changed setting** may count only after the service is next started.
 
-Samba's own settings for SMB are not read.
+Samba's own settings for SMB are not read. To see what Samba accepts, [scan port 445](service-scans.md#smb).
 
 ## Disk encryption
 

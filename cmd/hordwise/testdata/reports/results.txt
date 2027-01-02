@@ -206,6 +206,8 @@ HOW TO READ THIS REPORT
       Classical preferred:  classical key establishment is preferred over post-quantum
       Encryption optional:  unencrypted connections are accepted, which anyone can read today
       No PQ:                post-quantum key establishment is not supported, only classical
+      Not applicable:       the protocol has no public-key cryptography of its own, as with SMB file
+                            sharing
       Unknown:              could not be determined
 
     A machine or container image, which may contain many programs and libraries:
@@ -262,6 +264,7 @@ HOW TO READ THIS REPORT
                                     Authentication may be a risk too
       Unknown:                      at least one of the two answers could not be determined, and the
                                     result depends on it
+      Not applicable:               there is no key establishment to judge
       None found:                   the machine has no TLS, SSH or VPN software to judge
 
   Policy

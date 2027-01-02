@@ -38,10 +38,10 @@ func TestGuideCoversEveryAnswer(t *testing.T) {
 				}
 			}
 		}
-		overall := estate.OverallWords
-		if !test.of.machines {
-			overall = estate.WordsFor(nil, overall, estate.OverallOf)
-		}
+		// Two answers are of one kind alone.
+		overall := slices.DeleteFunc(slices.Clone(estate.OverallWords), func(word string) bool {
+			return word == judgement.NoneFound && !test.of.machines || word == judgement.NotApplicable && !test.of.servers
+		})
 		checkGuideTable(t, name+", overall", parts[2].tables[0], overall)
 	}
 }

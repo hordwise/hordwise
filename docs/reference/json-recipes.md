@@ -65,7 +65,7 @@ answers below. A service or client also has a `protocol_name`, a machine an
 | `summary.key_establishment.state` | For a service or client: `No PQ`, `Encryption optional`, `Classical preferred`, `PQ with fallback` or `PQ only`; for a machine or image: `No PQ`, `PQ in some software`, `PQ in all software` or `None found` (no such software); for any: `Unknown` |
 | `summary.authentication.state` | `PQ`, `PQ with fallback`, `PQ in some` (a machine), `Classical`, `Unknown`, `Not checked` or `None found`; empty if the protocol has neither certificate nor host key |
 | `summary.pq_readiness.state` | `Key establishment not ready`, `Authentication not ready`, `Ready` or `Unknown`; for a machine with no TLS, SSH or VPN software, `None found` |
-| `answer` | Whether a post-quantum key establishment method can be used: `yes`, `partly`, `no`, `unknown` or `none`. `reasons` says why. It is `yes` even where classical is preferred or encryption is optional: to test whether something is ready, use `summary.pq_readiness.state`. |
+| `answer` | Whether a post-quantum key establishment method can be used: `yes`, `partly`, `no`, `unknown`, `none` or `not applicable` (SMB). `reasons` says why. It is `yes` even where classical is preferred or encryption is optional: to test whether something is ready, use `summary.pq_readiness.state`. |
 
 A web server and the HTTP/3 service it advertised have an entry each. A
 container image has `summary.key_establishment` and `answer` only. A machine's

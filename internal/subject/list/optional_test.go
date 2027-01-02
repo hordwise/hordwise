@@ -95,6 +95,7 @@ var offered = map[string]map[string][]string{
 		"ike":          {"Ranked", "OwnProtocol"},
 		"oracle":       {"OwnProtocol"},
 		"pptp":         {"OwnProtocol"},
+		"smb":          {"OwnProtocol"},
 	},
 	"clients": {
 		"tls": {"Ranked"},

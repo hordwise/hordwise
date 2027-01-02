@@ -198,6 +198,7 @@ func TestGreetings(t *testing.T) {
 		{"", "389", "tls", "ldap", "port number"},
 		{"", "25", "tls", "", "waited for the client"}, // SMTP servers greet
 		{"", "1723", "pptp", "", "port number"},
+		{"", "445", "smb", "", "port number"},
 		{"\x15\x03\x01\x00\x02\x02\x46", "10161", "tls", "", "TLS alert"},
 		{"SSH-2.0-x\r\n", "443", "ssh", "", "SSH, found automatically from the server's greeting"},
 		{"* OK ready\r\n", "1", "tls", "imap", "IMAP, found automatically from the server's greeting"},

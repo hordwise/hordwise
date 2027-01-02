@@ -12,6 +12,8 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/netreport"
 	"github.com/hordwise/hordwise/internal/data/report/oraclereport"
 	"github.com/hordwise/hordwise/internal/data/report/pptpreport"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+	"github.com/hordwise/hordwise/internal/data/report/smbreport"
 	"github.com/hordwise/hordwise/internal/data/report/sshreport"
 	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
 	"github.com/hordwise/hordwise/internal/data/report/vncreport"
@@ -70,6 +72,11 @@ func protocolServers() map[string]func(r *netreport.Service) {
 		"pptp": func(r *netreport.Service) {
 			r.PPTP = &pptpreport.Report{ServerDetected: true, ServerReply: "accepted", ProtocolVersion: "1.0", HostName: "pptp", Vendor: "Example", FirmwareRevision: "7",
 				Security: "MS-CHAPv2 and RC4", Primitives: pptpreport.PPTPPrimitives, Notes: []string{"A note."}, Problems: []string{"A problem."}}
+		},
+		"smb": func(r *netreport.Service) {
+			r.SMB = &smbreport.Report{ServerDetected: true, Versions: []settingreport.Algorithm{{Name: smbreport.Version311, Primitives: []string{"AES-GMAC", "AES-CMAC", "HMAC-SHA-256"}},
+				{Name: smbreport.Version1, Primitives: []string{"MD5"}}}, Ciphers: []settingreport.Algorithm{smbreport.AES256GCM, smbreport.AES128CCM},
+				Notes: []string{"A note."}, Problems: []string{"A problem."}}
 		},
 		"ssh": func(r *netreport.Service) {
 			r.SSH = &sshreport.Report{ServerBanner: "SSH-2.0-OpenSSH_10.2", KeyEstablishment: sshKex, HostKeyAlgorithms: sshHostAlgorithms, ExtensionMarkers: sshMarkers, Encryption: sshCiphers, MAC: sshMACs, Compression: sshNone,

@@ -103,7 +103,7 @@ For a server the values are `yes` or `no`, and for a client `offered` or
 | `custom-policy` | The custom policy of Windows' VPN server: key establishment, encryption and integrity. |
 | `wireguard-peers` | How many peers a WireGuard tunnel has. |
 | `wireguard-peers-with-preshared-key` | How many of them also have a preshared key. |
-| `smb-version` | A version of SMB that Windows' file sharing allows. |
+| `smb-version` | A version of SMB that a file server accepts, or that Windows' settings allow. |
 | `vnc-security-type` | A way to log in that a VNC server offers. |
 | `listener-reply`, `listener-error`, `listener-version` | An Oracle listener's answer, the error in it, and its version. |
 | `server-reply` | A PPTP server's answer. |

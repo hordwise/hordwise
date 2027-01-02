@@ -42,8 +42,8 @@ func TestEveryPartCounts(t *testing.T) {
 	}
 	got := service.Incomplete()
 	slices.Sort(got)
-	if len(want) != 7 || !slices.Equal(got, want) {
-		t.Errorf("a service: %q, want the 7 of %q", got, want)
+	if len(want) != 8 || !slices.Equal(got, want) {
+		t.Errorf("a service: %q, want the 8 of %q", got, want)
 	}
 
 	client := &Client{Problems: []string{"0"}}

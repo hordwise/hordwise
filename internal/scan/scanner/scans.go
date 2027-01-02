@@ -14,6 +14,7 @@ import (
 	"github.com/hordwise/hordwise/internal/scan/protocols/oracle"
 	"github.com/hordwise/hordwise/internal/scan/protocols/pptp"
 	"github.com/hordwise/hordwise/internal/scan/protocols/quic"
+	"github.com/hordwise/hordwise/internal/scan/protocols/smb"
 	"github.com/hordwise/hordwise/internal/scan/protocols/ssh"
 	"github.com/hordwise/hordwise/internal/scan/protocols/vnc"
 )
@@ -34,4 +35,5 @@ var scans = protocol.Scannings{
 	ike.Scanning{},
 	oracle.Scanning{},
 	pptp.Scanning{},
+	smb.Scanning{},
 }

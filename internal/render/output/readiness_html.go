@@ -131,7 +131,7 @@ const noneClass = "none"
 // pageClass is the page's colour for an answer's word: the same level as in
 // the other reports, under this page's names for them.
 func pageClass(word string) string {
-	if word == judgement.NoneFound { // grey, but nothing that needs attention (overview.js)
+	if word == judgement.NoneFound || word == judgement.NotApplicable { // grey, but nothing that needs attention (overview.js)
 		return noneClass
 	}
 	return levelClass(summaryLevel(word))
@@ -152,7 +152,7 @@ func levelClass(level string) string {
 
 // overallClass is pageClass for an item's overall answer (see statusLevel).
 func overallClass(item estate.Item) string {
-	if item.Overall() == judgement.NoneFound {
+	if word := item.Overall(); word == judgement.NoneFound || word == judgement.NotApplicable {
 		return pageClass(item.Overall())
 	}
 	return levelClass(statusLevel(item.Summary))

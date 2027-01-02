@@ -42,6 +42,10 @@ const (
 	// NoneFound can be too, for a machine or a container image: the scan looked, and
 	// found no software that the answer is about. It is ProofNoneFound's word.
 	NoneFound = ProofNoneFound
+
+	// NotApplicable can be that of the key establishment and of the two together, for one
+	// server whose protocol has no public-key cryptography to replace (SMB).
+	NotApplicable = "Not applicable"
 )
 
 // The names of the second and the last summary line, Summary.Certificate and
@@ -72,7 +76,7 @@ func (l Line) String() string {
 // Summary is the lines at the top of a report: the key exchange, what the far
 // end proves itself with, and the two together.
 type Summary struct {
-	// KeyEstablishment is one of the key exchange words, Unknown or NoneFound.
+	// KeyEstablishment is one of the key exchange words, Unknown, NoneFound or NotApplicable.
 	KeyEstablishment Line `json:"key_establishment"`
 
 	// Authentication is one of the Proof words or Unknown. Its State is "" for
@@ -81,7 +85,7 @@ type Summary struct {
 	// it is about what the client accepts from a server.
 	Authentication Line `json:"authentication"`
 
-	// Status is KeyEstablishmentNotReady, CertificateNotReady, Ready, Unknown or NoneFound.
+	// Status is KeyEstablishmentNotReady, CertificateNotReady, Ready, Unknown, NoneFound or NotApplicable.
 	// The two lines above give the reason. Reports call it StatusLabel; the
 	// code also calls it the overall answer.
 	Status Line `json:"pq_readiness"`
@@ -127,6 +131,8 @@ func (t Trust) overall(keyEstablishment, certificate string) Line {
 		return Line{State: KeyEstablishmentNotReady}
 	case Unknown:
 		return Line{State: Unknown}
+	case NotApplicable:
+		return Line{State: NotApplicable}
 	case NoneFound:
 		// Never Ready, as nothing was judged, but its certificates may break the policy.
 		if (certificate == ProofClassical || certificate == ProofSome) && !t.AllowsClassicalAuthentication() {

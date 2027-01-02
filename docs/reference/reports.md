@@ -320,7 +320,7 @@ sntrup761:
 
 | What | How it is judged |
 | --- | --- |
-| Service | By what it accepts, and what it chooses first. A web server and its HTTP/3 service have a line each. Oracle Net without TLS and PPTP are always *No PQ*. |
+| Service | By what it accepts, and what it chooses first. A web server and its HTTP/3 service have a line each. Oracle Net without TLS and PPTP are always *No PQ*. SMB is *Not applicable*, which counts neither for nor against. |
 | Machine | By its TLS and SSH software and its VPN settings. Each part that cannot use a post-quantum key establishment method is named: what is in use first, then what programs on the disk need. |
 | Container image | By its software; it has a key establishment answer only. |
 | Client | By what it offers, and what it puts first. |

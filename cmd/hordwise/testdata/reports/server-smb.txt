@@ -1,0 +1,382 @@
+Share with care. This report describes weaknesses in the systems it covers. Think before you share or
+save it.
+
+=========================================================================================================
+HORDWISE SERVICE REPORT
+=========================================================================================================
+
+Target:     host.example port 1 (IP address 192.0.2.1)
+Protocol:
+Detection:
+Scanned:    2026-01-02 03:04:05 UTC, took 0.0 seconds
+Policy:     Hordwise standard policy, version (date) (built-in)
+
+Key establishment:  Not applicable (SMB has no public-key cryptography of its own. Its keys come from the
+                    login)
+PQ readiness:       Not applicable
+
+
+COMPLIANT FINDINGS
+=========================================================================================================
+
+  This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
+  a reason is given, the policy accepts it but would prefer something better.
+
+  * Protocol version: SMB 3.1.1
+
+  * Cipher: AES-256-GCM
+
+  * Cipher: AES-128-CCM
+    - AES-128: weaker against quantum computers
+
+
+NON-COMPLIANT FINDINGS
+=========================================================================================================
+
+  This section lists everything that the policy does not accept, with the reason. Each is a security risk
+  that should be assessed.
+
+  * Protocol version: SMB 1
+    - MD5: broken
+
+
+SMB VERSIONS
+=========================================================================================================
+
+  This section lists the versions that the server accepts, and the algorithms that can sign the messages
+  of each. Signing shows that nobody has changed a message.
+
+  VERSION    SIGNS WITH                        POLICY COMPLIANCE
+  ---------  --------------------------------  ---------------------------
+  SMB 3.1.1  AES-GMAC, AES-CMAC, HMAC-SHA-256  compliant
+  SMB 1      MD5                               non-compliant (MD5: broken)
+
+
+CIPHERS
+=========================================================================================================
+
+  This section lists the ciphers that the server accepts. SMB works without encryption too.
+
+  CIPHER       POLICY COMPLIANCE
+  -----------  -----------------------------------------------------
+  AES-256-GCM  compliant
+  AES-128-CCM  compliant (AES-128: weaker against quantum computers)
+
+  A future quantum computer could weaken ciphers that have a 128-bit key, such as AES-128, which is why
+  the policy prefers a 256-bit key.
+
+
+PROBLEMS
+=========================================================================================================
+
+  This section lists anything the scan could not do, which may leave the report incomplete.
+
+  * A problem.
+
+
+NOTES
+=========================================================================================================
+
+  This section lists how the scan was done, what it does not cover, and anything else worth knowing.
+
+  * A note.
+
+=== VERDICTS ===
+{
+  "Policy": {
+    "name": "Hordwise standard policy",
+    "version": "2027-01-02",
+    "description": "Is this as good as a well-run public system can be today? Key establishment must be post-quantum for every client that supports it. Classical key establishment for the others, TLS 1.2 as a fallback, and classical certificates, are accepted until everyone can replace them. Anything deprecated is non-compliant (RFC 8996 for TLS 1.0 and 1.1, RFC 8247 and RFC 9395 for IKE). Review it against your organisation's own standard.",
+    "source": "built-in",
+    "do_not_trust": []
+  },
+  "Subjects": {
+    "smb": {
+      "items": [
+        {
+          "part": "smb_version",
+          "item": "SMB 3.1.1",
+          "classification": "compliant",
+          "reasons": null
+        },
+        {
+          "part": "smb_version",
+          "item": "SMB 1",
+          "classification": "non-compliant",
+          "reasons": [
+            {
+              "primitives": [
+                "MD5"
+              ],
+              "text": "broken"
+            }
+          ]
+        },
+        {
+          "part": "smb_cipher",
+          "item": "AES-256-GCM",
+          "classification": "compliant",
+          "reasons": null
+        },
+        {
+          "part": "smb_cipher",
+          "item": "AES-128-CCM",
+          "classification": "compliant-not-preferred",
+          "reasons": [
+            {
+              "primitives": [
+                "AES-128"
+              ],
+              "text": "weaker against quantum computers"
+            }
+          ]
+        }
+      ],
+      "compliant": [
+        "Protocol version: SMB 3.1.1 (compliant)",
+        "Cipher: AES-256-GCM (compliant)",
+        "Cipher: AES-128-CCM (compliant-not-preferred; AES-128: weaker against quantum computers)"
+      ],
+      "non_compliant": [
+        "Protocol version: SMB 1 (MD5: broken)"
+      ],
+      "not_covered": [],
+      "not_judged": [],
+      "notes": null
+    }
+  }
+}
+
+=== CBOM ===
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:(different every time)",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-02T03:04:05Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "hordwise",
+          "version": "dev",
+          "description": "Reports the cryptography of services, clients and machines"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "target",
+      "name": "host.example:1",
+      "properties": [
+        {
+          "name": "hordwise:ip-address",
+          "value": "192.0.2.1"
+        },
+        {
+          "name": "hordwise:protocol-detection",
+          "value": ""
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "hordwise:note",
+        "value": "A note."
+      },
+      {
+        "name": "hordwise:problem",
+        "value": "A problem."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:AES-GMAC",
+      "name": "AES-GMAC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "cryptoFunctions": [
+            "tag"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "AES-GMAC"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:AES-CMAC",
+      "name": "AES-CMAC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "CMAC",
+          "cryptoFunctions": [
+            "tag"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "AES-CMAC"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:HMAC-SHA-256",
+      "name": "HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.2.9",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC",
+          "cryptoFunctions": [
+            "tag"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "HMAC-SHA-256"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:MD5",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.2.5",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "MD5",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "MD5"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:AES-256-GCM",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.1.46",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 5,
+          "classicalSecurityLevel": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "AES-256, GCM"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:AES-128-CCM",
+      "name": "AES-128-CCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.1.7",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "128",
+          "mode": "ccm",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 1,
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "AES-128, CCM"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:smb",
+      "name": "SMB",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:AES-GMAC"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:AES-CMAC"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:HMAC-SHA-256"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:MD5"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:AES-256-GCM"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:AES-128-CCM"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:smb-version",
+          "value": "SMB 3.1.1"
+        },
+        {
+          "name": "hordwise:smb-version",
+          "value": "SMB 1"
+        }
+      ]
+    }
+  ]
+}

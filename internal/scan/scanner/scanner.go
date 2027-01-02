@@ -11,6 +11,7 @@
 //	ike       - IKE (IPsec VPNs), over UDP
 //	vnc       - VNC (remote desktop)
 //	pptp      - PPTP VPN servers
+//	smb       - file servers (SMB)
 //	oracle    - Oracle Database's plain (non-TLS) Oracle Net port; Oracle's
 //	            TLS port (TCPS) is scanned by tlsscan
 //	quic, dtls, openvpn
@@ -251,6 +252,8 @@ func confirmGuess(report *netreport.Service) {
 		answered = report.TLS != nil && acceptedAnyVersion(report.TLS) || report.MSSQLStrict != nil
 	case report.PPTP != nil:
 		answered = report.PPTP.ServerDetected
+	case report.SMB != nil:
+		answered = report.SMB.ServerDetected
 	case report.Oracle != nil:
 		answered = report.Oracle.ListenerDetected
 	case report.IKE != nil:
@@ -464,7 +467,7 @@ func serviceLabel(protocol string, startTLS string, port string) (string, bool) 
 }
 
 // detectProtocol works out what the server speaks. It returns the
-// protocol ("tls", "ssh", "oracle" or "pptp"), the STARTTLS protocol if one is needed (or
+// protocol ("tls", "ssh", "oracle", "pptp" or "smb"), the STARTTLS protocol if one is needed (or
 // ""), and a short explanation of how it decided, for the report.
 //
 // It connects and waits briefly to see whether the server speaks first:
@@ -475,9 +478,9 @@ func serviceLabel(protocol string, startTLS string, port string) (string, bool) 
 //     and a "220" line for SMTP and FTP (told apart by the words in it, and
 //     LMTP by the words or by port 24). NNTP greets with "200" or "201",
 //     ManageSieve with its quoted capabilities and IRC with a NOTICE.
-//   - TLS, LDAP, RDP, PostgreSQL, XMPP, Oracle and PPTP servers say
+//   - TLS, LDAP, RDP, PostgreSQL, XMPP, Oracle, PPTP and SMB servers say
 //     nothing. For these we go by the port number: 389 is LDAP, 3389 is
-//     RDP, 1521 is Oracle Net, 1723 is PPTP, and so on. Any other silent server is assumed to be plain
+//     RDP, 1521 is Oracle Net, 1723 is PPTP, 445 is SMB, and so on. Any other silent server is assumed to be plain
 //     TLS.
 func detectProtocol(via connect.Way, address string, port string, timeout time.Duration) (string, string, string, error) {
 	conn, err := connect.Dial(via, "tcp", address, timeout)
