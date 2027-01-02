@@ -479,14 +479,14 @@ ciphers: The ciphers the server accepts; empty if it cannot encrypt.
 
 == rdpreport.Report: Remote Desktop's own encryption, as the server accepts it in place of TLS.
 ciphers: The ciphers the server accepts, the strongest first. One without primitives is no encryption.
-rsa_key_bits: The size of the RSA key that the client's secret is encrypted with; 0 if not known.
+rsa_key_bits: The size of the RSA key that the client's secret is encrypted with; null if not known.
 
 == spicereport.Report: What a SPICE server accepts without TLS.
 server_detected: Whether the server answered in SPICE.
 version: The protocol's version.
 channels: The connections that the server answered for. It hangs up when asked for one that the virtual machine does not have.
 logins: The ways to log in without TLS. One without primitives is agreed later in the login; empty if the server insists on TLS.
-rsa_key_bits: The size of the RSA key that encrypts the password; 0 if there is none.
+rsa_key_bits: The size of the RSA key that encrypts the password; null if there is none.
 
 == spicereport.Channel: A kind of connection that a SPICE client makes.
 name: What it is for.
@@ -494,7 +494,7 @@ unencrypted: Whether the server accepts it without TLS. If not, it insists on TL
 
 == rustdeskreport.Report: What a RustDesk service is.
 server_detected: Whether the service answered as RustDesk does.
-kind: computer (it accepts direct IP access, which is not encrypted) or server (computers find each other through it); empty if it did not answer.
+kind: A computer accepts direct IP access, which is not encrypted. Computers find each other through a server. Empty if it did not answer. {computer|server}
 
 == citrixreport.Report: A Citrix desktop that answered without TLS.
 server_detected: Whether the service greeted as Citrix does.
@@ -751,7 +751,7 @@ types: The types of VPN it has, those that are off too.
 
 == vpnreport.WindowsVPNType: A type of VPN of Windows' server.
 name: The type. {IKEv2|SSTP|L2TP|PPTP}
-on: Whether it accepts connections, by its settings.
+enabled: Whether it accepts connections, by its settings.
 encryption_level: What the server asks of the traffic's encryption (IKEv2 and L2TP). Windows' default is optional.
 custom_policy: The one policy allowed, if an administrator has set one; null where Windows' default ones apply.
 tls_elsewhere: Whether another machine in front of this one handles TLS (SSTP).
@@ -1070,14 +1070,14 @@ certificates: The SHA-1 thumbprints of the certificates chosen for the methods t
 
 == citrixreport.Settings: What Citrix's settings say about TLS on a Windows machine.
 tls: Whether Citrix accepts TLS. If not, the rest is empty.
-port: The port for TLS.
-oldest: The oldest version that Citrix's settings allow.
-suite_set: The set of cipher suites that Citrix's settings choose: GOV, COM or ALL.
+port: The port for TLS; null if Citrix does not accept it.
+oldest_version: The oldest version that Citrix's settings allow.
+suite_set: The set of cipher suites that Citrix's settings choose. {GOV|COM|ALL}
 versions: The versions that Windows' settings allow as well, the oldest first.
 cipher_suites: The cipher suites of the set that Windows' settings allow as well.
 
 == rustdeskreport.Machine: What a machine has of RustDesk.
-computers: The settings of the program, for each user and for its service.
+settings: The settings of the program, for each user and for its service.
 session: What protects a session through a RustDesk server: the key establishment, then the cipher. Empty if the machine has only the server.
 keys: The private keys of the program and of the server. Nothing of them is kept but where they are.
 program_use: running or not seen, for the program that shares the screen; empty if not known, or not there.
@@ -1087,11 +1087,11 @@ server_use: The same for the RustDesk server.
 file: The file of its options. It may not be there, which means that every option has its usual value.
 not_read: Why the file could not be read; empty if it was.
 direct_access: Whether other computers can connect straight to this one's address. RustDesk does not encrypt that.
-port: The port for it; 0 if it is off.
+port: The port for it; null if it is off.
 
 == rustdeskreport.Key: A private key of RustDesk.
 file: The file it is in.
-owner: computer or server: what the key proves.
+kind: Whether the key proves who a computer is, or a RustDesk server. {computer|server}
 algorithm: Ed25519; empty if the key could not be read.
 not_read: Why it could not be read; empty if it was.
 

@@ -24,14 +24,14 @@ func TestWindowsServerAnswers(t *testing.T) {
 		want  string
 		why   string
 	}{
-		{"IKEv2", vpnreport.WindowsVPNType{Name: "IKEv2", On: true}, nil, machinereport.ReadyNo, "default policy"},
-		{"IKEv2, custom", vpnreport.WindowsVPNType{Name: "IKEv2", On: true, CustomPolicy: custom}, nil, machinereport.ReadyNo, "custom policy"},
-		{"L2TP", vpnreport.WindowsVPNType{Name: "L2TP", On: true}, nil, machinereport.ReadyNo, "IKEv1"},
-		{"PPTP", vpnreport.WindowsVPNType{Name: "PPTP", On: true}, nil, machinereport.ReadyNo, "PPTP"},
-		{"SSTP, ready", vpnreport.WindowsVPNType{Name: "SSTP", On: true}, schannel(machinereport.ReadyYes), machinereport.ReadyYes, "has ML-KEM"},
-		{"SSTP, not ready", vpnreport.WindowsVPNType{Name: "SSTP", On: true}, schannel(machinereport.ReadyNo), machinereport.ReadyNo, "not ready"},
-		{"SSTP, not known", vpnreport.WindowsVPNType{Name: "SSTP", On: true}, nil, machinereport.ReadyUnknown, "not known"},
-		{"SSTP behind a proxy", vpnreport.WindowsVPNType{Name: "SSTP", On: true, TLSElsewhere: true}, schannel(machinereport.ReadyYes), machinereport.ReadyUnknown, "another machine"},
+		{"IKEv2", vpnreport.WindowsVPNType{Name: "IKEv2", Enabled: true}, nil, machinereport.ReadyNo, "default policy"},
+		{"IKEv2, custom", vpnreport.WindowsVPNType{Name: "IKEv2", Enabled: true, CustomPolicy: custom}, nil, machinereport.ReadyNo, "custom policy"},
+		{"L2TP", vpnreport.WindowsVPNType{Name: "L2TP", Enabled: true}, nil, machinereport.ReadyNo, "IKEv1"},
+		{"PPTP", vpnreport.WindowsVPNType{Name: "PPTP", Enabled: true}, nil, machinereport.ReadyNo, "PPTP"},
+		{"SSTP, ready", vpnreport.WindowsVPNType{Name: "SSTP", Enabled: true}, schannel(machinereport.ReadyYes), machinereport.ReadyYes, "has ML-KEM"},
+		{"SSTP, not ready", vpnreport.WindowsVPNType{Name: "SSTP", Enabled: true}, schannel(machinereport.ReadyNo), machinereport.ReadyNo, "not ready"},
+		{"SSTP, not known", vpnreport.WindowsVPNType{Name: "SSTP", Enabled: true}, nil, machinereport.ReadyUnknown, "not known"},
+		{"SSTP behind a proxy", vpnreport.WindowsVPNType{Name: "SSTP", Enabled: true, TLSElsewhere: true}, schannel(machinereport.ReadyYes), machinereport.ReadyUnknown, "another machine"},
 	} {
 		report := &machinereport.Report{VPN: &vpnreport.Settings{WindowsServer: &vpnreport.WindowsServer{Types: []vpnreport.WindowsVPNType{c.vpn, {Name: "off"}}}}}
 		parts := Subject{}.Conclude(report, c.parts)

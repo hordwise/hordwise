@@ -89,7 +89,7 @@ func (Collector) Collect(report *machinereport.Report, root string, _ *collectin
 			if settingsErr != nil && !errors.Is(settingsErr, fs.ErrNotExist) { // with no file, every option has its usual value
 				settings.NotRead = notRead(report, settings.File, settingsErr)
 			}
-			found.Computers = append(found.Computers, settings)
+			found.Settings = append(found.Settings, settings)
 			addKey(report, found, path.Join(folder, keyFile), rustdeskreport.KindComputer, hasKey, keyErr)
 		}
 	}
@@ -98,16 +98,16 @@ func (Collector) Collect(report *machinereport.Report, root string, _ *collectin
 		isKey, err := readServerKey(root, file)
 		addKey(report, found, file, rustdeskreport.KindServer, isKey, err)
 	}
-	if len(found.Computers) > 0 {
+	if len(found.Settings) > 0 {
 		found.Session = rustdeskreport.SessionAlgorithms()
 	}
-	if len(found.Computers) > 0 || len(found.Keys) > 0 {
+	if len(found.Settings) > 0 || len(found.Keys) > 0 {
 		report.RustDesk = found
 	}
 }
 
 func empty() *rustdeskreport.Machine {
-	return &rustdeskreport.Machine{Computers: []rustdeskreport.Settings{}, Session: []settingreport.Algorithm{}, Keys: []rustdeskreport.Key{}}
+	return &rustdeskreport.Machine{Settings: []rustdeskreport.Settings{}, Session: []settingreport.Algorithm{}, Keys: []rustdeskreport.Key{}}
 }
 
 // shown is a path as the machine's own system writes it.
@@ -120,7 +120,7 @@ func shown(report *machinereport.Report, file string) string {
 
 // addKey lists a key that is there, or that could not be read.
 func addKey(report *machinereport.Report, found *rustdeskreport.Machine, file, owner string, isKey bool, err error) {
-	key := rustdeskreport.Key{File: shown(report, file), Owner: owner}
+	key := rustdeskreport.Key{File: shown(report, file), Kind: owner}
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 		return
@@ -166,10 +166,10 @@ func (Collector) MarkUse(report *machinereport.Report, _ *collecting.Workspace, 
 		found = empty()
 		report.RustDesk = found
 	}
-	if program || len(found.Computers) > 0 {
+	if program || len(found.Settings) > 0 {
 		found.ProgramUse, found.Session = use(program), rustdeskreport.SessionAlgorithms()
 	}
-	if server || slices.ContainsFunc(found.Keys, func(key rustdeskreport.Key) bool { return key.Owner == rustdeskreport.KindServer }) {
+	if server || slices.ContainsFunc(found.Keys, func(key rustdeskreport.Key) bool { return key.Kind == rustdeskreport.KindServer }) {
 		found.ServerUse = use(server)
 	}
 }

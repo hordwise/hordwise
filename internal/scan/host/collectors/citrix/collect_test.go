@@ -86,7 +86,7 @@ func TestRead(t *testing.T) {
 	if read(noAgent{}, nil) != nil {
 		t.Error("a machine without the agent has settings")
 	}
-	if found := read(fakeRegistry{"SSLEnabled": 1, "SSLPort": 8443}, nil); found.Port != 8443 || found.Oldest != "TLS 1.0" || found.SuiteSet != "ALL" {
+	if found := read(fakeRegistry{"SSLEnabled": 1, "SSLPort": 8443}, nil); found.Port != 8443 || found.OldestVersion != "TLS 1.0" || found.SuiteSet != "ALL" {
 		t.Errorf("%+v", found)
 	}
 }

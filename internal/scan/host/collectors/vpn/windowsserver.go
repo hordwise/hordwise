@@ -63,7 +63,7 @@ func readWindowsServer(registry sysconfig.Registry, running bool) *vpnreport.Win
 	}
 	server := &vpnreport.WindowsServer{Running: running}
 	for _, t := range windowsTypes {
-		found := vpnreport.WindowsVPNType{Name: t.name, On: on[t.device]}
+		found := vpnreport.WindowsVPNType{Name: t.name, Enabled: on[t.device]}
 		if t.settings != "" {
 			key := routingKey + `\Parameters\` + t.settings
 			if level, set := registry.Integer(key, "EncryptionType"); set {

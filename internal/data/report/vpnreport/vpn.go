@@ -37,8 +37,8 @@ const (
 
 // WindowsVPNType is one type of VPN of Windows' server.
 type WindowsVPNType struct {
-	Name string `json:"name"` // TypeIKEv2 and the others
-	On   bool   `json:"on"`
+	Name    string `json:"name"` // TypeIKEv2 and the others
+	Enabled bool   `json:"enabled"`
 	// EncryptionLevel is what the server asks of the traffic's encryption (IKEv2 and L2TP):
 	// "none", "optional" (Windows' default), "required" or "maximum".
 	EncryptionLevel string `json:"encryption_level,omitempty"`

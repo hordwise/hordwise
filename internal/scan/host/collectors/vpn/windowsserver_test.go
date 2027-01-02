@@ -75,7 +75,7 @@ func (r fakeRegistry) policy(key string, group, encryption, integrity uint64) {
 func TestReadWindowsServer(t *testing.T) {
 	got := readWindowsServer(vpnServer(), true)
 	want := &vpnreport.WindowsServer{Running: true, Types: []vpnreport.WindowsVPNType{
-		{Name: "IKEv2", On: true, EncryptionLevel: "optional"}, {Name: "SSTP", On: true}, {Name: "L2TP", EncryptionLevel: "optional"}, {Name: "PPTP"}}}
+		{Name: "IKEv2", Enabled: true, EncryptionLevel: "optional"}, {Name: "SSTP", Enabled: true}, {Name: "L2TP", EncryptionLevel: "optional"}, {Name: "PPTP"}}}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("got  %+v\nwant %+v", got, want)
 	}

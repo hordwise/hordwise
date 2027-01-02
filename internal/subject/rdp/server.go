@@ -50,7 +50,7 @@ func (Server) AlgorithmNames() []string { return rdpreport.AllAlgorithmNames() }
 func (Server) Judge(report *netreport.Service, c subject.Classifier, f subject.ServerFindings) {
 	rdp := report.RDP
 	if rdpreport.Encrypts(rdp.Ciphers) {
-		verdict := judgeKeyTransport(rdp.RSAKeyBits, c)
+		verdict := judgeKeyTransport(int(rdp.RSAKeyBits), c)
 		f.Judge(rdpreport.PartKeyTransport, rdpreport.KeyTransport, verdict)
 		f.Note("Key establishment", rdpreport.KeyTransport, verdict)
 	}
@@ -130,7 +130,7 @@ func (s Server) Draw(report *netreport.Service, v *judgement.Report, all subject
 			"The client makes up a secret, and sends it encrypted with the server's RSA key. Anyone who later breaks that key can read a recording of the session.")
 		size := "not known"
 		if rdp.RSAKeyBits > 0 {
-			size = strconv.Itoa(rdp.RSAKeyBits) + " bits"
+			size = strconv.Itoa(int(rdp.RSAKeyBits)) + " bits"
 		}
 		d.NamedTable(2, []string{"NAME", "KEY SIZE", d.VerdictColumn()}, [][]string{{rdpreport.KeyTransport, size, d.VerdictCell(v.Of(rdpreport.PartKeyTransport, rdpreport.KeyTransport))}})
 	}
@@ -158,7 +158,7 @@ func drawCiphers(indent int, ciphers []settingreport.Algorithm, v *judgement.Rep
 // AddToCBOM adds a component for Remote Desktop's own encryption, and those of the TLS report if there
 // is one.
 func (Server) AddToCBOM(report *netreport.Service, b subject.CBOM) {
-	b.AddProtocol(component("protocol:rdp", "Remote Desktop's own encryption", report.RDP.Ciphers, report.RDP.RSAKeyBits))
+	b.AddProtocol(component("protocol:rdp", "Remote Desktop's own encryption", report.RDP.Ciphers, int(report.RDP.RSAKeyBits)))
 	b.AddNotes(report.RDP.Notes, report.RDP.Problems)
 	if report.TLS != nil {
 		b.AddTLS(report.TLS, subject.TLSMode{})

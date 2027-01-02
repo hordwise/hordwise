@@ -6,7 +6,10 @@
 // Basic, SecureICA and Secure HDX. Nothing that a scan can see says which of the three is in use.
 package citrixreport
 
-import "github.com/hordwise/hordwise/internal/data/report/settingreport"
+import (
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+)
 
 // The parts of a report that have verdicts.
 const (
@@ -32,11 +35,11 @@ type Settings struct {
 	// TLS is true if Citrix accepts TLS.
 	TLS bool `json:"tls"`
 	// Port is where it does.
-	Port int `json:"port"`
-	// Oldest is the oldest version that Citrix's settings allow, and SuiteSet the set of cipher suites
+	Port scalar.Port `json:"port"`
+	// OldestVersion is the oldest version that Citrix's settings allow, and SuiteSet the set of cipher suites
 	// that they choose: GOV, COM or ALL.
-	Oldest   string `json:"oldest"`
-	SuiteSet string `json:"suite_set"`
+	OldestVersion string `json:"oldest_version"`
+	SuiteSet      string `json:"suite_set"`
 	// Versions are those that Windows' settings allow as well, and that have a cipher suite. The oldest
 	// comes first.
 	Versions []settingreport.Algorithm `json:"versions"`

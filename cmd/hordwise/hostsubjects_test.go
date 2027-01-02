@@ -166,11 +166,11 @@ var hostSamples = []hostSample{
 		r.RADIUS = &radiusreport.Server{File: "ias.xml", Policies: []radiusreport.Policy{{Name: "Sample policy", Allows: true, Methods: []settingreport.Algorithm{radiusreport.Method(4)}}}}
 	}},
 	{"citrix", "TLS 1.0", func(r *machinereport.Report) {
-		r.Citrix = &citrixreport.Settings{TLS: true, Port: 443, Oldest: "TLS 1.0", SuiteSet: "COM", Versions: []settingreport.Algorithm{{Name: "TLS 1.0", Primitives: []string{"TLS-1.0"}}},
+		r.Citrix = &citrixreport.Settings{TLS: true, Port: 443, OldestVersion: "TLS 1.0", SuiteSet: "COM", Versions: []settingreport.Algorithm{{Name: "TLS 1.0", Primitives: []string{"TLS-1.0"}}},
 			CipherSuites: []settingreport.Algorithm{{Name: "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA", Primitives: []string{"ECDHE", "RSA", "AES-128", "CBC", "HMAC-SHA-1"}}}}
 	}},
 	{"rustdesk", "XSalsa20-Poly1305", func(r *machinereport.Report) {
-		r.RustDesk = &rustdeskreport.Machine{Session: rustdeskreport.SessionAlgorithms(), Computers: []rustdeskreport.Settings{}, Keys: []rustdeskreport.Key{}}
+		r.RustDesk = &rustdeskreport.Machine{Session: rustdeskreport.SessionAlgorithms(), Settings: []rustdeskreport.Settings{}, Keys: []rustdeskreport.Key{}}
 	}},
 	{"winhttp", "WinHTTP (64-bit programs)", func(r *machinereport.Report) {
 		r.WinHTTP = []windowsreport.WinHTTPSetting{{Programs: "64-bit", Protocols: []string{"TLS 1.0", "TLS 1.2"}}}

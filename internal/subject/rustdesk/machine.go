@@ -3,8 +3,6 @@ package rustdesk
 // This file is what a machine has of RustDesk. Reading it is package collectors/rustdesk.
 
 import (
-	"strconv"
-
 	"github.com/hordwise/hordwise/internal/data/report/judgement"
 	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 	"github.com/hordwise/hordwise/internal/data/report/rustdeskreport"
@@ -116,18 +114,18 @@ func drawSessions(found *rustdeskreport.Machine, v *judgement.Report, d subject.
 	d.NamedTable(4, []string{"PURPOSE", "ALGORITHM", d.VerdictColumn()}, rows)
 
 	d.Subheading("Direct IP access")
-	if len(found.Computers) == 0 {
+	if len(found.Settings) == 0 {
 		d.NoteAt(4, "RustDesk is running, and its settings were not found. Direct IP access, which is not encrypted, may be on.")
 		return
 	}
 	rows, on := [][]string{}, false
-	for _, settings := range found.Computers {
+	for _, settings := range found.Settings {
 		access := "off"
 		switch {
 		case settings.NotRead != "":
 			access = "not known: " + settings.NotRead
 		case settings.DirectAccess:
-			access, on = "on, port "+strconv.Itoa(settings.Port)+", not encrypted", true
+			access, on = "on, port "+settings.Port.String()+", not encrypted", true
 		}
 		rows = append(rows, []string{settings.File, access})
 	}
@@ -142,7 +140,7 @@ func drawKeys(keys []rustdeskreport.Key, v *judgement.Report, d subject.Drawing)
 	rows := [][]string{}
 	for _, key := range keys {
 		proves := "Computer"
-		if key.Owner == rustdeskreport.KindServer {
+		if key.Kind == rustdeskreport.KindServer {
 			proves = "RustDesk server"
 		}
 		verdict := d.NotAssessed(key.NotRead)
@@ -167,10 +165,10 @@ func (Machine) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 			}
 			made.Assets = append(made.Assets, subject.Algorithm{Name: algorithm.Name, Role: role, Primitives: algorithm.Primitives})
 		}
-		for _, settings := range found.Computers {
+		for _, settings := range found.Settings {
 			made.Properties = append(made.Properties, subject.Property{Name: "hordwise:source", Value: settings.File})
 			if settings.DirectAccess {
-				made.Properties = append(made.Properties, subject.Property{Name: directAccessProperty, Value: "port " + strconv.Itoa(settings.Port) + ", not encrypted"})
+				made.Properties = append(made.Properties, subject.Property{Name: directAccessProperty, Value: "port " + settings.Port.String() + ", not encrypted"})
 			}
 		}
 		b.AddProtocol(made)
@@ -181,6 +179,6 @@ func (Machine) AddToCBOM(report *machinereport.Report, b subject.CBOM) {
 		}
 		b.AddPublicKey(subject.KeyComponent{Ref: subject.PrivateKeyRef(key.File, ""), Name: key.File, Algorithm: key.Algorithm, Private: true,
 			Locations:  subject.LocationsOf(key.File),
-			Properties: []subject.Property{{Name: "hordwise:note", Value: "RustDesk: the key of the " + key.Owner}}})
+			Properties: []subject.Property{{Name: "hordwise:note", Value: "RustDesk: the key of the " + key.Kind}}})
 	}
 }

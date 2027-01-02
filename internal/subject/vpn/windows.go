@@ -59,7 +59,7 @@ func typesOn(vpn *vpnreport.Settings) []vpnreport.WindowsVPNType {
 	if vpn == nil || vpn.WindowsServer == nil {
 		return nil
 	}
-	return slices.DeleteFunc(slices.Clone(vpn.WindowsServer.Types), func(t vpnreport.WindowsVPNType) bool { return !t.On })
+	return slices.DeleteFunc(slices.Clone(vpn.WindowsServer.Types), func(t vpnreport.WindowsVPNType) bool { return !t.Enabled })
 }
 
 // Conclude gives a part for each type of VPN that is on. parts are those gathered so far, which
@@ -151,7 +151,7 @@ func drawWindows(vpn *vpnreport.Settings, v *judgement.Report, r *machinereport.
 	rows := [][]string{}
 	for _, t := range server.Types {
 		row := []string{t.Name, "off", "", ""}
-		if t.On {
+		if t.Enabled {
 			row[1] = "on"
 			if r != nil {
 				if i := slices.IndexFunc(r.Parts, func(p machinereport.PQPart) bool {

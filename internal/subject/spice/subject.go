@@ -103,7 +103,7 @@ func (Subject) Draw(report *netreport.Service, v *judgement.Report, _ subject.Ve
 		for _, login := range spice.Logins {
 			size := ""
 			if login.Name == spicereport.Password && spice.RSAKeyBits > 0 {
-				size = strconv.Itoa(spice.RSAKeyBits) + " bits"
+				size = strconv.Itoa(int(spice.RSAKeyBits)) + " bits"
 			}
 			verdict := d.NotAssessed("its method is agreed later")
 			if judged := v.Of(spicereport.PartLogin, login.Name); judged.Classification != "" {
@@ -134,7 +134,7 @@ func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 			}
 			key := "RSA (SPICE)"
 			if spice.RSAKeyBits > 0 {
-				key = "RSA-" + strconv.Itoa(spice.RSAKeyBits) + " (SPICE)"
+				key = "RSA-" + strconv.Itoa(int(spice.RSAKeyBits)) + " (SPICE)"
 			}
 			made.Assets = append(made.Assets, subject.Algorithm{Ref: "algorithm:spice:" + key, Name: key, Role: subject.KeyEstablishment, Primitives: login.Primitives})
 		}

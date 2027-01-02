@@ -18,6 +18,7 @@ import (
 
 	"github.com/hordwise/hordwise/internal/data/report/machinereport"
 	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
 	"github.com/hordwise/hordwise/internal/data/report/settingreport"
 	"github.com/hordwise/hordwise/internal/scan/host/collecting"
 	"github.com/hordwise/hordwise/internal/scan/host/sysconfig"
@@ -77,7 +78,7 @@ func read(registry sysconfig.Registry) *rdpreport.Settings {
 
 	found := &rdpreport.Settings{Port: usualPort, Ciphers: []settingreport.Algorithm{}}
 	if port, set := registry.Integer(stationKey, "PortNumber"); set {
-		found.Port = int(port)
+		found.Port = scalar.Port(port)
 	}
 	found.LoginFirst = setting(stationKey, "UserAuthentication", 0) != 0
 	layer, level := setting(stationKey, "SecurityLayer", layerTLS), setting(stationKey, "MinEncryptionLevel", levelLow)

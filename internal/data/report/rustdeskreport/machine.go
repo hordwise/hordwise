@@ -1,11 +1,14 @@
 package rustdeskreport
 
-import "github.com/hordwise/hordwise/internal/data/report/settingreport"
+import (
+	"github.com/hordwise/hordwise/internal/data/report/scalar"
+	"github.com/hordwise/hordwise/internal/data/report/settingreport"
+)
 
 // Machine is the RustDesk of a machine: the program that shares its screen, a RustDesk server, or both.
 type Machine struct {
-	// Computers are the program's settings. Each user has their own, and so has its service.
-	Computers []Settings `json:"computers"`
+	// Settings are the program's settings. Each user has their own, and so has its service.
+	Settings []Settings `json:"settings"`
 	// Session is what protects a session through a RustDesk server. It is fixed in the program, and
 	// empty on a machine that has only the server.
 	Session []settingreport.Algorithm `json:"session"`
@@ -24,16 +27,16 @@ type Settings struct {
 	// NotRead says why the file could not be read.
 	NotRead string `json:"not_read"`
 	// DirectAccess is true if other computers can connect straight to this one's address, and Port is
-	// where (0 if they cannot).
-	DirectAccess bool `json:"direct_access"`
-	Port         int  `json:"port"`
+	// where (none if they cannot).
+	DirectAccess bool        `json:"direct_access"`
+	Port         scalar.Port `json:"port"`
 }
 
 // Key is a private key in a file.
 type Key struct {
 	File string `json:"file"`
-	// Owner is KindComputer or KindServer.
-	Owner string `json:"owner"`
+	// Kind is KindComputer or KindServer.
+	Kind string `json:"kind"`
 	// Algorithm is "Ed25519", or "" if NotRead says why the key could not be read.
 	Algorithm string `json:"algorithm"`
 	NotRead   string `json:"not_read"`
