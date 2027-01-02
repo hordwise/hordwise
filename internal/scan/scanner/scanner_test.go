@@ -90,6 +90,7 @@ func TestDetectProtocol(t *testing.T) {
 		{"silent server on XMPP server port", "", "5269", ProtocolTLS, starttls.XMPPServer, false},
 		{"LMTP greeting", "220 mail.example.com LMTP server ready\r\n", "24", ProtocolTLS, starttls.LMTP, false},
 		{"Dovecot LMTP greeting, found by its port", "220 mail.example.com Dovecot ready.\r\n", "24", ProtocolTLS, starttls.LMTP, false},
+		{"silent server on NoMachine's port, which does not answer", "", "4000", ProtocolTLS, "", false},
 		{"ambiguous 220 greeting", "220 welcome\r\n", "2121", "", "", true},
 		{"unknown greeting", "HELLO THERE\r\n", "9999", "", "", true},
 	}

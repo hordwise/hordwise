@@ -325,7 +325,8 @@ func handleClient(conn net.Conn, listeningOn string, listeningPort string, optio
 //     its own recognisable way: SQL Server's pre-login message (TDS packet
 //     type 0x12), RDP's connection request (TPKT version 3), LDAP's BER
 //     message (0x30) and PostgreSQL's 8-byte SSLRequest. So do those of
-//     XMPP (an XML stream opening) and IRC (one of a few commands).
+//     XMPP (an XML stream opening), IRC (one of a few commands) and
+//     NoMachine ("NXSH-" and its version).
 //   - Clients of SMTP, LMTP, IMAP, POP3, ManageSieve, NNTP, FTP and MySQL wait for the server's
 //     greeting, so they send nothing. A silent client on one of those
 //     protocols' usual ports (greetsOnPort) is taken to speak it; on any
@@ -387,6 +388,8 @@ func detectProtocol(conn net.Conn, reader *bufio.Reader, chosen string, listenin
 		return starttls.XMPP, recognised(starttls.XMPP), nil
 	case slices.ContainsFunc([]string{"CAP LS", "STARTTLS", "NICK ", "USER ", "PASS "}, func(command string) bool { return strings.HasPrefix(strings.ToUpper(text), command) }):
 		return starttls.IRC, recognised(starttls.IRC), nil
+	case starttls.StartsNoMachine(start):
+		return starttls.NoMachine, recognised(starttls.NoMachine), nil
 	case len(start) == 8 && binary.BigEndian.Uint32(start[0:4]) == 8 && isPostgresRequest(binary.BigEndian.Uint32(start[4:8])):
 		return starttls.Postgres, recognised(starttls.Postgres), nil
 	}

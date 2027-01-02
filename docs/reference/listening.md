@@ -112,7 +112,7 @@ An address of `127.0.0.1:8443` accepts only this machine.
 | Option | What it does | Default |
 | --- | --- | --- |
 | `--count N` | Stop after N clients; `0` for no limit. | `1` |
-| `--protocol NAME` | `tls`, `ssh`, `vnc`, `openvpn`, `ike`, `dtls`, `smtp`, `imap`, `pop3`, `ftp`, `ldap`, `rdp`, `postgres`, `mysql`, `mssql`, `xmpp`, `xmpp-server`, `nntp`, `managesieve`, `irc` or `lmtp`. | `auto` |
+| `--protocol NAME` | `tls`, `ssh`, `vnc`, `openvpn`, `ike`, `dtls`, `smtp`, `imap`, `pop3`, `ftp`, `ldap`, `rdp`, `postgres`, `mysql`, `mssql`, `xmpp`, `xmpp-server`, `nntp`, `managesieve`, `irc`, `lmtp` or `nomachine`. | `auto` |
 | `--openvpn-key FILE` | OpenVPN clients' `tls-auth` or `tls-crypt` key, or their server's `tls-crypt-v2` key. | |
 | `--timeout TIME` | How long to wait for a client's messages. | `5s` |
 | `--full` | Print full reports. | Summary only |
