@@ -87,7 +87,7 @@ var spokenNames = map[string]string{"RSA-key-transport": "RSA key transport"}
 // unspokenNames are the primitives that stand for a whole protocol, or for the lack
 // of something. Their names mean nothing outside a policy file, and the reason says
 // it all, so they are left out.
-var unspokenNames = map[string]bool{"PPTP": true, "Oracle-NNE": true, "VNC-no-encryption": true, "VNC-no-password": true}
+var unspokenNames = map[string]bool{"PPTP": true, "Oracle-NNE": true}
 
 // PublisherKeyReason is RootKeyReason for a key that signs software (a
 // package, Secure Boot or the kernel): only its publisher can replace it.

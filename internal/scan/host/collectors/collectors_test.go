@@ -83,6 +83,7 @@ var offered = map[string][]string{
 	"windows_crypto":       {"Collecting"},
 	"dotnet_framework":     {"Collecting"},
 	"kerberos":             {"Collecting"},
+	"smb":                  {"Collecting"},
 	"winhttp":              {"Collecting"},
 	"machine_certificates": {"Collecting", "Needing", "AfterRunning", "Pathed"},
 	"certificate_files":    {"Collecting", "Needing", "Searcher"},

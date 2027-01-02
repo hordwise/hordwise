@@ -802,6 +802,192 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "algorithm:AES-GMAC",
+      "name": "AES-GMAC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "cryptoFunctions": [
+            "tag"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "AES-GMAC"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:AES-CMAC",
+      "name": "AES-CMAC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "CMAC",
+          "cryptoFunctions": [
+            "tag"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "AES-CMAC"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:HMAC-SHA-256",
+      "name": "HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.2.9",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC",
+          "cryptoFunctions": [
+            "tag"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "HMAC-SHA-256"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:MD5",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.2.5",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "MD5",
+          "cryptoFunctions": [
+            "digest"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "MD5"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:AES-256-GCM",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.1.46",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 5,
+          "classicalSecurityLevel": 256
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "AES-256, GCM"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:smb:server",
+      "name": "Windows file sharing (SMB)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:AES-GMAC"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:AES-CMAC"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:HMAC-SHA-256"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:MD5"
+            },
+            {
+              "type": "algorithm",
+              "ref": "algorithm:AES-256-GCM"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:source",
+          "value": "Windows' registry"
+        },
+        {
+          "name": "hordwise:smb-version",
+          "value": "SMB 3.1.1"
+        },
+        {
+          "name": "hordwise:smb-version",
+          "value": "SMB 1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:smb:client",
+      "name": "Windows' use of shared files (SMB)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other",
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "algorithm:HMAC-SHA-256"
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:source",
+          "value": "Windows' registry"
+        },
+        {
+          "name": "hordwise:smb-version",
+          "value": "SMB 2.0 and 2.1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "algorithm:RSA-2048",
       "name": "RSA-2048",
       "cryptoProperties": {

@@ -10,6 +10,7 @@ package main
 
 import (
 	"bytes"
+	"github.com/hordwise/hordwise/internal/data/report/smbreport"
 	"github.com/hordwise/hordwise/internal/data/report/tangreport"
 	"strings"
 	"testing"
@@ -58,7 +59,7 @@ var unjudgedSubjects = map[string]bool{"dotnet_framework": true,
 	"openssl_settings": true, "gnutls_settings": true, "nodejs": true, "winhttp": true, "macos_tls": true, "windows_crypto": true, "packages": true}
 
 // noReadiness are the subjects that give no readiness part: they hold facts only.
-var noReadiness = map[string]bool{"windows_crypto": true, "crypto_policy": true, "kerberos": true, "packages": true, "signing_keys": true, "trust_stores": true, "certificate_files": true, "tang_server": true, "encryption_keys": true}
+var noReadiness = map[string]bool{"windows_crypto": true, "crypto_policy": true, "kerberos": true, "smb": true, "packages": true, "signing_keys": true, "trust_stores": true, "certificate_files": true, "tang_server": true, "encryption_keys": true}
 
 // notInCBOM are the subjects whose facts are not in the CBOM.
 var notInCBOM = map[string]bool{"winhttp": true, "macos_tls": true}
@@ -150,6 +151,9 @@ var hostSamples = []hostSample{
 	{"kerberos", "SAMPLE.REALM", func(r *machinereport.Report) {
 		r.Kerberos = []kerberosreport.Setting{{Name: kerberosreport.Keys, File: "/etc/krb5kdc/kdc.conf", Realm: "SAMPLE.REALM",
 			Types: []settingreport.Algorithm{{Name: "arcfour-hmac", Primitives: []string{"RC4", "HMAC-MD5"}}}}}
+	}},
+	{"smb", "SMB 1", func(r *machinereport.Report) {
+		r.SMB = []smbreport.Side{{Server: true, Versions: []settingreport.Algorithm{{Name: smbreport.Version1, Primitives: []string{"MD5"}}}, Ciphers: []settingreport.Algorithm{}}}
 	}},
 	{"winhttp", "WinHTTP (64-bit programs)", func(r *machinereport.Report) {
 		r.WinHTTP = []windowsreport.WinHTTPSetting{{Programs: "64-bit", Protocols: []string{"TLS 1.0", "TLS 1.2"}}}
