@@ -41,6 +41,7 @@ see [when you need to](service-scans.md#protocols).
 | WinRM over HTTPS | `tls` | Windows Server 2022, and the 2028 preview |
 | VNC | `vnc` | TigerVNC, x11vnc, TightVNC, UltraVNC, macOS Screen Sharing |
 | SPICE | `spice` | QEMU 10.2 |
+| RustDesk | `rustdesk` | RustDesk 1.5.5, RustDesk server 1.1.16 |
 | SMB (file sharing) | `smb` | Windows Server 2016 to the 2028 preview, Samba |
 
 ## VPNs

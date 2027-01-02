@@ -34,8 +34,13 @@ func (set Scannings) OnUDPPort(port string) Scanning {
 }
 
 // ByGreeting gives the protocol whose servers start their first message with this
-// greeting, or nil. Such a server speaks first, so it is recognised without being asked
+// greeting, or that recognises it (Recognising), or nil. Such a server speaks first, so it is recognised without being asked
 // anything.
 func (set Scannings) ByGreeting(greeting string) Scanning {
-	return set.first(func(s Scanning) bool { return s.Greeting() != "" && strings.HasPrefix(greeting, s.Greeting()) })
+	return set.first(func(s Scanning) bool {
+		if r, recognises := s.(Recognising); recognises && r.Recognises([]byte(greeting)) {
+			return true
+		}
+		return s.Greeting() != "" && strings.HasPrefix(greeting, s.Greeting())
+	})
 }

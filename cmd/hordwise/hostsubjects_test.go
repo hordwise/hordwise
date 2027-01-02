@@ -12,6 +12,7 @@ import (
 	"bytes"
 	"github.com/hordwise/hordwise/internal/data/report/radiusreport"
 	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
+	"github.com/hordwise/hordwise/internal/data/report/rustdeskreport"
 	"github.com/hordwise/hordwise/internal/data/report/smbreport"
 	"github.com/hordwise/hordwise/internal/data/report/tangreport"
 	"strings"
@@ -61,7 +62,7 @@ var unjudgedSubjects = map[string]bool{"dotnet_framework": true,
 	"openssl_settings": true, "gnutls_settings": true, "nodejs": true, "winhttp": true, "macos_tls": true, "windows_crypto": true, "packages": true}
 
 // noReadiness are the subjects that give no readiness part: they hold facts only.
-var noReadiness = map[string]bool{"windows_crypto": true, "crypto_policy": true, "kerberos": true, "smb": true, "rdp": true, "radius": true, "packages": true, "signing_keys": true, "trust_stores": true, "certificate_files": true, "tang_server": true, "encryption_keys": true}
+var noReadiness = map[string]bool{"windows_crypto": true, "crypto_policy": true, "kerberos": true, "smb": true, "rdp": true, "radius": true, "rustdesk": true, "packages": true, "signing_keys": true, "trust_stores": true, "certificate_files": true, "tang_server": true, "encryption_keys": true}
 
 // notInCBOM are the subjects whose facts are not in the CBOM.
 var notInCBOM = map[string]bool{"winhttp": true, "macos_tls": true}
@@ -162,6 +163,9 @@ var hostSamples = []hostSample{
 	}},
 	{"radius", "MS-CHAP v2", func(r *machinereport.Report) {
 		r.RADIUS = &radiusreport.Server{File: "ias.xml", Policies: []radiusreport.Policy{{Name: "Sample policy", Allows: true, Methods: []settingreport.Algorithm{radiusreport.Method(4)}}}}
+	}},
+	{"rustdesk", "XSalsa20-Poly1305", func(r *machinereport.Report) {
+		r.RustDesk = &rustdeskreport.Machine{Session: rustdeskreport.SessionAlgorithms(), Computers: []rustdeskreport.Settings{}, Keys: []rustdeskreport.Key{}}
 	}},
 	{"winhttp", "WinHTTP (64-bit programs)", func(r *machinereport.Report) {
 		r.WinHTTP = []windowsreport.WinHTTPSetting{{Programs: "64-bit", Protocols: []string{"TLS 1.0", "TLS 1.2"}}}

@@ -29,6 +29,7 @@ import (
 	"github.com/hordwise/hordwise/internal/subject/pptp"
 	"github.com/hordwise/hordwise/internal/subject/radius"
 	"github.com/hordwise/hordwise/internal/subject/rdp"
+	"github.com/hordwise/hordwise/internal/subject/rustdesk"
 	"github.com/hordwise/hordwise/internal/subject/schannel"
 	"github.com/hordwise/hordwise/internal/subject/services"
 	"github.com/hordwise/hordwise/internal/subject/servicesettings"
@@ -60,6 +61,7 @@ var servers = []subject.Server{
 	pptp.Subject{},
 	smb.Server{},
 	spice.Subject{},
+	rustdesk.Server{},
 }
 
 // clients are the protocols that are subjects in listening mode, in report
@@ -104,6 +106,7 @@ var hosts = []subject.Host{
 	smb.Subject{},
 	rdp.Machine{},
 	radius.Subject{},
+	rustdesk.Machine{},
 	winhttp.Subject{},
 	macostls.Subject{},
 	// The machine's certificates come last: their readiness parts always

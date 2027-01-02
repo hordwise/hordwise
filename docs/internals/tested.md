@@ -300,6 +300,12 @@ Oracle Net without TLS is detected automatically on port 1521, or scanned with `
 - QEMU 10.2.1 with libspice-server 0.16.0 on Ubuntu 26.04 (2027-01-02): without TLS, with TLS for some connections, with TLS for all, and with SASL. Each was reported as it was set.
 - Its TLS offered TLS 1.2 and 1.3 with X25519MLKEM768, also with the options that Proxmox starts QEMU with. Proxmox itself was not tried.
 
+### RustDesk
+
+- RustDesk 1.5.5 on Ubuntu 26.04 (2027-01-02), with direct IP access on: recognised on its usual port. Its first message was not encrypted, and RustDesk's source shows that nothing after it is either.
+- RustDesk server 1.1.16: recognised on ports 21115 and 21116. Ports 21117 to 21119 said nothing that names them. The machine scan found the server's key and the program's.
+- RustDesk on Windows and macOS, and the server on FreeBSD, were not tried: where their files are is from RustDesk's source and FreeBSD's package.
+
 ### Windows Server
 
 Windows Server 2028 preview (build 29706) was scanned for RDP, IIS, HTTP/3 and SMB over QUIC.

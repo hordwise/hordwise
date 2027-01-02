@@ -177,6 +177,7 @@
     "Serpent":           { "classification": "compliant" },
     "Twofish":           { "classification": "compliant" },
     "ChaCha20-Poly1305": { "classification": "compliant" },
+    "XSalsa20-Poly1305": { "classification": "compliant" },
     "ARIA-128":          { "classification": "compliant-not-preferred",    "reason": "weaker against quantum computers" },
     "ARIA-256":          { "classification": "compliant" },
     "Camellia-128":      { "classification": "compliant-not-preferred",    "reason": "weaker against quantum computers" },

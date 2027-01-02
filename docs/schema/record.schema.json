@@ -3971,6 +3971,17 @@
           },
           "type": "array"
         },
+        "rustdesk": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rustdeskreport.Machine"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the machine has of RustDesk, which shares its screen; null if there is nothing."
+        },
         "scan_duration_seconds": {
           "description": "How long the scan took.",
           "type": "number"
@@ -4179,6 +4190,7 @@
         "running",
         "running_gnutls_configs",
         "running_openssl_configs",
+        "rustdesk",
         "scan_duration_seconds",
         "scan_started",
         "schannel",
@@ -4582,6 +4594,17 @@
           ],
           "description": "The scan of the server this one redirects to."
         },
+        "rustdesk": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rustdeskreport.Report"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What a RustDesk service is; null for any other."
+        },
         "scan_duration_seconds": {
           "description": "How long the scan took.",
           "type": "number"
@@ -4686,6 +4709,7 @@
         "quic_scan",
         "rdp",
         "redirect_scan",
+        "rustdesk",
         "scan_duration_seconds",
         "scan_started",
         "smb",
@@ -6249,6 +6273,138 @@
       },
       "required": [
         "host",
+        "port"
+      ],
+      "type": "object"
+    },
+    "rustdeskreport.Key": {
+      "description": "A private key of RustDesk.",
+      "properties": {
+        "algorithm": {
+          "description": "Ed25519; empty if the key could not be read.",
+          "type": "string"
+        },
+        "file": {
+          "description": "The file it is in.",
+          "type": "string"
+        },
+        "not_read": {
+          "description": "Why it could not be read; empty if it was.",
+          "type": "string"
+        },
+        "owner": {
+          "description": "computer or server: what the key proves.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithm",
+        "file",
+        "not_read",
+        "owner"
+      ],
+      "type": "object"
+    },
+    "rustdeskreport.Machine": {
+      "description": "What a machine has of RustDesk.",
+      "properties": {
+        "computers": {
+          "description": "The settings of the program, for each user and for its service.",
+          "items": {
+            "$ref": "#/$defs/rustdeskreport.Settings"
+          },
+          "type": "array"
+        },
+        "keys": {
+          "description": "The private keys of the program and of the server. Nothing of them is kept but where they are.",
+          "items": {
+            "$ref": "#/$defs/rustdeskreport.Key"
+          },
+          "type": "array"
+        },
+        "program_use": {
+          "description": "running or not seen, for the program that shares the screen; empty if not known, or not there.",
+          "type": "string"
+        },
+        "server_use": {
+          "description": "The same for the RustDesk server.",
+          "type": "string"
+        },
+        "session": {
+          "description": "What protects a session through a RustDesk server: the key establishment, then the cipher. Empty if the machine has only the server.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "computers",
+        "keys",
+        "program_use",
+        "server_use",
+        "session"
+      ],
+      "type": "object"
+    },
+    "rustdeskreport.Report": {
+      "description": "What a RustDesk service is.",
+      "properties": {
+        "kind": {
+          "description": "computer (it accepts direct IP access, which is not encrypted) or server (computers find each other through it); empty if it did not answer.",
+          "type": "string"
+        },
+        "notes": {
+          "description": "Sentences for you to read that help explain the results.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "problems": {
+          "description": "Sentences for you to read about anything that went wrong during the scan.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "server_detected": {
+          "description": "Whether the service answered as RustDesk does.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "notes",
+        "problems",
+        "server_detected"
+      ],
+      "type": "object"
+    },
+    "rustdeskreport.Settings": {
+      "description": "The settings of RustDesk for one user, or for its service.",
+      "properties": {
+        "direct_access": {
+          "description": "Whether other computers can connect straight to this one's address. RustDesk does not encrypt that.",
+          "type": "boolean"
+        },
+        "file": {
+          "description": "The file of its options. It may not be there, which means that every option has its usual value.",
+          "type": "string"
+        },
+        "not_read": {
+          "description": "Why the file could not be read; empty if it was.",
+          "type": "string"
+        },
+        "port": {
+          "description": "The port for it; 0 if it is off.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "direct_access",
+        "file",
+        "not_read",
         "port"
       ],
       "type": "object"

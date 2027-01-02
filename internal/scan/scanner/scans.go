@@ -14,6 +14,7 @@ import (
 	"github.com/hordwise/hordwise/internal/scan/protocols/oracle"
 	"github.com/hordwise/hordwise/internal/scan/protocols/pptp"
 	"github.com/hordwise/hordwise/internal/scan/protocols/quic"
+	"github.com/hordwise/hordwise/internal/scan/protocols/rustdesk"
 	"github.com/hordwise/hordwise/internal/scan/protocols/smb"
 	"github.com/hordwise/hordwise/internal/scan/protocols/spice"
 	"github.com/hordwise/hordwise/internal/scan/protocols/ssh"
@@ -38,4 +39,5 @@ var scans = protocol.Scannings{
 	pptp.Scanning{},
 	smb.Scanning{},
 	spice.Scanning{},
+	rustdesk.Scanning{},
 }

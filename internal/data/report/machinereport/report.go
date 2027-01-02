@@ -19,6 +19,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/opensslreport"
 	"github.com/hordwise/hordwise/internal/data/report/radiusreport"
 	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
+	"github.com/hordwise/hordwise/internal/data/report/rustdeskreport"
 	"github.com/hordwise/hordwise/internal/data/report/scalar"
 	"github.com/hordwise/hordwise/internal/data/report/servicereport"
 	"github.com/hordwise/hordwise/internal/data/report/signingreport"
@@ -174,6 +175,9 @@ type Report struct {
 
 	// RADIUS is Windows' RADIUS server. nil if there is none, or it is off or could not be read.
 	RADIUS *radiusreport.Server `json:"radius"`
+
+	// RustDesk is what the machine has of RustDesk, which shares its screen. nil if there is nothing.
+	RustDesk *rustdeskreport.Machine `json:"rustdesk"`
 
 	// DotNet is the .NET Framework and its TLS settings (Windows).
 	DotNet *dotnetreport.Framework `json:"dotnet_framework"`

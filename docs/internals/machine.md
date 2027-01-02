@@ -151,13 +151,13 @@ is run by its one fixed path. None is run on macOS.
 
 ## System settings
 
-Settings often say more than versions.
+Settings say more than versions.
 
 - **FIPS mode**, and **Red Hat's crypto policy**: its name, and the groups,
   signature schemes and SSH algorithms for each library. Kerberos's encryption types
-  come from the policy or `krb5.conf` (whichever is first), or Windows' registry (SMB's and Remote Desktop's too; Samba's `smb.conf`).
+  come from the policy or `krb5.conf` (whichever is first), or Windows' registry (SMB's and Remote Desktop's too; Samba's and RustDesk's files).
 - **`openssl.cnf`**: which providers are on (one can give ML-KEM to an OpenSSL
-  before 3.5, and an old FIPS one take it away), whether the crypto policy is included, and TLS settings for
+  before 3.5, and an old FIPS one remove it), whether the crypto policy is included, and TLS settings for
   every connection. Files and folders it includes are read as though they
   replaced the line. An included
   name that is not a full path depends on where a program is started: it is

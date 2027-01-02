@@ -18,6 +18,7 @@ import (
 	"flag"
 	"github.com/hordwise/hordwise/internal/data/report/radiusreport"
 	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
+	"github.com/hordwise/hordwise/internal/data/report/rustdeskreport"
 	"github.com/hordwise/hordwise/internal/data/report/smbreport"
 	"github.com/hordwise/hordwise/internal/data/report/tangreport"
 	"os"
@@ -296,6 +297,11 @@ func windowsMachine() *machinereport.Report {
 			{Name: "Wi-Fi", Allows: true, Methods: []settingreport.Algorithm{radiusreport.EAPMethod(25), radiusreport.EAPMethod(26), radiusreport.EAPMethod(99)}, Certificates: []string{"0102030405060708090A0B0C0D0E0F1011121314"}},
 			{Name: "Switches", Allows: true, Methods: []settingreport.Algorithm{radiusreport.Method(1), radiusreport.Method(4), radiusreport.Method(7)}},
 			{Name: "Others", Methods: []settingreport.Algorithm{radiusreport.Method(3)}}, {Name: "Nothing"}}},
+		RustDesk: &rustdeskreport.Machine{ProgramUse: machinereport.UseRunning, ServerUse: machinereport.UseNotSeen, Session: rustdeskreport.SessionAlgorithms(),
+			Computers: []rustdeskreport.Settings{{File: "/root/.config/rustdesk/RustDesk2.toml", DirectAccess: true, Port: 21118}, {File: "/home/ann/.config/rustdesk/RustDesk2.toml"},
+				{File: "/home/bob/.config/rustdesk/RustDesk2.toml", NotRead: "only root may read it"}},
+			Keys: []rustdeskreport.Key{{File: "/root/.config/rustdesk/RustDesk.toml", Owner: rustdeskreport.KindComputer, Algorithm: "Ed25519"},
+				{File: "/var/lib/rustdesk-server/id_ed25519", Owner: rustdeskreport.KindServer, NotRead: "only root may read it"}}},
 		WinHTTP: []windowsreport.WinHTTPSetting{{Programs: "64-bit", Protocols: []string{"TLS 1.2", "TLS 1.3"}, AllowsTLS13: true}, {Programs: "32-bit", Protocols: []string{"TLS 1.0"}}},
 		DiskEncryption: &diskreport.Encryption{DisksNotReadable: 1, Volumes: []diskreport.Volume{{Device: "C:", Format: "BitLocker", Unprotected: true, Cipher: "XTS-AES 128", KeyBits: 256, Algorithm: aes, Primitives: aesPrimitives,
 			Unlock: []diskreport.UnlockMethod{{Type: "clear key", PublicKey: scalar.No}}}}},

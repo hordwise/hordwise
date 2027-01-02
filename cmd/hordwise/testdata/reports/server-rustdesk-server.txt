@@ -1,0 +1,119 @@
+Share with care. This report describes weaknesses in the systems it covers. Think before you share or
+save it.
+
+=========================================================================================================
+HORDWISE SERVICE REPORT
+=========================================================================================================
+
+Target:     host.example port 1 (IP address 192.0.2.1)
+Protocol:
+Detection:
+Scanned:    2026-01-02 03:04:05 UTC, took 0.0 seconds
+Policy:     Hordwise standard policy, version (date) (built-in)
+
+Key establishment:  Not applicable (the computers that use it agree the encryption between themselves)
+PQ readiness:       Not applicable
+
+
+COMPLIANT FINDINGS
+=========================================================================================================
+
+  This section lists everything that meets the policy. Compliant does not always mean post-quantum. Where
+  a reason is given, the policy accepts it but would prefer something better.
+
+  None were found.
+
+
+NON-COMPLIANT FINDINGS
+=========================================================================================================
+
+  This section lists everything that the policy does not accept, with the reason. Each is a security risk
+  that should be assessed.
+
+  None were found.
+
+
+RUSTDESK
+=========================================================================================================
+
+  This is a RustDesk server, through which computers find each other. The two computers of a session
+  agree the encryption between themselves, and a network scan cannot see it. To see what protects a
+  computer's sessions, run `hordwise host` on that computer.
+
+
+PROBLEMS
+=========================================================================================================
+
+  This section lists anything the scan could not do, which may leave the report incomplete.
+
+  None were found.
+
+=== VERDICTS ===
+{
+  "Policy": {
+    "name": "Hordwise standard policy",
+    "version": "2027-01-02",
+    "description": "Is this as good as a well-run public system can be today? Key establishment must be post-quantum for every client that supports it. Classical key establishment for the others, TLS 1.2 as a fallback, and classical certificates, are accepted until everyone can replace them. Anything deprecated is non-compliant (RFC 8996 for TLS 1.0 and 1.1, RFC 8247 and RFC 9395 for IKE). Review it against your organisation's own standard.",
+    "source": "built-in",
+    "do_not_trust": []
+  },
+  "Subjects": {
+    "rustdesk": {
+      "items": null,
+      "compliant": [],
+      "non_compliant": [],
+      "not_covered": [],
+      "not_judged": [],
+      "notes": null
+    }
+  }
+}
+
+=== CBOM ===
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:(different every time)",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-02T03:04:05Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "hordwise",
+          "version": "dev",
+          "description": "Reports the cryptography of services, clients and machines"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "target",
+      "name": "host.example:1",
+      "properties": [
+        {
+          "name": "hordwise:ip-address",
+          "value": "192.0.2.1"
+        },
+        {
+          "name": "hordwise:protocol-detection",
+          "value": ""
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:rustdesk",
+      "name": "RustDesk server",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "other"
+        }
+      }
+    }
+  ]
+}

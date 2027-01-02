@@ -101,7 +101,7 @@ func describeAlgorithm(role string, primitives []string, parameterSet string) *A
 		p.CryptoFunctions = []string{"encrypt", "decrypt"}
 	case roleEncryption:
 		switch {
-		case p.Mode == "gcm" || p.Mode == "ccm" || contains(primitives, "ChaCha20-Poly1305"):
+		case p.Mode == "gcm" || p.Mode == "ccm" || contains(primitives, "ChaCha20-Poly1305") || contains(primitives, "XSalsa20-Poly1305"):
 			p.Primitive = "ae" // authenticated encryption
 		case contains(primitives, "NULL-cipher"):
 			p.Primitive = "other"

@@ -357,6 +357,38 @@
       ]
     },
     {
+      "part": "rustdesk_session",
+      "item": "X25519",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "X25519"
+          ],
+          "text": "quantum-vulnerable"
+        }
+      ]
+    },
+    {
+      "part": "rustdesk_session",
+      "item": "XSalsa20-Poly1305",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "rustdesk_key",
+      "item": "/root/.config/rustdesk/RustDesk.toml",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "Ed25519"
+          ],
+          "text": "classical, accepted for now"
+        }
+      ]
+    },
+    {
       "part": "machine_certificate_key",
       "item": "d000000000000000000000000000000000000000000000000000000000000000",
       "classification": "non-compliant",
@@ -468,6 +500,7 @@
     "RADIUS server (Network Policy Server): allows login with EAP-MS-CHAP v2 (DES: 56-bit key; broken); login with PAP (MD5: broken); login with MS-CHAP v2 (DES: 56-bit key; broken)",
     "Windows VPN server allows IKEv2 key establishment: ECP-384 (NIST P-384) (P-384: quantum-vulnerable)",
     "Windows VPN server allows L2TP key establishment: ECP-384 (NIST P-384) (P-384: quantum-vulnerable)",
+    "RustDesk: uses X25519 (quantum-vulnerable)",
     "Machine certificate CN=log encryption (HKLM\\SOFTWARE\\Microsoft\\SystemCertificates\\MY): key RSA 2048 bits (quantum-vulnerable)",
     "Certificate in Windows store Trusted People (ann): key RSA 2048 bits (quantum-vulnerable)",
     "Certificate in Windows store BitLocker Network Unlock (Unlock): key RSA 2048 bits (quantum-vulnerable)",
