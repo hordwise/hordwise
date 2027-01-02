@@ -263,6 +263,10 @@
           "description": "The certificate's issuer name.",
           "type": "string"
         },
+        "key_provider": {
+          "description": "The path of the key file or keystore, or the Windows key provider that holds the key.",
+          "type": "string"
+        },
         "not_after": {
           "description": "When the certificate stops being valid.",
           "format": "date-time",
@@ -286,7 +290,18 @@
           "type": "string"
         },
         "private_key": {
-          "description": "Where its private key is, in words, if known.",
+          "description": "Where its private key is, in words, if known. Every certificate in a file says the same.",
+          "type": "string"
+        },
+        "private_key_location": {
+          "description": "Where its private key is, if the key is known to be this certificate's.",
+          "examples": [
+            "key file",
+            "software key store",
+            "TPM",
+            "smart card",
+            "other provider"
+          ],
           "type": "string"
         },
         "public_key": {
@@ -519,7 +534,7 @@
           "type": "string"
         },
         "data_uses": {
-          "description": "The data that its key opens, such as EFS: as the certificate says, a backup program that uses it, or Hyper-V's store; absent if none do.",
+          "description": "The data that its key opens, such as EFS: as the certificate says, a backup program or hiera-eyaml that uses it, or Hyper-V's store; absent if none do.",
           "items": {
             "type": "string"
           },
@@ -683,6 +698,10 @@
           "description": "The service.",
           "type": "string"
         },
+        "udp": {
+          "description": "Whether those are UDP ports.",
+          "type": "boolean"
+        },
         "use": {
           "description": "Whether the service was running; empty if not checked.",
           "examples": [
@@ -715,6 +734,89 @@
       "required": [
         "certificates",
         "reason"
+      ],
+      "type": "object"
+    },
+    "citrixreport.Report": {
+      "description": "A Citrix desktop that answered without TLS.",
+      "properties": {
+        "notes": {
+          "description": "Sentences for you to read that help explain the results.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "problems": {
+          "description": "Sentences for you to read about anything that went wrong during the scan.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "server_detected": {
+          "description": "Whether the service greeted as Citrix does.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "notes",
+        "problems",
+        "server_detected"
+      ],
+      "type": "object"
+    },
+    "citrixreport.Settings": {
+      "description": "What Citrix's settings say about TLS on a Windows machine.",
+      "properties": {
+        "cipher_suites": {
+          "description": "The cipher suites of the set that Windows' settings allow as well.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        },
+        "oldest_version": {
+          "description": "The oldest version that Citrix's settings allow.",
+          "type": "string"
+        },
+        "port": {
+          "description": "The port for TLS; null if Citrix does not accept it.",
+          "maximum": 65535,
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "suite_set": {
+          "description": "The set of cipher suites that Citrix's settings choose.",
+          "examples": [
+            "GOV",
+            "COM",
+            "ALL"
+          ],
+          "type": "string"
+        },
+        "tls": {
+          "description": "Whether Citrix accepts TLS. If not, the rest is empty.",
+          "type": "boolean"
+        },
+        "versions": {
+          "description": "The versions that Windows' settings allow as well, the oldest first.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "cipher_suites",
+        "oldest_version",
+        "port",
+        "suite_set",
+        "tls",
+        "versions"
       ],
       "type": "object"
     },
@@ -1423,7 +1525,7 @@
           "type": "string"
         },
         "program": {
-          "description": "The program whose key it is: GnuPG, age, SOPS, Bacula, Bareos, Proxmox Backup or Amanda; or Windows, with what the certificate is for (Windows EFS), or Windows DPAPI for the key of a domain; or FreeBSD dumpon or macOS FileVault.",
+          "description": "The program whose key it is: GnuPG, age, SOPS, hiera-eyaml, Bacula, Bareos, Proxmox Backup or Amanda; or Windows, with what the certificate is for (Windows EFS), or Windows DPAPI for the key of a domain; or FreeBSD dumpon or macOS FileVault.",
           "type": "string"
         },
         "public_only": {
@@ -1454,7 +1556,8 @@
             "partly",
             "no",
             "unknown",
-            "none"
+            "none",
+            "not applicable"
           ],
           "type": "string"
         },
@@ -2786,6 +2889,7 @@
             "Classical",
             "Not checked",
             "None found",
+            "Not applicable",
             "Key establishment not ready",
             "Authentication not ready",
             "Ready",
@@ -2895,6 +2999,7 @@
             "PQ in some software",
             "PQ in all software",
             "None found",
+            "Not applicable",
             "Unknown"
           ]
         },
@@ -2906,6 +3011,7 @@
             "Authentication not ready",
             "Ready",
             "None found",
+            "Not applicable",
             "Unknown"
           ]
         }
@@ -2924,12 +3030,16 @@
           "description": "The container or image whose setting it is. Not there for the machine's own.",
           "type": "string"
         },
+        "default": {
+          "description": "Whether Windows' setting is not set. The types are then Windows' own, and none are listed if those are not known.",
+          "type": "boolean"
+        },
         "file": {
-          "description": "The file it is in.",
+          "description": "The file or registry key it is in; empty for a default.",
           "type": "string"
         },
         "name": {
-          "description": "Its name in the file, such as permitted_enctypes.",
+          "description": "Its name in the file or the registry, such as permitted_enctypes.",
           "type": "string"
         },
         "realm": {
@@ -3619,6 +3729,17 @@
           },
           "type": "array"
         },
+        "citrix": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/citrixreport.Settings"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the settings of Citrix's agent (VDA) say about TLS; null if it is not there, and on other systems."
+        },
         "container_crypto_policies": {
           "description": "The crypto policies of images, and of containers whose policy is not their image's.",
           "items": {
@@ -3731,7 +3852,7 @@
           "type": "array"
         },
         "encryption_keys": {
-          "description": "Keys that can open encrypted files, messages, backups, crash dumps and saved secrets, or recover encrypted disks: those of GnuPG, age, SOPS, Windows' users and domains, FreeBSD, macOS and backup programs.",
+          "description": "Keys that can open encrypted files, messages, backups, crash dumps and saved secrets, or recover encrypted disks: those of GnuPG, age, SOPS, hiera-eyaml, Windows' users and domains, FreeBSD, macOS and backup programs.",
           "items": {
             "$ref": "#/$defs/encryptionkeyreport.Key"
           },
@@ -3788,7 +3909,7 @@
           "type": "array"
         },
         "kerberos": {
-          "description": "The encryption types that Kerberos's own settings name (krb5.conf and a server's kdc.conf). What a crypto policy allows is in crypto_policy.",
+          "description": "The encryption types that Kerberos's own settings name (krb5.conf, a server's kdc.conf, and Windows' registry), and Windows' default ones in a domain. What a crypto policy allows is in crypto_policy.",
           "items": {
             "$ref": "#/$defs/kerberosreport.Setting"
           },
@@ -3876,6 +3997,17 @@
           },
           "type": "array"
         },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/radiusreport.Server"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Windows' RADIUS server (Network Policy Server); null if there is none, or it is off or could not be read."
+        },
         "readiness_facts": {
           "anyOf": [
             {
@@ -3893,6 +4025,17 @@
             "$ref": "#/$defs/trustreport.RefusedCAs"
           },
           "type": "array"
+        },
+        "remote_desktop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rdpreport.Settings"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What a client can use to connect to Windows' Remote Desktop; null if it is off, and on other systems."
         },
         "running": {
           "anyOf": [
@@ -3918,6 +4061,17 @@
             "$ref": "#/$defs/opensslreport.RunningConfig"
           },
           "type": "array"
+        },
+        "rustdesk": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rustdeskreport.Machine"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the machine has of RustDesk, which shares its screen; null if there is nothing."
         },
         "scan_duration_seconds": {
           "description": "How long the scan took.",
@@ -3965,6 +4119,13 @@
           "description": "The TLS settings of installed services.",
           "items": {
             "$ref": "#/$defs/servicereport.Setting"
+          },
+          "type": "array"
+        },
+        "smb": {
+          "description": "The two sides of Windows' file sharing (SMB), or Samba's server, and the versions and ciphers that each allows. A side that is switched off is left out.",
+          "items": {
+            "$ref": "#/$defs/smbreport.Side"
           },
           "type": "array"
         },
@@ -4048,7 +4209,7 @@
               "type": "null"
             }
           ],
-          "description": "IPsec and WireGuard settings; null where there are none."
+          "description": "The settings of IPsec, WireGuard and Windows' own VPN server; null where there are none."
         },
         "vpn_software": {
           "description": "The IPsec software found, whether or not connections are set up.",
@@ -4390,6 +4551,17 @@
     "netreport.Service": {
       "description": "A scan of one server over the network.",
       "properties": {
+        "citrix": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/citrixreport.Report"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whether a Citrix desktop answered, without TLS; null for any other service. Its TLS port has a TLS report instead."
+        },
         "coverage": {
           "anyOf": [
             {
@@ -4470,6 +4642,7 @@
             "ike",
             "oracle",
             "pptp",
+            "smb",
             "vnc",
             "openvpn"
           ],
@@ -4494,6 +4667,17 @@
           ],
           "description": "The scan of the server's QUIC (HTTP/3) service."
         },
+        "rdp": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rdpreport.Report"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the server accepts of the encryption that Remote Desktop had before TLS; null if it refuses it."
+        },
         "redirect_scan": {
           "anyOf": [
             {
@@ -4505,6 +4689,17 @@
           ],
           "description": "The scan of the server this one redirects to."
         },
+        "rustdesk": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rustdeskreport.Report"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What a RustDesk service is; null for any other."
+        },
         "scan_duration_seconds": {
           "description": "How long the scan took.",
           "type": "number"
@@ -4513,6 +4708,28 @@
           "description": "When the scan began.",
           "format": "date-time",
           "type": "string"
+        },
+        "smb": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/smbreport.Report"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "SMB (file sharing) scan results."
+        },
+        "spice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/spicereport.Report"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What a SPICE server (the screen of a virtual machine) accepts without TLS. Its TLS port has a TLS report instead."
         },
         "ssh": {
           "anyOf": [
@@ -6005,6 +6222,137 @@
       ],
       "type": "object"
     },
+    "radiusreport.Policy": {
+      "description": "A network policy.",
+      "properties": {
+        "allows": {
+          "description": "Whether it lets in people who log in well. One that does not refuses everyone but a user whose own account allows it.",
+          "type": "boolean"
+        },
+        "certificates": {
+          "description": "The SHA-1 thumbprints of the certificates chosen for the methods that use TLS.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "methods": {
+          "description": "The ways of logging in that it accepts. Their primitives are the cryptography of their own; empty for one that works inside TLS.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Its name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "allows",
+        "certificates",
+        "methods",
+        "name"
+      ],
+      "type": "object"
+    },
+    "radiusreport.Server": {
+      "description": "Windows' RADIUS server.",
+      "properties": {
+        "file": {
+          "description": "Its settings file.",
+          "type": "string"
+        },
+        "policies": {
+          "description": "The network policies that are switched on, in the order that the server tries them.",
+          "items": {
+            "$ref": "#/$defs/radiusreport.Policy"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "file",
+        "policies"
+      ],
+      "type": "object"
+    },
+    "rdpreport.Report": {
+      "description": "Remote Desktop's own encryption, as the server accepts it in place of TLS.",
+      "properties": {
+        "ciphers": {
+          "description": "The ciphers the server accepts, the strongest first. One without primitives is no encryption.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        },
+        "notes": {
+          "description": "Sentences for you to read that help explain the results.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "problems": {
+          "description": "Sentences for you to read about anything that went wrong during the scan.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "rsa_key_bits": {
+          "description": "The size of the RSA key that the client's secret is encrypted with; null if not known.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "ciphers",
+        "notes",
+        "problems",
+        "rsa_key_bits"
+      ],
+      "type": "object"
+    },
+    "rdpreport.Settings": {
+      "description": "What the settings let a client use to connect to Remote Desktop.",
+      "properties": {
+        "ciphers": {
+          "description": "The ciphers of Remote Desktop's own encryption that a client can use in place of TLS, the strongest first; empty if it must use TLS.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        },
+        "login_first": {
+          "description": "Whether a client must log in before the session starts (Network Level Authentication).",
+          "type": "boolean"
+        },
+        "port": {
+          "description": "The port it listens on.",
+          "maximum": 65535,
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tls": {
+          "description": "Whether a client can use TLS.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ciphers",
+        "login_first",
+        "port",
+        "tls"
+      ],
+      "type": "object"
+    },
     "results.FailedTarget": {
       "description": "A target Hordwise could not scan.",
       "properties": {
@@ -6024,6 +6372,151 @@
       },
       "required": [
         "host",
+        "port"
+      ],
+      "type": "object"
+    },
+    "rustdeskreport.Key": {
+      "description": "A private key of RustDesk.",
+      "properties": {
+        "algorithm": {
+          "description": "Ed25519; empty if the key could not be read.",
+          "type": "string"
+        },
+        "file": {
+          "description": "The file it is in.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Whether the key proves who a computer is, or a RustDesk server.",
+          "examples": [
+            "computer",
+            "server"
+          ],
+          "type": "string"
+        },
+        "not_read": {
+          "description": "Why it could not be read; empty if it was.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "algorithm",
+        "file",
+        "kind",
+        "not_read"
+      ],
+      "type": "object"
+    },
+    "rustdeskreport.Machine": {
+      "description": "What a machine has of RustDesk.",
+      "properties": {
+        "keys": {
+          "description": "The private keys of the program and of the server. Nothing of them is kept but where they are.",
+          "items": {
+            "$ref": "#/$defs/rustdeskreport.Key"
+          },
+          "type": "array"
+        },
+        "program_use": {
+          "description": "running or not seen, for the program that shares the screen; empty if not known, or not there.",
+          "type": "string"
+        },
+        "server_use": {
+          "description": "The same for the RustDesk server.",
+          "type": "string"
+        },
+        "session": {
+          "description": "What protects a session through a RustDesk server: the key establishment, then the cipher. Empty if the machine has only the server.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        },
+        "settings": {
+          "description": "The settings of the program, for each user and for its service.",
+          "items": {
+            "$ref": "#/$defs/rustdeskreport.Settings"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "keys",
+        "program_use",
+        "server_use",
+        "session",
+        "settings"
+      ],
+      "type": "object"
+    },
+    "rustdeskreport.Report": {
+      "description": "What a RustDesk service is.",
+      "properties": {
+        "kind": {
+          "description": "A computer accepts direct IP access, which is not encrypted. Computers find each other through a server. Empty if it did not answer.",
+          "examples": [
+            "computer",
+            "server"
+          ],
+          "type": "string"
+        },
+        "notes": {
+          "description": "Sentences for you to read that help explain the results.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "problems": {
+          "description": "Sentences for you to read about anything that went wrong during the scan.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "server_detected": {
+          "description": "Whether the service answered as RustDesk does.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "notes",
+        "problems",
+        "server_detected"
+      ],
+      "type": "object"
+    },
+    "rustdeskreport.Settings": {
+      "description": "The settings of RustDesk for one user, or for its service.",
+      "properties": {
+        "direct_access": {
+          "description": "Whether other computers can connect straight to this one's address. RustDesk does not encrypt that.",
+          "type": "boolean"
+        },
+        "file": {
+          "description": "The file of its options. It may not be there, which means that every option has its usual value.",
+          "type": "string"
+        },
+        "not_read": {
+          "description": "Why the file could not be read; empty if it was.",
+          "type": "string"
+        },
+        "port": {
+          "description": "The port for it; null if it is off.",
+          "maximum": 65535,
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "direct_access",
+        "file",
+        "not_read",
         "port"
       ],
       "type": "object"
@@ -6105,7 +6598,7 @@
               "type": "null"
             }
           ],
-          "description": "The service's TLS scan results; null if none."
+          "description": "The service's TLS scan results; null if none. For a VNC server, the TLS inside VNC."
         },
         "transport": {
           "description": "What the port uses.",
@@ -6113,6 +6606,17 @@
             "tcp"
           ],
           "type": "string"
+        },
+        "vnc": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vncreport.Report"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What a VNC server offers; null for any other service."
         }
       },
       "required": [
@@ -6844,6 +7348,98 @@
       ],
       "type": "object"
     },
+    "smbreport.Report": {
+      "description": "SMB (file sharing) scan results.",
+      "properties": {
+        "ciphers": {
+          "description": "The ciphers the server accepts; empty if it cannot encrypt.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        },
+        "notes": {
+          "description": "Sentences for you to read that help explain the results.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "problems": {
+          "description": "Sentences for you to read about anything that went wrong during the scan.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "server_detected": {
+          "description": "Whether the server answered in SMB.",
+          "type": "boolean"
+        },
+        "versions": {
+          "description": "The versions the server accepts, the newest first. Their primitives are the algorithms that can sign messages.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "ciphers",
+        "notes",
+        "problems",
+        "server_detected",
+        "versions"
+      ],
+      "type": "object"
+    },
+    "smbreport.Side": {
+      "description": "One side of file sharing (SMB).",
+      "properties": {
+        "ciphers": {
+          "description": "The ciphers that can encrypt a connection, the preferred first; empty if no version allowed can encrypt.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        },
+        "encryption_required": {
+          "description": "Whether every connection must be encrypted. A setting of one share alone is not reported.",
+          "type": "boolean"
+        },
+        "file": {
+          "description": "Samba's settings file.",
+          "type": "string"
+        },
+        "server": {
+          "description": "Whether it is the side that shares this machine's files. The other uses files that other machines share.",
+          "type": "boolean"
+        },
+        "software": {
+          "description": "What shares the files.",
+          "examples": [
+            "Windows",
+            "Samba"
+          ],
+          "type": "string"
+        },
+        "versions": {
+          "description": "The versions allowed, the newest first. Their primitives are the algorithms that can sign messages.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "ciphers",
+        "encryption_required",
+        "server",
+        "software",
+        "versions"
+      ],
+      "type": "object"
+    },
     "softwarereport.Library": {
       "description": "A cryptography library.",
       "properties": {
@@ -6990,6 +7586,82 @@
       "required": [
         "manager",
         "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "spicereport.Channel": {
+      "description": "A kind of connection that a SPICE client makes.",
+      "properties": {
+        "name": {
+          "description": "What it is for.",
+          "type": "string"
+        },
+        "unencrypted": {
+          "description": "Whether the server accepts it without TLS. If not, it insists on TLS.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "unencrypted"
+      ],
+      "type": "object"
+    },
+    "spicereport.Report": {
+      "description": "What a SPICE server accepts without TLS.",
+      "properties": {
+        "channels": {
+          "description": "The connections that the server answered for. It hangs up when asked for one that the virtual machine does not have.",
+          "items": {
+            "$ref": "#/$defs/spicereport.Channel"
+          },
+          "type": "array"
+        },
+        "logins": {
+          "description": "The ways to log in without TLS. One without primitives is agreed later in the login; empty if the server insists on TLS.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        },
+        "notes": {
+          "description": "Sentences for you to read that help explain the results.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "problems": {
+          "description": "Sentences for you to read about anything that went wrong during the scan.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "rsa_key_bits": {
+          "description": "The size of the RSA key that encrypts the password; null if there is none.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "server_detected": {
+          "description": "Whether the server answered in SPICE.",
+          "type": "boolean"
+        },
+        "version": {
+          "description": "The protocol's version.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "channels",
+        "logins",
+        "notes",
+        "problems",
+        "rsa_key_bits",
+        "server_detected",
         "version"
       ],
       "type": "object"
@@ -7250,6 +7922,13 @@
             "$ref": "#/$defs/sshreport.AlgorithmReport"
           },
           "type": "array"
+        },
+        "group_exchange_bits": {
+          "description": "The size in bits of the smallest group the server gave for its diffie-hellman-group-exchange methods; null if it has none, or it was not measured.",
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "host_key_algorithms": {
           "description": "The host key signature algorithms offered, in order of preference.",
@@ -8711,6 +9390,17 @@
           },
           "type": "array"
         },
+        "windows_server": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vpnreport.WindowsServer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Windows' own VPN server (Routing and Remote Access); null if it is not set up."
+        },
         "wireguard": {
           "description": "The WireGuard tunnels.",
           "items": {
@@ -8723,6 +9413,95 @@
         "ipsec",
         "not_read",
         "wireguard"
+      ],
+      "type": "object"
+    },
+    "vpnreport.WindowsIPsecPolicy": {
+      "description": "A custom policy for how connections are set up (IKE).",
+      "properties": {
+        "encryption": {
+          "description": "The cipher.",
+          "type": "string"
+        },
+        "integrity": {
+          "description": "The hash.",
+          "type": "string"
+        },
+        "key_establishment": {
+          "$ref": "#/$defs/ikereport.AlgorithmReport",
+          "description": "The key establishment method."
+        }
+      },
+      "required": [
+        "encryption",
+        "integrity",
+        "key_establishment"
+      ],
+      "type": "object"
+    },
+    "vpnreport.WindowsServer": {
+      "description": "Windows' own VPN server.",
+      "properties": {
+        "running": {
+          "description": "Whether the service was running during the scan.",
+          "type": "boolean"
+        },
+        "types": {
+          "description": "The types of VPN it has, those that are off too.",
+          "items": {
+            "$ref": "#/$defs/vpnreport.WindowsVPNType"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "running",
+        "types"
+      ],
+      "type": "object"
+    },
+    "vpnreport.WindowsVPNType": {
+      "description": "A type of VPN of Windows' server.",
+      "properties": {
+        "custom_policy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vpnreport.WindowsIPsecPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The one policy allowed, if an administrator has set one; null where Windows' default ones apply."
+        },
+        "enabled": {
+          "description": "Whether it accepts connections, by its settings.",
+          "type": "boolean"
+        },
+        "encryption_level": {
+          "description": "What the server asks of the traffic's encryption (IKEv2 and L2TP). Windows' default is optional.",
+          "type": "string"
+        },
+        "name": {
+          "description": "The type.",
+          "examples": [
+            "IKEv2",
+            "SSTP",
+            "L2TP",
+            "PPTP"
+          ],
+          "type": "string"
+        },
+        "tls_elsewhere": {
+          "description": "Whether another machine in front of this one handles TLS (SSTP).",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "custom_policy",
+        "enabled",
+        "name",
+        "tls_elsewhere"
       ],
       "type": "object"
     },
