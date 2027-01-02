@@ -3,7 +3,7 @@
 // connecting itself is done by hostscan/services.go, and the subject says what to make
 // of the answers.
 //
-// Only a port or a program that hordwise knows to speak TLS is connected
+// Only a port or a program that Hordwise knows to speak TLS or VNC is connected
 // to: probes sent to an unknown program could upset it. Every other port is
 // listed as not checked. SSH is left out altogether, as the OpenSSH settings
 // answer for it.
@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/hordwise/hordwise/internal/data/report/netreport"
@@ -25,6 +26,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/tlsport"
 	"github.com/hordwise/hordwise/internal/scan/host/collecting"
 	"github.com/hordwise/hordwise/internal/scan/protocols/starttls"
+	"github.com/hordwise/hordwise/internal/scan/protocols/vnc"
 )
 
 const (
@@ -78,6 +80,26 @@ var tlsPrograms = map[string]string{
 	"proxmox-backup-proxy": protocolTLS, // Proxmox Backup Server's web pages and API
 	"mysqld":               protocolAuto, "mariadbd": protocolAuto, "postgres": starttls.Postgres,
 }
+
+// vncPrograms are VNC servers. They have other ports too (an X server's own, a web page for a viewer in
+// Java), which is why only those where VNC is usual are connected to (isVNCPort).
+//
+// Saying at once that it is VNC saves listening for its greeting, which is a connection more: some
+// servers block an address after five that do not log in.
+var vncPrograms = map[string]bool{
+	"xvnc": true, "xtigervnc": true, "x0vncserver": true, "x0tigervncserver": true, // TigerVNC
+	"xtightvnc": true, "tvnserver": true, // TightVNC
+	"winvnc": true, "winvnc4": true, // UltraVNC, and TigerVNC on Windows
+	"vncserver": true, "vncserver-x11-core": true, "xvnc-core": true, "vncserverui": true, // RealVNC
+	"x11vnc": true, "wayvnc": true, "krfb": true, "vino-server": true,
+	"screensharingd": true, // macOS Screen Sharing
+}
+
+// isVNCPort says whether a port is one that VNC servers usually have: 5900 and the number of the screen.
+func isVNCPort(port int) bool { return port >= 5900 && port <= 5999 }
+
+// vncUsualPorts are those where a silent server is taken to be VNC, whatever the program is called.
+var vncUsualPorts = vnc.Scanning{}.Ports()
 
 // forwarders are the programs that pass connections on to containers. Each container has its own
 // running copy, and two containers can have the same port at different addresses.
@@ -193,6 +215,11 @@ func (Collector) Targets(processes processreport.Result) []collecting.ProbeTarge
 		case slices.ContainsFunc(l.programs, processreport.IsQEMU) && spicereport.UsualPort(port):
 			// The screen of a virtual machine. QEMU's other ports are left alone: connecting to
 			// one for debuggers stops the machine (see UsualPort).
+			target.Protocol = protocolAuto
+		case isVNCPort(port) && slices.ContainsFunc(l.programs, func(program string) bool { return vncPrograms[programName(program)] }):
+			target.Protocol = netreport.ProtocolVNC
+		case slices.Contains(vncUsualPorts, strconv.Itoa(port)):
+			// Another VNC server, a container's, or macOS Screen Sharing, for which launchd listens.
 			target.Protocol = protocolAuto
 		case port == rustdeskreport.PortMain && slices.ContainsFunc(l.programs, func(program string) bool { return programName(program) == "hbbs" }):
 			// A RustDesk server. Its port for a network test is left alone, as it is a console for

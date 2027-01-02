@@ -3,7 +3,10 @@
 // showed.
 package servicereport
 
-import "github.com/hordwise/hordwise/internal/data/report/tlsreport"
+import (
+	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/vncreport"
+)
 
 // Check is the result of connecting to the services listening on the
 // machine, to see what they accept.
@@ -36,12 +39,15 @@ type Service struct {
 	Protocol     string `json:"protocol,omitempty"`
 	ProtocolName string `json:"protocol_name,omitempty"`
 
-	// NotChecked says why there is no result: not connected to, or no TLS
-	// there.
+	// NotChecked says why there is no result: not connected to, or nothing
+	// there that Hordwise reads (TLS and VNC). It is empty if the service answered.
 	NotChecked string `json:"not_checked,omitempty"`
 
 	// TLS is what the service accepted, if it speaks TLS.
 	TLS *tlsreport.Report `json:"tls"`
+
+	// VNC is what a VNC server offers. TLS is then the TLS inside VNC, nil if it has none.
+	VNC *vncreport.Report `json:"vnc"`
 
 	// Sites are the answers for other host names on this port, where a web
 	// server holds several sites (virtual hosts) and one answers differently
@@ -54,6 +60,9 @@ type Service struct {
 	// tried only the first 10 names").
 	NamesSkipped []string `json:"names_skipped"`
 }
+
+// Answered says whether connecting to the service showed what it accepts.
+func (s Service) Answered() bool { return s.TLS != nil || s.VNC != nil }
 
 // SiteResult is what a service accepted when a host name was sent that
 // differs from the default site's answer.

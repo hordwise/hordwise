@@ -175,26 +175,10 @@ func (s Subject) Draw(report *netreport.Service, v *judgement.Report, all subjec
 	sized := slices.ContainsFunc(vnc.SecurityTypes, vncreport.TypeReport.HasKey)
 	rows := [][]string{}
 	for _, t := range vnc.SecurityTypes {
-		size := ""
-		if t.HasKey() {
-			size = "not known"
-		}
-		if t.KeyBits > 0 {
-			size = itoa(int(t.KeyBits)) + " bits"
-		}
-		// VeNCrypt and its certificate subtypes (260 to 262) are judged by
-		// the TLS scan; anything else without a verdict is not assessed.
-		verdict := d.NotAssessed("")
-		if t.Plain() {
-			verdict = d.NotAssessed("no cryptography")
-		}
-		if vncreport.UsesScannedTLS(t) && tlsReport == nil {
-			verdict = d.NotAssessed("its TLS was not read")
-		} else if vncreport.UsesScannedTLS(t) {
+		judged := v.Of(vncreport.PartSecurityType, t.Name)
+		size, verdict := TypeCells(t, judged, tlsReport != nil, d)
+		if vncreport.UsesScannedTLS(t) && tlsReport != nil && judged.Classification == "" {
 			verdict = "see the TLS sections below"
-		}
-		if judged := v.Of(vncreport.PartSecurityType, t.Name); judged.Classification != "" {
-			verdict = d.VerdictCell(judged)
 		}
 		row := []string{t.Name, size, verdict}
 		if !sized {
@@ -215,6 +199,31 @@ func (s Subject) Draw(report *netreport.Service, v *judgement.Report, all subjec
 	d.Notes(notes, nil)
 }
 
+// TypeCells are a security type's key size ("" if it has no key) and its verdict, for a table. judged
+// is the policy's verdict, if it has one; tlsRead says whether the scan read the server's TLS.
+//
+// VeNCrypt and its certificate subtypes (260 to 262) are judged by the TLS that was read; anything
+// else without a verdict is not assessed.
+func TypeCells(t vncreport.TypeReport, judged judgement.Verdict, tlsRead bool, d subject.Drawing) (size, verdict string) {
+	switch {
+	case t.KeyBits > 0:
+		size = itoa(int(t.KeyBits)) + " bits"
+	case t.HasKey():
+		size = "not known"
+	}
+	switch {
+	case judged.Classification != "":
+		verdict = d.VerdictCell(judged)
+	case vncreport.UsesScannedTLS(t) && !tlsRead:
+		verdict = d.NotAssessed("its TLS was not read")
+	case t.Plain():
+		verdict = d.NotAssessed("no cryptography")
+	default:
+		verdict = d.NotAssessed("")
+	}
+	return size, verdict
+}
+
 // AddToCBOM adds a protocol component for VNC, which lists the security
 // types as properties and points at the RSA keys and Diffie-Hellman groups
 // the server revealed, then the components of its TLS report, if it has
@@ -222,38 +231,43 @@ func (s Subject) Draw(report *netreport.Service, v *judgement.Report, all subjec
 func (Subject) AddToCBOM(report *netreport.Service, b subject.CBOM) {
 	vnc := report.VNC
 	if len(vnc.SecurityTypes) > 0 {
-		assets := []subject.Asset{}
-		properties := []subject.Property{}
-		for _, t := range vnc.SecurityTypes {
-			properties = append(properties, subject.Property{Name: "hordwise:vnc-security-type", Value: t.Name})
-			if t.ID == int(vncreport.TypePassword) && !t.Subtype {
-				assets = append(assets, subject.Algorithm{Name: "DES", Role: subject.Encryption, Primitives: t.Cryptography()})
-			}
-			if t.ID == int(vncreport.TypeAppleSRP) && !t.Subtype { // its group is sent only after a user name
-				name := "SRP (VNC " + t.Name + ")"
-				assets = append(assets, subject.Algorithm{Ref: "algorithm:vnc:" + name, Name: name, Role: subject.KeyEstablishment, Primitives: t.Cryptography()})
-			}
-			if t.KeyBits == 0 {
-				continue
-			}
-			name := "RSA-" + itoa(int(t.KeyBits)) + " (VNC " + t.Name + ")"
-			if t.ID == int(vncreport.TypeApple) {
-				name = "Diffie-Hellman " + itoa(int(t.KeyBits)) + " bits (VNC)"
-			}
-			assets = append(assets, subject.Algorithm{Ref: "algorithm:vnc:" + name, Name: name, Role: subject.KeyEstablishment, Primitives: t.Cryptography()})
-		}
-		b.AddProtocol(subject.ProtocolComponent{
-			Ref:        "protocol:VNC",
-			Name:       "VNC (RFB " + vnc.ProtocolVersion + ")",
-			Kind:       "other",
-			Properties: properties,
-			Assets:     assets,
-		})
+		b.AddProtocol(Component(vnc))
 	}
 	b.AddNotes(vnc.Notes, vnc.Problems)
 	if report.TLS != nil {
 		b.AddTLS(report.TLS, subject.TLSMode{})
 		b.AddNotes(report.TLS.Notes, report.TLS.Problems)
+	}
+}
+
+// Component is a VNC server for the CBOM: its security types as properties, and the cryptography they use.
+func Component(vnc *vncreport.Report) subject.ProtocolComponent {
+	assets := []subject.Asset{}
+	properties := []subject.Property{}
+	for _, t := range vnc.SecurityTypes {
+		properties = append(properties, subject.Property{Name: "hordwise:vnc-security-type", Value: t.Name})
+		if t.ID == int(vncreport.TypePassword) && !t.Subtype {
+			assets = append(assets, subject.Algorithm{Name: "DES", Role: subject.Encryption, Primitives: t.Cryptography()})
+		}
+		if t.ID == int(vncreport.TypeAppleSRP) && !t.Subtype { // its group is sent only after a user name
+			name := "SRP (VNC " + t.Name + ")"
+			assets = append(assets, subject.Algorithm{Ref: "algorithm:vnc:" + name, Name: name, Role: subject.KeyEstablishment, Primitives: t.Cryptography()})
+		}
+		if t.KeyBits == 0 {
+			continue
+		}
+		name := "RSA-" + itoa(int(t.KeyBits)) + " (VNC " + t.Name + ")"
+		if t.ID == int(vncreport.TypeApple) {
+			name = "Diffie-Hellman " + itoa(int(t.KeyBits)) + " bits (VNC)"
+		}
+		assets = append(assets, subject.Algorithm{Ref: "algorithm:vnc:" + name, Name: name, Role: subject.KeyEstablishment, Primitives: t.Cryptography()})
+	}
+	return subject.ProtocolComponent{
+		Ref:        "protocol:VNC",
+		Name:       "VNC (RFB " + vnc.ProtocolVersion + ")",
+		Kind:       "other",
+		Properties: properties,
+		Assets:     assets,
 	}
 }
 

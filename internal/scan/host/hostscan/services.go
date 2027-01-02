@@ -22,6 +22,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/processreport"
 	"github.com/hordwise/hordwise/internal/data/report/servicereport"
 	"github.com/hordwise/hordwise/internal/data/report/tlsreport"
+	"github.com/hordwise/hordwise/internal/data/report/vncreport"
 	"github.com/hordwise/hordwise/internal/scan/host/collecting"
 	"github.com/hordwise/hordwise/internal/scan/host/collectors/schannel"
 	"github.com/hordwise/hordwise/internal/scan/host/containers"
@@ -49,8 +50,11 @@ var probesLimit = 20 * time.Minute // tests make it shorter
 // names a web server answers to on each port.
 func probeServices(report *machinereport.Report, root string, processes *processreport.Result) {
 	if processes == nil {
-		if runtime.GOOS == "darwin" {
-			return // collectRunning has said so
+		if runtime.GOOS == "darwin" { // collectRunning has said so
+			if service, listening := screenSharing(net.JoinHostPort("127.0.0.1", screenSharingPort)); listening {
+				report.ServiceCheck = &servicereport.Check{Services: []servicereport.Service{service}}
+			}
+			return
 		}
 		report.Problems = append(report.Problems, "Hordwise did not check the listening services, as it could not read the running programs")
 		return
@@ -122,6 +126,29 @@ func probeServices(report *machinereport.Report, root string, processes *process
 	}
 	report.ServiceCheck = check
 	schannel.ServicesChecked(report)
+}
+
+// screenSharingPort is the port of macOS Screen Sharing, which cannot be changed.
+const screenSharingPort = "5900"
+
+// screenSharing checks macOS Screen Sharing at the address, the one service of a Mac that is looked for.
+// Which programs listen is not read on macOS, but Apple's server says what it is by its version. Any
+// other server there has no name. listening is false if nothing takes connections.
+func screenSharing(address string) (service servicereport.Service, listening bool) {
+	conn, err := connect.Dial(nil, "tcp", address, probeTimeout)
+	if err != nil {
+		return service, false
+	}
+	conn.Close()
+	host, port, _ := net.SplitHostPort(address)
+	target := collecting.ProbeTarget{ReportService: servicereport.Service{Transport: netreport.TransportTCP, Address: host,
+		Programs: []string{processreport.UnknownProgram}, Protocol: netreport.ProtocolVNC}}
+	target.Port, _ = strconv.Atoi(port)
+	probeNamed(&target, "")
+	if target.VNC != nil && target.VNC.ProtocolVersion == vncreport.AppleVersion {
+		target.Programs, target.Application = []string{"screensharingd"}, "Screen Sharing"
+	}
+	return target.ReportService, true
 }
 
 // addTargets adds the services found in a container (or on the machine itself,
@@ -331,7 +358,7 @@ func webNames(root string, certificates []certreport.MachineCertificate, contain
 // and the others are compared with it. A port that did not answer for any
 // other reason, such as one that does not speak TLS, is left alone.
 func probeSites(service *collecting.ProbeTarget, names []string, already string, refused bool) {
-	if service.TLS == nil && !refused {
+	if service.VNC != nil || service.TLS == nil && !refused { // VNC has no sites (see attempt)
 		return
 	}
 	original := service.NotChecked
@@ -432,8 +459,10 @@ func attempt(service *collecting.ProbeTarget, name string) (done bool, failure s
 		RedirectCheck: scanner.RedirectOff, QUICCheck: scanner.QUICCheckOff,
 		// Anything that greets as MySQL is left alone, unless it is
 		// the database server itself, on loopback. Once is enough for a
-		// port: what listens there does not change with the name sent.
-		StopAtMySQL: !service.IsMySQLServer && service.Speaks == "",
+		// port: what listens there does not change with the name sent. A
+		// VNC scan needs no such look, as it reads the greeting first and
+		// goes no further with any other.
+		StopAtMySQL: !service.IsMySQLServer && service.Speaks == "" && protocol != netreport.ProtocolVNC,
 	})
 	if err == nil { // after an error the port may not have been listened to
 		service.Speaks = result.Protocol
@@ -451,6 +480,15 @@ func attempt(service *collecting.ProbeTarget, name string) (done bool, failure s
 		return true, ""
 	case err != nil:
 		return false, err.Error()
+	case result.VNC != nil:
+		// Settled whatever it says, and never asked again with another name: VNC has no use for
+		// one, and some servers block an address after five connections that do not log in.
+		if len(result.VNC.SecurityTypes) == 0 {
+			service.NotChecked = noSecurityTypes(result.VNC)
+			return true, ""
+		}
+		service.ProtocolName, service.VNC, service.TLS = result.ProtocolName, result.VNC, result.TLS
+		return true, ""
 	case result.TLS == nil:
 		service.NotChecked = "not TLS (" + result.ProtocolName + ")"
 		return true, ""
@@ -462,6 +500,18 @@ func attempt(service *collecting.ProbeTarget, name string) (done bool, failure s
 	}
 	service.ProtocolName, service.TLS = result.ProtocolName, result.TLS
 	return true, ""
+}
+
+// noSecurityTypes says why a VNC server showed nothing of what it offers.
+func noSecurityTypes(report *vncreport.Report) string {
+	if len(report.Problems) == 0 {
+		return "the VNC server listed no security types"
+	}
+	// The server's own reason goes in brackets, as the sentence this ends in has a colon.
+	if reason, found := strings.CutPrefix(report.Problems[0], vncreport.RefusedProblem+": "); found {
+		return vncreport.RefusedProblem + " (" + reason + ")"
+	}
+	return report.Problems[0]
 }
 
 // acceptedAVersion says whether the scan got as far as a TLS version.

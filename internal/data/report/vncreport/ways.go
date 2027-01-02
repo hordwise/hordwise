@@ -1,5 +1,7 @@
 package vncreport
 
+import "slices"
+
 // This file says which of a server's security types lead to the TLS that the scan
 // examined. The scanner asks, to know whether a second handshake is needed, and so
 // does the judging, to say whether there is another way in.
@@ -10,6 +12,17 @@ package vncreport
 // and 117 of UltraVNC are not ways in at all.
 func UsesScannedTLS(t TypeReport) bool {
 	return (!t.Subtype && t.ID == 19) || (t.Subtype && t.ID >= 260 && t.ID <= 262)
+}
+
+// OffersTLS says whether any of the security types uses TLS, with or without a certificate. A
+// report lists VeNCrypt by its subtypes, of which only Plain has none.
+func OffersTLS(types []TypeReport) bool {
+	return slices.ContainsFunc(types, func(t TypeReport) bool {
+		if t.Subtype {
+			return !t.Plain()
+		}
+		return t.ID == int(TypeTLS) || t.ID == int(TypeVeNCrypt)
+	})
 }
 
 // RefusedProblem starts the problem that says the server turned the scan away.

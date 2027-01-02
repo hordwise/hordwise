@@ -48,9 +48,9 @@ const (
 )
 
 // ServicesChecked points the note at the services that this scan connected to, once any
-// of them has answered over TLS. A scan over the network is then not needed.
+// of them has answered over TLS. (A VNC server's TLS is never SChannel's.) A scan over the network is then not needed.
 func ServicesChecked(report *machinereport.Report) {
-	if report.ServiceCheck == nil || !slices.ContainsFunc(report.ServiceCheck.Services, func(s servicereport.Service) bool { return s.TLS != nil }) {
+	if report.ServiceCheck == nil || !slices.ContainsFunc(report.ServiceCheck.Services, func(s servicereport.Service) bool { return s.TLS != nil && s.VNC == nil }) {
 		return
 	}
 	for i, note := range report.Notes {

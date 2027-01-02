@@ -284,3 +284,23 @@ func TestTargetsOfAnyDesk(t *testing.T) {
 		}
 	}
 }
+
+// TestTargetsOfVNC: a VNC server is known by its program or its port. Its other ports are left alone, and
+// a virtual machine's screen is looked at, as it can be SPICE.
+func TestTargetsOfVNC(t *testing.T) {
+	targets := (Collector{}).Targets(processreport.Result{Processes: []processreport.Process{
+		{Program: "/usr/bin/Xtigervnc", Ports: []int{5901, 5950, 6001}},
+		{Program: "/usr/bin/docker-proxy", Ports: []int{5902, 5951}},
+		{Program: "/sbin/launchd", Ports: []int{5900}},
+		{Program: "/usr/bin/qemu-system-x86_64", Ports: []int{5903}},
+		{Program: "tvnserver.exe", Ports: []int{5800, 5904}},
+	}})
+	got := []string{}
+	for _, target := range targets {
+		got = append(got, strconv.Itoa(target.Port)+" "+target.Protocol+target.NotChecked)
+	}
+	none := " " + servicereport.NotRecognised
+	if want := []string{"5800" + none, "5900 auto", "5901 vnc", "5902 auto", "5903 auto", "5904 vnc", "5950 vnc", "5951" + none, "6001" + none}; !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}

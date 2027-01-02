@@ -6583,7 +6583,7 @@
               "type": "null"
             }
           ],
-          "description": "The service's TLS scan results; null if none."
+          "description": "The service's TLS scan results; null if none. For a VNC server, the TLS inside VNC."
         },
         "transport": {
           "description": "What the port uses.",
@@ -6591,6 +6591,17 @@
             "tcp"
           ],
           "type": "string"
+        },
+        "vnc": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vncreport.Report"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What a VNC server offers; null for any other service."
         }
       },
       "required": [
@@ -6599,7 +6610,8 @@
         "port",
         "programs",
         "sites",
-        "tls"
+        "tls",
+        "vnc"
       ],
       "type": "object"
     },

@@ -47,11 +47,16 @@ type page struct {
 	lines           []string
 }
 
-func (p *page) add(line string)                 { p.lines = append(p.lines, line) }
-func (p *page) Heading(text string)             { p.add(text) }
-func (p *page) Explain(text string)             { p.add(text) }
-func (p *page) Note(text string)                { p.add(text) }
-func (p *page) Subheading(text string)          { p.add(text) }
+func (p *page) add(line string)               { p.lines = append(p.lines, line) }
+func (p *page) Heading(text string)           { p.add(text) }
+func (p *page) Explain(text string)           { p.add(text) }
+func (p *page) Note(text string)              { p.add(text) }
+func (p *page) Subheading(text string)        { p.add(text) }
+func (p *page) VerdictColumn() string         { return "COMPLIANCE" }
+func (p *page) NotAssessed(why string) string { return "not assessed " + why }
+func (p *page) NamedTable(_ int, columns []string, rows [][]string) {
+	p.HeadedTable(0, append([][]string{columns}, rows...))
+}
 func (p *page) AnswerText(answer string) string { return "answer " + answer }
 func (p *page) LongList(label string, items []string) string {
 	return label + ": " + strings.Join(items, ", ")
