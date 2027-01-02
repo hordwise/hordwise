@@ -95,7 +95,7 @@ func mdContents(sections, anchors []string) string {
 // headingWords are the words of the headings that keep capitals of their
 // own in sentence case: abbreviations, and names with their own spelling.
 var headingWords = map[string]string{
-	"TLS": "TLS", "SSH": "SSH", "IKE": "IKE", "PPTP": "PPTP", "VPN": "VPN",
+	"TLS": "TLS", "SSH": "SSH", "IKE": "IKE", "PPTP": "PPTP", "VPN": "VPN", "RADIUS": "RADIUS",
 	"HTTPS": "HTTPS", "PRF": "PRF", "CNG": "CNG", "IDS": "IDs",
 	".NET": ".NET", "NET": "Net", "ORACLE": "Oracle", "OPENSSL": "OpenSSL",
 	"SCHANNEL": "SChannel", "JAVA": "Java", "WINDOWS": "Windows", "QUIC": "QUIC",
@@ -106,7 +106,9 @@ var headingWords = map[string]string{
 
 // headingNames are the headings that are a name as a whole, though their words
 // are ordinary ones in other headings ("Disk and boot").
-var headingNames = map[string]string{"SECURE BOOT": "Secure Boot", ".NET FRAMEWORK": ".NET Framework"}
+var headingNames = map[string]string{"SECURE BOOT": "Secure Boot", ".NET FRAMEWORK": ".NET Framework",
+	"REMOTE DESKTOP": "Remote Desktop", "REMOTE DESKTOP WITH TLS": "Remote Desktop with TLS", "REMOTE DESKTOP WITHOUT TLS": "Remote Desktop without TLS",
+	"RADIUS SERVER (NETWORK POLICY SERVER)": "RADIUS server (Network Policy Server)"}
 
 // sentenceCase turns a heading in capitals into sentence case: the first
 // word starts with a capital, the others are in small letters, except the

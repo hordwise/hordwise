@@ -155,7 +155,7 @@ Settings often say more than versions.
 
 - **FIPS mode**, and **Red Hat's crypto policy**: its name, and the groups,
   signature schemes and SSH algorithms for each library. Kerberos's encryption types
-  come from the policy or `krb5.conf` (whichever is first), or Windows' registry (SMB's too; Samba's `smb.conf`).
+  come from the policy or `krb5.conf` (whichever is first), or Windows' registry (SMB's and Remote Desktop's too; Samba's `smb.conf`).
 - **`openssl.cnf`**: which providers are on (one can give ML-KEM to an OpenSSL
   before 3.5, and an old FIPS one take it away), whether the crypto policy is included, and TLS settings for
   every connection. Files and folders it includes are read as though they
@@ -199,9 +199,9 @@ Settings often say more than versions.
   known only to the machines that trust it, and its roots let the
   environment CBOM complete server chains.
 - **The machine's own certificates:** those in the usual certificate folders
-  and those named in the settings of common services (nginx, Apache,
-  Postfix, PostgreSQL and others), and on Windows the machine's certificate
-  stores, Remote Desktop's and IIS's. For each certificate the report gives
+  and those in the settings of common services (nginx, Apache,
+  Postfix and others), and on Windows the machine's certificate
+  stores, Remote Desktop's, IIS's and RADIUS's. For each certificate the report gives
   the key, the signature, the chain and **where the private key is** (a
   file, the TPM, a smart card). Private keys are never opened: a key file
   is only checked to exist.
@@ -215,8 +215,7 @@ stops before the secret. It takes the kind of key from what comes first: the
 PEM label, the public modulus of an RSA or DSA key, the algorithm of a PKCS #8
 key, or the public key that OpenSSH and PuTTY files keep in clear. For an EC
 key in OpenSSL's own form, the curve follows from the key's length. An SSH key
-with its `.pub` file beside it is not opened. The operating system still caches
-whole disk blocks. In a file with certificates too, the
+with its `.pub` file beside it is not opened. The system still caches whole disk blocks. In a file with certificates, the
 key's lines are passed over, not decoded. An RSA modulus also identifies the key's certificate.
 
 Hordwise reads OpenPGP package-signing keys itself. It judges a composite one by

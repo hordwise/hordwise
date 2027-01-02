@@ -68,6 +68,7 @@ func ReadSystem() *Result {
 	bindings := ReadWindowsServices(machine)
 	folder, shown := iisSettingsFolder()
 	bindings = append(bindings, result.readIISFTP(folder, shown)...)
+	bindings = append(bindings, readRADIUS()...)
 	result.AttachWindowsServices(bindings)
 	return result
 }

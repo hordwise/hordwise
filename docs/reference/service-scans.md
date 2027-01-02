@@ -176,6 +176,19 @@ sends only the first message of a connection, about 12 times, and never logs in.
   [machine scan](machine-vpn-disk.md#file-sharing-smb) of Windows or Samba shows it.
 - **SMB over QUIC** uses TLS. Scan UDP port 443 with `--protocol quic`.
 
+### Remote Desktop
+
+Hordwise scans the TLS of a Remote Desktop server, then asks whether it also accepts the older encryption that Remote
+Desktop had before TLS. It makes up to five more connections, and never logs in.
+
+- **Most servers refuse it**, and a note says so.
+- **A server that accepts it** has a part of its own in the report, *Remote Desktop without TLS*. It lists the ciphers,
+  Triple DES and RC4, which are non-compliant, and the size of the RSA key that protects the session.
+- **The readiness answer counts both parts**, as the client chooses which to use.
+- **An RD Gateway** is ordinary HTTPS. Scan port 443, and UDP port 3391 with `--protocol dtls`.
+
+A [machine scan](machine-remote-access.md) shows the same from the settings.
+
 ### Other notes
 
 - **VNC:** each security type is reported, and no password is sent. Hordwise makes

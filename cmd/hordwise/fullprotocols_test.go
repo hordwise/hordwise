@@ -12,6 +12,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/netreport"
 	"github.com/hordwise/hordwise/internal/data/report/oraclereport"
 	"github.com/hordwise/hordwise/internal/data/report/pptpreport"
+	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
 	"github.com/hordwise/hordwise/internal/data/report/settingreport"
 	"github.com/hordwise/hordwise/internal/data/report/smbreport"
 	"github.com/hordwise/hordwise/internal/data/report/sshreport"
@@ -77,6 +78,13 @@ func protocolServers() map[string]func(r *netreport.Service) {
 			r.SMB = &smbreport.Report{ServerDetected: true, Versions: []settingreport.Algorithm{{Name: smbreport.Version311, Primitives: []string{"AES-GMAC", "AES-CMAC", "HMAC-SHA-256"}},
 				{Name: smbreport.Version1, Primitives: []string{"MD5"}}}, Ciphers: []settingreport.Algorithm{smbreport.AES256GCM, smbreport.AES128CCM},
 				Notes: []string{"A note."}, Problems: []string{"A problem."}}
+		},
+		"rdp": func(r *netreport.Service) { // it accepts TLS too
+			r.StartTLS, r.TLS = "rdp", oldTLS()
+			r.RDP = &rdpreport.Report{Ciphers: []settingreport.Algorithm{rdpreport.TripleDES, rdpreport.RC4With40, rdpreport.Unencrypted}, RSAKeyBits: 512, Notes: []string{"A note."}, Problems: []string{"A problem."}}
+		},
+		"rdp-open": func(r *netreport.Service) {
+			r.StartTLS, r.RDP = "rdp", &rdpreport.Report{Ciphers: []settingreport.Algorithm{rdpreport.Unencrypted}}
 		},
 		"ssh": func(r *netreport.Service) {
 			r.SSH = &sshreport.Report{ServerBanner: "SSH-2.0-OpenSSH_10.2", KeyEstablishment: sshKex, HostKeyAlgorithms: sshHostAlgorithms, ExtensionMarkers: sshMarkers, Encryption: sshCiphers, MAC: sshMACs, Compression: sshNone,

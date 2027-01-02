@@ -287,6 +287,13 @@ Oracle Net without TLS is detected automatically on port 1521, or scanned with `
 ### RDP
 
 - a remote desktop service, port 3389.
+- Windows Server 2016, 2019, 2022, 2025 and the 2028 preview refused Remote Desktop's own encryption as they were set (2027-01-02).
+- Windows Server 2022 and the 2028 preview: 24 combinations of security layer, encryption level and NLA each. The network scan and the machine scan agreed on the three that both were run on.
+- xrdp on Ubuntu 26.04: five combinations of `security_layer` and `crypt_level`, each reported as it was set.
+
+### RD Gateway
+
+- Windows Server 2022: HTTPS on port 443, and DTLS on UDP port 3391. The machine scan named both.
 
 ### Windows Server
 

@@ -267,6 +267,96 @@
       "reasons": null
     },
     {
+      "part": "rdp_key_transport",
+      "item": "RSA key transport",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RSA-key-transport"
+          ],
+          "text": "recorded traffic is at risk"
+        }
+      ]
+    },
+    {
+      "part": "rdp_cipher",
+      "item": "Triple DES",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "3DES"
+          ],
+          "text": "64-bit block size; deprecated"
+        },
+        {
+          "primitives": [
+            "HMAC-SHA-1"
+          ],
+          "text": "being phased out"
+        }
+      ]
+    },
+    {
+      "part": "rdp_cipher",
+      "item": "RC4 with 128-bit keys",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "RC4"
+          ],
+          "text": "broken, and deprecated by the standards for TLS, SSH and Kerberos"
+        },
+        {
+          "primitives": [
+            "MD5"
+          ],
+          "text": "broken"
+        }
+      ]
+    },
+    {
+      "part": "radius_method",
+      "item": "EAP-MS-CHAP v2",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "DES"
+          ],
+          "text": "56-bit key; broken"
+        }
+      ]
+    },
+    {
+      "part": "radius_method",
+      "item": "PAP",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "MD5"
+          ],
+          "text": "broken"
+        }
+      ]
+    },
+    {
+      "part": "radius_method",
+      "item": "MS-CHAP v2",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "DES"
+          ],
+          "text": "56-bit key; broken"
+        }
+      ]
+    },
+    {
       "part": "machine_certificate_key",
       "item": "d000000000000000000000000000000000000000000000000000000000000000",
       "classification": "non-compliant",
@@ -374,6 +464,8 @@
     "Windows' default for Kerberos: allows encryption type arcfour-hmac (RC4: broken, and deprecated by the standards for TLS, SSH and Kerberos; HMAC-MD5: broken)",
     "Samba file sharing (SMB): allows SMB 1 (MD5: broken)",
     "Windows file sharing (SMB): allows SMB 1 (MD5: broken)",
+    "Remote Desktop: allows RSA key transport (RSA key transport: recorded traffic is at risk); cipher Triple DES (3DES: 64-bit block size; deprecated; HMAC-SHA-1: being phased out); cipher RC4 with 128-bit keys (RC4: broken, and deprecated by the standards for TLS, SSH and Kerberos; MD5: broken)",
+    "RADIUS server (Network Policy Server): allows login with EAP-MS-CHAP v2 (DES: 56-bit key; broken); login with PAP (MD5: broken); login with MS-CHAP v2 (DES: 56-bit key; broken)",
     "Windows VPN server allows IKEv2 key establishment: ECP-384 (NIST P-384) (P-384: quantum-vulnerable)",
     "Windows VPN server allows L2TP key establishment: ECP-384 (NIST P-384) (P-384: quantum-vulnerable)",
     "Machine certificate CN=log encryption (HKLM\\SOFTWARE\\Microsoft\\SystemCertificates\\MY): key RSA 2048 bits (quantum-vulnerable)",

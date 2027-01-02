@@ -135,6 +135,7 @@ func collectContainerCertificates(report *machinereport.Report, kept *state, roo
 type serviceSigns struct {
 	programs []string
 	port     int
+	udp      bool // whether port is a UDP port
 }
 
 // DescribeIn (exported for the tests) does the same for a running container's
@@ -169,8 +170,8 @@ func DescribeIn(read *certificates.Result, now time.Time, container string) (des
 		}
 		entrySigns := []serviceSigns{}
 		for _, use := range own.Services {
-			entry.UsedBy = append(entry.UsedBy, certreport.Service{Service: use.Service, Config: use.Config, Host: use.Host, Note: use.Note})
-			entrySigns = append(entrySigns, serviceSigns{programs: use.Programs, port: use.Port})
+			entry.UsedBy = append(entry.UsedBy, certreport.Service{Service: use.Service, Config: use.Config, Host: use.Host, Note: use.Note, UDP: use.UDP})
+			entrySigns = append(entrySigns, serviceSigns{programs: use.Programs, port: use.Port, udp: use.UDP})
 		}
 		key := entry.SHA256Fingerprint + "|" + own.Store + "|" + own.Owner + "|" + container
 		if seen[key] {

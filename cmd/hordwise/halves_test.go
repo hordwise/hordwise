@@ -106,6 +106,12 @@ func TestEveryProtocolIsJudged(t *testing.T) {
 	for _, own := range list.All().OwnProtocols() {
 		judged = append(judged, own.Protocol())
 	}
+	// Remote Desktop is scanned as TLS, and that scan fills in a part of its own too.
+	remoteDesktop := slices.Index(judged, starttls.RDP)
+	if remoteDesktop < 0 {
+		t.Fatal("no subject judges Remote Desktop's own encryption")
+	}
+	judged = slices.Delete(judged, remoteDesktop, remoteDesktop+1)
 	if got := ownParts(scanner.AllProtocols(), throughTLS...); !slices.Equal(got, judged) {
 		t.Errorf("the protocols scanned are %q, and those judged are %q", got, judged)
 	}

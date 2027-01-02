@@ -3,8 +3,11 @@ package certificates
 import (
 	"encoding/hex"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/hordwise/hordwise/internal/scan/host/npsconf"
 )
 
 // serviceRegistry is a registry of binary and number values, by key and name.
@@ -139,5 +142,54 @@ func TestWindowsServices(t *testing.T) {
 	}
 	if len(result.Problems) != 1 || !strings.Contains(result.Problems[0], "Remote Desktop") {
 		t.Errorf("problems: %v", result.Problems)
+	}
+}
+
+// TestGateway: RD Gateway is told from IIS, whose identifier it has, by its port, and uses the same
+// certificate over UDP.
+func TestGateway(t *testing.T) {
+	hash, _ := hex.DecodeString("aabbccddeeff00112233445566778899aabbccdd")
+	iis, _ := hex.DecodeString("81e1c34d4be1214ab02259fc669b0914")
+	read := func(more serviceRegistry) string {
+		registry := serviceRegistry{}
+		for _, name := range []string{"0.0.0.0:443", "[::]:443", "0.0.0.0:8443"} {
+			registry[httpKey+`\SslBindingInfo\`+name+"|SslCertHash"], registry[httpKey+`\SslBindingInfo\`+name+"|AppId"] = hash, iis
+		}
+		for name, value := range more {
+			registry[name] = value
+		}
+		names := []string{}
+		for _, b := range ReadWindowsServices(registry) {
+			name := b.Service + " " + strconv.Itoa(b.Port)
+			if b.UDP {
+				name += " UDP"
+			}
+			names = append(names, name)
+		}
+		slices.Sort(names)
+		return strings.Join(slices.Compact(names), ", ")
+	}
+	const start, both = gatewayStart + "|Start", "RD Gateway and IIS (HTTP.sys) "
+	for name, c := range map[string]struct {
+		settings serviceRegistry
+		want     string
+	}{
+		"no gateway":   {nil, "IIS (HTTP.sys) 443, IIS (HTTP.sys) 8443"},
+		"switched off": {serviceRegistry{start: {4, 0, 0, 0}}, "IIS (HTTP.sys) 443, IIS (HTTP.sys) 8443"},
+		"no settings":  {serviceRegistry{start: {2, 0, 0, 0}}, "IIS (HTTP.sys) 8443, " + both + "443"},
+		"with UDP":     {serviceRegistry{start: {2, 0, 0, 0}, gatewayKey + "|IsUdpEnabled": {1, 0, 0, 0}}, "IIS (HTTP.sys) 8443, RD Gateway (DTLS) 3391 UDP, " + both + "443"},
+		"other ports": {serviceRegistry{start: {2, 0, 0, 0}, gatewayKey + "|HttpsPort": {0xfb, 0x20, 0, 0}, gatewayKey + "|IsUdpEnabled": {1, 0, 0, 0}, gatewayKey + "|UdpPort": {0x40, 0x0d, 0, 0}},
+			"IIS (HTTP.sys) 443, RD Gateway (DTLS) 3392 UDP, " + both + "8443"},
+	} {
+		if got := read(c.settings); got != c.want {
+			t.Errorf("%s: %s, want %s", name, got, c.want)
+		}
+	}
+}
+
+func TestRADIUSBindings(t *testing.T) {
+	got := radiusBindings([]npsconf.Policy{{Name: "None"}, {Name: "Wi-Fi", Certificates: []string{"AA", "BB"}}}, "ias.xml")
+	if len(got) != 2 || got[1].Thumbprint != "BB" || got[0].Where != "ias.xml (policy Wi-Fi)" || !got[0].UDP || got[0].Port != 1812 {
+		t.Errorf("got %+v", got)
 	}
 }

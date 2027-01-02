@@ -698,6 +698,10 @@
           "description": "The service.",
           "type": "string"
         },
+        "udp": {
+          "description": "Whether those are UDP ports.",
+          "type": "boolean"
+        },
         "use": {
           "description": "Whether the service was running; empty if not checked.",
           "examples": [
@@ -711,7 +715,8 @@
       "required": [
         "config",
         "ports",
-        "service"
+        "service",
+        "udp"
       ],
       "type": "object"
     },
@@ -3901,6 +3906,17 @@
           },
           "type": "array"
         },
+        "radius": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/radiusreport.Server"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Windows' RADIUS server (Network Policy Server); null if there is none, or it is off or could not be read."
+        },
         "readiness_facts": {
           "anyOf": [
             {
@@ -3918,6 +3934,17 @@
             "$ref": "#/$defs/trustreport.RefusedCAs"
           },
           "type": "array"
+        },
+        "remote_desktop": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rdpreport.Settings"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What a client can use to connect to Windows' Remote Desktop; null if it is off, and on other systems."
         },
         "running": {
           "anyOf": [
@@ -4145,8 +4172,10 @@
         "package_manager",
         "packages",
         "problems",
+        "radius",
         "readiness_facts",
         "refused_cas",
+        "remote_desktop",
         "running",
         "running_gnutls_configs",
         "running_openssl_configs",
@@ -4531,6 +4560,17 @@
           ],
           "description": "The scan of the server's QUIC (HTTP/3) service."
         },
+        "rdp": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rdpreport.Report"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the server accepts of the encryption that Remote Desktop had before TLS; null if it refuses it."
+        },
         "redirect_scan": {
           "anyOf": [
             {
@@ -4633,6 +4673,7 @@
         "protocol_detection",
         "protocol_name",
         "quic_scan",
+        "rdp",
         "redirect_scan",
         "scan_duration_seconds",
         "scan_started",
@@ -6051,6 +6092,129 @@
         "problems",
         "server_detected",
         "server_reply"
+      ],
+      "type": "object"
+    },
+    "radiusreport.Policy": {
+      "description": "A network policy.",
+      "properties": {
+        "allows": {
+          "description": "Whether it lets in people who log in well. One that does not refuses everyone but a user whose own account allows it.",
+          "type": "boolean"
+        },
+        "certificates": {
+          "description": "The SHA-1 thumbprints of the certificates chosen for the methods that use TLS.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "methods": {
+          "description": "The ways of logging in that it accepts. Their primitives are the cryptography of their own; empty for one that works inside TLS.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Its name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "allows",
+        "certificates",
+        "methods",
+        "name"
+      ],
+      "type": "object"
+    },
+    "radiusreport.Server": {
+      "description": "Windows' RADIUS server.",
+      "properties": {
+        "file": {
+          "description": "Its settings file.",
+          "type": "string"
+        },
+        "policies": {
+          "description": "The network policies that are switched on, in the order that the server tries them.",
+          "items": {
+            "$ref": "#/$defs/radiusreport.Policy"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "file",
+        "policies"
+      ],
+      "type": "object"
+    },
+    "rdpreport.Report": {
+      "description": "Remote Desktop's own encryption, as the server accepts it in place of TLS.",
+      "properties": {
+        "ciphers": {
+          "description": "The ciphers the server accepts, the strongest first. One without primitives is no encryption.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        },
+        "notes": {
+          "description": "Sentences for you to read that help explain the results.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "problems": {
+          "description": "Sentences for you to read about anything that went wrong during the scan.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "rsa_key_bits": {
+          "description": "The size of the RSA key that the client's secret is encrypted with; 0 if not known.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ciphers",
+        "notes",
+        "problems",
+        "rsa_key_bits"
+      ],
+      "type": "object"
+    },
+    "rdpreport.Settings": {
+      "description": "What the settings let a client use to connect to Remote Desktop.",
+      "properties": {
+        "ciphers": {
+          "description": "The ciphers of Remote Desktop's own encryption that a client can use in place of TLS, the strongest first; empty if it must use TLS.",
+          "items": {
+            "$ref": "#/$defs/settingreport.Algorithm"
+          },
+          "type": "array"
+        },
+        "login_first": {
+          "description": "Whether a client must log in before the session starts (Network Level Authentication).",
+          "type": "boolean"
+        },
+        "port": {
+          "description": "The port it listens on.",
+          "type": "integer"
+        },
+        "tls": {
+          "description": "Whether a client can use TLS.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ciphers",
+        "login_first",
+        "port",
+        "tls"
       ],
       "type": "object"
     },

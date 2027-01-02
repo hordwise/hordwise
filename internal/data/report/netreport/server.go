@@ -10,6 +10,7 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/judgement"
 	"github.com/hordwise/hordwise/internal/data/report/oraclereport"
 	"github.com/hordwise/hordwise/internal/data/report/pptpreport"
+	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
 	"github.com/hordwise/hordwise/internal/data/report/scalar"
 	"github.com/hordwise/hordwise/internal/data/report/smbreport"
 	"github.com/hordwise/hordwise/internal/data/report/sshreport"
@@ -35,6 +36,9 @@ const HTTP3Service = "HTTP/3 (QUIC)"
 // at the first byte, as with HTTPS). A way the server refused is left
 // out (nil), and the other report has a note saying so.
 //
+// Remote Desktop is another. RDP holds what the server accepts of the encryption it had before TLS,
+// and is nil if it refuses that. TLS is then nil if the server has no TLS.
+//
 // For plain TLS servers, HTTPS is the result of one ordinary web request
 // (see redirect.go): whether the server is a web server, and whether it
 // sends visitors to another server. RedirectScan is the full report on
@@ -59,6 +63,7 @@ type Service struct {
 	Oracle              *oraclereport.Report `json:"oracle"`
 	PPTP                *pptpreport.Report   `json:"pptp"`
 	SMB                 *smbreport.Report    `json:"smb"`
+	RDP                 *rdpreport.Report    `json:"rdp"`
 	HTTPS               *httpreport.Report   `json:"https_check"`
 	HTTPSNote           string               `json:"https_check_note,omitempty"`
 	RedirectScan        *Service             `json:"redirect_scan"`

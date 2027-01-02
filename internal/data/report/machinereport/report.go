@@ -17,6 +17,8 @@ import (
 	"github.com/hordwise/hordwise/internal/data/report/nodereport"
 	"github.com/hordwise/hordwise/internal/data/report/opensshreport"
 	"github.com/hordwise/hordwise/internal/data/report/opensslreport"
+	"github.com/hordwise/hordwise/internal/data/report/radiusreport"
+	"github.com/hordwise/hordwise/internal/data/report/rdpreport"
 	"github.com/hordwise/hordwise/internal/data/report/scalar"
 	"github.com/hordwise/hordwise/internal/data/report/servicereport"
 	"github.com/hordwise/hordwise/internal/data/report/signingreport"
@@ -165,6 +167,13 @@ type Report struct {
 
 	// SMB are the two sides of Windows' file sharing, or Samba's server, and what each allows.
 	SMB []smbreport.Side `json:"smb"`
+
+	// RemoteDesktop is what a client can use to connect to Windows' Remote Desktop. nil if it is off,
+	// and on other systems.
+	RemoteDesktop *rdpreport.Settings `json:"remote_desktop"`
+
+	// RADIUS is Windows' RADIUS server. nil if there is none, or it is off or could not be read.
+	RADIUS *radiusreport.Server `json:"radius"`
 
 	// DotNet is the .NET Framework and its TLS settings (Windows).
 	DotNet *dotnetreport.Framework `json:"dotnet_framework"`

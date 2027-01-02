@@ -31,6 +31,9 @@ func (s *Service) Incomplete() []string {
 	if s.SMB != nil {
 		add(s.SMB.Incomplete)
 	}
+	if s.RDP != nil {
+		add(s.RDP.Incomplete)
+	}
 	return words
 }
 

@@ -26,7 +26,7 @@ storage](#containers) read-only while it searches. It makes no network connectio
 
 ## The other machine pages
 
-This page covers running the scan. Five more explain what it finds:
+This page covers running the scan. Six more explain what it finds:
 
 | Section of the report | Read |
 | --- | --- |
@@ -35,6 +35,7 @@ This page covers running the scan. Five more explain what it finds:
 | Services' settings, and listening services | [Services](machine-services.md) |
 | Certificates, trusted authorities and signing keys | [Certificates and keys](machine-certificates.md) |
 | VPN, file sharing (SMB), disk encryption and the security chip (TPM) | [VPN, file sharing and disks](machine-vpn-disk.md) |
+| Remote Desktop, and Windows' RADIUS server | [Remote Desktop and RADIUS](machine-remote-access.md) |
 
 ## Run it as administrator
 
