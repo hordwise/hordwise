@@ -1123,6 +1123,114 @@
     },
     {
       "type": "cryptographic-asset",
+      "bom-ref": "algorithm:tls-kdf:HKDF-SHA-384",
+      "name": "HKDF-SHA-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.9.16.3.29",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "HKDF",
+          "cryptoFunctions": [
+            "keyderive"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "SHA-384"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:tls-cipher:AES-128-CBC",
+      "name": "AES-128-CBC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.1.2",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "128",
+          "mode": "cbc",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "nistQuantumSecurityLevel": 1,
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "AES-128, CBC"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "algorithm:tls-mac:HMAC-SHA-1",
+      "name": "HMAC-SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.2.7",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC",
+          "cryptoFunctions": [
+            "tag"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:primitives",
+          "value": "HMAC-SHA-1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol:citrix",
+      "name": "Citrix desktop (TLS)",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "cipherSuites": [
+            {
+              "name": "TLS_AES_256_GCM_SHA384",
+              "algorithms": [
+                "algorithm:tls-cipher:AES-256-GCM",
+                "algorithm:tls-kdf:HKDF-SHA-384"
+              ]
+            },
+            {
+              "name": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+              "algorithms": [
+                "algorithm:tls-cipher:AES-128-CBC",
+                "algorithm:tls-mac:HMAC-SHA-1"
+              ]
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "hordwise:source",
+          "value": "Windows' registry"
+        },
+        {
+          "name": "hordwise:citrix-tls",
+          "value": "port 443: TLS 1.0, TLS 1.2, TLS 1.3"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
       "bom-ref": "algorithm:DES",
       "name": "DES",
       "cryptoProperties": {

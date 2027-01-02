@@ -19,6 +19,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/hordwise/hordwise/internal/data/report/citrixreport"
 	"github.com/hordwise/hordwise/internal/data/report/ikereport"
 	"github.com/hordwise/hordwise/internal/data/report/netreport"
 	"github.com/hordwise/hordwise/internal/data/report/oraclereport"
@@ -91,6 +92,9 @@ var serverSamples = []serverSample{
 	{"RustDesk", "direct IP access", func(r *netreport.Service) {
 		r.RustDesk = &rustdeskreport.Report{ServerDetected: true, Kind: rustdeskreport.KindComputer}
 	}},
+	{"Citrix", "Citrix desktop", func(r *netreport.Service) {
+		r.Citrix = &citrixreport.Report{ServerDetected: true}
+	}},
 	{"SMB", smbreport.Version1, func(r *netreport.Service) {
 		r.SMB = &smbreport.Report{ServerDetected: true, Versions: []settingreport.Algorithm{{Name: smbreport.Version1, Primitives: []string{"MD5"}}}}
 	}},
@@ -107,9 +111,13 @@ var notProtocols = map[string]bool{
 	"Coverage":     true, // how much the scan covered
 }
 
-// unjudgedProtocols are the parts that have nothing for the policy to judge: RustDesk shows a network
-// scan no cryptography, and its summary says so.
-var unjudgedProtocols = map[string]bool{"RustDesk": true}
+// unjudgedProtocols are the parts that have nothing for the policy to judge: RustDesk and Citrix show a
+// network scan no cryptography, and their summaries say so.
+var unjudgedProtocols = map[string]bool{"RustDesk": true, "Citrix": true}
+
+// unknowableProtocols are the parts whose answer is always that nobody can tell: a Citrix desktop does not
+// say which encryption it uses.
+var unknowableProtocols = map[string]bool{"Citrix": true}
 
 func oldTLS() *tlsreport.Report {
 	return &tlsreport.Report{ProtocolVersions: []tlsreport.VersionReport{
@@ -192,8 +200,8 @@ func TestServerProtocolsReachEveryReport(t *testing.T) {
 			if len(items) != 1 {
 				t.Fatalf("readiness report: %d lines, want 1", len(items))
 			}
-			if items[0].Answer == estate.Unknown {
-				t.Errorf("readiness report: no answer: %v", items[0].Reasons)
+			if unknown := items[0].Answer == estate.Unknown; unknown != unknowableProtocols[sample.field] || len(items[0].Reasons) == 0 {
+				t.Errorf("readiness report: the answer is %q: %v", items[0].Answer, items[0].Reasons)
 			}
 		})
 	}

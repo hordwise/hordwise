@@ -193,3 +193,27 @@ func TestRADIUSBindings(t *testing.T) {
 		t.Errorf("got %+v", got)
 	}
 }
+
+// TestCitrixCertificate: the agent's certificate counts only while its TLS is on, and on port 443 if no
+// other is set.
+func TestCitrixCertificate(t *testing.T) {
+	t.Parallel()
+	hash := []byte{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20}
+	registry := serviceRegistry{citrixKey + "|SSL Thumbprint": hash}
+	if got := ReadWindowsServices(registry); len(got) != 0 {
+		t.Errorf("off: %+v", got)
+	}
+	registry[citrixKey+"|SSLEnabled"] = []byte{1, 0, 0, 0}
+	want := WindowsBinding{Service: "Citrix desktop", Where: `HKLM\` + citrixKey, Thumbprint: "0102030405060708090A0B0C0D0E0F1011121314", Port: 443}
+	if got := ReadWindowsServices(registry); len(got) != 1 || got[0] != want {
+		t.Errorf("on: %+v", got)
+	}
+	registry[citrixKey+"|SSLPort"] = []byte{0xfb, 0x20, 0, 0} // 8443
+	if got := ReadWindowsServices(registry); len(got) != 1 || got[0].Port != 8443 {
+		t.Errorf("with a port: %+v", got)
+	}
+	registry[citrixKey+"|SSL Thumbprint"] = hash[:19]
+	if got := ReadWindowsServices(registry); len(got) != 0 {
+		t.Errorf("not a thumbprint: %+v", got)
+	}
+}

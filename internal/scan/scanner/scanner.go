@@ -14,6 +14,7 @@
 //	smb       - file servers (SMB)
 //	spice     - SPICE, the screens of virtual machines
 //	rustdesk  - RustDesk, direct IP access and servers
+//	citrix    - Citrix desktops, without TLS
 //	oracle    - Oracle Database's plain (non-TLS) Oracle Net port; Oracle's
 //	            TLS port (TCPS) is scanned by tlsscan
 //	quic, dtls, openvpn

@@ -312,6 +312,13 @@ Oracle Net without TLS is detected automatically on port 1521, or scanned with `
 - As they come, the TLS services accept SSL 3.0 and TLS 1.0 to 1.2, but not TLS 1.3. Hordwise reported each one.
 - NetScaler Gateway itself, which needs a licence of its own, was not tried.
 
+### Citrix desktops
+
+**Not tried on a real one** (2027-01-02), as Citrix's software was not to be had.
+
+- The network scan recognised a stand-in that sends the greeting in nmap's list of services.
+- The machine scan read the settings from Citrix's documentation, put by hand on Windows Server 2022: TLS off, as it comes, and with the cipher suite sets COM and GOV. It tied the certificate to Citrix, and left out SSL 3.0, which Citrix's settings allowed and Windows' refused.
+
 ### SSL 3.0
 
 - OpenSSL 1.0.1t `s_server` on Debian 7 (2027-01-02), with SSL 3.0 beside TLS 1.0 to 1.2, with SSL 3.0 turned off, and with SSL 3.0 alone: each was reported correctly. With SSL 3.0 alone, the report has the certificate too.

@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/hordwise/hordwise/internal/data/report/citrixreport"
 	"github.com/hordwise/hordwise/internal/data/report/ikereport"
 	"github.com/hordwise/hordwise/internal/data/report/netreport"
 	"github.com/hordwise/hordwise/internal/data/report/oraclereport"
@@ -94,6 +95,9 @@ func protocolServers() map[string]func(r *netreport.Service) {
 		},
 		"rustdesk": func(r *netreport.Service) {
 			r.RustDesk = &rustdeskreport.Report{ServerDetected: true, Kind: rustdeskreport.KindComputer, Notes: []string{"A note."}, Problems: []string{"A problem."}}
+		},
+		"citrix": func(r *netreport.Service) {
+			r.Citrix = &citrixreport.Report{ServerDetected: true, Notes: []string{"A note."}, Problems: []string{"A problem."}}
 		},
 		"rustdesk-server": func(r *netreport.Service) {
 			r.RustDesk = &rustdeskreport.Report{ServerDetected: true, Kind: rustdeskreport.KindServer}

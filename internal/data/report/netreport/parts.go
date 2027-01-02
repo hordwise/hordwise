@@ -40,6 +40,9 @@ func (s *Service) Incomplete() []string {
 	if s.RustDesk != nil {
 		add(s.RustDesk.Incomplete)
 	}
+	if s.Citrix != nil {
+		add(s.Citrix.Incomplete)
+	}
 	return words
 }
 

@@ -109,6 +109,7 @@ For a server the values are `yes` or `no`, and for a client `offered` or
 | `spice-unencrypted` | A connection that a SPICE server accepts without TLS. |
 | `spice-login` | A way to log in that a SPICE server offers without TLS. |
 | `rustdesk-direct-access` | That a computer accepts RustDesk connections straight to its address, which are not encrypted. |
+| `citrix-tls` | Whether a Citrix desktop uses TLS, and the port and versions that its settings and Windows' allow. |
 | `vnc-security-type` | A way to log in that a VNC server offers. |
 | `listener-reply`, `listener-error`, `listener-version` | An Oracle listener's answer, the error in it, and its version. |
 | `server-reply` | A PPTP server's answer. |

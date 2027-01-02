@@ -318,6 +318,57 @@
       ]
     },
     {
+      "part": "citrix_tls_version",
+      "item": "TLS 1.0",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "TLS-1.0"
+          ],
+          "text": "deprecated by RFC 8996"
+        }
+      ]
+    },
+    {
+      "part": "citrix_tls_version",
+      "item": "TLS 1.2",
+      "classification": "compliant-not-preferred",
+      "reasons": [
+        {
+          "primitives": [
+            "TLS-1.2"
+          ],
+          "text": "TLS 1.2 fallback"
+        }
+      ]
+    },
+    {
+      "part": "citrix_tls_version",
+      "item": "TLS 1.3",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "citrix_cipher_suite",
+      "item": "TLS_AES_256_GCM_SHA384",
+      "classification": "compliant",
+      "reasons": null
+    },
+    {
+      "part": "citrix_cipher_suite",
+      "item": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+      "classification": "non-compliant",
+      "reasons": [
+        {
+          "primitives": [
+            "HMAC-SHA-1"
+          ],
+          "text": "being phased out"
+        }
+      ]
+    },
+    {
       "part": "radius_method",
       "item": "EAP-MS-CHAP v2",
       "classification": "non-compliant",
@@ -497,6 +548,7 @@
     "Samba file sharing (SMB): allows SMB 1 (MD5: broken)",
     "Windows file sharing (SMB): allows SMB 1 (MD5: broken)",
     "Remote Desktop: allows RSA key transport (RSA key transport: recorded traffic is at risk); cipher Triple DES (3DES: 64-bit block size; deprecated; HMAC-SHA-1: being phased out); cipher RC4 with 128-bit keys (RC4: broken, and deprecated by the standards for TLS, SSH and Kerberos; MD5: broken)",
+    "Citrix: allows TLS 1.0 (deprecated by RFC 8996); cipher suite TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA (HMAC-SHA-1: being phased out)",
     "RADIUS server (Network Policy Server): allows login with EAP-MS-CHAP v2 (DES: 56-bit key; broken); login with PAP (MD5: broken); login with MS-CHAP v2 (DES: 56-bit key; broken)",
     "Windows VPN server allows IKEv2 key establishment: ECP-384 (NIST P-384) (P-384: quantum-vulnerable)",
     "Windows VPN server allows L2TP key establishment: ECP-384 (NIST P-384) (P-384: quantum-vulnerable)",

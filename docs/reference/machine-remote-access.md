@@ -1,11 +1,12 @@
-# Remote Desktop, RADIUS, RustDesk and AnyDesk
+# Remote access
 
-How `hordwise host` judges four ways in to a machine or its network: Windows' Remote Desktop, Windows' RADIUS server, and
-RustDesk and AnyDesk on any system. Run it as root or administrator, as RADIUS and most of RustDesk's settings need that.
+How `hordwise host` judges five ways in to a machine or its network: Windows' Remote Desktop, Citrix desktops, Windows'
+RADIUS server, and RustDesk and AnyDesk on any system. Run it as root or administrator, as RADIUS and most of RustDesk's settings need that.
 
 ## Contents
 
 - [Remote Desktop](#remote-desktop)
+- [Citrix](#citrix)
 - [RADIUS server](#radius-server)
 - [RustDesk](#rustdesk)
 - [AnyDesk](#anydesk)
@@ -53,6 +54,48 @@ Three settings decide what a client can use. A group policy counts before the ma
   [Windows' own TLS](machine-software.md).
 
 To see what a client is really offered, [scan port 3389](service-scans.md#remote-desktop).
+
+## Citrix
+
+Citrix shows a Windows desktop or program to another computer. A machine that can be reached this way has Citrix's agent, the
+Virtual Delivery Agent (VDA). Hordwise reads the agent's TLS settings from the registry:
+
+```text
+  CITRIX
+  ------
+      TLS:                 on
+      Port:                443
+      Oldest version set:  TLS 1.0
+      Cipher suites set:   ALL
+
+    What Citrix can use
+    -------------------
+      VERSION  POLICY COMPLIANCE
+      -------  -------------------------------------------------
+      TLS 1.0  non-compliant (deprecated by RFC 8996)
+      TLS 1.1  non-compliant (deprecated by RFC 8996)
+      TLS 1.2  non-compliant (no post-quantum key establishment)
+      TLS 1.3  compliant
+```
+
+- **TLS is off** unless somebody turned it on, and then allows TLS 1.0 unless somebody chose a newer version.
+- **Windows has a say too.** Citrix uses Windows' own TLS, and the lists leave out what Windows' settings refuse. A set of
+  cipher suites can also rule out a version: COM has none for TLS 1.3, and GOV has none for TLS 1.0 and 1.1.
+- **The certificate** that Citrix uses names it under **Machine certificates**.
+
+Without TLS, Citrix has three ways of its own to protect a session. **Hordwise cannot tell which one is in use**:
+
+| Name | Encryption |
+| --- | --- |
+| Basic (the default) | Citrix says that it can be decrypted. |
+| SecureICA | RC5 with 128-bit keys, which are agreed by Diffie-Hellman. |
+| Secure HDX | AES-256-GCM. Citrix's documentation does not say how the key is agreed. |
+
+A network scan recognises a Citrix desktop without TLS, usually on port 1494, and says the same. Key establishment is
+*Unknown*. With TLS, the report is that of any TLS service.
+
+**Neither scan has been tried on a real Citrix desktop.** They follow Citrix's documentation and nmap's list of services. If
+yours looks different, please [open an issue](https://github.com/hordwise/hordwise/issues).
 
 ## RADIUS server
 
@@ -170,7 +213,11 @@ ls -l /etc/anydesk/service.conf
 - **AnyDesk that somebody runs without installing it** keeps its certificate in their home folder, where Hordwise does not
   look for it. A network scan still names it.
 - **AnyDesk on Windows and macOS** was not tried. Its folders there are from AnyDesk's documentation.
-- **Remote Desktop's and RustDesk's answers are not part of the machine's readiness.** Look for them under
+- **Citrix's other port**, 2598 (session reliability), is not recognised. Citrix can also use DTLS over UDP, which its
+  settings do not mention.
+- **Ports without TLS can stay open** when Citrix's TLS is on. Citrix's own script closes them in Windows' firewall, and the
+  report does not say whether that was done.
+- **What Remote Desktop, Citrix and RustDesk use is not part of the machine's readiness.** Look for them under
   **Non-compliant findings**.
 
 ## Next

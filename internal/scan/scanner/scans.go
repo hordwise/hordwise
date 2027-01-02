@@ -8,6 +8,7 @@ package scanner
 
 import (
 	"github.com/hordwise/hordwise/internal/scan/protocol"
+	"github.com/hordwise/hordwise/internal/scan/protocols/citrix"
 	"github.com/hordwise/hordwise/internal/scan/protocols/dtls"
 	"github.com/hordwise/hordwise/internal/scan/protocols/ike"
 	"github.com/hordwise/hordwise/internal/scan/protocols/openvpn"
@@ -40,4 +41,5 @@ var scans = protocol.Scannings{
 	smb.Scanning{},
 	spice.Scanning{},
 	rustdesk.Scanning{},
+	citrix.Scanning{},
 }

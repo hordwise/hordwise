@@ -98,6 +98,7 @@ var offered = map[string]map[string][]string{
 		"smb":          {"OwnProtocol"},
 		"spice":        {"OwnProtocol"},
 		"rustdesk":     {"OwnProtocol"},
+		"citrix":       {"OwnProtocol"},
 		"rdp":          {"Embedding", "OwnProtocol"},
 	},
 	"clients": {
@@ -122,6 +123,7 @@ var offered = map[string]map[string][]string{
 		"kerberos":             {"Sectioned", "Showing"},
 		"smb":                  {"Sectioned", "Showing"},
 		"rdp":                  {"Sectioned", "Showing"},
+		"citrix":               {"Sectioned", "Showing"},
 		"radius":               {"Sectioned", "Showing"},
 		"rustdesk":             {"Sectioned", "Showing"},
 		"winhttp":              {"Stacked"},

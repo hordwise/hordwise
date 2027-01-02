@@ -85,6 +85,7 @@ var offered = map[string][]string{
 	"kerberos":             {"Collecting"},
 	"smb":                  {"Collecting"},
 	"rdp":                  {"Collecting"},
+	"citrix":               {"Collecting", "Needing"},
 	"radius":               {"Collecting"},
 	"rustdesk":             {"Collecting", "AfterRunning"},
 	"winhttp":              {"Collecting"},
